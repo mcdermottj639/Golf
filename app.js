@@ -99,13 +99,14 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v297';
+const BUILD = 'v298';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v298', d:'2026-12-02', items:['BIGGER SMALL PRINT: Every label and number in the app is now at least 11 px, Apple\'s minimum for iPhone text. Wording, numbers and layout are unchanged.','EASIER TO TAP: Small buttons, chips and section jumpers keep their look but now have a taller invisible tap area, closer to Apple\'s 44 pt target.'] },
   { b:'v297', d:'2026-11-18', items:['TIGHTER ¾ AND ½ SWINGS IN LINKS (beta, off by default): on the Links menu there is a new switch under the distance slider. Turn it on and a controlled ¾ or ½ swing scatters a little less than it does now, so choosing a smaller swing is a real way to find a green. Your yellow landing oval shrinks to match. Full swings, putting and scores for anyone who leaves it off are unchanged.'] },
   { b:'v296', d:'2026-11-17', items:['56° GRADED: you said the three 56° swings in the Lower Hands Experiment were full, so Practice Lab now grades them against the 1.10 wedge line. All three come out held: smash 0.91–1.06, ball speed below club speed. 0 of 3 clean, so the 56° has no clean carry from this session. Tap a different swing type on the 56° chip if that changes.', 'NOV 17 IS A RANGE DAY NOW: the 110 swings were only in Practice Lab, so Days/Activity, Cumulative and Compare never saw them. Three bay records (B1 · B2 · B3) now carry the same shots with the same clean/held call. Playing carries unchanged.'] },
   { b:'v295', d:'2026-11-17', items:['PRACTICE LAB: Progress has a new Practice Lab for swing and gear experiments. First one is today\'s Lower Hands Experiment — all 110 sim swings across B1 (baseline), B2 (lower hands, 6 irons) and B3 (exaggerated). Pick a club to see carry, delivery, flight and contact batch by batch, with every shot underneath.','KEPT APART: improvements, regressions and unclear changes are separate lists, not one score. 6i strike 4/10 → 12/12 clean, carry +13.6 yd (B2+B3 weighted); 5i path −7.5° → −9.7° (worse). Mini–5W and 5i–6i are flagged Needs retest.','NOTHING MOVES IN YOUR BAG: practice carries never change playing carries. 56° stays unclassified until you say full or partial. A retest planner logs the next controlled test. On the Duo inner screen, 📖 Book splits it into two pages.'] },
@@ -4667,7 +4668,7 @@ function rangeShotVisuals(d){
       <line x1="10" x2="290" y1="62" y2="62" stroke="currentColor" opacity=".35"/>
       ${c.target!=null?`<line x1="${x(c.target)}" x2="${x(c.target)}" y1="8" y2="65" stroke="var(--burg)" stroke-dasharray="4 3"/>`:''}
       ${struck.map((s,i)=>`<circle cx="${x(s.carry)}" cy="${18+(i%3)*15}" r="4" fill="${top.has(s)?'#aa842c':'var(--green)'}"><title>${top.has(s)?'Best · ':''}Shot ${s.shot}: ${Math.round(s.carry)} yd carry${s.total!=null?`, ${Math.round(s.total)} yd total`:''}</title></circle>`).join('')}
-      <text x="10" y="80" fill="currentColor" font-size="10">0 yd</text><text x="290" y="80" text-anchor="end" fill="currentColor" font-size="10">${Math.round(max)} yd</text></svg>
+      <text x="10" y="80" fill="currentColor" font-size="11">0 yd</text><text x="290" y="80" text-anchor="end" fill="currentColor" font-size="11">${Math.round(max)} yd</text></svg>
       <p class="sm faint">Carry range ${Math.min(...carries).toFixed(0)}–${Math.max(...carries).toFixed(0)} yd${top.size?` · gold = best ${top.size}`:''}</p></div>`;
   };
   return `<section class="range-analysis" aria-label="Range shot analysis">
@@ -5432,7 +5433,7 @@ function bayView(i){
       ${d.metrics.map(m => `<div class="stat" style="border-top-color:${sc[m.s] || 'var(--green)'}">
         <div class="v" style="font-size:13px;color:${sc[m.s] || 'var(--green)'}">${esc(m.v)}</div>
         <div class="l">${esc(m.k)}</div>
-        <div class="n" style="font-size:9px;color:var(--faint);font-family:var(--sans);margin-top:2px">${esc(m.n || '')}</div>
+        <div class="n" style="font-size:11px;color:var(--faint);font-family:var(--sans);margin-top:2px">${esc(m.n || '')}</div>
       </div>`).join('')}
     </div>` : ''}
     ${b.finding ? `<p class="sm" style="margin-top:10px">${esc(b.finding)}</p>` : ''}
@@ -5540,7 +5541,7 @@ const CHEAT_ART = {
       <text x="312" y="16" text-anchor="end" style="fill:${GRN};font:800 11px var(--sans)">Face BARELY OPEN — that IS your square</text>
       <ellipse cx="232" cy="104" rx="13" ry="6" transform="rotate(-20 232 104)" style="fill:${INK};opacity:.75"/>
       <ellipse cx="272" cy="107" rx="13" ry="6" style="fill:${INK};opacity:.75"/>
-      <text x="316" y="126" text-anchor="end" style="fill:${FNT};font:italic 9px var(--sans)">your stance · ball inside the lead heel</text>
+      <text x="316" y="126" text-anchor="end" style="fill:${FNT};font:italic 11px var(--sans)">your stance · ball inside the lead heel</text>
       <path d="M 196 76 q -28 -13 -54 0 q -24 11 -46 2" style="fill:none;stroke:${INK};stroke-width:2;opacity:.55"/>
       <polygon points="88,76 98,71 97,80" style="fill:${INK};opacity:.55"/>
       <text x="10" y="97" style="fill:${INK};font:800 11px var(--sans)">Read PACE first — break second</text>
@@ -5561,9 +5562,9 @@ const CHEAT_ART = {
       <circle cx="178" cy="93" r="6" style="fill:none;stroke:${GRN};stroke-width:2.5"/>
       <text x="118" y="24" style="fill:${GRN};font:800 11px var(--sans)">Land it HERE, let it roll</text>
       <line x1="172" y1="30" x2="178" y2="84" style="stroke:${GRN};stroke-width:1.5;stroke-dasharray:2 3"/>
-      <text x="8" y="48" style="fill:${INK};font:800 10.5px var(--sans)">LOW beats high</text>
-      <text x="312" y="110" text-anchor="end" style="fill:${FNT};font:italic 9.5px var(--sans)">pitch: only over trouble</text>
-      <text x="104" y="110" style="fill:${FNT};font:italic 9.5px var(--sans)">bunker</text>
+      <text x="8" y="48" style="fill:${INK};font:800 11px var(--sans)">LOW beats high</text>
+      <text x="312" y="110" text-anchor="end" style="fill:${FNT};font:italic 11px var(--sans)">pitch: only over trouble</text>
+      <text x="104" y="110" style="fill:${FNT};font:italic 11px var(--sans)">bunker</text>
     </svg></div>`;
   },
   mental(){
@@ -5576,11 +5577,11 @@ const CHEAT_ART = {
     return `<div class="sheetart"><svg viewBox="0 0 320 100" role="img" aria-label="Guard holes 1 to 3; attention on for the shot, off on the walk">
       ${dots}
       <path d="M 15 20 h 44" style="stroke:${BURG};stroke-width:2"/>
-      <text x="64" y="23" style="fill:${BURG};font:800 10.5px var(--sans)">guard the START — that's where it lands</text>
-      <text x="314" y="53" text-anchor="end" style="fill:${GRN};font:800 10.5px var(--sans)">change NOTHING</text>
+      <text x="64" y="23" style="fill:${BURG};font:800 11px var(--sans)">guard the START — that's where it lands</text>
+      <text x="314" y="53" text-anchor="end" style="fill:${GRN};font:800 11px var(--sans)">change NOTHING</text>
       <path d="M 16 84 h 30 v-16 h 11 v16 h 44 v-16 h 11 v16 h 44 v-16 h 11 v16 h 46" style="fill:none;stroke:${GRN};stroke-width:2"/>
-      <text x="64" y="62" style="fill:${GRN};font:800 10px var(--sans)">ON 30s</text>
-      <text x="126" y="97" style="fill:${INK};font:800 10px var(--sans)">OFF on the walk</text>
+      <text x="64" y="62" style="fill:${GRN};font:800 11px var(--sans)">ON 30s</text>
+      <text x="126" y="97" style="fill:${INK};font:800 11px var(--sans)">OFF on the walk</text>
     </svg></div>`;
   },
 };
@@ -5801,16 +5802,16 @@ function swingFlightChart(rows){
     use.map(c => `${c.club} carries ${c.carry} yards and finishes ${Math.abs(c.curve).toFixed(1)} yards ${c.curve < 0 ? 'left' : 'right'}`).join('; ')}.">
     ${[100, 200].filter(v => v <= maxY).map(v => `<line x1="${X0}" y1="${(BASE - v * ky).toFixed(1)}" x2="${
       W - 8}" y2="${(BASE - v * ky).toFixed(1)}" stroke="var(--line2)"/><text x="${X0 - 3}" y="${
-      (BASE - v * ky - 3).toFixed(1)}" text-anchor="end" style="fill:var(--faint);font:9px var(--mono)">${v}</text>`).join('')}
-    <text x="${X0 - 3}" y="${BASE - 4}" text-anchor="end" style="fill:var(--faint);font:9px var(--mono)">0</text>
+      (BASE - v * ky - 3).toFixed(1)}" text-anchor="end" style="fill:var(--faint);font:11px var(--mono)">${v}</text>`).join('')}
+    <text x="${X0 - 3}" y="${BASE - 4}" text-anchor="end" style="fill:var(--faint);font:11px var(--mono)">0</text>
     <line x1="${X0}" y1="${TOP - 4}" x2="${X0}" y2="${BASE}" stroke="var(--line)" stroke-dasharray="3 4"/>
-    <text x="${X0 - 3}" y="${TOP + 2}" text-anchor="end" style="fill:var(--faint);font:800 8px var(--sans)">START</text>
-    <text x="${X0 - 3}" y="${TOP + 12}" text-anchor="end" style="fill:var(--faint);font:800 8px var(--sans)">LINE</text>
+    <text x="${X0 - 3}" y="${TOP + 2}" text-anchor="end" style="fill:var(--faint);font:800 11px var(--sans)">START</text>
+    <text x="${X0 - 3}" y="${TOP + 12}" text-anchor="end" style="fill:var(--faint);font:800 11px var(--sans)">LINE</text>
     ${[0, 10, 20, 30].filter(v => v <= maxC + 6).map(v => `<line x1="${(X0 + v * kx).toFixed(1)}" y1="${BASE}" x2="${
       (X0 + v * kx).toFixed(1)}" y2="${BASE + 5}" stroke="var(--line)"/><text x="${(X0 + v * kx).toFixed(1)}" y="${
-      BASE + 16}" text-anchor="middle" style="fill:var(--faint);font:9px var(--mono)">${v}</text>`).join('')}
+      BASE + 16}" text-anchor="middle" style="fill:var(--faint);font:11px var(--mono)">${v}</text>`).join('')}
     <line x1="${X0}" y1="${BASE}" x2="${W - 8}" y2="${BASE}" stroke="var(--line)"/>
-    <text x="${W - 8}" y="${BASE + 16}" text-anchor="end" style="fill:var(--faint);font:italic 9px var(--sans)">yards right →</text>
+    <text x="${W - 8}" y="${BASE + 16}" text-anchor="end" style="fill:var(--faint);font:italic 11px var(--sans)">yards right →</text>
     ${pts.map(({ c, ex, ey, ly }) => {
       const dx = ex - X0, h = BASE - ey;
       return `<path d="M ${X0} ${BASE} C ${X0} ${(BASE - h * .55).toFixed(1)} ${(X0 + dx * .16).toFixed(1)} ${
@@ -5819,7 +5820,7 @@ function swingFlightChart(rows){
       <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="3.4" fill="var(--burg)"/>
       ${Math.abs(ly - ey) > 1.5 ? `<line x1="${(ex + 3.4).toFixed(1)}" y1="${ey.toFixed(1)}" x2="${
         (ex + 7).toFixed(1)}" y2="${ly.toFixed(1)}" stroke="var(--burg)" stroke-width="1" opacity=".45"/>` : ''}
-      <text x="${(ex + 9).toFixed(1)}" y="${(ly + 3).toFixed(1)}" style="fill:var(--ink);font:800 9px var(--sans);paint-order:stroke;stroke:var(--card);stroke-width:3.5px;stroke-linejoin:round">${
+      <text x="${(ex + 9).toFixed(1)}" y="${(ly + 3).toFixed(1)}" style="fill:var(--ink);font:800 11px var(--sans);paint-order:stroke;stroke:var(--card);stroke-width:3.5px;stroke-linejoin:round">${
         esc(clubTag(c.club))} <tspan style="fill:var(--btext);font-family:var(--mono);font-weight:400">${
         yd(c.curve)}</tspan></text>`;
     }).join('')}
@@ -5841,9 +5842,9 @@ function swingFaceMap(strike){
   const kx = (FW / 2 - 24) / span;
   return `<figure class="swfig"><svg viewBox="0 0 ${W} 164" role="img" aria-label="Impact location: ${
     use.map(s => `${s.club} ${Math.abs(s.offset)} millimetres ${s.offset < 0 ? 'heel' : 'toe'}`).join('; ')}.">
-    <text x="${FX}" y="${FY - 8}" style="fill:var(--faint);font:800 9px var(--sans)">◀ HEEL</text>
-    <text x="${CX}" y="${FY - 8}" text-anchor="middle" style="fill:var(--faint);font:800 9px var(--sans)">CENTRE</text>
-    <text x="${FX + FW}" y="${FY - 8}" text-anchor="end" style="fill:var(--faint);font:800 9px var(--sans)">TOE ▶</text>
+    <text x="${FX}" y="${FY - 8}" style="fill:var(--faint);font:800 11px var(--sans)">◀ HEEL</text>
+    <text x="${CX}" y="${FY - 8}" text-anchor="middle" style="fill:var(--faint);font:800 11px var(--sans)">CENTRE</text>
+    <text x="${FX + FW}" y="${FY - 8}" text-anchor="end" style="fill:var(--faint);font:800 11px var(--sans)">TOE ▶</text>
     <rect x="${FX}" y="${FY}" width="${FW}" height="${FH}" rx="9" fill="var(--card2)" stroke="var(--line)"/>
     <line x1="${CX}" y1="${FY + 4}" x2="${CX}" y2="${FY + FH - 4}" stroke="var(--soft)" stroke-dasharray="3 3"/>
     ${use.map((s, i) => {
@@ -5851,8 +5852,8 @@ function swingFaceMap(strike){
       return `<line x1="${CX}" y1="${y.toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"
         stroke="var(--burg)" stroke-width="1.2" opacity=".4"/>
       <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.6" fill="${heel ? 'var(--gold)' : 'var(--burg)'}"/>
-      <text x="${FX + 7}" y="${(y + 3.2).toFixed(1)}" style="fill:var(--ink);font:800 9px var(--sans)">${esc(clubTag(s.club))}</text>
-      <text x="${FX + FW - 7}" y="${(y + 3.2).toFixed(1)}" text-anchor="end" style="fill:var(--soft);font:9px var(--mono)">${
+      <text x="${FX + 7}" y="${(y + 3.2).toFixed(1)}" style="fill:var(--ink);font:800 11px var(--sans)">${esc(clubTag(s.club))}</text>
+      <text x="${FX + FW - 7}" y="${(y + 3.2).toFixed(1)}" text-anchor="end" style="fill:var(--soft);font:11px var(--mono)">${
         Math.abs(s.offset).toFixed(1)}mm ${heel ? 'heel' : 'toe'}</text>`;
     }).join('')}
   </svg>
@@ -6055,7 +6056,7 @@ function posSvg(p, solid){
   };
   const pill=(x,pct)=>{const hot=pct>=60;
     return `<rect x="${x-14}" y="${G+7}" width="28" height="14" rx="7" style="fill:${hot?GRN:'none'};stroke:${hot?GRN:FNT};stroke-width:1.5"/>
-    <text x="${x}" y="${G+17.5}" text-anchor="middle" style="fill:${hot?CARD:FNT};font:800 9px var(--sans)">${pct}</text>`;};
+    <text x="${x}" y="${G+17.5}" text-anchor="middle" style="fill:${hot?CARD:FNT};font:800 11px var(--sans)">${pct}</text>`;};
   const wl=Math.round(p.wtLead*100);
   const legT = ln(hipT,p.kneeT,INK,legW)+ln(p.kneeT,[p.footT,G-6],INK,legW-1);
   const legL = under(hipL,p.kneeL,legW)+under(p.kneeL,[p.footL,G-6],legW-1)
@@ -6067,7 +6068,7 @@ function posSvg(p, solid){
   return `<svg viewBox="0 0 200 246" role="img" aria-label="${esc(p.name)}">
     <line x1="10" y1="${G}" x2="182" y2="${G}" style="stroke:${FNT};stroke-width:1.5;opacity:.6"/>
     <polygon points="190,${G} 181,${G-4.5} 181,${G+4.5}" style="fill:${FNT};opacity:.7"/>
-    <text x="164" y="${G-6}" style="fill:${FNT};font:italic 8.5px var(--sans)">target</text>
+    <text x="164" y="${G-6}" style="fill:${FNT};font:italic 11px var(--sans)">target</text>
     ${pill(p.footT,100-wl)}${pill(p.footL,wl)}
     ${legT}${legL}
     ${shoe(p.footT,p.toeT?'toe':'flat')}${shoe(p.footL,p.flareL?'flare':(p.toeL?'toe':'flat'))}
@@ -6087,8 +6088,8 @@ function posSvg(p, solid){
     ${cap}
     ${p.ball?`<ellipse cx="${p.ball[0]}" cy="${G-1.5}" rx="6" ry="2" style="fill:${FNT};opacity:.35"/><circle cx="${p.ball[0]}" cy="${p.ball[1]}" r="4.5" style="fill:#fff;stroke:${INK};stroke-width:2"/>`:''}
     ${p.hipOpen?`<path d="M ${hipL[0]+7} ${p.hip[1]-16} q 17 6 11 24" style="fill:none;stroke:${BURG};stroke-width:2.5"/><polygon points="${hipL[0]+15},${p.hip[1]+10} ${hipL[0]+24},${p.hip[1]+3} ${hipL[0]+25},${p.hip[1]+13}" style="fill:${BURG}"/>`:''}
-    ${p.deg?`<text x="${hipL[0]+16}" y="${p.hip[1]+26}" style="fill:${BURG};font:800 9px var(--sans)">${p.deg}</text>`:''}
-    ${p.drop?`<path d="M 50 92 q -6 26 8 44" style="fill:none;stroke:${INK};stroke-width:2.5;stroke-dasharray:4 3"/><polygon points="58,136 46,132 54,125" style="fill:${INK}"/><text x="30" y="88" style="fill:${INK};font:italic 800 9px var(--sans)">drop</text>`:''}
+    ${p.deg?`<text x="${hipL[0]+16}" y="${p.hip[1]+26}" style="fill:${BURG};font:800 11px var(--sans)">${p.deg}</text>`:''}
+    ${p.drop?`<path d="M 50 92 q -6 26 8 44" style="fill:none;stroke:${INK};stroke-width:2.5;stroke-dasharray:4 3"/><polygon points="58,136 46,132 54,125" style="fill:${INK}"/><text x="30" y="88" style="fill:${INK};font:italic 800 11px var(--sans)">drop</text>`:''}
     ${p.press?`<line x1="${p.footL}" y1="${G-40}" x2="${p.footL}" y2="${G-18}" style="stroke:${GRN};stroke-width:3"/><polygon points="${p.footL},${G-12} ${p.footL-5},${G-20} ${p.footL+5},${G-20}" style="fill:${GRN}"/>`:''}
   </svg>`;
 }
@@ -6128,7 +6129,7 @@ function posData(){
 // Top-down: the pelvis sliding at the target vs rotating (clearing).
 function hipTopDown(){
   const INK='var(--ink)', BURG='var(--burg)', GRN='var(--gtext)', FNT='var(--faint)';
-  const stage=`<line x1="16" y1="132" x2="150" y2="132" style="stroke:${FNT};stroke-width:2;stroke-dasharray:4 4"/><polygon points="150,132 142,128 142,136" style="fill:${FNT}"/><text x="58" y="147" style="fill:${FNT};font:9px var(--sans)">target →</text><ellipse cx="50" cy="110" rx="15" ry="8" style="fill:none;stroke:${INK};stroke-width:3"/><ellipse cx="112" cy="110" rx="15" ry="8" style="fill:none;stroke:${INK};stroke-width:3"/>`;
+  const stage=`<line x1="16" y1="132" x2="150" y2="132" style="stroke:${FNT};stroke-width:2;stroke-dasharray:4 4"/><polygon points="150,132 142,128 142,136" style="fill:${FNT}"/><text x="58" y="147" style="fill:${FNT};font:11px var(--sans)">target →</text><ellipse cx="50" cy="110" rx="15" ry="8" style="fill:none;stroke:${INK};stroke-width:3"/><ellipse cx="112" cy="110" rx="15" ry="8" style="fill:none;stroke:${INK};stroke-width:3"/>`;
   const pelvis=(c)=>`<rect x="56" y="58" width="52" height="24" rx="11" style="fill:${c};opacity:.13"/><rect x="56" y="58" width="52" height="24" rx="11" style="fill:none;stroke:${c};stroke-width:4"/><circle cx="106" cy="70" r="4.5" style="fill:${c}"/>`;
   const slide=`<svg viewBox="0 0 168 156" role="img" aria-label="Hips sliding sideways">
     ${stage}${pelvis(BURG)}
@@ -6140,7 +6141,7 @@ function hipTopDown(){
     <!-- The wall sits BEHIND the golfer (up the panel, away from the target line),
          because that is the direction the lead hip retreats into. Negative rotation
          is counter-clockwise on screen: lead hip back and up, trail hip toward the ball. -->
-    <line x1="88" y1="34" x2="152" y2="34" style="stroke:${FNT};stroke-width:3;stroke-dasharray:3 3"/><text x="124" y="28" style="fill:${FNT};font:8px var(--sans)">wall</text>
+    <line x1="88" y1="34" x2="152" y2="34" style="stroke:${FNT};stroke-width:3;stroke-dasharray:3 3"/><text x="124" y="28" style="fill:${FNT};font:11px var(--sans)">wall</text>
     <g transform="rotate(-34 82 70)">${pelvis(GRN)}</g>
     <path d="M 112 78 q 10 -24 -4 -34" style="fill:none;stroke:${GRN};stroke-width:4"/><polygon points="108,38 102,49 114,48" style="fill:${GRN}"/>
     <text x="10" y="19" style="fill:${GRN};font:bold 12px var(--sans)">✓ CLEAR</text>
@@ -6153,32 +6154,32 @@ function topShaft(){
   return `<svg viewBox="0 0 270 100" role="img" aria-label="Shaft at the top: on line vs across the line">
     <line x1="28" y1="66" x2="242" y2="66" style="stroke:${FNT};stroke-width:2;stroke-dasharray:5 4"/>
     <polygon points="28,66 37,61 37,71" style="fill:${FNT}"/>
-    <text x="42" y="60" style="fill:${FNT};font:9px var(--sans)">target</text>
+    <text x="42" y="60" style="fill:${FNT};font:11px var(--sans)">target</text>
     <circle cx="206" cy="66" r="5" style="fill:${INK}"/>
-    <text x="214" y="63" style="fill:${INK};font:8px var(--sans)">hands</text>
+    <text x="214" y="63" style="fill:${INK};font:11px var(--sans)">hands</text>
     <line x1="206" y1="66" x2="60" y2="66" style="stroke:${GRN};stroke-width:5;stroke-linecap:round"/>
     <circle cx="60" cy="66" r="5.5" style="fill:${GRN}"/>
-    <text x="58" y="86" style="fill:${GRN};font:bold 10px var(--sans)">✓ on line — points at the target</text>
+    <text x="58" y="86" style="fill:${GRN};font:bold 11px var(--sans)">✓ on line — points at the target</text>
     <line x1="206" y1="66" x2="66" y2="30" style="stroke:${BURG};stroke-width:5;stroke-linecap:round;stroke-dasharray:2 3"/>
     <circle cx="66" cy="30" r="5.5" style="fill:${BURG}"/>
-    <text x="30" y="20" style="fill:${BURG};font:bold 10px var(--sans)">✗ across the line — points right (your tendency)</text>
+    <text x="30" y="20" style="fill:${BURG};font:bold 11px var(--sans)">✗ across the line — points right (your tendency)</text>
   </svg>`;
 }
 // Top-down club path + ball flight: over-the-top slice vs from-the-inside.
 function pathDiagram(){
   const INK='var(--ink)', BURG='var(--burg)', GRN='var(--gtext)', FNT='var(--faint)';
-  const stage=`<line x1="84" y1="150" x2="84" y2="34" style="stroke:${FNT};stroke-width:1.5;stroke-dasharray:4 4"/><polygon points="84,30 96,35 84,40" style="fill:${FNT}"/><text x="90" y="30" style="fill:${FNT};font:8px var(--sans)">target</text><circle cx="84" cy="150" r="4" style="fill:#fff;stroke:${INK};stroke-width:2"/>`;
+  const stage=`<line x1="84" y1="150" x2="84" y2="34" style="stroke:${FNT};stroke-width:1.5;stroke-dasharray:4 4"/><polygon points="84,30 96,35 84,40" style="fill:${FNT}"/><text x="90" y="30" style="fill:${FNT};font:11px var(--sans)">target</text><circle cx="84" cy="150" r="4" style="fill:#fff;stroke:${INK};stroke-width:2"/>`;
   const ott=`<svg viewBox="0 0 168 168" role="img" aria-label="Over the top, out-to-in, slice">
     ${stage}
     <line x1="120" y1="166" x2="52" y2="126" style="stroke:${BURG};stroke-width:5;stroke-linecap:round"/><polygon points="52,126 63,127 57,136" style="fill:${BURG}"/>
-    <text x="112" y="150" style="fill:${BURG};font:8px var(--sans)">out→in</text>
+    <text x="112" y="150" style="fill:${BURG};font:11px var(--sans)">out→in</text>
     <path d="M 84 150 C 84 112 100 84 128 50" style="fill:none;stroke:${BURG};stroke-width:3;stroke-dasharray:5 4"/><polygon points="128,50 120,58 131,60" style="fill:${BURG}"/>
     <text x="8" y="18" style="fill:${BURG};font:bold 11px var(--sans)">✗ Over the top → slice</text>
   </svg>`;
   const inside=`<svg viewBox="0 0 168 168" role="img" aria-label="From the inside, straight or draw">
     ${stage}
     <line x1="48" y1="166" x2="116" y2="126" style="stroke:${GRN};stroke-width:5;stroke-linecap:round"/><polygon points="116,126 105,127 111,136" style="fill:${GRN}"/>
-    <text x="40" y="150" style="fill:${GRN};font:8px var(--sans)">in→out</text>
+    <text x="40" y="150" style="fill:${GRN};font:11px var(--sans)">in→out</text>
     <path d="M 84 150 C 84 112 80 84 74 50" style="fill:none;stroke:${GRN};stroke-width:3"/><polygon points="74,50 70,60 80,57" style="fill:${GRN}"/>
     <text x="8" y="18" style="fill:${GRN};font:bold 11px var(--sans)">✓ From the inside</text>
   </svg>`;
@@ -7322,7 +7323,7 @@ function shootoutViz(rows){
       <rect x="${x(-cupW/2).toFixed(1)}" y="${top + 14}" width="${(x(cupW/2) - x(-cupW/2)).toFixed(1)}" height="${rows.length * rowH - 10}" rx="6" style="fill:var(--green)" opacity=".10"/>
       <line x1="${x(0)}" x2="${x(0)}" y1="${top + 14}" y2="${axisY}" style="stroke:var(--green)" stroke-dasharray="3 3" opacity=".6"/>
       ${body}
-      ${ticks.map(t => `<text x="${x(t).toFixed(1)}" y="${axisY + 14}" font-size="10" text-anchor="middle" style="fill:var(--faint)">${t === 0 ? 'cup' : (t > 0 ? t + '″ R' : -t + '″ L')}</text>`).join('')}
+      ${ticks.map(t => `<text x="${x(t).toFixed(1)}" y="${axisY + 14}" font-size="11" text-anchor="middle" style="fill:var(--faint)">${t === 0 ? 'cup' : (t > 0 ? t + '″ R' : -t + '″ L')}</text>`).join('')}
     </svg>
     <p class="sm faint" style="margin:4px 0 0">Where each putt started, at the cup. <b style="color:var(--green)">●</b> holed · <b style="color:var(--burg)">○</b> missed · shaded = cup width.</p>
   </div>`;
@@ -7352,7 +7353,7 @@ function rollPathViz(rows){
     }).join('');
     return `<rect x="${x0}" y="${top - 6}" width="${pw}" height="${ph + 12}" rx="8" style="fill:var(--green)" opacity=".05"/>
       <text x="${cx}" y="12" font-size="11" font-weight="700" text-anchor="middle" style="fill:var(--ink)">${esc(name)}</text>
-      <text x="${cx}" y="25" font-size="10" text-anchor="middle" style="fill:var(--faint)">${esc(spec ? spec + ' · ' : '')}${made}/${r.putts.length} holed</text>
+      <text x="${cx}" y="25" font-size="11" text-anchor="middle" style="fill:var(--faint)">${esc(spec ? spec + ' · ' : '')}${made}/${r.putts.length} holed</text>
       <line x1="${cx}" x2="${cx}" y1="${cupY}" y2="${y(0)}" style="stroke:var(--line)" stroke-dasharray="2 3"/>
       <ellipse cx="${cx}" cy="${cupY.toFixed(1)}" rx="${(2.05 * sx).toFixed(1)}" ry="${(2.05 / maxL * ph).toFixed(1)}" style="fill:var(--ink)" opacity=".85"/>
       <circle cx="${cx}" cy="${y(0).toFixed(1)}" r="3.5" style="fill:var(--faint)"/>
@@ -7360,8 +7361,8 @@ function rollPathViz(rows){
   }).join('');
   return `<div class="shoot" role="img" aria-label="Top-down roll path of every putt by putter">
     <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:520px">${panels}
-      <text x="0" y="${H - 1}" font-size="9" style="fill:var(--faint)">← L</text>
-      <text x="${W}" y="${H - 1}" font-size="9" text-anchor="end" style="fill:var(--faint)">R →</text>
+      <text x="0" y="${H - 1}" font-size="11" style="fill:var(--faint)">← L</text>
+      <text x="${W}" y="${H - 1}" font-size="11" text-anchor="end" style="fill:var(--faint)">R →</text>
     </svg>
     <p class="sm faint" style="margin:4px 0 0">How each ball rolled, ball at the bottom, cup on top. <b style="color:var(--green)">—</b> holed · <b style="color:var(--burg)">- -</b> missed · ○ track lost. Sideways stretched to show break.</p>
   </div>`;
@@ -7386,7 +7387,7 @@ function sessionView(i){
       ${d.metrics.map(m => `<div class="stat" style="border-top-color:${sc[m.s]||'var(--green)'}">
         <div class="v" style="font-size:13px;color:${sc[m.s]||'var(--green)'}">${esc(m.v)}</div>
         <div class="l">${esc(m.k)}</div>
-        <div class="n" style="font-size:9px;color:var(--faint);font-family:var(--sans);margin-top:2px">${esc(m.n||'')}</div>
+        <div class="n" style="font-size:11px;color:var(--faint);font-family:var(--sans);margin-top:2px">${esc(m.n||'')}</div>
       </div>`).join('')}
     </div>
     ${Array.isArray(d.paths) && d.paths.length ? `<h2 style="margin-top:14px">How each putt rolled</h2>${rollPathViz(d.paths)}` : ''}

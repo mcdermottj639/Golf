@@ -3,6 +3,28 @@
 Personal golf command center for **Jack McDermott** — bag, stroke diagnosis, coaching,
 and courses in one installable web app. This file is the guide for keeping it current.
 
+## Apple size minimums (v298, December 2, 2026)
+
+Jack approved applying Apple's iPhone minimums (HIG Typography + Accessibility): **no live text under
+11px and 44pt tap targets.** Rules for future work:
+
+- **Never write a `font-size`, `font:` shorthand or SVG `font-size` attribute under 11px** in the
+  shipped root CSS/JS/HTML. `tests/font-floor.cjs` fails the build if you do (it also runs in the
+  UX journey workflow). UA `<small>` is floored by `small{font-size:max(11px,.83em)}` in styles.css
+  because `smaller` fell to 10px in 12px table cells. Fix overflow by wrapping or dropping
+  letter-spacing, never by shrinking text back (v298: the 320px Home stat tiles use
+  `minmax(0,1fr)` columns and `overflow-wrap:anywhere`).
+- **Small tap targets get an invisible hit area, not a bigger look**: the block at the end of
+  revamp.css adds `position:relative` + `::after{position:absolute;inset:-Npx 0}`. The abs-pos box is
+  measured from the PADDING box, so bordered buttons need N+1px (a 1px border silently cancels a
+  1px extension — found in v298). Height only: narrow icon buttons (35–40px wide) are NOT widened
+  because neighbours sit within a few px. Covered: header search/theme/build/back, `.jump`,
+  `.btn`, `.btn.tiny`, `button.chip`, `.seg`, `.hq-text-link`, `.meanbtn`, `details.more`,
+  bench-notes/bench-sold summaries. **Skipped (already use position + `::after`): `details.sect`
+  and `details.actd` summaries.** Adjacent rows of chips/tiny buttons within ~10px share the overlap.
+- Not verified: a physical iPhone Duo; Live Round, Links game and Course Prep screens were checked
+  by static scan only (no rendered computed-size crawl).
+
 ## Practice Lab (v295, November 17, 2026)
 
 Progress → **Practice Lab** (`data-view="practicelab"`, NAV_OF `game`) compares swing or gear

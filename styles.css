@@ -35,6 +35,8 @@
   --mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
+/* Apple HIG: text never below 11pt-equivalent; the UA default `small` (smaller) fell to 10px in 12px cells. */
+small{font-size:max(11px,.83em)}
 /* viewport-fit=cover (index.html) lets the page paint under the status bar and the home
    indicator, which is what we want for the nav's background — but it means every top and
    bottom edge has to claim its own inset. The bottom was accounted for from the start; the
@@ -55,11 +57,11 @@ button{font-family:inherit;cursor:pointer}
 input,select,textarea{font-family:var(--sans);font-size:16px;color:var(--ink);
   background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;width:100%}
 input:focus,select:focus,textarea:focus{outline:2px solid #2e5c42;outline-offset:-1px}
-label{display:block;font-family:var(--sans);font-size:10px;font-weight:700;text-transform:uppercase;
+label{display:block;font-family:var(--sans);font-size:11px;font-weight:700;text-transform:uppercase;
   letter-spacing:.1em;color:var(--faint);margin:10px 0 4px}
 
 .hero{padding:calc(12px + env(safe-area-inset-top)) 0 0}
-.badge{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;
+.badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;
   padding:4px 10px;border-radius:var(--r);background:var(--green);color:var(--green-ink);font-family:var(--sans)}
 h1{font-size:26px;font-weight:700;color:var(--gtext);letter-spacing:-.01em;margin-top:5px}
 .tag{font-size:12.5px;color:#7c7460;font-style:italic;margin-top:2px}
@@ -90,7 +92,7 @@ h3{font-size:16px;color:var(--gtext);margin-bottom:4px}
 .indoornums{display:block;width:100%;margin:10px 0 0;padding:10px 11px 8px;text-align:left;
   background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--green);
   border-radius:var(--r);box-shadow:var(--shadow);font:inherit;cursor:pointer}
-.indoor-head{display:flex;align-items:center;gap:7px;font-family:var(--sans);font-size:10px;
+.indoor-head{display:flex;align-items:center;gap:7px;font-family:var(--sans);font-size:11px;
   line-height:1;text-transform:uppercase;letter-spacing:.1em;color:var(--gtext)}
 .indoor-head b{display:flex;align-items:center;gap:5px}.indoor-head em{margin-left:auto;font-style:normal;color:var(--faint);letter-spacing:.04em}
 .indoor-head i{font:normal 15px/1 var(--serif);color:var(--gtext)}
@@ -101,14 +103,14 @@ h3{font-size:16px;color:var(--gtext);margin-bottom:4px}
 .indoor-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 .indoor-grid>span{min-width:0;border-right:1px solid var(--line);padding-right:5px}.indoor-grid>span:last-child{border-right:none;padding-right:0}
 .indoor-grid b{display:block;font-family:var(--serif);font-size:17px;line-height:1;color:var(--gtext);white-space:nowrap}
-.indoor-grid small{display:block;min-height:20px;margin-top:3px;font-family:var(--mono);font-size:9px;line-height:1.12;
+.indoor-grid small{display:block;min-height:20px;margin-top:3px;font-family:var(--mono);font-size:11px;line-height:1.12;
   text-transform:uppercase;letter-spacing:.01em;color:var(--faint);overflow-wrap:anywhere}
-.indoor-foot{display:block;padding-top:7px;font-family:var(--mono);font-size:8.5px;line-height:1.3;color:var(--ink36)}
+.indoor-foot{display:block;padding-top:7px;font-family:var(--mono);font-size:11px;line-height:1.3;color:var(--ink36)}
 body.night .indoornums{background:var(--card);border-color:var(--line);border-left-color:var(--green)}
 .baynums{display:block;width:100%;margin:8px 0 0;padding:9px 11px 8px;text-align:left;
   background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--burg);
   border-radius:var(--r);box-shadow:var(--shadow);font:inherit;cursor:pointer}
-.baynums-head{display:flex;align-items:center;gap:7px;font-family:var(--sans);font-size:10px;
+.baynums-head{display:flex;align-items:center;gap:7px;font-family:var(--sans);font-size:11px;
   line-height:1;text-transform:uppercase;letter-spacing:.1em;color:var(--btext)}
 .baynums-head b{display:flex;align-items:center;gap:5px}
 .baynums-head em{margin-left:auto;font-style:normal;color:var(--faint);letter-spacing:.05em}
@@ -118,10 +120,10 @@ body.night .indoornums{background:var(--card);border-color:var(--line);border-le
 .baynums-grid>span:last-child{border-right:none;padding-right:0}
 .baynums-grid b{display:block;font-family:var(--serif);font-size:18px;line-height:1;color:var(--gtext);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.baynums-grid small{display:block;min-height:19px;margin-top:3px;font-family:var(--mono);font-size:8.5px;line-height:1.1;
+.baynums-grid small{display:block;min-height:19px;margin-top:3px;font-family:var(--mono);font-size:11px;line-height:1.1;
   text-transform:uppercase;letter-spacing:.03em;color:var(--faint);overflow-wrap:anywhere}
 .baynums-foot{display:block;margin-top:7px;padding-top:6px;border-top:1px solid var(--line);
-  font-family:var(--mono);font-size:8px;line-height:1.25;color:var(--ink36)}
+  font-family:var(--mono);font-size:11px;line-height:1.25;color:var(--ink36)}
 body.night .baynums{background:var(--card);border-color:var(--line);border-left-color:var(--burg)}
 .rowgrid.g3{grid-template-columns:1fr 1fr 1fr}
 .rowgrid.g2{grid-template-columns:1fr 1fr}
@@ -135,13 +137,13 @@ body.night .baynums{background:var(--card);border-color:var(--line);border-left-
   border-radius:var(--r);padding:7px 6px 7px;text-align:center;
   display:flex;flex-direction:column;align-items:stretch}
 .stat .v{font-size:19px;font-weight:700;color:var(--gtext);line-height:1.15}
-.stat .l{font-size:8.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);
+.stat .l{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);
   font-family:var(--sans);font-weight:700;margin-top:3px}
 /* The second number in a stat tile: a figure that qualifies the headline one rather than
    competing with it — the estimated index under the handicap, bogey-saves under scramble.
    Deliberately small and mono: two numbers the same size in one tile read as a
    contradiction, which is exactly what putting them in separate tiles did. */
-.stat .sv{font-family:var(--mono);font-size:9px;color:var(--ink36);line-height:1.2;
+.stat .sv{font-family:var(--mono);font-size:11px;color:var(--ink36);line-height:1.2;
   margin-top:auto;padding-top:5px}
 /* A stat that opens the page behind it. Not a <button> — it sits in a grid beside stats
    that aren't tappable and has to line up with them exactly. */
@@ -171,13 +173,13 @@ body.night .baynums{background:var(--card);border-color:var(--line);border-left-
 .area{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--line2);
   border-radius:var(--r);padding:10px 11px}
 .area.focus{border-top-color:var(--burg)}
-.area .l{font-size:8.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--faint);
+.area .l{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--faint);
   font-family:var(--sans);font-weight:800}
 .area.focus .l{color:var(--btext)}
 .area .v{font-size:22px;font-weight:700;color:var(--gtext);line-height:1.1;margin-top:3px}
 .area.focus .v{color:var(--burg)}
 .area .v.faint{color:var(--faint)}
-.area .u{font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);
+.area .u{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);
   font-family:var(--sans);font-weight:700}
 .area .rd{font-size:11.5px;color:var(--ink);line-height:1.45;margin-top:6px;
   padding-top:6px;border-top:1px dotted var(--line)}
@@ -186,7 +188,7 @@ body.night .area.focus{border-top-color:var(--burg)}
 
 .tipcard{border-left:4px solid var(--burg);background:var(--card2);padding:12px 13px;
   border-radius:0 6px 6px 0;margin:10px 0}
-.tipcard .src{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--faint);
+.tipcard .src{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--faint);
   font-family:var(--sans);font-weight:700;margin-bottom:4px}
 .tipcard h4{font-size:14.5px;color:var(--ink);margin-bottom:4px}
 .tipcard .why{font-size:11.5px;color:var(--btext);font-style:italic;margin-top:6px}
@@ -205,13 +207,13 @@ body.night .area.focus{border-top-color:var(--burg)}
    made a button: it is inside the card's own tap target, so it has to read as a link
    within a line rather than as a second control competing with it. */
 .wxgo{color:rgba(244,239,226,.92);text-decoration:underline;text-underline-offset:2px}
-.wxr{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-align:right;
+.wxr{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-align:right;
   color:rgba(244,239,226,.8);max-width:48%;flex:none}
-.wxr b{display:block;font-size:9px;letter-spacing:.16em;text-transform:uppercase;
+.wxr b{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;
   color:rgba(244,239,226,.55);margin-bottom:6px}
 .wxr span{display:block;margin-top:3px}
 .wxr i{font-style:normal;font-family:var(--serif);font-size:19px;letter-spacing:0}
-.wxn{text-transform:none;letter-spacing:.01em;font-size:9px;line-height:1.45;
+.wxn{text-transform:none;letter-spacing:.01em;font-size:11px;line-height:1.45;
   color:rgba(244,239,226,.5);margin-top:7px}
 body.night .wx{border:1px solid var(--line)}
 /* The one thing: one finding, at the size of a headline, wearing its own tier rail. */
@@ -226,9 +228,9 @@ body.night .wx{border:1px solid var(--line)}
   margin:14px 0 4px}
 .bigbtn:active{transform:translateY(1px);box-shadow:0 2px 0 var(--burg-deep)}
 .bb-l{font-family:var(--sans);font-size:15px;font-weight:700}
-.bb-l em{display:block;font-style:normal;font-family:var(--mono);font-size:9.5px;
+.bb-l em{display:block;font-style:normal;font-family:var(--mono);font-size:11px;
   font-weight:400;letter-spacing:.06em;color:rgba(246,239,230,.62);margin-top:3px}
-.bb-r{font-family:var(--mono);font-size:10px;letter-spacing:.12em;white-space:nowrap;
+.bb-r{font-family:var(--mono);font-size:11px;letter-spacing:.12em;white-space:nowrap;
   color:rgba(246,239,230,.85)}
 .bbfoot{text-align:right;margin-bottom:8px}
 
@@ -243,13 +245,13 @@ body.night .wx{border:1px solid var(--line)}
 .uprow{position:relative;display:grid;grid-template-columns:56px 1fr auto;gap:10px;
   align-items:baseline;padding:9px 0;border-bottom:1px dotted var(--dot)}
 .uprow:last-child{border-bottom:none}
-.upt{font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.1em;
+.upt{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.1em;
   color:var(--ink36);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .upt.u-m{color:var(--t-measured)}
 .upt.u-l{color:var(--t-live)}
 .upt.u-k{color:var(--green-accent)}
 .upt.u-u{color:var(--t-snapshot-ink)}
-.upd{font-family:var(--mono);font-size:9.5px;color:var(--ink36);white-space:nowrap;
+.upd{font-family:var(--mono);font-size:11px;color:var(--ink36);white-space:nowrap;
   text-align:right}
 /* `opens`, not `tap` — .tap is the 5-ft test grid and would turn every row into a square. */
 .uprow.opens{cursor:pointer}
@@ -270,11 +272,11 @@ body.night .wx{border:1px solid var(--line)}
 .upli li::before{content:'';position:absolute;left:2px;top:7px;width:4px;height:4px;
   border-radius:50%;background:var(--faint)}
 /* How many times that same change was pushed on the day — see the collapse in whatsNew(). */
-.upn{display:inline-block;font-family:var(--sans);font-size:9px;font-weight:700;
+.upn{display:inline-block;font-family:var(--sans);font-size:11px;font-weight:700;
   letter-spacing:.05em;text-transform:uppercase;color:var(--faint);margin-left:6px;
   vertical-align:1px}
 /* A change to the app itself rather than to his data. */
-.upb{display:inline-block;font-family:var(--sans);font-size:8.5px;font-weight:800;
+.upb{display:inline-block;font-family:var(--sans);font-size:11px;font-weight:800;
   letter-spacing:.07em;text-transform:uppercase;margin-left:6px;vertical-align:1px;
   padding:1px 6px;border-radius:9px;border:1px solid var(--line);color:var(--faint)}
 body.night .uprow{border-bottom-color:#2a3138}
@@ -285,7 +287,7 @@ body.night .uprow{border-bottom-color:#2a3138}
    worth flagging, and the strongest is the one allowed to shout. `.ev` is the chip and
    `.tierrail` + `.t-<tier>` is the 4px rail down the left of the card it belongs to —
    one vocabulary, so a tier can never be coloured two ways on one screen. */
-.ev{display:inline-block;font-family:var(--mono);font-size:9px;font-weight:600;
+.ev{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;
   letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;border-radius:6px;
   margin-left:6px;vertical-align:1px;border:1px solid transparent}
 .ev.live{background:var(--t-live);color:var(--green-ink);border-color:var(--t-live)}
@@ -318,9 +320,9 @@ body.night .ev.self{color:var(--faint);border-color:rgba(255,255,255,.18)}
    NOT measured. Sunk paper so it reads as a drawer pulled out of the card, not a card. */
 .evpanel{background:var(--sunk);border-radius:var(--r);padding:11px 12px;margin-top:9px;
   font-family:var(--sans);font-size:12px;line-height:1.5;color:var(--soft)}
-.evpanel b{display:block;font-family:var(--mono);font-size:9px;font-weight:600;
+.evpanel b{display:block;font-family:var(--mono);font-size:11px;font-weight:600;
   letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:5px}
-.evpanel dt{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;
+.evpanel dt{font-family:var(--mono);font-size:11px;letter-spacing:.1em;
   text-transform:uppercase;color:var(--faint);margin-top:6px}
 .evpanel dd{margin-top:2px}
 body.night .evpanel{background:rgba(255,255,255,.05)}
@@ -332,7 +334,7 @@ body.night .evpanel{background:rgba(255,255,255,.05)}
   justify-content:space-between;min-height:44px;font-family:var(--mono)}
 .evdis>summary::-webkit-details-marker{display:none}
 .evdis>summary:hover{opacity:.65}
-.evdl{font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.16em;
+.evdl{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.16em;
   text-transform:uppercase;color:var(--ink50)}
 .evdis>summary .ev{margin-left:0;flex:none}
 .evdis>summary .ev::after{content:' ?';opacity:.55}
@@ -341,7 +343,7 @@ body.night .evpanel{background:rgba(255,255,255,.05)}
 table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
 th,td{padding:7px 8px;text-align:left;vertical-align:top}
 th{color:var(--faint);border-bottom:2px solid var(--green);font-family:var(--sans);
-  font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+  font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
 td{border-bottom:1px solid var(--line2)}
 td b{font-size:14px}
 /* ----- Wide tables -----
@@ -394,7 +396,7 @@ td b{font-size:14px}
 .clubcard .name{font-weight:700;font-size:15px;color:var(--gtext)}
 .clubcard .spec{font-size:12px;color:var(--btext);font-weight:700;margin-top:2px;font-family:var(--sans)}
 .clubcard .note{font-size:12px;color:var(--soft);margin-top:5px;line-height:1.45}
-.flag{position:absolute;top:10px;right:10px;font-size:9px;font-weight:800;padding:3px 8px;border-radius:4px;
+.flag{position:absolute;top:10px;right:10px;font-size:11px;font-weight:800;padding:3px 8px;border-radius:4px;
   font-family:var(--sans);letter-spacing:.06em}
 .f-warn{background:#f3e0d3;color:#8e4a1f;border:1px solid #d8b28e}
 .f-new{background:#efe6c8;color:#7a6414;border:1px solid #cdbd7e}
@@ -406,8 +408,8 @@ td b{font-size:14px}
 .mk .pin{width:11px;height:11px;border-radius:50%;background:var(--burg);border:2px solid var(--card);margin:0 auto}
 .mk.pw .pin{background:var(--green)}
 .mk .lab{font-size:12px;font-weight:700;margin-top:5px}
-.mk .nm{font-size:9.5px;color:var(--faint);font-family:var(--sans);font-weight:600;white-space:nowrap}
-.gapb{position:absolute;top:-32px;transform:translateX(-50%);font-size:10.5px;font-weight:700;color:var(--faint);
+.mk .nm{font-size:11px;color:var(--faint);font-family:var(--sans);font-weight:600;white-space:nowrap}
+.gapb{position:absolute;top:-32px;transform:translateX(-50%);font-size:11px;font-weight:700;color:var(--faint);
   background:var(--card2);border:1px solid var(--line);border-radius:4px;padding:2px 7px;font-family:var(--sans)}
 
 .check{list-style:none}
@@ -420,14 +422,14 @@ td b{font-size:14px}
 .check li.done .box::after{content:"✓";position:absolute;inset:0;color:var(--green-ink);font-size:12px;
   font-weight:800;display:flex;align-items:center;justify-content:center}
 .check li.done .actt,.check li.done .txt{color:var(--faint);text-decoration:line-through}
-.pri{font-size:9px;font-weight:800;padding:2px 6px;border-radius:4px;font-family:var(--sans);
+.pri{font-size:11px;font-weight:800;padding:2px 6px;border-radius:4px;font-family:var(--sans);
   background:#f3e0d3;color:#8e4a1f;vertical-align:middle;flex:none}
 .actb{min-width:0;flex:1}
 .acth{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
 .actt{font-weight:700;font-size:13.5px;line-height:1.35;color:var(--ink)}
-.actlane{font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+.actlane{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
   color:var(--ink50);border:1px solid var(--line);border-radius:3px;padding:1px 5px;flex:none}
-.actlab{font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+.actlab{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
   color:var(--ink50);margin:2px 0 4px}
 .actd{margin:0}
 .actd > summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;
@@ -455,19 +457,19 @@ td b{font-size:14px}
 .spark .b{width:100%;max-width:40px;border-radius:4px 4px 0 0;background:var(--dot);min-height:2px}
 .spark .b.hot{background:var(--green)}
 .spark .b.goal{background:var(--burg)}
-.spark .t{font-size:9px;color:var(--faint);font-family:var(--sans)}
+.spark .t{font-size:11px;color:var(--faint);font-family:var(--sans)}
 
 .crs{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:8px 0;
   border-bottom:1px dotted var(--dot)}
 .crs .nm{font-weight:700;font-size:13.5px}
-.crs .st{font-size:10.5px;color:var(--faint);margin-left:5px;font-family:var(--sans)}
+.crs .st{font-size:11px;color:var(--faint);margin-left:5px;font-family:var(--sans)}
 .crs .rt{font-weight:700;font-size:13.5px;color:var(--btext);white-space:nowrap}
 
 .shelf-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:6px}
 .shelf{border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;background:var(--card2);cursor:pointer}
 .shelf .nm{font-weight:700;font-size:13.5px;color:var(--gtext)}
-.shelf .ct{font-size:10.5px;color:var(--faint);font-family:var(--sans);margin-top:2px}
-.shelf .new{display:inline-block;font-size:9px;font-weight:800;background:var(--burg);color:var(--burg-ink);
+.shelf .ct{font-size:11px;color:var(--faint);font-family:var(--sans);margin-top:2px}
+.shelf .new{display:inline-block;font-size:11px;font-weight:800;background:var(--burg);color:var(--burg-ink);
   border-radius:4px;padding:2px 6px;margin-top:5px;font-family:var(--sans);letter-spacing:.08em}
 
 .streak{display:flex;gap:5px;margin-top:8px}
@@ -480,7 +482,7 @@ td b{font-size:14px}
 .lesson-drill{background:var(--card2);border:1px dashed var(--line);border-radius:var(--r);padding:10px 12px;
   font-size:12.5px;margin-top:8px}
 .lesson-drill b{color:var(--burg)}
-.lesson-drill > b:first-child{display:block;font-family:var(--sans);font-size:10px;font-weight:800;
+.lesson-drill > b:first-child{display:block;font-family:var(--sans);font-size:11px;font-weight:800;
   letter-spacing:.14em;text-transform:uppercase;color:var(--btext);margin-bottom:2px}
 
 /* ----- Drill diagrams, steps and pass marks -----
@@ -492,7 +494,7 @@ td b{font-size:14px}
 .dviz{margin:10px 0 4px;border:1px solid var(--line2);border-radius:var(--r);
   background:var(--card2);padding:9px 9px 5px}
 .dviz svg{display:block;width:100%;height:auto;font-family:var(--sans);overflow:visible}
-.dviz figcaption{font-family:var(--sans);font-size:9.5px;font-weight:700;letter-spacing:.1em;
+.dviz figcaption{font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.1em;
   text-transform:uppercase;color:var(--faint);margin-top:6px;text-align:center}
 .dlead{font-size:13.5px;line-height:1.6;color:var(--ink);margin:8px 0 0;font-weight:700}
 .dsteps{margin:9px 0 2px;padding-left:19px}
@@ -500,7 +502,7 @@ td b{font-size:14px}
 .dsteps li::marker{font-family:var(--sans);font-size:11px;font-weight:800;color:var(--btext)}
 .dscore{font-family:var(--sans);font-size:12px;line-height:1.5;color:var(--soft);
   margin:10px 0 2px;border-left:3px solid var(--green);padding:3px 0 3px 9px}
-.dscore b{display:block;font-size:9.5px;font-weight:800;letter-spacing:.14em;
+.dscore b{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;
   text-transform:uppercase;color:var(--gtext)}
 /* The practice record under a drill: when it was last run, what it scored, and the box
    that adds tonight's result. Sits between the drill and the lesson link, so the page
@@ -519,7 +521,7 @@ body.night .dscore{border-left-color:var(--gtext)}
 .picker{border:1px solid var(--line);border-radius:var(--r);margin-top:6px;
   background:var(--card);max-height:232px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .picker[hidden],.pkrow[hidden],.pkgrp[hidden]{display:none}
-.pkgrp{font-family:var(--sans);font-size:9.5px;font-weight:700;text-transform:uppercase;
+.pkgrp{font-family:var(--sans);font-size:11px;font-weight:700;text-transform:uppercase;
   letter-spacing:.1em;color:var(--faint);background:var(--card2);padding:6px 11px;
   border-bottom:1px solid var(--line2);position:sticky;top:0}
 .pkgrp.pknone{text-transform:none;letter-spacing:0;font-weight:400;font-style:italic;
@@ -529,7 +531,7 @@ body.night .dscore{border-left-color:var(--gtext)}
 .pkrow:last-child{border-bottom:none}
 .pkrow:active{background:var(--card2)}
 .pkn{font-size:14px;color:var(--ink);font-weight:600}
-.pkt{font-family:var(--sans);font-size:10px;color:var(--faint);white-space:nowrap;flex-shrink:0}
+.pkt{font-family:var(--sans);font-size:11px;color:var(--faint);white-space:nowrap;flex-shrink:0}
 
 .formrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .formrow.g3{grid-template-columns:1fr 1fr 1fr}
@@ -538,7 +540,7 @@ body.night .dscore{border-left-color:var(--gtext)}
 /* Distance chip on a course-plan row. It sits with the course name rather than out on
    the right, so the eye reads "Sterling Farms, 12 miles" as one thing — and so a long
    course name wraps without stranding the number on a line of its own. */
-.mi{font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.04em;
+.mi{font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.04em;
   color:var(--gtext);background:rgba(18,60,38,.07);border:1px solid var(--line2);
   border-radius:10px;padding:1px 7px;margin-left:6px;white-space:nowrap}
 /* The same chip in ink rather than green, for a count of his own cards at a course —
@@ -548,10 +550,10 @@ body.night .dscore{border-left-color:var(--gtext)}
 /* A PR the app read off a logged card rather than one he typed. A mark, not a word: the
    number is the point and the provenance is a glance, the same job `evTag()` does for a
    finding. */
-.prq{font-style:normal;font-size:8px;vertical-align:super;color:var(--gtext);margin-left:2px}
+.prq{font-style:normal;font-size:11px;vertical-align:super;color:var(--gtext);margin-left:2px}
 /* The rating/slope under a tee name on a tee chip. Small and mono so the chip reads as
    "White" first and the numbers second — he picks the tee he played, not the figures. */
-.teer{display:block;font-family:var(--mono);font-style:normal;font-size:9px;
+.teer{display:block;font-family:var(--mono);font-style:normal;font-size:11px;
   letter-spacing:.02em;opacity:.7;margin-top:1px}
 .linkrow{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;
   border-bottom:1px dotted var(--dot);cursor:pointer}
@@ -565,7 +567,7 @@ body.night .dscore{border-left-color:var(--gtext)}
 .evohead,.evorow>summary{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--n),34px);
   gap:0 4px;align-items:center}
 .evohead{padding:0 20px 5px 0;border-bottom:1px solid var(--gtext)}
-.evohead span{font-family:var(--sans);font-size:9px;font-weight:700;letter-spacing:.02em;
+.evohead span{font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.02em;
   text-transform:uppercase;color:var(--gtext);text-align:center;line-height:1.25}
 .evorow{border-bottom:1px dotted var(--dot)}
 .evorow:last-of-type{border-bottom:none}
@@ -576,7 +578,7 @@ body.night .dscore{border-left-color:var(--gtext)}
 .evorow[open]>summary::after{content:'–'}
 .evon{min-width:0}
 .evon b{display:block;font-size:14px;line-height:1.25}
-.evos{display:block;font-family:var(--sans);font-size:9px;font-weight:800;letter-spacing:.06em;
+.evos{display:block;font-family:var(--sans);font-size:11px;font-weight:800;letter-spacing:.06em;
   text-transform:uppercase;margin-top:2px}
 .evom{text-align:center;font-weight:800;font-size:15px}
 .evorow>p{margin:0 0 10px}
@@ -588,19 +590,19 @@ body.night .dscore{border-left-color:var(--gtext)}
 .seslog:last-child{border-bottom:none;padding-bottom:2px}
 .sesh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .sesh b{font-size:14.5px}
-.sesm{font-family:var(--sans);font-size:9.5px;font-weight:700;letter-spacing:.05em;
+.sesm{font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.05em;
   text-transform:uppercase;color:var(--faint);white-space:nowrap}
 .sesg{font-size:12.5px;line-height:1.45;color:var(--soft);margin-top:3px}
 /* The bay log shares the film log's row so a lab still reads as one record of what has been
    captured. The chip is what says which KIND of capture a row was — the two sources have
    opposite blind spots and must never be mistaken for each other. */
 .bayc{display:inline-block;background:var(--t-bay);color:var(--burg-ink);border-radius:3px;
-  padding:1px 4px;margin-right:5px;font-family:var(--mono);font-size:8px;letter-spacing:.08em}
+  padding:1px 4px;margin-right:5px;font-family:var(--mono);font-size:11px;letter-spacing:.08em}
 body.night .bayc{background:#7a2334;color:#f6efe6}
 /* What the numbers were taken under. Three facts decide whether a session is comparable to
    the next one, and none of them is visible in a number, so they lead the page. */
 .bayp{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
-.bpc{font-family:var(--mono);font-size:9px;letter-spacing:.05em;padding:3px 7px;
+.bpc{font-family:var(--mono);font-size:11px;letter-spacing:.05em;padding:3px 7px;
   border:1px solid var(--line);border-radius:999px;color:var(--soft);background:var(--card2)}
 .bpc.ok{color:var(--gtext);border-color:var(--green-accent)}
 .bpc.warn{color:var(--gold-ink);border-color:var(--gold)}
@@ -614,28 +616,28 @@ body.night .bayc{background:#7a2334;color:#f6efe6}
 .session-row{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
 .session-row>b{font-size:19px}.session-row>span{font-size:12px;overflow-wrap:anywhere}
 .session-date,.session-open{color:var(--gtext);font-weight:700}.session-pending{border-left:4px solid var(--gold)}
-.session-status{font:700 10px var(--sans);letter-spacing:.08em;color:var(--gold-ink)}.session-pending p{overflow-wrap:anywhere}
+.session-status{font:700 11px var(--sans);letter-spacing:.08em;color:var(--gold-ink)}.session-pending p{overflow-wrap:anywhere}
 .home-quicklinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 16px}.home-quicklinks .btn{margin:0;min-height:44px;white-space:normal}
 .bayviz+.bayviz{border-top:1px solid var(--line);margin-top:17px;padding-top:16px}
 .bvtitle{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
 .bvtitle b{font-family:var(--sans);font-size:13px;letter-spacing:.02em}
-.bvtitle span{font-family:var(--sans);font-size:9px;color:var(--faint);text-align:right}
+.bvtitle span{font-family:var(--sans);font-size:11px;color:var(--faint);text-align:right}
 .bvitem{margin:0}
 .bvrow{display:grid;grid-template-columns:64px minmax(0,1fr) 39px;align-items:center;gap:7px;min-height:22px}
-.bvname{font-family:var(--sans);font-size:10px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bvname{font-family:var(--sans);font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bvtrack{display:block;height:9px;border-radius:999px;background:var(--card2);overflow:hidden}
 .bvbar{display:block;height:100%;border-radius:inherit;background:var(--t-bay)}
-.bvnum{font-family:var(--mono);font-size:9.5px;text-align:right;font-variant-numeric:tabular-nums}
-.bvgap{height:15px;margin-left:71px;display:flex;align-items:center;gap:5px;color:var(--faint);font-family:var(--sans);font-size:8px;letter-spacing:.05em}
+.bvnum{font-family:var(--mono);font-size:11px;text-align:right;font-variant-numeric:tabular-nums}
+.bvgap{height:15px;margin-left:71px;display:flex;align-items:center;gap:5px;color:var(--faint);font-family:var(--sans);font-size:11px;letter-spacing:.05em}
 .bvgap:before{content:'';width:1px;height:11px;background:var(--line)}
 .bvgap span{font-weight:800}
-.bvgap b{font-family:var(--mono);font-size:8px}
+.bvgap b{font-family:var(--mono);font-size:11px}
 .bvgap.overlap,.bvgap.inverted{color:var(--burg)}
 .bvgap.stretch{color:var(--gold-ink)}
 .bvcons .bvbar{background:var(--gold)}
 .bvcons .bvrow{margin-bottom:3px}
-.bvcap{font-family:var(--sans);font-size:9.5px;line-height:1.4;color:var(--faint);margin:9px 0 0}
-.bvdlegend{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:4px 12px;margin:-3px 0 7px;font-family:var(--sans);font-size:9px;color:var(--faint)}
+.bvcap{font-family:var(--sans);font-size:11px;line-height:1.4;color:var(--faint);margin:9px 0 0}
+.bvdlegend{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:4px 12px;margin:-3px 0 7px;font-family:var(--sans);font-size:11px;color:var(--faint)}
 .bvdlegend .path{color:var(--t-bay)}.bvdlegend .face{color:var(--gold-ink)}
 .bvditem{padding:5px 0;border-bottom:1px dotted var(--dot)}.bvditem:last-of-type{border-bottom:0}
 .bvdrow{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:7px;min-height:22px}
@@ -644,8 +646,8 @@ body.night .bayc{background:#7a2334;color:#f6efe6}
 .bvdshot,.bvdot{position:absolute;width:5px;height:5px;border-radius:50%;transform:translateX(-50%);background:var(--t-bay);opacity:.38;top:2px}
 .bvdshot.face{background:var(--gold);top:12px}.bvdot{width:9px;height:9px;top:0;opacity:1;background:var(--card);border:2px solid var(--t-bay)}
 .bvdot.face{top:10px;background:var(--card);border-color:var(--gold)}
-.bvdnums{display:flex;justify-content:flex-end;gap:10px;margin:2px 0 0 71px;font-family:var(--mono);font-size:8px;color:var(--faint)}
-.bvdnums b{color:var(--ink);font-size:8.5px}
+.bvdnums{display:flex;justify-content:flex-end;gap:10px;margin:2px 0 0 71px;font-family:var(--mono);font-size:11px;color:var(--faint)}
+.bvdnums b{color:var(--ink);font-size:11px}
 @media(max-width:340px){.bvrow{grid-template-columns:55px minmax(0,1fr) 37px}.bvdrow{grid-template-columns:64px minmax(0,1fr)}.bvgap{margin-left:62px}}
 /* ---- The swing readout (Sep 17 2026) ------------------------------------------------
    Charts that answer "what am I doing wrong". They reuse the bay visuals' row grid on
@@ -665,26 +667,26 @@ body.night .bayc{background:#7a2334;color:#f6efe6}
 .swspread .sw-mid .bvbar{background:var(--gold)}
 .swspread .sw-warn .bvbar{background:var(--burg)}
 .swkey{display:flex;flex-wrap:wrap;gap:3px 11px;margin-top:9px;
-  font-family:var(--sans);font-size:8.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+  font-family:var(--sans);font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
 .swkey .sw-good{color:var(--green-accent)}.swkey .sw-mid{color:var(--gold-ink)}.swkey .sw-warn{color:var(--btext)}
 .swkey span:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;
   background:currentColor;margin-right:4px;vertical-align:baseline}
 .swgauge{position:relative;height:13px;border-radius:999px;background:var(--card2);overflow:hidden;margin:2px 0 5px}
 .swfill{display:block;height:100%;border-radius:inherit;background:var(--t-bay)}
 .swmark{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--green-accent);transform:translateX(-1px)}
-.swgnums{display:flex;justify-content:space-between;font-family:var(--sans);font-size:8.5px;
+.swgnums{display:flex;justify-content:space-between;font-family:var(--sans);font-size:11px;
   font-weight:800;letter-spacing:.06em;color:var(--faint)}
-.swgnums b{font-family:var(--mono);font-size:10px;color:var(--ink);font-weight:400;margin-left:4px}
+.swgnums b{font-family:var(--mono);font-size:11px;color:var(--ink);font-weight:400;margin-left:4px}
 .swrrow{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 46px;align-items:center;
   gap:5px;min-height:24px;border-bottom:1px dotted var(--dot)}
 .swrrow:last-of-type{border-bottom:0}
-.swrn{font-family:var(--mono);font-size:9px;color:var(--faint);font-variant-numeric:tabular-nums}
-.swrv{font-family:var(--sans);font-size:8.5px;font-weight:800;letter-spacing:.04em;
+.swrn{font-family:var(--mono);font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+.swrv{font-family:var(--sans);font-size:11px;font-weight:800;letter-spacing:.04em;
   text-align:right;color:var(--green-accent);text-transform:uppercase}
 .swrrow.off .swrv{color:var(--btext)}
 .swrrow.off .swrn{color:var(--btext)}
 @media(max-width:340px){.swrrow{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 42px;gap:4px}
-  .swrn{font-size:8.5px}}
+  .swrn{font-size:11px}}
 
 .backlink{display:inline-block;font-family:var(--sans);font-size:12px;font-weight:700;color:var(--gtext);
   margin:14px 0 0;cursor:pointer;background:none;border:none;padding:0}
@@ -692,14 +694,14 @@ body.night .bayc{background:#7a2334;color:#f6efe6}
 .posgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px}
 .posfig{border:1px solid var(--line,var(--faint));border-radius:10px;padding:7px 5px 7px;text-align:center;background:rgba(127,127,127,.04)}
 .posfig svg{width:100%;height:auto;display:block}
-.poscap{font-family:var(--sans);font-size:10px;line-height:1.28;color:var(--gtext);margin-top:3px}
+.poscap{font-family:var(--sans);font-size:11px;line-height:1.28;color:var(--gtext);margin-top:3px}
 .poscap b{color:var(--ink)}
 .posname{font-family:var(--sans);font-size:11.5px;font-weight:800;color:var(--ink);margin-top:5px;letter-spacing:.02em}
 .poschips{display:flex;flex-wrap:wrap;gap:3px 4px;justify-content:center;margin-top:5px}
-.poschips span{font-family:var(--sans);font-size:9.5px;line-height:1.35;border:1px solid var(--line,var(--faint));
+.poschips span{font-family:var(--sans);font-size:11px;line-height:1.35;border:1px solid var(--line,var(--faint));
   border-radius:9px;padding:1.5px 7px;color:var(--soft);background:rgba(127,127,127,.05)}
 .hipcompare{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.poslegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:2px 0 12px;font-family:var(--sans);font-size:10.5px;color:var(--gtext)}
+.poslegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:2px 0 12px;font-family:var(--sans);font-size:11px;color:var(--gtext)}
 .poslegend span{display:inline-flex;align-items:center;gap:5px}
 .poslegend i{width:14px;height:5px;border-radius:3px;display:inline-block}
 .poslegend i.arc{width:12px;height:12px;border-radius:50%;border:2.5px solid var(--burg);border-left-color:transparent;border-bottom-color:transparent;transform:rotate(45deg)}
@@ -722,7 +724,7 @@ nav button{flex:1;min-height:52px;background:none;border:none;border-radius:14px
   color:var(--ink36);padding:4px 0;transition:color .15s,background .15s}
 nav button .ic{width:19px;height:19px;border:2px solid currentColor;border-radius:4px;display:block}
 nav button.rnd .ic{border-radius:50%}
-nav button .nl{font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.06em;
+nav button .nl{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.06em;
   line-height:1;white-space:nowrap}
 nav button.on{color:var(--green)}
 nav button.on .ic{background:currentColor}
@@ -730,10 +732,12 @@ body.night nav button{color:rgba(255,255,255,.42)}
 body.night nav button.on{color:var(--gtext)}
 /* 320px is the narrowest phone and ROUNDS is the longest label. */
 @media (max-width:360px){
-  .stat{padding-left:3px;padding-right:3px}
-  .stat .l{letter-spacing:.02em}
+  .stat{padding-left:3px;padding-right:3px;min-width:0}
+  .stat .l{letter-spacing:0}
+  .stat .l,.stat .sv{overflow-wrap:anywhere}
+  .rowgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
   nav{padding-left:5px;padding-right:5px}
-  nav button .nl{font-size:9px;letter-spacing:.01em}
+  nav button .nl{font-size:11px;letter-spacing:.01em}
 }
 
 .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--green);
@@ -766,7 +770,7 @@ details summary{cursor:pointer;font-family:var(--sans);font-size:12px;font-weigh
 .fold>summary::after{content:'▸';font-family:var(--mono);font-size:11px;color:var(--ink36);
   flex:none;margin-left:-3px}
 .fold[open]>summary::after{content:'▾'}
-.foldl{font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.16em;
+.foldl{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.16em;
   text-transform:uppercase;color:var(--ink50);min-width:0}
 .foldm{font-family:var(--mono);font-size:11px;color:var(--ink36);white-space:nowrap;
   margin-left:auto;flex:none}
@@ -800,7 +804,7 @@ body.night .seg.on{background:var(--green);border-color:var(--green);color:var(-
 /* ---- Layered reading: scan the index, open only what you want ---- */
 .secthead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .secthead h2{margin-bottom:6px}
-.minibtn{font-family:var(--sans);font-size:10px;font-weight:800;letter-spacing:.08em;
+.minibtn{font-family:var(--sans);font-size:11px;font-weight:800;letter-spacing:.08em;
   text-transform:uppercase;color:var(--gtext);background:var(--card2);
   border:1px solid var(--line);border-radius:20px;padding:5px 11px;white-space:nowrap}
 .minibtn:active{background:var(--green);color:var(--green-ink)}
@@ -813,7 +817,7 @@ body.night .seg.on{background:var(--green);border-color:var(--green);color:var(-
 .sect>summary::after{content:'+';position:absolute;right:3px;top:9px;font-family:var(--sans);
   font-size:15px;font-weight:700;color:var(--faint)}
 .sect[open]>summary::after{content:'–'}
-.sect>summary b{display:block;font-family:var(--sans);font-size:10.5px;font-weight:800;
+.sect>summary b{display:block;font-family:var(--sans);font-size:11px;font-weight:800;
   letter-spacing:.07em;text-transform:uppercase;color:var(--gtext);margin-bottom:3px}
 .sect>summary .gist{display:block;font-size:13px;line-height:1.5;color:var(--soft)}
 .sect[open]>summary .gist{display:none}
@@ -821,7 +825,7 @@ body.night .seg.on{background:var(--green);border-color:var(--green);color:var(-
 .sect .lesson-body:first-of-type{margin-top:2px}
 
 details.more{margin-top:2px}
-details.more summary{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;padding:4px 0}
+details.more summary{font-size:11px;letter-spacing:.07em;text-transform:uppercase;padding:4px 0}
 .clip2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .steprules.top{margin-top:0;padding-top:0;border-top:none}
 
@@ -831,7 +835,7 @@ details.more summary{font-size:10.5px;letter-spacing:.07em;text-transform:upperc
   margin:12px 0 0;padding:12px 14px;border-radius:var(--r);border:1px solid var(--green);
   background:var(--green);color:var(--green-ink);font-family:var(--sans);font-size:13.5px;
   font-weight:800;letter-spacing:.01em;text-align:left;box-shadow:var(--shadow)}
-.cheatbtn span{font-weight:400;font-size:10.5px;font-style:italic;opacity:.85;white-space:nowrap}
+.cheatbtn span{font-weight:400;font-size:11px;font-style:italic;opacity:.85;white-space:nowrap}
 .cheatbtn:active{transform:translateY(1px)}
 .sheetveil{position:fixed;inset:0;z-index:60;background:rgba(24,19,8,.55);
   display:flex;align-items:flex-end;justify-content:center;
@@ -845,7 +849,7 @@ details.more summary{font-size:10.5px;letter-spacing:.07em;text-transform:upperc
    pass through the game rather than four trips back out to the hub. */
 .sheettabs{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
 .sheettabs span{flex:1 1 auto;text-align:center;white-space:nowrap;cursor:pointer;
-  font-family:var(--sans);font-size:10.5px;font-weight:800;padding:7px 5px;
+  font-family:var(--sans);font-size:11px;font-weight:800;padding:7px 5px;
   border-radius:16px;background:var(--card2);color:var(--gtext);border:1px solid var(--line)}
 .sheettabs span.on{background:var(--green);color:var(--green-ink);border-color:var(--green)}
 body.night .sheettabs span{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
@@ -855,7 +859,7 @@ body.night .sheettabs span.on{background:var(--green);color:var(--green-ink);bor
   border-radius:8px;background:var(--card2)}
 .sheetart svg{display:block;width:100%;height:auto}
 .sheetart .duo{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.sheetart .cap{font-family:var(--sans);font-size:9.5px;font-weight:700;line-height:1.3;
+.sheetart .cap{font-family:var(--sans);font-size:11px;font-weight:700;line-height:1.3;
   color:var(--soft);text-align:center;margin-top:3px}
 /* Short cues, quiet: cream chips, green ink — the payload phrase only. */
 .cues{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
@@ -917,7 +921,7 @@ body.night input,body.night select,body.night textarea{background:#1a1f24;color:
   border-radius:50%;width:38px;height:38px;cursor:pointer;color:var(--ink);margin-top:2px}
 /* The build chip beside it. Quiet by default — it is a thing to check, not to read every
    time — but a real tap target, and it sits on the same line as the theme toggle. */
-.buildtag{float:right;font-family:var(--sans);font-size:10.5px;font-weight:800;letter-spacing:.06em;
+.buildtag{float:right;font-family:var(--sans);font-size:11px;font-weight:800;letter-spacing:.06em;
   background:var(--card);border:1px solid var(--line);border-radius:var(--r);
   padding:0 7px;height:28px;margin:7px 6px 0 0;cursor:pointer;color:var(--faint)}
 .buildtag[hidden]{display:none}
@@ -927,7 +931,7 @@ body.night .buildtag{background:rgba(255,255,255,.06);border-color:rgba(255,255,
    a little tracking rather than the build chip giving up its place — the chip is the one
    that has a job to do. */
 @media (max-width:360px){
-  .badge{font-size:9px;letter-spacing:.12em;padding:4px 8px}
+  .badge{font-size:11px;letter-spacing:.12em;padding:4px 8px}
 }
 /* Label, value and caption in three bands that line up across the row, and the OPTIONAL
    sparkline last, pushed to the bottom edge by margin-top:auto. The caption must sit directly
@@ -936,15 +940,15 @@ body.night .buildtag{background:rgba(255,255,255,.06);border-color:rgba(255,255,
    bottom edge, where it reads as nothing at all. */
 .charttile{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);
   border-radius:var(--r);padding:9px 12px 8px;display:flex;flex-direction:column}
-.charttile .lab{font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);
+.charttile .lab{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);
   font-family:var(--sans);font-weight:700}
 .charttile .big{font-size:20px;font-weight:700;color:var(--gtext);margin:1px 0 3px}
-.charttile .sub{font-size:10.5px;color:var(--faint);font-family:var(--sans)}
+.charttile .sub{font-size:11px;color:var(--faint);font-family:var(--sans)}
 .charttile .scorepair{display:flex;align-items:baseline;justify-content:space-between;gap:3px;min-width:0}
 .charttile .scorepair .big{flex:none}
-.charttile .simscore{font-family:var(--sans);font-size:10px;line-height:1.2;color:var(--faint);white-space:nowrap}
+.charttile .simscore{font-family:var(--sans);font-size:11px;line-height:1.2;color:var(--faint);white-space:nowrap}
 .charttile .simscore b{color:var(--gtext)}
-@media (max-width:360px){.charttile .simscore{font-size:9px;letter-spacing:-.02em}}
+@media (max-width:360px){.charttile .simscore{font-size:11px;letter-spacing:-.02em}}
 .charttile .trend{margin-top:auto;padding-top:6px}
 /* Which club found the fairway, inside the Off-the-tee tile. Three columns on one line each:
    name, rate, and the raw count that keeps a 100% off one tee shot honest. Mono so the
@@ -957,7 +961,7 @@ body.night .buildtag{background:rgba(255,255,255,.06);border-color:rgba(255,255,
    one that decides this. Type size is untouched (Jack has already said these read small);
    the space came out of leading and the band's own margins, the same trade as v85. */
 .tclub{margin-top:4px;padding-top:4px;border-top:1px solid var(--line)}
-.tcr{display:flex;align-items:baseline;gap:5px;font-family:var(--mono);font-size:9.5px;
+.tcr{display:flex;align-items:baseline;gap:5px;font-family:var(--mono);font-size:11px;
   line-height:1.38;color:var(--ink36)}
 .tcn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tcv{font-weight:700;color:var(--gtext)}
@@ -968,7 +972,7 @@ body.night .buildtag{background:rgba(255,255,255,.06);border-color:rgba(255,255,
 .tcf{width:30px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* The empty state of a breakdown: an instruction, not a blank. Wraps, so it drops the
    single-line flex rules the data rows use. */
-.tcr.tcnote{display:block;font-family:var(--sans);font-size:10px;line-height:1.4;color:var(--faint)}
+.tcr.tcnote{display:block;font-family:var(--sans);font-size:11px;line-height:1.4;color:var(--faint)}
 /* The tile's top-right corner, used by Putting for the ranges he has holed from (Jack's
    ask, Sep 8 2026). Free height by construction: the corner is already as tall as the
    label, the number and its caption, so a block of up to about three lines adds nothing to
@@ -977,8 +981,8 @@ body.night .buildtag{background:rgba(255,255,255,.06);border-color:rgba(255,255,
    the tile, and `.pmade` is `flex:none` so the corner keeps its width instead of collapsing. */
 .ptop{display:flex;gap:8px;justify-content:space-between;align-items:flex-start}
 .pleft{flex:1;min-width:0}
-.pmade{font-family:var(--mono);font-size:9px;color:var(--ink36);text-align:right;flex:none}
-.pml{font-family:var(--sans);font-size:8px;font-weight:700;letter-spacing:.09em;
+.pmade{font-family:var(--mono);font-size:11px;color:var(--ink36);text-align:right;flex:none}
+.pml{font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.09em;
   text-transform:uppercase;color:var(--faint);margin-bottom:1px}
 .pmr{display:flex;justify-content:flex-end;gap:6px;line-height:1.5;white-space:nowrap}
 .pmr b{color:var(--gtext);font-weight:700;min-width:9px;text-align:right}
@@ -1051,7 +1055,7 @@ body.night table{font-family:var(--sans)}
   -webkit-mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 22px),transparent);
 }
 .jumpbar::-webkit-scrollbar{display:none;height:0}
-.jump{flex:0 0 auto;font-family:var(--sans);font-size:10.5px;font-weight:700;white-space:nowrap;
+.jump{flex:0 0 auto;font-family:var(--sans);font-size:11px;font-weight:700;white-space:nowrap;
   padding:5px 10px;border-radius:20px;background:var(--card2);color:var(--gtext);
   border:1px solid var(--line);scroll-snap-align:start}
 .jump:active{background:var(--green);color:var(--green-ink);border-color:var(--green)}
@@ -1066,14 +1070,14 @@ h2{scroll-margin-top:14px}
   background:var(--green);color:var(--green-ink);font-family:var(--sans);font-size:11px;
   font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
 .steprules{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px;padding-top:11px;border-top:1px solid var(--line2)}
-.steprules span{font-family:var(--sans);font-size:10.5px;font-weight:700;padding:5px 10px;
+.steprules span{font-family:var(--sans);font-size:11px;font-weight:700;padding:5px 10px;
   border-radius:20px;background:var(--burg);color:var(--burg-ink)}
 
 /* ---- Hole-by-hole card: one row per hole, tight enough to read on a phone ---- */
 .scard th,.scard td{padding:6px 3px;text-align:center}
 .scard th:first-child,.scard td:first-child{text-align:left;padding-left:2px}
 .scard tr.sub td{background:var(--card2);font-weight:700;font-size:12.5px}
-.scard .si{font-size:9px;color:var(--faint);font-family:var(--sans);font-weight:600}
+.scard .si{font-size:11px;color:var(--faint);font-family:var(--sans);font-weight:600}
 /* Traditional markers: circle under par, square over, doubled for two clear of it. */
 .mark{display:inline-flex;align-items:center;justify-content:center;min-width:23px;height:23px;
   font-weight:700;font-size:13.5px;line-height:1}
@@ -1082,11 +1086,11 @@ h2{scroll-margin-top:14px}
 .mark.eag{border:3px double var(--gtext);border-radius:50%;color:var(--gtext)}
 .mark.bog{border:1.5px solid var(--btext);color:var(--btext)}
 .mark.dbl{border:3px double var(--btext);color:var(--btext)}
-.res{font-family:var(--sans);font-size:10px;font-weight:700}
+.res{font-family:var(--sans);font-size:11px;font-weight:700}
 .res.ok{color:var(--gtext);font-size:13px}
 .res.no{color:var(--btext)}
 /* The club that hit the shot, tucked under its result so the card stays six columns. */
-.scard .cl{display:block;font-family:var(--sans);font-size:9px;font-weight:700;color:var(--faint);
+.scard .cl{display:block;font-family:var(--sans);font-size:11px;font-weight:700;color:var(--faint);
   letter-spacing:.02em;margin-top:1px}
 
 /* ---- Live round: built for one thumb, walking, in sunlight (redesigned Aug 27 2026) ----
@@ -1096,7 +1100,7 @@ h2{scroll-margin-top:14px}
    of padding, which the negative margin cancels. */
 .lvhead{position:sticky;top:0;z-index:20;margin:0 -16px 10px;padding:9px 18px 8px;
   background:var(--green);color:var(--green-ink)}
-.lvhe{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;
+.lvhe{font-family:var(--mono);font-size:11px;letter-spacing:.16em;
   color:rgba(244,239,226,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lvhr{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:4px}
 .lvhn{font-family:var(--serif);font-size:30px;line-height:1;letter-spacing:-.01em;min-width:0;
@@ -1135,7 +1139,7 @@ h2{scroll-margin-top:14px}
    rather than a badge beside it. */
 .lvbar.noted::before{box-shadow:inset 0 0 0 1.5px var(--burg)}
 .lvhf{display:flex;justify-content:space-between;align-items:center;margin-top:1px;
-  font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:rgba(244,239,226,.7)}
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:rgba(244,239,226,.7)}
 /* The save receipt. Every tap writes S.live to localStorage BEFORE the screen redraws, and
    this is the only thing on the phone that says so — which is why it pulses rather than
    sitting there. A static label reads as decoration; a pulse reads as a heartbeat. */
@@ -1148,7 +1152,7 @@ h2{scroll-margin-top:14px}
   .lvhn{font-size:25px}
   .lvhs{display:block;margin-left:0;margin-top:3px}
   .lvhead{padding-left:14px;padding-right:14px}
-  .lvfin{padding:0 10px;font-size:10px}
+  .lvfin{padding:0 10px;font-size:11px}
 }
 
 /* ---- One section per question, and a section exists only once it can be answered ----
@@ -1159,14 +1163,14 @@ h2{scroll-margin-top:14px}
 .lvwrap>.card{margin:0}
 .lvsec{padding:13px}
 .lvsl{display:flex;align-items:baseline;justify-content:space-between;gap:8px;
-  font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.16em;
+  font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.16em;
   text-transform:uppercase;color:var(--ink50);margin-bottom:9px}
 /* The right-hand half of a section header: the hint, in the quiet ink. `lit` is the one
    that isn't a hint — the club he hit here last time, which is what makes the half-lit
    chip beneath it legible, so it takes the same green accent the chip does. */
-.lvsl span{font-family:var(--sans);font-size:10.5px;font-weight:400;letter-spacing:0;
+.lvsl span{font-family:var(--sans);font-size:11px;font-weight:400;letter-spacing:0;
   text-transform:none;color:var(--ink36);text-align:right;flex:1 1 auto}
-.lvsl span.lit{font-family:var(--mono);font-size:9px;letter-spacing:.1em;
+.lvsl span.lit{font-family:var(--mono);font-size:11px;letter-spacing:.1em;
   text-transform:uppercase;color:var(--green-accent)}
 .lvwait{font-family:var(--sans);font-size:11.5px;color:var(--faint);margin-top:9px}
 .lvgrid{display:grid;gap:6px}
@@ -1255,7 +1259,7 @@ body.night .hi-gist{color:#9ed4b2}
 .hi-why li.hot b{color:var(--btext)}
 /* Same label in the same place on every hole that has one — that's the whole value. */
 .hi-grid{display:grid;grid-template-columns:auto 1fr;gap:6px 11px;margin:2px 0 0}
-.hi-grid dt{font-family:var(--sans);font-size:9.5px;font-weight:800;letter-spacing:.09em;
+.hi-grid dt{font-family:var(--sans);font-size:11px;font-weight:800;letter-spacing:.09em;
   text-transform:uppercase;color:var(--faint);padding-top:3px;white-space:nowrap}
 .hi-grid dd{font-size:13px;line-height:1.4;color:var(--ink)}
 .hi-grid dd.hot{color:var(--btext)}
@@ -1331,7 +1335,7 @@ body.night .lvsave{bottom:calc(94px + env(safe-area-inset-bottom)/2);
 .ptot>div{flex:1;background:var(--card2);border:1px solid var(--line);border-top:3px solid var(--green);
   border-radius:var(--r);padding:9px 4px;text-align:center}
 .ptot b{display:block;font-size:20px;font-weight:700;color:var(--gtext);line-height:1.15}
-.ptot span{display:block;font-family:var(--sans);font-size:8.5px;font-weight:700;
+.ptot span{display:block;font-family:var(--sans);font-size:11px;font-weight:700;
   letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-top:3px}
 .ptot .warnbox{border-top-color:var(--burg)}
 .ptot .warnbox b{color:var(--burg)}
@@ -1340,7 +1344,7 @@ body.night .lvsave{bottom:calc(94px + env(safe-area-inset-bottom)/2);
 .pcell{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 0 7px;
   border-radius:9px;border:1px solid var(--line);background:var(--card2);
   cursor:pointer;user-select:none;font-family:var(--sans)}
-.pcell i{font-size:8.5px;font-style:normal;font-weight:700;color:var(--faint);line-height:1}
+.pcell i{font-size:11px;font-style:normal;font-weight:700;color:var(--faint);line-height:1}
 .pcell b{font-size:16px;font-weight:700;color:var(--gtext);line-height:1.1}
 /* A par nobody has confirmed: dashed, the same "this is not a record" language the
    no-shot and OB chips use. It must never look like a scorecard. */
@@ -1362,7 +1366,7 @@ body.night .pcell.guess{background:transparent;border-color:var(--burg)}
 .qrow:last-child{border-bottom:none}
 .qhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;
   padding:11px 2px;cursor:pointer;user-select:none}
-.qlab{font-family:var(--sans);font-size:10px;font-weight:700;text-transform:uppercase;
+.qlab{font-family:var(--sans);font-size:11px;font-weight:700;text-transform:uppercase;
   letter-spacing:.1em;color:var(--faint)}
 .qrow.open .qlab{color:var(--gtext)}
 .qval{font-family:var(--sans);font-size:13px;font-weight:800;color:var(--btext);text-align:right}
@@ -1375,7 +1379,7 @@ body.night .qval.carry{background:rgba(163,51,68,.3);color:#eab4bd}
 .qbody{padding:0 0 12px}
 .qbody .lvgrid{margin-top:6px}
 .lvcard{padding:2px 13px 11px}
-.lvlab{font-family:var(--sans);font-size:10px;font-weight:700;text-transform:uppercase;
+.lvlab{font-family:var(--sans);font-size:11px;font-weight:700;text-transform:uppercase;
   letter-spacing:.1em;color:var(--faint)}
 .lvlab span{text-transform:none;letter-spacing:0;font-weight:400;font-style:italic;margin-left:6px}
 /* Big chips: a 44px target is the difference between logging a hole and giving up. The
@@ -1386,7 +1390,7 @@ body.night .qval.carry{background:rgba(163,51,68,.3);color:#eab4bd}
 .chip.ns, .chip.ob{background:transparent;border:1px dashed var(--burg);color:var(--btext);padding:8px 14px}
 .chip.ns.on, .chip.ob.on{background:var(--burg);color:var(--burg-ink);border-style:solid}
 .chip.ob{font-weight:700;letter-spacing:.04em}
-.res.ns{font-size:9.5px;letter-spacing:-.01em}
+.res.ns{font-size:11px;letter-spacing:-.01em}
 body.night .chip.ns, body.night .chip.ob{background:transparent;border-color:var(--burg);color:var(--btext)}
 body.night .chip.ns.on, body.night .chip.ob.on{background:var(--burg);color:var(--burg-ink)}
 /* A note is the one thing on this screen that wants a keyboard, so it stays folded away
@@ -1394,9 +1398,9 @@ body.night .chip.ns.on, body.night .chip.ob.on{background:var(--burg);color:var(
 .chip.note{background:transparent;border:1px dashed var(--line);color:var(--soft);padding:8px 14px}
 .lvnote{margin-top:6px;min-height:62px;line-height:1.45}
 /* The note mark on the scorecard, next to the hole number. */
-.nmark{font-size:10px;color:var(--burg);margin-left:3px;vertical-align:1px}
+.nmark{font-size:11px;color:var(--burg);margin-left:3px;vertical-align:1px}
 /* A conceded last putt, beside the count on the scorecard. */
-.giv{font-family:var(--sans);font-size:9px;font-weight:800;color:var(--btext);
+.giv{font-family:var(--sans);font-size:11px;font-weight:800;color:var(--btext);
   margin-left:2px;vertical-align:1px}
 /* Hole notes, read back: the hole number is the label, the note is the content. */
 .holenotes{display:grid;grid-template-columns:auto 1fr;gap:7px 11px;margin:2px 0 0}
@@ -1405,7 +1409,7 @@ body.night .chip.ns.on, body.night .chip.ob.on{background:var(--burg);color:var(
 .holenotes dd{font-size:13.5px;line-height:1.45;color:var(--ink)}
 .chip.sc{display:inline-flex;flex-direction:column;align-items:center;gap:1px;padding:7px 13px;line-height:1.1}
 .chip.sc b{font-size:16px}
-.chip.sc i{font-size:8.5px;font-style:normal;letter-spacing:.05em;text-transform:uppercase;opacity:.75}
+.chip.sc i{font-size:11px;font-style:normal;letter-spacing:.05em;text-transform:uppercase;opacity:.75}
 .btn[disabled]{opacity:.4}
 
 /* Plan-vs-card marks on the round card's "How the plan held up" table. Green = the call
@@ -1446,9 +1450,9 @@ body.night .chip.ns.on, body.night .chip.ob.on{background:var(--burg);color:var(
 .pvs::before{content:'';flex:0 0 auto;width:3px;height:13px;border-radius:2px;background:var(--line2)}
 .pvs.ok::before{background:var(--green)}
 .pvs.bad::before{background:var(--burg)}
-.pvs i{flex:0 0 auto;width:21px;font-style:normal;font-family:var(--mono);font-size:8.5px;
+.pvs i{flex:0 0 auto;width:21px;font-style:normal;font-family:var(--mono);font-size:11px;
   font-weight:600;letter-spacing:.06em;color:var(--faint)}
-.pvs .pvc{flex:0 0 auto;min-width:30px;font-family:var(--sans);font-size:10.5px;font-weight:700;color:var(--ink)}
+.pvs .pvc{flex:0 0 auto;min-width:30px;font-family:var(--sans);font-size:11px;font-weight:700;color:var(--ink)}
 .pvs .pvf{font-size:12px;color:var(--faint)}
 .pvs.ok .pvf{color:var(--gtext);font-weight:600}
 .pvs.bad .pvf{color:var(--btext);font-weight:600}
@@ -1456,7 +1460,7 @@ body.night .chip.ns.on, body.night .chip.ob.on{background:var(--burg);color:var(
    informative cell in the table and must not rely on a reader noticing a shade. */
 .pvs .pvw{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
   width:14px;height:14px;border-radius:4px;background:var(--burg);color:var(--burg-ink);
-  font-family:var(--mono);font-size:9.5px;font-weight:700;font-style:normal}
+  font-family:var(--mono);font-size:11px;font-weight:700;font-style:normal}
 
 /* Two rows, one course? — a flagged pair reads as one block, not two loose rows. */
 .dupe{border-left:2px solid var(--burg);padding-left:10px;margin:10px 0}
@@ -1483,7 +1487,7 @@ body.night .chip.ns.on, body.night .chip.ob.on{background:var(--burg);color:var(
    list today (the longest single word across 49 courses is "Springfield"), so this is
    closing the class rather than fixing a live symptom. */
 .rdid h2{margin:5px 0 3px;font-size:23px;line-height:1.15;overflow-wrap:anywhere}
-.rdd{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
+.rdd{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
   color:var(--ink50)}
 .rdsc{flex:none;text-align:right;font-family:var(--serif);font-size:42px;line-height:.95;
   color:var(--ink)}
@@ -1493,24 +1497,24 @@ body.night .chip.ns.on, body.night .chip.ob.on{background:var(--burg);color:var(
    baseline and the shape of the round reads without reading a number. */
 .rdbars{display:flex;gap:2px;margin-top:15px}
 .rdb{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
-.rdb .n{font-family:var(--mono);font-size:8px;color:var(--ink36)}
+.rdb .n{font-family:var(--mono);font-size:11px;color:var(--ink36)}
 .rdb .tr{width:100%;height:48px;display:flex;align-items:flex-end}
 .rdb .tr i{display:block;width:100%;border-radius:2px;background:var(--ink18)}
 .rdb .tr i.bird,.rdb .tr i.eag{background:var(--green)}
 .rdb .tr i.par{background:var(--green-accent)}
 .rdb .tr i.bog{background:var(--gold)}
 .rdb .tr i.dbl{background:var(--burg)}
-.rdb .s{font-family:var(--mono);font-size:9px;color:var(--ink)}
+.rdb .s{font-family:var(--mono);font-size:11px;color:var(--ink)}
 .rdstats{display:flex;gap:12px;margin-top:15px;padding-top:13px;border-top:1px solid var(--line2)}
 .rds{flex:1;min-width:0}
 .rds b{display:block;font-family:var(--serif);font-weight:400;font-size:20px;line-height:1;color:var(--ink)}
-.rds span{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;
+.rds span{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;
   text-transform:uppercase;color:var(--ink50);margin-top:5px}
 /* The footnote voice used all over the round card and the bag: mono, small, and always
    saying what a block is counted over or what it cannot say. */
-.rdf{font-family:var(--mono);font-size:9.5px;line-height:1.5;color:var(--ink36);margin-top:9px}
+.rdf{font-family:var(--mono);font-size:11px;line-height:1.5;color:var(--ink36);margin-top:9px}
 .rdf b{color:var(--ink50)}
-.rdl{font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.12em;
+.rdl{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.12em;
   text-transform:uppercase;color:var(--ink50)}
 
 /* ---- The scorecard, drawn as a scorecard ----
@@ -1520,19 +1524,19 @@ body.night .chip.ns.on, body.night .chip.ob.on{background:var(--burg);color:var(
 .scblk{margin-bottom:11px}
 .scr{display:flex;gap:1px;align-items:stretch}
 .sck{width:40px;flex:none;display:flex;align-items:center;font-family:var(--mono);
-  font-size:8px;letter-spacing:.08em;color:var(--ink50);height:20px}
+  font-size:11px;letter-spacing:.08em;color:var(--ink50);height:20px}
 .scc{flex:1;min-width:0;height:20px;display:flex;align-items:center;justify-content:center;
-  font-family:var(--mono);font-size:9.5px;color:var(--ink62)}
+  font-family:var(--mono);font-size:11px;color:var(--ink62)}
 .scc.n{background:var(--sunk);border-radius:3px;color:var(--ink);font-weight:600}
-.scc.si{font-size:9px;color:var(--ink36)}
+.scc.si{font-size:11px;color:var(--ink36)}
 .sct{width:32px;flex:none;margin-left:2px;height:20px;display:flex;align-items:center;
-  justify-content:center;font-family:var(--mono);font-size:9.5px;color:var(--ink62)}
-.sct.lab{background:rgba(20,81,46,.1);border-radius:3px;color:var(--gtext);font-weight:600;font-size:8.5px}
+  justify-content:center;font-family:var(--mono);font-size:11px;color:var(--ink62)}
+.sct.lab{background:rgba(20,81,46,.1);border-radius:3px;color:var(--gtext);font-weight:600;font-size:11px}
 .sct.big{font-weight:700;font-size:11px;color:var(--ink)}
 /* Scorecard convention: circle under par, square over, doubled for two or more. The
    doubling is a ring drawn with box-shadow so the shape stays one 17px box. */
 .scm{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;
-  font-family:var(--mono);font-size:10px;color:var(--ink)}
+  font-family:var(--mono);font-size:11px;color:var(--ink)}
 .scm.bird{border:1.4px solid var(--green);border-radius:50%;color:var(--gtext)}
 .scm.eag{border:1.4px solid var(--green);border-radius:50%;color:var(--gtext);
   box-shadow:0 0 0 1.6px var(--card),0 0 0 3px var(--green)}
@@ -1540,7 +1544,7 @@ body.night .chip.ns.on, body.night .chip.ob.on{background:var(--burg);color:var(
 .scm.dbl{border:1.4px solid var(--burg);border-radius:2px;color:var(--btext);
   box-shadow:0 0 0 1.6px var(--card),0 0 0 3px var(--burg)}
 .sclegend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 11px;padding:4px 0 0}
-.sclegend span{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;
+.sclegend span{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:11px;
   color:var(--ink36)}
 .sclegend i{width:13px;height:13px;flex:none}
 .sclegend i.scm{width:13px;height:13px}
@@ -1553,7 +1557,7 @@ body.night .chip.ns.on, body.night .chip.ob.on{background:var(--burg);color:var(
 .mmc{aspect-ratio:1;border-radius:5px;display:flex;flex-direction:column;align-items:center;
   justify-content:center;gap:2px;background:var(--card2)}
 .mmc b{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--ink62)}
-.mmc i{font-family:var(--mono);font-style:normal;font-size:7.5px;letter-spacing:.04em;
+.mmc i{font-family:var(--mono);font-style:normal;font-size:11px;letter-spacing:.04em;
   text-transform:uppercase;color:var(--ink36)}
 .mmc.off{background:transparent}
 .mmc.hit{background:rgba(20,81,46,.12)}
@@ -1564,38 +1568,38 @@ body.night .chip.ns.on, body.night .chip.ob.on{background:var(--burg);color:var(
 .mmc.l1 b,.mmc.l2 b,.mmc.l3 b{color:var(--btext)}
 .mfl{display:flex;flex-direction:column;gap:5px;margin-top:9px}
 .mfr{display:flex;align-items:center;gap:8px}
-.mfr .d{width:52px;flex:none;font-family:var(--mono);font-size:9.5px;color:var(--ink50)}
+.mfr .d{width:52px;flex:none;font-family:var(--mono);font-size:11px;color:var(--ink50)}
 .mfr .b{flex:1;height:9px;background:var(--sunk);border-radius:3px;overflow:hidden}
 .mfr .b i{display:block;height:100%;background:var(--green-accent);border-radius:3px}
-.mfr .n{width:14px;text-align:right;font-family:var(--mono);font-size:9.5px;color:var(--ink50)}
+.mfr .n{width:14px;text-align:right;font-family:var(--mono);font-size:11px;color:var(--ink50)}
 .rchead,.rcr{display:flex;align-items:baseline;gap:9px;padding:6px 0}
 .rcr{border-top:1px dotted var(--dot)}
-.rchead{font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;
+.rchead{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
   color:var(--ink36)}
 .rcr .c,.rchead .c{flex:1.4;min-width:0;font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--ink)}
-.rchead .c{font-family:var(--mono);font-size:8.5px;font-weight:400;color:var(--ink50)}
-.rcr .c i{font-style:normal;font-size:10px;color:var(--faint)}
+.rchead .c{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--ink50)}
+.rcr .c i{font-style:normal;font-size:11px;color:var(--faint)}
 .rcr .n,.rchead .n{width:34px;flex:none;font-family:var(--mono);font-size:11px;color:var(--ink50)}
 .rcr .p,.rchead .p{width:66px;flex:none;font-family:var(--mono);font-size:11px;color:var(--ink)}
-.rcr .p i{font-style:normal;font-size:9px;color:var(--ink36)}
-.rcr .t,.rchead .t{flex:1;min-width:0;font-family:var(--mono);font-size:9.5px;color:var(--ink50)}
+.rcr .p i{font-style:normal;font-size:11px;color:var(--ink36)}
+.rcr .t,.rchead .t{flex:1;min-width:0;font-family:var(--mono);font-size:11px;color:var(--ink50)}
 .rcr .t b{color:var(--btext)}
 /* His own words, read back: the display voice, because they are the only thing on the card
    that is language rather than a number. */
 .notecard .holenotes.big dd{font-family:var(--serif);font-size:16px;line-height:1.45}
 
 /* ---- Bag: the roster ---- */
-.cgrp{font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.14em;
+.cgrp{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.14em;
   text-transform:uppercase;color:var(--ink36);margin:14px 0 2px}
 .cgrp:first-child{margin-top:4px}
 .crow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px dotted var(--dot)}
-.crow .ct{width:56px;flex:none;font-family:var(--mono);font-size:8.5px;letter-spacing:.06em;
+.crow .ct{width:56px;flex:none;font-family:var(--mono);font-size:11px;letter-spacing:.06em;
   text-transform:uppercase;color:var(--ink50);padding-top:3px}
 .crow .cm{flex:1;min-width:0}
 .crow .cn{font-family:var(--sans);font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.3}
-.crow .cs{font-family:var(--mono);font-size:10.5px;color:var(--btext);margin-top:3px}
+.crow .cs{font-family:var(--mono);font-size:11px;color:var(--btext);margin-top:3px}
 .crow .cp{flex:none}
-.pill{display:inline-block;font-family:var(--mono);font-size:8.5px;font-weight:600;
+.pill{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;
   letter-spacing:.1em;padding:4px 6px;border-radius:5px;white-space:nowrap;
   border:1px solid transparent}
 .p-green{background:rgba(20,81,46,.1);color:var(--gtext)}
@@ -1611,14 +1615,14 @@ body.night .chip.ns.on, body.night .chip.ob.on{background:var(--burg);color:var(
   color:var(--green-ink);font-family:var(--serif);font-size:22px;
   display:flex;align-items:center;justify-content:center}
 .grind .gm{flex:1;min-width:0}
-.grind .gs{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--ink50)}
+.grind .gs{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--ink50)}
 .grind .gn{font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink);margin-top:3px}
-.grind .gu{display:inline-block;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;
+.grind .gu{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.1em;
   color:var(--gtext);background:rgba(20,81,46,.1);border-radius:5px;padding:4px 6px;margin-top:6px}
 .bbands{display:grid;gap:8px;margin-top:12px}
 .bband{background:var(--card2);border-radius:var(--r);padding:10px 12px}
-.bband .bl{font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.1em;color:var(--ink50)}
-.bband .bm{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;
+.bband .bl{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.1em;color:var(--ink50)}
+.bband .bm{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
   color:var(--gtext);margin-top:5px}
 .bband .bm.none{color:var(--ink36)}
 .gabs{display:flex;gap:9px;align-items:baseline;padding:7px 0;border-top:1px dotted var(--dot)}
@@ -1627,7 +1631,7 @@ body.night .chip.ns.on, body.night .chip.ob.on{background:var(--burg);color:var(
    because "this is unmeasured" is one idea and should look like one idea. */
 .goldnote{border-left:4px solid var(--gold);background:var(--card2);border-radius:var(--r-sm);
   padding:11px 12px;margin-top:13px}
-.gnl{font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.1em;
+.gnl{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.1em;
   text-transform:uppercase;color:var(--gold-ink)}
 .goldnote .sm{margin-top:6px}
 
@@ -1641,31 +1645,31 @@ body.night .chip.ns.on, body.night .chip.ob.on{background:var(--burg);color:var(
    provenance is a sentence, not a field. It renders only once something on the ladder has
    actually been measured — see ladderBadge(). */
 .lgrp{display:flex;flex-direction:column;gap:2px}
-.lmeas{font-family:var(--mono);font-size:8.5px;letter-spacing:.06em;color:var(--faint);
+.lmeas{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--faint);
   padding-left:44px;line-height:1.45}
 .lmeas.on{color:var(--t-bay)}
 body.night .lmeas.on{color:var(--t-bay)}
 .lmeas.offer{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:var(--ink62)}
-.lmeas.offer .btn{padding:3px 8px;font-size:9px}
+.lmeas.offer .btn{padding:3px 8px;font-size:11px}
 .lrow{display:flex;align-items:center;gap:8px}
 .lrow .lc{width:36px;flex:none;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--ink)}
 .lrow .lb{flex:1;min-width:0;height:26px;background:var(--sunk);border-radius:5px;
   display:flex;align-items:center;overflow:hidden}
 .lrow .lb i{display:block;height:100%;background:var(--green);border-radius:5px}
-.lrow .lb em{font-family:var(--mono);font-style:normal;font-size:9px;letter-spacing:.1em;
+.lrow .lb em{font-family:var(--mono);font-style:normal;font-size:11px;letter-spacing:.1em;
   text-transform:uppercase;color:var(--gold-ink);padding-left:8px}
 .lrow .lv{width:62px;flex:none;text-align:center}
 .lrow .lv input{width:100%;text-align:center;padding:4px 2px;font-family:var(--mono)}
-.lrow .lv b{display:block;font-family:var(--mono);font-size:8.5px;font-weight:600;
+.lrow .lv b{display:block;font-family:var(--mono);font-size:11px;font-weight:600;
   color:var(--btext);margin-top:2px}
-.lrow .lg{width:30px;flex:none;text-align:right;font-family:var(--mono);font-size:10px;
+.lrow .lg{width:30px;flex:none;text-align:right;font-family:var(--mono);font-size:11px;
   color:var(--ink36)}
 .lrow .lg.wide{color:var(--btext);font-weight:600}
 .lfoot{display:flex;justify-content:space-between;margin:6px 0 10px;
-  font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;color:var(--ink36)}
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--ink36)}
 .bhist{display:flex;flex-direction:column;gap:9px;margin-top:4px}
 .bhr{display:flex;gap:11px;align-items:baseline}
-.bhr .d{width:52px;flex:none;font-family:var(--mono);font-size:10px;color:var(--ink36)}
+.bhr .d{width:52px;flex:none;font-family:var(--mono);font-size:11px;color:var(--ink36)}
 .bhr .t{flex:1;font-size:12.5px;line-height:1.45;color:var(--ink62)}
 
 /* ---- The labs hub: four cards, then the diagnosis ---- */
@@ -1673,7 +1677,7 @@ body.night .lmeas.on{color:var(--t-bay)}
 .labsel{min-height:96px;border-radius:var(--r-card);border:1px solid var(--line);
   background:var(--card);color:var(--ink);text-align:left;padding:12px;
   display:flex;flex-direction:column;justify-content:flex-start;cursor:pointer}
-.labsel .k{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--ink36)}
+.labsel .k{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--ink36)}
 .labsel .nm{font-family:var(--serif);font-size:20px;line-height:1;margin-top:7px}
 .labsel .sb{font-family:var(--sans);font-size:11px;line-height:1.35;color:var(--ink50);margin-top:6px}
 .labsel.on{background:var(--green);border-color:var(--green);color:var(--green-ink)}
@@ -1686,7 +1690,7 @@ body.night .lmeas.on{color:var(--t-bay)}
 .faultrow h4{font-family:var(--serif);font-weight:400;font-size:20px;line-height:1.25;
   color:var(--ink);margin:8px 0 4px}
 .faultrow .evdis{margin:0}
-.faultrow>.evdl{font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.16em;
+.faultrow>.evdl{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.16em;
   text-transform:uppercase;color:var(--ink50)}
 .twoup{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:12px 0}
 .twoup .tu{margin:0;padding:13px 15px}
@@ -1705,7 +1709,7 @@ body.night .lmeas.on{color:var(--t-bay)}
 .readst{display:flex;gap:16px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(244,239,226,.2)}
 .readst div{flex:1;min-width:0}
 .readst b{display:block;font-family:var(--serif);font-weight:400;font-size:25px;line-height:1}
-.readst span{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;
+.readst span{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;
   text-transform:uppercase;color:rgba(244,239,226,.6);margin-top:5px;line-height:1.3}
 
 /* Night mode: the tinted cells and washes above are alpha over a cream ground, so the ones
@@ -1728,7 +1732,7 @@ body.night .readcard{color:var(--green-ink)}
   .labsel .nm{font-size:18px}
 }
 /* The sample a finding fired on, said on the card rather than only inside the drawer. */
-.tipn{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+.tipn{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
   color:var(--ink36);margin-top:6px}
 /* Source-specific range review: charts first, horizontally contained exact tables. */
 .range-analysis { min-width:0; }
@@ -1748,40 +1752,40 @@ body.night .readcard{color:var(--green-ink)}
 .range-evidence-club h4{margin:0 0 8px}
 .range-delivery,.range-evidence{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:12px;margin:8px 0;min-width:0}
 .range-delivery> b{font-size:12px}
-.range-evidence-n{float:right;font:10px var(--mono);color:rgba(35,32,26,.72)}
+.range-evidence-n{float:right;font:11px var(--mono);color:rgba(35,32,26,.72)}
 .range-angle-row{display:grid;grid-template-columns:36px minmax(0,1fr) 52px 32px;gap:8px;align-items:center;margin:10px 0;font:11px var(--mono)}
 .range-angle-row>span{font-weight:800}
 .range-angle-row> b{text-align:right}
-.range-angle-row small{font-size:9px;color:rgba(35,32,26,.72)}
+.range-angle-row small{font-size:11px;color:rgba(35,32,26,.72)}
 .range-angle-track{height:20px;position:relative;border-radius:4px;background:linear-gradient(90deg,rgba(18,80,48,.06) 0 49.7%,rgba(18,80,48,.16) 49.7% 50.3%,rgba(18,80,48,.06) 50.3% 100%);border-bottom:1px solid var(--line)}
 .range-angle-track:after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed var(--burg);opacity:.75}
 .range-angle-dot,.range-angle-mean{position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;z-index:1}
 .range-angle-dot{width:5px;height:5px;background:var(--green);opacity:.48}
 .range-angle-mean{width:11px;height:11px;background:var(--card);border:2px solid var(--burg);z-index:2}
 .range-angle-scale-row{display:grid;grid-template-columns:36px minmax(0,1fr) 52px 32px;gap:8px;align-items:start}
-.range-angle-scale{display:flex;justify-content:space-between;gap:2px;font:9px var(--mono);color:rgba(35,32,26,.72);white-space:nowrap}
-.range-angle-reference{margin:2px 0 7px 44px;font-size:10px;color:rgba(35,32,26,.72)}
+.range-angle-scale{display:flex;justify-content:space-between;gap:2px;font:11px var(--mono);color:rgba(35,32,26,.72);white-space:nowrap}
+.range-angle-reference{margin:2px 0 7px 44px;font-size:11px;color:rgba(35,32,26,.72)}
 .range-evidence-title{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:10px}
 .range-evidence-title b{font-size:12px}
-.range-evidence-title span{font-size:10px;color:rgba(35,32,26,.72);text-align:right}
+.range-evidence-title span{font-size:11px;color:rgba(35,32,26,.72);text-align:right}
 .range-metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .range-metric{min-width:0;border-radius:6px;background:rgba(18,80,48,.045);padding:9px}
-.range-metric-head{display:flex;align-items:baseline;gap:5px;min-width:0;font-size:10px}
+.range-metric-head{display:flex;align-items:baseline;gap:5px;min-width:0;font-size:11px}
 .range-metric-head>span{flex:1;min-width:0;font-weight:700}
 .range-metric-head>b{font:700 14px var(--mono);white-space:nowrap}
-.range-metric-head small{font:9px var(--sans);color:rgba(35,32,26,.72)}
-.range-metric-head em{font:9px var(--mono);font-style:normal;color:rgba(35,32,26,.72);white-space:nowrap}
+.range-metric-head small{font:11px var(--sans);color:rgba(35,32,26,.72)}
+.range-metric-head em{font:11px var(--mono);font-style:normal;color:rgba(35,32,26,.72);white-space:nowrap}
 .range-metric-track{height:14px;position:relative;margin:7px 2px 3px;border-bottom:1px solid var(--line)}
 .range-metric-track i{position:absolute;bottom:2px;width:5px;height:5px;border-radius:50%;background:var(--green);opacity:.55;transform:translateX(-50%)}
 .range-metric-track b{position:absolute;bottom:0;width:9px;height:9px;border:2px solid var(--burg);background:var(--card);border-radius:50%;transform:translateX(-50%);z-index:1}
-.range-metric-range{display:flex;justify-content:space-between;font:9px var(--mono);color:rgba(35,32,26,.72)}
+.range-metric-range{display:flex;justify-content:space-between;font:11px var(--mono);color:rgba(35,32,26,.72)}
 @media(max-width:480px){.range-metric-grid{grid-template-columns:minmax(0,1fr)}.range-evidence-title{align-items:flex-start;flex-direction:column}.range-evidence-title span{text-align:left}}
 
 
 /* ---- Findability (v117): provenance chips, meaning sheet, Numbers, search, timeline.
    APPENDED to Scorecard Heritage — never replace this file. v116 shipped only these
    rules and dropped the 1,671-line theme; that is what made Today look unstyled. */
-.prov{display:inline-block;font-family:var(--mono);font-size:8.5px;font-weight:800;letter-spacing:.06em;
+.prov{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.06em;
   line-height:1;padding:4px 6px;border-radius:3px;white-space:nowrap;vertical-align:middle;
   border:1px solid transparent;margin:0 4px 0 0}
 .prov.p-live{background:var(--t-live);color:var(--green-ink)}
@@ -1810,13 +1814,13 @@ body.night .readcard{color:var(--green-ink)}
 .numrow{align-items:flex-start}
 .tlrow{align-items:flex-start}
 @media (max-width:360px){
-  .prov{font-size:8px;padding:3px 5px;letter-spacing:.04em}
+  .prov{font-size:11px;padding:3px 5px;letter-spacing:.04em}
   .lprov{padding-left:0}
 }
 body.night .prov.p-est{color:var(--gold);border-color:var(--gold)}
 body.night .meanbtn{color:var(--green-ink)}
 .cum-n{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 0}
-.cum-n span{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+.cum-n span{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
   padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card2);color:var(--gtext);line-height:1.3}
 .cum-lane h2{margin-top:0}
 .session-row .session-date{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
@@ -1827,13 +1831,13 @@ body.night .meanbtn{color:var(--green-ink)}
 .cum-col.need h3{color:var(--burg)}
 .cum-col ul{margin:0;padding-left:16px}
 .cum-col li{font-size:12.5px;line-height:1.35;margin:0 0 7px;color:var(--ink)}
-.cum-mark{display:inline-block;font-family:var(--mono);font-size:10px;margin:0 8px 6px 0;color:var(--faint)}
+.cum-mark{display:inline-block;font-family:var(--mono);font-size:11px;margin:0 8px 6px 0;color:var(--faint)}
 .cum-mark.good{color:var(--gtext)}
 .cum-mark.bad{color:var(--burg)}
 .cump-hist{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .cump-row{display:grid;grid-template-columns:52px minmax(0,1fr) 44px;align-items:center;gap:7px;padding:6px 0;border-bottom:1px dotted var(--dot)}
 .cump-row:last-of-type{border-bottom:0}
-.cump-date{font-family:var(--sans);font-size:10px;color:var(--faint)}
+.cump-date{font-family:var(--sans);font-size:11px;color:var(--faint)}
 .cump-row b{font-family:var(--mono);font-size:11px;text-align:right}
 .cum-flight{margin:8px 0 10px}
 .cum-rec{padding:8px 0;border-bottom:1px dotted var(--dot)}
@@ -1853,7 +1857,7 @@ body.night .meanbtn{color:var(--green-ink)}
 .cum-club{border-bottom:1px solid #ddd7c9}
 .cum-club summary{display:grid;grid-template-columns:54px minmax(25px,1fr) 100px;gap:12px;align-items:center;cursor:pointer;padding:16px 0}
 .cum-club summary>span:last-child{text-align:right}
-.cum-club small,.cum-history small{display:block;font-size:10px;font-weight:400;opacity:.75}
+.cum-club small,.cum-history small{display:block;font-size:11px;font-weight:400;opacity:.75}
 .cum-club-name{font-weight:700;font-size:14px}
 .cum-bar{display:block;height:8px;background:#e6e1d5;border-radius:5px;overflow:hidden}
 .cum-bar i{display:block;height:100%;background:#386b53;border-radius:5px}
@@ -1898,10 +1902,10 @@ body.night .meanbtn{color:var(--green-ink)}
 .bag-key{font:600 12px var(--mono);color:var(--green);overflow-wrap:anywhere}
 .bag-model{min-width:0}
 .bag-model b{display:block;font:600 13px/1.25 var(--sans);overflow-wrap:anywhere}
-.bag-model small{display:block;font:10px/1.4 var(--mono);color:var(--ink62);margin-top:3px}
+.bag-model small{display:block;font:11px/1.4 var(--mono);color:var(--ink62);margin-top:3px}
 .bag-distance{text-align:right}
 .bag-distance b{display:block;font:600 23px/1 var(--mono);color:var(--burg)}
-.bag-distance small{display:block;font:9px/1.5 var(--mono);color:var(--ink62);white-space:nowrap}
+.bag-distance small{display:block;font:11px/1.5 var(--mono);color:var(--ink62);white-space:nowrap}
 .bag-chevron{color:var(--ink62)}
 .bag-item[open] .bag-chevron{transform:rotate(180deg)}
 .bag-detail{padding:5px 0 14px;overflow-wrap:anywhere}
@@ -2034,7 +2038,7 @@ body.night .meanbtn{color:var(--green-ink)}
 #view .wx-panel>summary{gap:10px;min-height:56px;color:var(--green-ink)}
 .wx-overview{min-width:0;flex:1}
 .wx-overview b{display:block;font:600 22px/1.2 var(--serif)}
-.wx-overview small,.wx-playing small{display:block;font:10px/1.4 var(--sans);opacity:.8;margin-top:3px}
+.wx-overview small,.wx-playing small{display:block;font:11px/1.4 var(--sans);opacity:.8;margin-top:3px}
 .wx-playing{text-align:right;flex:none}
 .wx-playing b{font:600 14px/1.4 var(--mono)}
 .wx-panel-body{border-top:1px solid #ffffff35;padding:10px 0 4px;font:12px/1.5 var(--sans)}
