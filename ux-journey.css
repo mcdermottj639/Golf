@@ -19,7 +19,7 @@
   min-width:0;
 }
 .hq-journey-top{display:flex;align-items:baseline;gap:9px;min-width:0;margin:0 2px 6px}
-.hq-journey-label{flex:none;font:800 10px/1.2 var(--sans,system-ui);letter-spacing:.08em}
+.hq-journey-label{flex:none;font:800 11px/1.2 var(--sans,system-ui);letter-spacing:.08em}
 .hq-journey-state{font:400 12px/1.35 var(--sans,system-ui);min-width:0;overflow-wrap:anywhere;color:var(--soft,#63756b)}
 .hq-journey-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;min-width:0}
 .hq-journey-steps button{
@@ -38,7 +38,7 @@
   outline:3px solid var(--gold,#dca54b);outline-offset:2px;
 }
 .hq-journey-n{display:grid;place-items:center;flex:none;width:19px;height:19px;
-  border:1px solid currentColor;border-radius:50%;font-size:10px}
+  border:1px solid currentColor;border-radius:50%;font-size:11px}
 body.night .hq-journey{--journey-line:rgba(255,255,255,.18);
   --journey-ink:var(--ink,#eef2ed);background:var(--card,#1e3029)}
 body.night .hq-journey-steps button[aria-current="step"]{background:#b9dc96;color:#173c29}
@@ -47,8 +47,8 @@ body.night .hq-journey-steps button[aria-current="step"]{background:#b9dc96;colo
   .hq-journey-top{margin-bottom:4px}
   .hq-journey-state{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hq-journey-steps{gap:3px}
-  .hq-journey-steps button{gap:3px;padding:4px 3px;font-size:10px;min-height:44px}
-  .hq-journey-n{width:16px;height:16px;font-size:9px}
+  .hq-journey-steps button{gap:3px;padding:4px 3px;font-size:11px;min-height:44px}
+  .hq-journey-n{width:16px;height:16px;font-size:11px}
   #view[data-page="courseprep"] .cp-grid{gap:11px}
   #view[data-page="courseprep"] .cp-course-picker{gap:7px;margin:6px 0 9px}
   #view[data-page="courseprep"] .cp-course-picker select{min-height:44px}

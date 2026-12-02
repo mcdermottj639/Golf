@@ -52,6 +52,7 @@ jobs:
           node tests/range-nov14-sim.cjs
           node --check practice-lab.js
           node tests/practice-lab.cjs
+          node tests/font-floor.cjs
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
