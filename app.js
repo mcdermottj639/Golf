@@ -99,13 +99,14 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v298';
+const BUILD = 'v299';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v299', d:'2026-12-04', items:['MOWN FAIRWAY STRIPES IN LINKS: fairways and tee boxes in the 3D view now have light and dark bands running tee to green, like a freshly mowed course. It is only shading, so where the ball lies, how it rolls and your score are exactly as before.'] },
   { b:'v298', d:'2026-12-02', items:['BIGGER SMALL PRINT: Every label and number in the app is now at least 11 px, Apple\'s minimum for iPhone text. Wording, numbers and layout are unchanged.','EASIER TO TAP: Small buttons, chips and section jumpers keep their look but now have a taller invisible tap area, closer to Apple\'s 44 pt target.'] },
   { b:'v297', d:'2026-11-18', items:['TIGHTER ¾ AND ½ SWINGS IN LINKS (beta, off by default): on the Links menu there is a new switch under the distance slider. Turn it on and a controlled ¾ or ½ swing scatters a little less than it does now, so choosing a smaller swing is a real way to find a green. Your yellow landing oval shrinks to match. Full swings, putting and scores for anyone who leaves it off are unchanged.'] },
   { b:'v296', d:'2026-11-17', items:['56° GRADED: you said the three 56° swings in the Lower Hands Experiment were full, so Practice Lab now grades them against the 1.10 wedge line. All three come out held: smash 0.91–1.06, ball speed below club speed. 0 of 3 clean, so the 56° has no clean carry from this session. Tap a different swing type on the 56° chip if that changes.', 'NOV 17 IS A RANGE DAY NOW: the 110 swings were only in Practice Lab, so Days/Activity, Cumulative and Compare never saw them. Three bay records (B1 · B2 · B3) now carry the same shots with the same clean/held call. Playing carries unchanged.'] },
