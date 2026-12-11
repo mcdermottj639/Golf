@@ -4511,7 +4511,7 @@ shadow darker than the mirrored point and open fairway; the sun side of the trun
 Quit and re-enter, golf state unchanged, zero errors). Nothing about a lie, bounce, score or pack changes,
 so it is not behind a flag.
 
-**Mown stripes (v301, branch links/20261204-mown-stripes).** Fairway and tee ground materials (the clones in `groundMaterials`) get an `onBeforeCompile` patch: after `#include <map_fragment>` the colour is multiplied by `mix(.9,1.08,smoothstep(-.18,.18,sin(dot(vMapUv,uStripeDir)*π/uStripeW)))`, i.e. alternating 6-yd bands (`stripe.w`). Ground UVs are the shape's local yard coordinates, so the band coordinate is in yards. `setHole` sets `uStripeDir` to the unit vector perpendicular to the first→last route point (so bands run tee to green); `info().stripe = {dir, width}`. Shading only: no polygon, lie, roll or score changes, so no flag; green, rough, sand and the 2D map are unchanged. The patch assumes three's fragment text contains `void main() {` and `#include <map_fragment>`; `tests/links-stripes-browser.cjs` catches a silent loss (pixel read: light band centres >6% brighter than dark ones on a synthetic fairway, no alternation along the hole; real app at 390×844 and 320×690). SwiftShader `drawMs()` main 1.09 / 1.12 ms vs 1.38 / 1.10 ms (noise). Real-device look unverified.
+**Mown stripes (v302, branch links/20261204-mown-stripes).** Fairway and tee ground materials (the clones in `groundMaterials`) get an `onBeforeCompile` patch: after `#include <map_fragment>` the colour is multiplied by `mix(.9,1.08,smoothstep(-.18,.18,sin(dot(vMapUv,uStripeDir)*π/uStripeW)))`, i.e. alternating 6-yd bands (`stripe.w`). Ground UVs are the shape's local yard coordinates, so the band coordinate is in yards. `setHole` sets `uStripeDir` to the unit vector perpendicular to the first→last route point (so bands run tee to green); `info().stripe = {dir, width}`. Shading only: no polygon, lie, roll or score changes, so no flag; green, rough, sand and the 2D map are unchanged. The patch assumes three's fragment text contains `void main() {` and `#include <map_fragment>`; `tests/links-stripes-browser.cjs` catches a silent loss (pixel read: light band centres >6% brighter than dark ones on a synthetic fairway, no alternation along the hole; real app at 390×844 and 320×690). SwiftShader `drawMs()` main 1.09 / 1.12 ms vs 1.38 / 1.10 ms (noise). Real-device look unverified.
 
 **Sunlit canopies (v294, PR #103, branch links/20261116-sunlit-canopies).** A tree crown is a camera-facing InstancedMesh card
 (`leafMat`, a `MeshBasicMaterial` patched in `onBeforeCompile`), so it was one flat tint. The patch now passes the card's UV
@@ -4716,7 +4716,7 @@ browser checks, not a claim of an on-device Safari test.
 
 **Backlog.** Surveyed terrain elevations and fuller feature coverage are needed for faithful course
 rehearsal. Graphics: 3D putting when it
-can preserve readability (canopy lighting shipped as v294, shadows as v273, mown stripes built as v301). The current renderer already includes textured surfaces, decorative trees, sun-cast
+can preserve readability (canopy lighting shipped as v294, shadows as v273, mown stripes built as v302). The current renderer already includes textured surfaces, decorative trees, sun-cast
 shadows and rippling water. Game: per-club dispersion from every bay session instead of
 the built-in table; green firmness and uphill/downhill carry.
 Standing plans are now available from each hole.
@@ -4735,7 +4735,35 @@ Authored as v276 on November 4 (main 2733fe9); the fourth course batch took v276
 the midday run rebased it onto 52b7144 and renumbered it v277.
 Shipped: sunlit canopies — PR #103, merged as v294 (main 2cb6c44).
 Shipped: tighter ¾ and ½ swings (beta flag `tightPartial`) — PR #106, merged as v297 (main 294d3e3). See *Partial-swing spread flag* above.
-Built, awaiting Jack's 'merge' reply: mown fairway stripes — branch links/20261204-mown-stripes, authored December 4 as v299, renumbered v301 on main 75a2a1f; PR number in os/links. See *Mown stripes* above.
+Built, awaiting Jack's 'merge' reply: mown fairway stripes — branch links/20261204-mown-stripes, authored December 4 as v299, renumbered v302 on main 951f2d3; PR number in os/links. See *Mown stripes* above.
+
+## Putter history (v301, December 11, 2026)
+
+Jack: *"Add full history for the putters too."* `clubHistoryView()` reads launch-monitor shots
+tied to a carry row, so a putter never had a history page. `putterHistoryView()` (route
+`putterhistory`, parent Bag) is a READER over film, the putting grid, `S.tests` and
+`S.bagHistory`; it writes nothing. Links: the putter's Bag row (*Full putter history →*) and
+every putter on the bench. Returned/sold putters have no row, so no link.
+
+- **A record belongs to a putter when its text names the putter's model.** `putterKey()` drops
+  brand words (`PUTTER_BRANDS`), keeps the first two model words, letters and digits only:
+  LINK.2.1 → `link21`, Spider Tour X → `spidertour`, Newport 2 → `newport2`. Keys under 4
+  characters match nothing. A renamed or hand-typed putter still matches if its first model
+  words agree.
+- **Sessions match on `setup` + `_fid` only, never `finding`**, because a finding compares
+  putters it was not filmed on. Only `sessionDiscipline() === 'putting'`. A session whose setup
+  names no putter (Aug 27 green DTL) belongs to none; write the putter into a new session's
+  `setup` so it lands on the right page.
+- **Grid columns:** a column whose note or label names a putter is that putter's; a column that
+  names none carries on the putter of the column before it; column 0 falls back to the first
+  putter in the grid's `on`. Today: LINK = Jul 30 · Aug 10 pm · Aug 10 mat · Aug 24, Spider =
+  Dec 11. `evolutionCard(disc, cols, bare)` renders those columns; `bare` drops the row state,
+  which is the latest read of the whole grid and would mislabel an older putter.
+- Tiles are Films · Columns · Tests · Changes (longer labels broke mid-word at 390). Bag changes
+  show one line each, full text under More.
+- Test: `tests/putter-history-browser.cjs` (320/390: Spider from its Bag row 2·1·0·2, LINK and
+  Newport 2 from the bench, a film session opens, back to Bag, golf state unchanged), in the UX
+  journey workflow. `tests/club-history-browser.cjs` already fails on main 75a2a1f; not touched.
 
 ## Dec 11 Spider film (v300)
 

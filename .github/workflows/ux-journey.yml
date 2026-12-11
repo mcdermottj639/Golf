@@ -75,6 +75,7 @@ jobs:
           CADDIE_QA_DIR="$RUNNER_TEMP/caddie-ux-evidence" node tests/ux-journey-browser.cjs
           CADDIE_QA_DIR="$RUNNER_TEMP/caddie-ux-evidence" node tests/range-nov14-browser.cjs
           CADDIE_QA_DIR="$RUNNER_TEMP/caddie-ux-evidence" node tests/practice-lab-browser.cjs
+          node tests/putter-history-browser.cjs
       - name: Browser screenshots
         if: always()
         uses: actions/upload-artifact@v4

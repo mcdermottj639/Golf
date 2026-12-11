@@ -99,14 +99,15 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v301';
+const BUILD = 'v302';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
-  { b:'v301', d:'2026-12-11', items:['MOWN FAIRWAY STRIPES IN LINKS: fairways and tee boxes in the 3D view now have light and dark bands running tee to green, like a freshly mowed course. It is only shading, so where the ball lies, how it rolls and your score are exactly as before.'] },
+  { b:'v302', d:'2026-12-11', items:['MOWN FAIRWAY STRIPES IN LINKS: fairways and tee boxes in the 3D view now have light and dark bands running tee to green, like a freshly mowed course. It is only shading, so where the ball lies, how it rolls and your score are exactly as before.'] },
+  { b:'v301', d:'2026-12-11', items:['FULL PUTTER HISTORY: every putter row in Bag, and every putter on the bench, now opens its own history: film sessions, the stroke-grid columns filmed on it, make tests and bag changes, with the club notes on top. Read straight from the record, nothing copied.'] },
   { b:'v300', d:'2026-12-11', items:['SPIDER TOUR X IS YOUR PUTTER: The L-neck Spider is in the bag from Dec 10 and the LINK.2.1 moves to the bench, kept. The Spider shows its neck, 21° toe hang, 3° loft and 70° lie as retail specs.','DEC 11 PUTTING FILM: 14 clips, 12 putts, five camera angles are in the Putting film room. The face comes back to where you aimed it within 0.7°. The path into the ball runs 0.5–5° left on 10 of 10, and your aim sat 0.3–2.8° left (±1°). Conventional and claw looked the same; lowered hands showed no clear gain.','TEMPO IS 1.9:1: Your call. Twelve putts averaged 1.9, with the through-stroke at 0.24–0.29 s every time. 1.79, 2.0 and 1.49 stay in the record as earlier readings.','ONE NEW OPEN ITEM, ONE NEW DRILL: Path left is on the Putting diagnosis with its uncertainty spelled out. Coach has a 10-minute check for it — stick on the target line, toes parallel, a coin gate. The stroke grid has a Dec 11 column for the Spider.'] },
   { b:'v298', d:'2026-12-02', items:['BIGGER SMALL PRINT: Every label and number in the app is now at least 11 px, Apple\'s minimum for iPhone text. Wording, numbers and layout are unchanged.','EASIER TO TAP: Small buttons, chips and section jumpers keep their look but now have a taller invisible tap area, closer to Apple\'s 44 pt target.'] },
   { b:'v297', d:'2026-11-18', items:['TIGHTER ¾ AND ½ SWINGS IN LINKS (beta, off by default): on the Links menu there is a new switch under the distance slider. Turn it on and a controlled ¾ or ½ swing scatters a little less than it does now, so choosing a smaller swing is a real way to find a green. Your yellow landing oval shrinks to match. Full swings, putting and scores for anyone who leaves it off are unchanged.'] },
@@ -1431,6 +1432,7 @@ const TITLES = {
   data:['Data & Backup','Your data lives on this device — export it anywhere.'],
   session:['Film Breakdown','Frame-by-frame findings from this session.'],
   clubhistory:['Club history','Every recorded range day, one club at a time.'],
+  putterhistory:['Putter history','Every film session, grid column, test and bag change for one putter.'],
   bay:['Bay Session','Every number the launch monitor produced.'],
   sessions:['Activity','Every range day, round and film session.'],
   briefing:['Round Prep','Course knowledge, tuned to your game.'],
@@ -2067,7 +2069,7 @@ let planPick = null;
 /* UI-only journey: links existing read and write screens without changing what they
    save. Never put course names, coordinates or a round's contents into the URL. */
 const HQ_ROUTE_VIEWS = new Set(['home','rounds','round','courseprep','live','bag','game','coach','sessions',
-  'swing','putting','shortgame','mental','positions','clubhistory','bay','session','briefing','decisions',
+  'swing','putting','shortgame','mental','positions','clubhistory','putterhistory','bay','session','briefing','decisions',
   'data','drills','shelf','lesson','links','landed','numbers','timeline','practicelab']);
 let hqRouteReady = false, hqRouteRestoring = false;
 function hqHistoryRoute(view, arg, keepScroll, changed) {
@@ -2188,7 +2190,7 @@ function render(view, arg, keepScroll){
   const navView = NAV_OF[view] || view;
   document.querySelectorAll('#nav button').forEach(b =>
     b.classList.toggle('on', b.dataset.view === navView));
-  const R = { home, bag, game, practicelab:practiceLabView, courseprep:coursePrepView, links:linksView, clubhistory:clubHistoryView, sessions:sessionLibrary, swing, shortgame, positions:swingPositions, putting, mental, coach, drills, rounds, decisions, data:dataView, shelf, lesson, session:sessionView, bay:bayView, briefing, round:roundView, live, landed, numbers:numbersView, timeline }[view] || home;
+  const R = { home, bag, game, practicelab:practiceLabView, courseprep:coursePrepView, links:linksView, clubhistory:clubHistoryView, putterhistory:putterHistoryView, sessions:sessionLibrary, swing, shortgame, positions:swingPositions, putting, mental, coach, drills, rounds, decisions, data:dataView, shelf, lesson, session:sessionView, bay:bayView, briefing, round:roundView, live, landed, numbers:numbersView, timeline }[view] || home;
   // An in-place update must not close what he has open. Redrawing the view replaces the
   // DOM, so any <details> he expanded snaps shut — which on the drill bench meant logging
   // a drill collapsed the drill you were reading. Same distinction as the scroll position:
@@ -3269,7 +3271,7 @@ function hqSearch(query){
   }).sort((a,b)=>b._score-a._score).map(({_score,...row})=>({...row,description:row.description||(row.act?.value!=null?`${row.act.value}${row.act.unit?' '+row.act.unit:''} · ${row.act.prov||row.kind}`:row.kind+' · open the complete record')}));
 }
 function hqUpdateShell(){
-  let parent={home:'home',bag:'bag',clubhistory:'bag',game:'game',practicelab:'game',sessions:'game',bay:'game',swing:'game',shortgame:'game',putting:'game',mental:'game',positions:'game',session:'game',rounds:'rounds',round:'rounds',courseprep:'rounds',links:'rounds',briefing:'rounds',live:'rounds',coach:'coach',drills:'coach',shelf:'coach',lesson:'coach'}[current.view]||'home';
+  let parent={home:'home',bag:'bag',clubhistory:'bag',putterhistory:'bag',game:'game',practicelab:'game',sessions:'game',bay:'game',swing:'game',shortgame:'game',putting:'game',mental:'game',positions:'game',session:'game',rounds:'rounds',round:'rounds',courseprep:'rounds',links:'rounds',briefing:'rounds',live:'rounds',coach:'coach',drills:'coach',shelf:'coach',lesson:'coach'}[current.view]||'home';
   if(current.view==='briefing'){
     const plan=S.briefings.find(b=>b.id===current.arg);
     const course=plan&&(S.courses.some(c=>c.name.toLowerCase()===String(plan.course||'').toLowerCase())||S.rounds.some(r=>courseMatches(r.course,plan.course)));
@@ -3533,6 +3535,7 @@ function benchRow(c){
       ${physical && !full ? button : ''}</div>
     ${physical && full ? `<details class="bench-swap"><summary>Swap into bag</summary><div class="bench-swap-fields"><label for="restore-${esc(c.id)}">Replace a club</label><select id="restore-${esc(c.id)}"><option value="">Choose a starter</option>${replacementOptions().map(o=>`<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('')}</select>${button}</div></details>` : ''}
     ${physical ? `<div class="bench-label" id="restore-label-wrap-${esc(c.id)}" hidden><label for="restore-label-${esc(c.id)}">Club label for shot tracking</label><input id="restore-label-${esc(c.id)}" placeholder="e.g. 4H or 7-iron"></div><p class="sm warn bench-error" id="restore-error-${esc(c.id)}" role="status" hidden></p>` : ''}
+    ${c.cat==='putter' ? `<button class="btn ghost tiny" data-action="putter-history" data-id="${esc(c.id)}">Full putter history →</button>` : ''}
     ${details ? `<details class="bench-notes"><summary>Club details${mismatch ? ' · stroke fit note' : ''}</summary>${details}</details>` : ''}
     <details class="bench-sold" id="sell-${esc(c.id)}"><summary>Mark as sold</summary>
       <p class="sm">Gone for good? It leaves the bench and every club list. Its shots, rounds and saved carries stay in your history, and you can undo this below.</p>
@@ -3848,6 +3851,7 @@ function compactBag(lineup){
           ${pf && row.carry ? `<p class="sm">${Math.round(row.carry*pf)} yd today · adjusted for air temperature</p>` : ''}
           ${ladderBadge(row)}${ladderOffer(row,i)}` : ''}
           ${row || member ? `<button class="btn ghost tiny" data-action="club-history" data-club="${esc(clubCanon(member || row.club))}" data-from="bag">Full ${esc(label)} history →</button>` : ''}
+          ${c.cat==='putter' && !member ? `<button class="btn ghost tiny" data-action="putter-history" data-id="${esc(c.id)}">Full putter history →</button>` : ''}
           <p class="sm">${esc(c.spec || '')}</p>
           ${clubNote(c)}
           ${c.futureFit ? futureFitReference(c.futureFit) : ''}
@@ -4061,9 +4065,17 @@ function sessionDiscipline(s){
 // the rows were always data. A discipline with no grid renders NOTHING — an empty grid is a
 // heading over a promise, which is the failure the retired 5-ft tile is the worked example of.
 const evoFor = disc => (S.grids || {})[disc || 'putting'] || null;
-function evolutionCard(disc){
-  const e = evoFor(disc);
-  if(!e || !e.metrics || !e.metrics.length) return '';
+// `cols` (v301): render only those column indexes — a putter's history page shows the
+// columns filmed on that putter. `bare` drops the row state, which is the LATEST read of
+// the whole grid and would mislabel an older putter's columns.
+function evolutionCard(disc, cols, bare){
+  const g = evoFor(disc);
+  if(!g || !g.metrics || !g.metrics.length) return '';
+  const keep = Array.isArray(cols) ? cols : null;
+  const pick = a => keep ? keep.map(i => (a || [])[i]) : (a || []);
+  const e = keep ? { ...g, sessions: pick(g.sessions), notes: pick(g.notes),
+    metrics: g.metrics.map(m => ({ ...m, marks: pick(m.marks), state: bare ? '' : m.state })) } : g;
+  if(!e.sessions.length) return '';
   const sc = { good:'var(--green)', warn:'var(--burg)', mid:'var(--ink)' };
   const mc = mk => mk === '\u2713' ? 'var(--green)' : mk === '\u2717' ? 'var(--burg)' : 'var(--faint)';
   const notes = e.notes || [];
@@ -4080,7 +4092,7 @@ function evolutionCard(disc){
     </div>
     <p class="sm faint" style="margin-top:10px">\u2713 good \u00b7 \u2717 fault \u00b7 ~ partial \u00b7 ? that angle couldn't see it \u00b7 \u2014 not assessed.
     A dash means that batch couldn't answer that row, not that it went badly.</p>
-    ${notes.length ? `<details class="more"><summary>What the ${e.sessions.length} columns are</summary>
+    ${notes.length ? `<details class="more"><summary>${e.sessions.length === 1 ? 'What the column is' : `What the ${e.sessions.length} columns are`}</summary>
       ${e.sessions.map((x,i) => `<p class="sm" style="margin:5px 0"><b>${esc(x)}</b> \u2014 ${esc(notes[i] || '')}</p>`).join('')}
       ${e.foot ? `<p class="sm faint" style="margin-top:7px">${esc(e.foot)}</p>` : ''}
     </details>` : ''}
@@ -4173,6 +4185,73 @@ function clubHistoryView(arg){
     <section class="card"><h2>What to work on next</h2>${latest?`<p><b>Repeat a controlled baseline</b> · ${esc(fmtDate(latest.date))}</p><p>${carry?`Carry averaged ${format(carry.value,'yd',1)}. `:''}${ftp?`Face-to-path averaged ${format(ftp.value,'°',1)} (${ftp.value>0?'face right of its path':ftp.value<0?'face left of its path':'face aligned with its path'}). `:''}${smash?`Smash averaged ${format(smash.value,'',2)} — ball speed relative to club speed. `:''}</p><p><b>Next session:</b> Record 10 shots with the same club setting and target. Compare carry spread, face-to-path and smash with this baseline. Look for a tighter distance pattern while maintaining contact quality; the longest shot alone does not establish progress.</p><p class="sm">This focus uses the latest retained batch when available. Review the timeline below for repeated patterns; changes in setup or sample size can explain differences.</p>`:'<p>Add a recorded range session to establish a baseline.</p>'}</section>
     <section class="card"><h2>Evolution by metric</h2><p class="sm">Open a metric for every reading, oldest first. Tap a reading for its source day. Differences describe recorded batches, not proven improvement; same-day blocks are not separate days.</p>${trends||'<p>No readings yet.</p>'}</section>
     <h2>All session numbers</h2>${swingEvolutionCard(club)}`;
+}
+
+// ----- Putter history (v301) -----
+// Jack: "Add full history for the putters too." A putter has no carry row and no launch-
+// monitor shots, so clubHistoryView() has nothing to read for it. Its record is FILM, the
+// putting stroke grid, the make tests and its bag changes. This page is a READER over those:
+// nothing is copied or written. A record belongs to a putter when its text names the putter's
+// model (brand words dropped, first two model words, letters and digits only — "L.A.B. Golf
+// LINK.2.1" → "link21", "TaylorMade Spider Tour X" → "spidertour"). Session SETUP and id only,
+// never the finding, because a finding compares putters it was not filmed on.
+const PUTTER_BRANDS = new Set(['taylormade','lab','golf','scotty','cameron','ping','odyssey','titleist','evnroll','bettinardi','putter']);
+const normTxt = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function putterKey(c){
+  const words = String(c && c.name || '').split(/\s+/).map(normTxt).filter(w => w && !PUTTER_BRANDS.has(w));
+  const k = words.slice(0, 2).join('');
+  return k.length >= 4 ? k : null;
+}
+const putterNamed = (c, text) => { const k = putterKey(c); return !!k && normTxt(text).includes(k); };
+const allPutters = () => (S.clubs || []).filter(c => c.cat === 'putter');
+// Grid columns: a column whose note names a putter is that putter's; a column that names none
+// carries on the putter of the column before it (the grid was rebuilt on one putter and its
+// notes name the putter only where it changes). The first column falls back to the first
+// putter the grid's `on` label names.
+function putterGridCols(c){
+  const e = evoFor('putting');
+  if(!e || !Array.isArray(e.sessions)) return [];
+  const ps = allPutters(), out = [];
+  let cur = ps.filter(p => putterNamed(p, e.on)).sort((a, b) =>
+    normTxt(e.on).indexOf(putterKey(a)) - normTxt(e.on).indexOf(putterKey(b))).slice(0, 1);
+  e.sessions.forEach((lab, i) => {
+    const named = ps.filter(p => putterNamed(p, ((e.notes || [])[i] || '') + ' ' + lab));
+    if(named.length) cur = named;
+    if(cur.some(p => p.id === c.id)) out.push(i);
+  });
+  return out;
+}
+function putterRecord(c){
+  const sessions = (S.sessions || []).map((s, i) => ({ s, i }))
+    .filter(({ s }) => sessionDiscipline(s) === 'putting' && putterNamed(c, (s.setup || '') + ' ' + (s._fid || '')))
+    .sort((a, b) => (b.s.date || '').localeCompare(a.s.date || ''));
+  const tests = (S.tests || []).filter(t => putterNamed(c, t.putter)).slice().reverse();
+  const changes = (S.bagHistory || []).filter(h => putterNamed(c, h.text));
+  return { sessions, tests, changes, cols: putterGridCols(c) };
+}
+function putterHistoryView(arg){
+  const id = arg && typeof arg === 'object' ? arg.id : arg;
+  const c = (S.clubs || []).find(x => x.id === id && x.cat === 'putter');
+  if(!c) return bag();
+  const R = putterRecord(c);
+  const status = { gaming:'In the bag', backup:'On the bench', ordered:'On order', returned:'Returned', sold:'Sold', wishlist:'Scouting' }[c.status] || c.status;
+  const tile = (v, l) => `<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  const grid = R.cols.length ? evolutionCard('putting', R.cols, true) : '';
+  return `<button class="backlink" data-action="go" data-view="bag">← My Bag</button>
+    <section class="card"><span class="eyebrow">Full putter history</span><h2>${esc(c.name)}</h2>
+      <p class="sm">${esc([status, c.since ? 'since ' + fmtDate(c.since) : '', c.length, c.soldDate ? 'sold ' + fmtDate(c.soldDate) : ''].filter(Boolean).join(' · '))}</p>
+      <div class="rowgrid putter-tiles">${tile(R.sessions.length, 'Films')}${tile(R.cols.length, 'Columns')}${tile(R.tests.length, 'Tests')}${tile(R.changes.length, 'Changes')}</div>
+      ${clubNote(c)}</section>
+    <h2>Film</h2><div class="card">${sessionLog(R.sessions, 'No putting film names this putter yet.')}</div>
+    ${grid ? `<h2>Stroke grid on this putter</h2>${grid}<p class="sm faint">Only the columns filmed on this putter. The full grid, with the latest read of each row, is in the Putting lab.</p>` : ''}
+    ${R.tests.length ? `<h2>Make tests</h2><div class="card"><div class="tscroll"><table><tr><th>Date</th><th>Makes</th><th>Notes</th></tr>
+      ${R.tests.map(t => `<tr><td>${fmtDate(t.date)}</td><td><b>${esc(t.makes)}</b>/10</td><td class="sm">${esc(t.note || '')}</td></tr>`).join('')}</table></div></div>` : ''}
+    <h2>Bag changes</h2><div class="card">${R.changes.length ? R.changes.map((h, k) => {
+      const lead = splitLead(h.text)[0];
+      return `<div class="putter-change"><b>${esc(h.date)}</b> <span>${esc(lead)}</span>${h.text.length > lead.length + 2
+        ? `<details class="more" id="putter-change-${esc(c.id)}-${k}"><summary>More</summary><p class="sm">${esc(h.text)}</p></details>` : ''}</div>`;
+    }).join('') : '<p class="sm">No bag history names this putter.</p>'}</div>
+    <button class="btn ghost" data-action="go" data-view="putting">Open the Putting lab →</button>`;
 }
 
 // ----- The film room log -----
@@ -11224,6 +11303,7 @@ const ACTIONS = {
   'cmp-toggle': el => { const p = cmpPrefs() || {src:'latest'}; const cur = p.clubs || [...document.querySelectorAll('.cmp-chip.on')].map(b=>b.dataset.club); const k = el.dataset.club; p.clubs = cur.includes(k) ? cur.filter(x=>x!==k) : cur.concat(k); cmpSave(p); rerender(); },
   'cmp-src': el => { const p = cmpPrefs() || {clubs:[...document.querySelectorAll('.cmp-chip.on')].map(b=>b.dataset.club)}; p.src = el.dataset.src; cmpSave(p); rerender(); },
   'club-history': el => render('clubhistory', {club:el.dataset.club, from:el.dataset.from}),
+  'putter-history': el => render('putterhistory', {id:el.dataset.id}),
   'club-history-back': el => el.dataset.from === 'bag' ? render('bag') : render('sessions', 'cumulative'),
   'open-bay': el => render('bay', el.dataset.i),
   'open-bay-source': el => render('bay', 'source:'+el.dataset.i),

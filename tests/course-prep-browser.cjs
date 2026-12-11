@@ -1,7 +1,7 @@
 // Real UI and offline checks. Google is mocked: this does not certify live imagery.
 'use strict';
 const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
-const {chromium}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright');
+const {chromium}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright':'playwright');
 const root=path.join(__dirname,'..'),types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml'};
 const guideBytes=process.env.CADDIE_GUIDE_IMAGE?fs.readFileSync(process.env.CADDIE_GUIDE_IMAGE):Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="750" height="1107"><rect width="750" height="1107" fill="#b9b7a6"/><text x="200" y="1000">Full guide</text></svg>');
 const guideSplit=Math.min(12500,guideBytes.length-6),guideStream={mode:'hold',pending:[],requests:[]};
