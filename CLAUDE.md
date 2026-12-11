@@ -4734,6 +4734,34 @@ the midday run rebased it onto 52b7144 and renumbered it v277.
 Shipped: sunlit canopies — PR #103, merged as v294 (main 2cb6c44).
 Built, awaiting Jack's 'merge' reply: tighter ¾ and ½ swings (beta flag `tightPartial`) — branch links/20261118-tight-partial-swings, authored November 18 as v297 on main a856504; PR number in os/links. See *Partial-swing spread flag* above.
 
+## Putter history (v301, December 11, 2026)
+
+Jack: *"Add full history for the putters too."* `clubHistoryView()` reads launch-monitor shots
+tied to a carry row, so a putter never had a history page. `putterHistoryView()` (route
+`putterhistory`, parent Bag) is a READER over film, the putting grid, `S.tests` and
+`S.bagHistory`; it writes nothing. Links: the putter's Bag row (*Full putter history →*) and
+every putter on the bench. Returned/sold putters have no row, so no link.
+
+- **A record belongs to a putter when its text names the putter's model.** `putterKey()` drops
+  brand words (`PUTTER_BRANDS`), keeps the first two model words, letters and digits only:
+  LINK.2.1 → `link21`, Spider Tour X → `spidertour`, Newport 2 → `newport2`. Keys under 4
+  characters match nothing. A renamed or hand-typed putter still matches if its first model
+  words agree.
+- **Sessions match on `setup` + `_fid` only, never `finding`**, because a finding compares
+  putters it was not filmed on. Only `sessionDiscipline() === 'putting'`. A session whose setup
+  names no putter (Aug 27 green DTL) belongs to none; write the putter into a new session's
+  `setup` so it lands on the right page.
+- **Grid columns:** a column whose note or label names a putter is that putter's; a column that
+  names none carries on the putter of the column before it; column 0 falls back to the first
+  putter in the grid's `on`. Today: LINK = Jul 30 · Aug 10 pm · Aug 10 mat · Aug 24, Spider =
+  Dec 11. `evolutionCard(disc, cols, bare)` renders those columns; `bare` drops the row state,
+  which is the latest read of the whole grid and would mislabel an older putter.
+- Tiles are Films · Columns · Tests · Changes (longer labels broke mid-word at 390). Bag changes
+  show one line each, full text under More.
+- Test: `tests/putter-history-browser.cjs` (320/390: Spider from its Bag row 2·1·0·2, LINK and
+  Newport 2 from the bench, a film session opens, back to Bag, golf state unchanged), in the UX
+  journey workflow. `tests/club-history-browser.cjs` already fails on main 75a2a1f; not touched.
+
 ## Dec 11 Spider film (v300)
 
 `s21-spider-lneck-20261211` is a putting `session` (src `drive:1-PKNYZ1rv2VXQkCVf8JAosfw9EM_n8tzGoSGRoF_28Q`,

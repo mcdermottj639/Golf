@@ -824,3 +824,8 @@ button.chip,.seg,details.more>summary,.bench-notes>summary,.bench-sold>summary{p
 .btn.ghost.tiny::after,button.chip::after{content:"";position:absolute;inset:-5px 0}
 .meanbtn::after{content:"";position:absolute;inset:-8px}
 details.more>summary::after{content:"";position:absolute;inset:-10px 0}
+
+/* v301 putter history: one line per bag change, the full text folded under More. */
+.putter-change{padding:8px 0;border-bottom:1px dotted var(--dot)}
+.putter-change:last-child{border-bottom:none}
+.putter-change b{font-family:var(--mono,monospace);font-size:12px;color:var(--gtext);margin-right:6px}
