@@ -820,7 +820,7 @@ State comes from **two layers merged at runtime**, plus the user's own local edi
 | `session`        | Add a filmed putting session (`date`, `setup`, `finding`, `detail`) |
 | `session-update` | Patch a session by `target` (its feed id) or `setupMatch` prefix. Patches `setup`, `finding`, `detail` and — since Sep 9 2026 — **`date`**, which had no route at all: correcting a film's day used to mean removing the session and re-adding it, which orphans every later update targeting its `_fid`. `detail` is set WHOLESALE, so send the existing metrics/story back with it |
 | `session-remove` | Drop a session by `target` (its feed id), **or** by a `setupMatch` prefix optionally narrowed by `date` — the second form is the only way to remove a `seed()` session, which has no feed id. Used to fold duplicates and to clear out retired-gear film |
-| `evolution`      | Replace a metric-evolution grid. Carries `sessions` (short column labels), `notes` + `foot` (the legend, now data not code), and per metric `name` / `marks` / `s` / `state` / `verdict`. **`discipline` scopes it** (`putting` default, as every entry before Sep 11 2026 meant) — one grid per lab, stored in `S.grids`, so pushing a swing grid cannot wipe the putting one |
+| `evolution`      | Replace a metric-evolution grid. Carries `sessions` (short column labels), `notes` + `foot` (the legend, now data not code), and per metric `name` / `marks` / `s` / `state` / `verdict`. **`discipline` scopes it** (`putting` default, as every entry before Sep 11 2026 meant) — one grid per lab, stored in `S.grids`, so pushing a swing grid cannot wipe the putting one | **`on`** (v300) is an optional label for the putter(s) the grid was filmed on; the Putting lab's heading reads *Stroke evolution · on the …* from it and falls back to LINK.2.1 for a grid without one
 | `combine` / `combine-remove` | A Trackman Combine result — `{date, venue, score, targets:[{yds, score, avgDist}], note}`. Re-sending the same `id` replaces it. See *The bay* |
 | `faults`         | Replace the faults list. **`discipline`** (`putting` default / `swing` / `short-game`) scopes the replace to that lab only, so pushing swing faults can't wipe the putting ones; omit it and it replaces everything. **Start a `why` with `CLOSED` or `DOWNGRADED`** to settle one — `faultState()` reads that first word, which is what drops it off the Putting tab's diagnosis card and out of Coach's open-fault to-dos. Anything else reads as open |
 | `action`         | Add an open action item |
@@ -888,6 +888,9 @@ inside 1.5° of each other. A club's `note` is never scanned for any of them.
   is **unmeasured**. Full read in the *Putting — The Workshop Log* plan (Aug 13 section);
   the owed two-drop test rides along with the overhead five in *Grip & Posture*'s sibling,
   the *Putting Routine* FACE section.
+- **Dec 11 2026: Jack filmed conventional AND claw again, on the Spider Tour X.** Path, head-return
+  offset and start line read the same with both (2–4 putts each), and he made **no grip call** — so the
+  line below is still the grip of record. Do not read the film as reopening the claw; that is his to say.
 - Putting grip: **CONVENTIONAL on every length, CHOKED DOWN a little inside about six feet** —
   Jack's call, Sep 12 2026 (*"Always the claw is out hated it. Just kinda choking up a little on
   the short ones."*), reversing the Sep 10 claw decision after **two days**. Both calls are
@@ -944,14 +947,15 @@ inside 1.5° of each other. A club's `note` is never scanned for any of them.
 | 5-wood | **Cobra Darkspeed X · 19.5°** | **re-lofted Sep 8 2026** from 16.5°, still the green-holding club in the slot the 4-iron vacated. The fairway-finder job moved off it on Sep 8 (to the mini), off the mini on Sep 18 (to the new 3-wood), then to the **2-iron the same night**. With the 3-wood, it is the high-or-draw option off the tee. This head did not change on Sep 18. **Carry still unmeasured.** **Sep 18 after slot:** path **−4.7° → −2.1°** n=8; struck carry 167.4 (first block 179.1) — path improved, distance did not. Open: 16.5 → 19.5 is a 3° move, the full sweep of a typical fairway sleeve, so **read the hosel stamp** |
 | Irons | Cobra KING TEC **5–PW** | **the 4-iron came out Sep 8 2026** to hold the bag at 14 when the mini went back in, and **stays out Sep 18** now the 3-wood is in — kept with the set, not sold. **44° PW** anchors the wedge ladder. **Sep 18 bay:** first-block 7-iron **131.7 n=11** cons 12.4, best 5 **141.8**, path −6.9°, face-to-path **+6.4°**. Later 7-iron (30-shot table) is a window, not a slot baseline: open **113.5 n=2**; run **138.2 n=5** in an 11-yard band, F–P **+3.1°**; rest **128.9 n=20** / best 5 **146.6**, F–P back to **+6.5°**. Path never to −2°. Sep 14 was 135.9 / 12.5. |
 | Wedges | **Vokey 50.08F · TaylorMade Hi-Toe 5 58.10 ATS** | 58° replaced 56° and 60° Sep24; both Vokeys are benched. Sep25 retained 58° batches carry 75.2/75.5 yd. A 54° is only a proposed demo, not owned or added. |
-| Putter | **L.A.B. Golf LINK.2.1** | the only zero-torque head left. Narrow blade, gamed Jul 30 – Aug 1 and again from **Aug 10, 2026**. **KEPT for good Aug 12, 2026** — Jack closed the return window by decision, so `returnWindow:false` and `pendingReturn()` is empty: the Home return-window card is gone and Decisions reads DECIDED. The putter search is over; every remaining explanation for the left miss is aim or stroke, not gear. Carries a **Lamkin Deep Etched** grip (the app said *Pistol 0* Jul 30 – Aug 14; corrected by looking at it — both are 0° lean, so no cue changed): zero built-in lean, shaft vertical, hands ~1.35" behind the ball — that's the live cue. **Loft confirmed 2° effective** (Aug 14, L.A.B.'s spec panel on the *custom* build page — the stock page and every retailer omit it). Still unknown: **as-built length** (34", confirmed by Jack Oct 31) and **head weight** (never known on any putter Jack has owned) — both build-order facts, so they need L.A.B., not a website. Its column holds the only two reds on the evolution grid (face at impact, 1.5–1.7° left start line, both measured Jul 30) |
+| Putter | **TaylorMade Spider Tour X · L-neck · 34"** | **THE PUTTER from Dec 10 2026** (Jack; v300). Same club as the Oct 30 shootout and the Oct 31 bench entry. Neck, **21° toe hang, 3° loft, 70° lie are TaylorMade's retail spec for the L-neck, not measured on this club**. Patched by `club-patch` (`spider-tourx-gamer-20261211`) because its id may be device-generated. **No `flow:'toe'` was set**, so it renders no MISMATCH flag: the Dec 11 film has the face returning to its address aim within 0.7°, which is the thing a mismatch would break — setting the flag is a diagnosis, not a spec, so it waits for evidence or Jack. See *Dec 11 Spider film (v300)* |
+| Bench putter | **L.A.B. Golf LINK.2.1** | **ON THE BENCH from Dec 10 2026** (`link21-bench-20261211`, the normal `benchClub` helper) — kept, not sold. Everything after this sentence describes it as the gamer it was until then. The only zero-torque head left. Narrow blade, gamed Jul 30 – Aug 1 and again from **Aug 10, 2026**. **KEPT for good Aug 12, 2026** — Jack closed the return window by decision, so `returnWindow:false` and `pendingReturn()` is empty: the Home return-window card is gone and Decisions reads DECIDED. The putter search is over; every remaining explanation for the left miss is aim or stroke, not gear. Carries a **Lamkin Deep Etched** grip (the app said *Pistol 0* Jul 30 – Aug 14; corrected by looking at it — both are 0° lean, so no cue changed): zero built-in lean, shaft vertical, hands ~1.35" behind the ball — that's the live cue. **Loft confirmed 2° effective** (Aug 14, L.A.B.'s spec panel on the *custom* build page — the stock page and every retailer omit it). Still unknown: **as-built length** (34", confirmed by Jack Oct 31) and **head weight** (never known on any putter Jack has owned) — both build-order facts, so they need L.A.B., not a website. Its column holds the only two reds on the evolution grid (face at impact, 1.5–1.7° left start line, both measured Jul 30) |
 | Bullpen | Titleist TSR2 7-wood | used demo · HZRDUS Red CB regular · picked up Aug 12 2026, **owned not gamed**. Stock is around 21°, which since Sep 8 sits just behind the re-lofted 5-wood (19.5°) rather than the 4-iron that has left the bag — so it is still not in the 14 and still not on the carry ladder |
 | Fairway finder | **TaylorMade r7 Quad Mini Driver · 13.5° (Jack, Nov 4)** | **BACK IN THE BAG Nov 4 2026** (v280): plays **201**, from 6 clean TrackMan shots that day off the deck, no tee (filed under the 3 Wood label). Was OUT of the 14 Sep 18 2026, replaced by the DS-ADAPT X 3-wood (since returned Oct 24). Kept, not sold. Was back in Sep 8 at 15.5° (up 2° from the 13.5° it played until Aug 12). Its Off-the-tee record stays as history. **The Sep 14 TrackMan `3w` 182.4 and the Sep 15 3w groups belong to this club, not the new 3-wood** |
 | Backup putter | Scotty Newport 2 | arc-suited toe-hang blade — renders a **MISMATCH** flag against the SBST stroke. If the LINK goes back this is all that's left, i.e. the mismatch the whole saga opened with |
 | Returned | ~~L.A.B. Golf DF3i · 34"~~ | **returned Aug 10, 2026 — distance control.** Gamed Jul 18–30 and Aug 1–10. Its Press Pistol 2° went with it, so the "hands even with the ball" cue is **retired** — don't carry it to the LINK. Lost with it: the only measured scoreboard in the project (8/10 from four feet, Jul 20) and the high-MOI control head |
 | Returned | ~~Scotty Phantom 7.5~~ | **officially returned Jul 20, 2026** |
 
-**Live putting priority: distance control.** Pace has now decided the fate of two putters (DF3i benched Jul 30, reprieved Aug 1, returned Aug 10) and had never been measured once until the live logger started recording putt distances (Aug 20) — the share of lags that finish inside three feet is the on-course version of it, so check that row before repeating "unmeasured". The grind is the 30-ft ladder twice a week on the LINK, logging *shorts · spread · green speed*, plus the unrun tape test — an off-centre strike bleeds ball speed, so it's a distance fault before it's a line fault. Tempo was read as **not** the problem (2.0:1 on this head vs a 2:1 target) — but three film numbers disagreed (2.0:1 n=8 · 1.79:1 n=6 · 1.49:1 n=15), and on **Nov 3 2026 Jack chose 1.79:1** as the tempo of record (v274; see *Oct 30 putter shootout (v267)*). Quote 1.79:1 against the 2:1 target; the other two are superseded, not deleted.
+**Live putting priority: distance control.** Pace has now decided the fate of two putters (DF3i benched Jul 30, reprieved Aug 1, returned Aug 10) and had never been measured once until the live logger started recording putt distances (Aug 20) — the share of lags that finish inside three feet is the on-course version of it, so check that row before repeating "unmeasured". The grind is the 30-ft ladder twice a week on the LINK, logging *shorts · spread · green speed*, plus the unrun tape test — an off-centre strike bleeds ball speed, so it's a distance fault before it's a line fault. Tempo was read as **not** the problem (2.0:1 on this head vs a 2:1 target) — but three film numbers disagreed (2.0:1 n=8 · 1.79:1 n=6 · 1.49:1 n=15), and on **Nov 3 2026 Jack chose 1.79:1** as the tempo of record (v274; see *Oct 30 putter shootout (v267)*). **Superseded Dec 11 2026 (v300): Jack moved the tempo of record to 1.9:1** off the Spider Tour X film (12 putts, mean 1.86, through-stroke 0.24–0.29 s on all twelve). Quote **1.9:1** against the 2:1 target; 1.79, 2.0 and 1.49 are superseded, not deleted. The putter in play is the Spider now, so the ladder and the tape test are owed on THAT head — every pace number in the record was made on the LINK or the DF3i.
 
 Wedge ladder behind the 44° PW carries roughly: PW 122 · 50° 108 · 56° 95 · 60° 80.
 
@@ -4730,6 +4734,79 @@ the midday run rebased it onto 52b7144 and renumbered it v277.
 Shipped: sunlit canopies — PR #103, merged as v294 (main 2cb6c44).
 Built, awaiting Jack's 'merge' reply: tighter ¾ and ½ swings (beta flag `tightPartial`) — branch links/20261118-tight-partial-swings, authored November 18 as v297 on main a856504; PR number in os/links. See *Partial-swing spread flag* above.
 
+## Dec 11 Spider film (v300)
+
+`s21-spider-lneck-20261211` is a putting `session` (src `drive:1-PKNYZ1rv2VXQkCVf8JAosfw9EM_n8tzGoSGRoF_28Q`,
+report in `Golf/Putting/Analysis Reports/`, `FILM: NEW`). 14 clips, 12 putts measured, five camera positions
+(behind-low, face-on low, overhead, behind-high, hole-end high), 120–240 fps, TaylorMade Spider Tour X
+L-neck. Conventional, claw and lowered-hands labels are Jack's. Analysed in a Claude chat session under the
+same evidence tags and geometry gate. LEFT/RIGHT in every entry are Jack's own, facing the hole.
+
+What it found, each with its n — quote them with it:
+- **Path into the ball: left on 10 of 10**, 0.5–5°, three cameras. Four of the ten read about 1°, inside
+  the ±1.5° per-putt error — **the direction is the finding, the size is not yet**.
+- **Head arrives 0.2–0.7" closer to him than where it was soled on 9 of 12** (four cameras). A pointer at a
+  toe-side strike, never a strike measurement: a face turned open looks the same from behind.
+- **Backstroke goes straight back along the target line** (within 0.3", n=4 overhead). The first read said
+  "inside going back" — that was against the MAT EDGE, and the ball sat ~2" off the mat's centre so the
+  target line ran ~3° across the mat. **Say which line an angle is against**; three cameras used two.
+- **Face: first direct read in the project.** Opens 2.9–4.7° going back, closes 0.7–1.05°/in, and arrives
+  within **0.7° of its own address aim** on 4 of 4 (relative, tight). Absolute aim read 0.3–2.8° LEFT of
+  the target line with **±1°** on it (camera tilt, a 45-px blurry marker). Start line 0.2° R to 1.1° L and
+  it **followed the face on each putt, not the path**.
+- **Tempo: mean 1.86 over 12 (1.45–2.16); through-stroke 0.24–0.29 s on 12 of 12.** Backstroke start is
+  read as a departure from rest and differs by camera, so the ratio is softer than that time.
+- Head 34.5–36.3 in/s and still accelerating, ball 57.8–59.5 in/s (n=3 at 240 fps). Legs still (n=4).
+- **Lowered hands (4 putts vs 8, different cameras): no clear gain.** Head-return 0.13" vs 0.37", but start
+  lines scattered 4° L to ~1° R and one missed the target ~4" left on film.
+- Conventional vs claw: same path, head-return and start lines. No tempo difference established.
+- The mat is not flat near the target: 3 of 4 balls drifted RIGHT 0.5–2.5" over the last 20". Not compared
+  with the earlier ~4.9" measurement — different lay, unconfirmed same mat.
+
+What it pushed (ten entries, all new ids):
+- **Bag, on Jack's word** (tap answers, Dec 11): `link21-bench-20261211` (`club-bench`),
+  `spider-tourx-gamer-20261211` (`club-patch` → `gaming`, `since` Dec 10, spec, `noteGist`, four `noteKeys`),
+  a history row and a LINK `noteGist`.
+- **`putt-faults-20261211-v12`** — the six putting faults re-sent with a dated Dec 11 paragraph appended to
+  each, plus ONE new open fault, **`path-left`**, second in the list. `start-line-left` stays DOWNGRADED and
+  `early-lift` / `stance-creep` stay CLOSED: four putts with ±1° on the number reopen nothing. `FAULT_EV`
+  gained a `path-left` row so the fault carries its evidence chip.
+- **`evolution-spider-20261211`** — the full putting grid re-sent with a FIFTH column, `Dec 11`, a Dec 11
+  paragraph prepended to every verdict, and `on:"LINK.2.1, then Spider Tour X"`. **The grid was NOT cleared
+  for the new putter** (the Aug 14 pre-LINK clear-out was): the first four columns are LINK film and the
+  foot says so. Path's state reads *Left through impact · Spider*; its LINK-era SBST verdict is kept
+  underneath and still stands for that head. Tempo row: **1.9:1 · your call**.
+- **Tempo of record 1.9:1** — Jack's call, replacing his Nov 3 1.79:1.
+- **No new to-do.** `action-overhead-20260824` and `faceon-action-20260730` were reworded
+  (`action-update`), earlier text kept after *Earlier:*. The overhead set was finally shot and paid; what
+  the next one needs is a bright crown sticker, more light, the ball on the mat's centre line, 240 fps and
+  five or more putts per condition.
+- **The things to try are a Coach lesson**, `h18` *Toes on the target line: the left-path check* (At-Home
+  Putting, tagged `path-left` so the fault row links to it): stick on the target line, toes parallel, a coin
+  gate, re-film overhead; then one lever at a time.
+
+What it deliberately did NOT push:
+- **No `test`** (no 10-ball count), **no `kit`**, **no `profile`** (no grip call was made), no mat-break
+  entry.
+- **No `flow:'toe'` on the Spider**, so no MISMATCH flag — see the bag table.
+- **No cause for the left path.** Two leads only: toes parallel to the mat edge while the target line ran
+  ~3° across it (±2°, n=4), and hands ~½" closer to the body at impact (n=2, scale ±20%).
+- **Not measurable from this capture, and written as such**: toe-up/lie at impact, head lift and low point,
+  shaft lean and forward press, exact strike location, ball skid, eye and shoulder line.
+
+Unreconciled and left that way: the Oct 30 shootout had this putter starting the ball 1.92" RIGHT of the cup
+from five feet; Dec 11 has it a touch left. Different camera, lay and day.
+
+Two method lessons. **A "30 fps" clip from an iPhone can be 120 or 240 fps slo-mo exported slow** — the
+metadata gate flagged three such files as blocked; the through-stroke time (0.27 s real) gave it away. And
+**a white marker merges with the ball at address and at impact**: frames where its area jumps must be
+dropped, or "impact" lands ~0.9" late and the face reading at impact is the ball's edge.
+
+`updateLine()` gained a `club-bench` case (it rendered as a bare *Update · club-bench*).
+Tests: `tests/putting-spider-dec11-browser.cjs` (new: tiles above the fold, five-column grid at 320,
+faults, a hand-added Spider patched in place), `tests/putting-tempo-call-browser.cjs` and
+`tests/club-notes-browser.cjs` updated for the new truth. Not verified on Jack's phone.
+
 ## Oct 30 putter shootout (v267)
 
 `s20-putter-shootout-20261030` is a putting `session` (src `drive:1nuqY_l2MB7wZHlOIzFKXUm78-6hxXV3ro6EFnZp396Y`,
@@ -4743,6 +4820,7 @@ What it deliberately did NOT push, and why — keep it that way unless Jack deci
 - **No faults, evolution or test entry.** `test` is a 10-ball make count; five balls is not one. The tempo
   number conflicts with the grid's 2.0:1 and the earlier 1.79:1, all three are film, so the session states
   the conflict and the grid is untouched. **The call is Jack's.**
+  **Decided again Dec 11 (v300): 1.9:1**, Jack's call off the Spider film — see *Dec 11 Spider film (v300)*.
   **Decided Nov 3 (v274):** Jack picked **1.79:1** as the tempo of record (Jarvis decision
   `d-pick-a-putting-tempo-in-caddie-hq-mw0oamed`). Applied as `evolution-tempo-call-20261103` (full putting
   grid, Tempo row state "1.79:1 · your call", prior verdict kept underneath) and session-update
