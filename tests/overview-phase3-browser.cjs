@@ -44,8 +44,8 @@ const pick=s=>s&&{rounds:s.rounds,sessions:s.sessions,clubs:s.clubs,profile:s.pr
   assert.equal(await p.locator('.ov-gap .ov-gaprow b').count(),3,'course, gap, sim');
   const gap=await p.locator('.ov-gap .ov-gaprow b').allInnerTexts();
   assert.ok(Math.abs((+gap[0])-(+gap[2])-(+gap[1]))<0.051||Math.abs((+gap[2])-(+gap[0])-(+gap[1]))<0.051,'gap adds up');
-  // The numbers shows on the first screen at 390
-  if(tag===390)assert.ok(await y('#view section.nums')<vp.height,'The numbers starts on the first screen');
+  // the hero numbers and the glance block start on the first screen at 390 (as in the LAB)
+  if(tag===390)assert.ok(await y('.ov-glance')<vp.height,'glance starts on the first screen');
   // indoor table, full cards one tap away
   const rows=await p.locator('.ov-table tbody tr').count();assert.ok(rows>=2,'indoor rows');
   assert.equal(await p.locator('.indoornums').isVisible(),false,'full cards tucked');
