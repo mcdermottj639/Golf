@@ -99,14 +99,15 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v299';
+const BUILD = 'v301';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
-  { b:'v299', d:'2026-12-04', items:['MOWN FAIRWAY STRIPES IN LINKS: fairways and tee boxes in the 3D view now have light and dark bands running tee to green, like a freshly mowed course. It is only shading, so where the ball lies, how it rolls and your score are exactly as before.'] },
+  { b:'v301', d:'2026-12-11', items:['MOWN FAIRWAY STRIPES IN LINKS: fairways and tee boxes in the 3D view now have light and dark bands running tee to green, like a freshly mowed course. It is only shading, so where the ball lies, how it rolls and your score are exactly as before.'] },
+  { b:'v300', d:'2026-12-11', items:['SPIDER TOUR X IS YOUR PUTTER: The L-neck Spider is in the bag from Dec 10 and the LINK.2.1 moves to the bench, kept. The Spider shows its neck, 21° toe hang, 3° loft and 70° lie as retail specs.','DEC 11 PUTTING FILM: 14 clips, 12 putts, five camera angles are in the Putting film room. The face comes back to where you aimed it within 0.7°. The path into the ball runs 0.5–5° left on 10 of 10, and your aim sat 0.3–2.8° left (±1°). Conventional and claw looked the same; lowered hands showed no clear gain.','TEMPO IS 1.9:1: Your call. Twelve putts averaged 1.9, with the through-stroke at 0.24–0.29 s every time. 1.79, 2.0 and 1.49 stay in the record as earlier readings.','ONE NEW OPEN ITEM, ONE NEW DRILL: Path left is on the Putting diagnosis with its uncertainty spelled out. Coach has a 10-minute check for it — stick on the target line, toes parallel, a coin gate. The stroke grid has a Dec 11 column for the Spider.'] },
   { b:'v298', d:'2026-12-02', items:['BIGGER SMALL PRINT: Every label and number in the app is now at least 11 px, Apple\'s minimum for iPhone text. Wording, numbers and layout are unchanged.','EASIER TO TAP: Small buttons, chips and section jumpers keep their look but now have a taller invisible tap area, closer to Apple\'s 44 pt target.'] },
   { b:'v297', d:'2026-11-18', items:['TIGHTER ¾ AND ½ SWINGS IN LINKS (beta, off by default): on the Links menu there is a new switch under the distance slider. Turn it on and a controlled ¾ or ½ swing scatters a little less than it does now, so choosing a smaller swing is a real way to find a green. Your yellow landing oval shrinks to match. Full swings, putting and scores for anyone who leaves it off are unchanged.'] },
   { b:'v296', d:'2026-11-17', items:['56° GRADED: you said the three 56° swings in the Lower Hands Experiment were full, so Practice Lab now grades them against the 1.10 wedge line. All three come out held: smash 0.91–1.06, ball speed below club speed. 0 of 3 clean, so the 56° has no clean carry from this session. Tap a different swing type on the 56° chip if that changes.', 'NOV 17 IS A RANGE DAY NOW: the 110 swings were only in Practice Lab, so Days/Activity, Cumulative and Compare never saw them. Three bay records (B1 · B2 · B3) now carry the same shots with the same clean/held call. Playing carries unchanged.'] },
@@ -6255,7 +6256,7 @@ function putting(){
 
   ${bayBlock('putting', 'No bay putting data yet. Trackman\u2019s putting analysis measures face angle at impact, path and launch direction \u2014 and needs no marked ball. Face at impact has been measured once in this project, on Jul 30. Twenty putts settles whether \u201cbarely open\u201d is delivering square.')}
 
-  <h2>Stroke evolution · on the LINK.2.1</h2>
+  <h2>Stroke evolution · on the ${esc((evoFor('putting') || {}).on || 'LINK.2.1')}</h2>
   ${evolutionCard('putting')}
 
   <h2>Filming guide</h2>
@@ -7635,6 +7636,7 @@ const FAULT_EV = {
   // could not be made from the angles shot.
   'strike-location':['measured', 'Aug 10 evening start lines — ~0.8° scatter either side, no bias'],
   'delivery-unverified':['measured', 'Aug 10 — 23 oblique clips and six on the target line, neither able to see lean'],
+  'path-left':['measured', 'Dec 11 film — 10 putts, three cameras, Spider Tour X L-neck; direction consistent, size soft (±1.5° a putt)'],
   'across-the-line-top':['measured', 'Jul 26 film, both clubs'],
   'posture-through-impact':['measured', 'Aug 17 film — the first that caught a finish'],
   // Sep 17 2026: this moved off `self` and it is the biggest tier change the project has made.
@@ -11595,6 +11597,7 @@ function updateLine(e){
     return t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t; };
   const club = e.club || {}, br = e.briefing || {}, ls = e.lesson || {}, rd = e.round || {};
   switch(e.type){
+    case 'club-bench':    return { h:'Bag update · a club moved to the bench', s:'', act:go('bag') };
     case 'club-patch':    return { h:`Bag update · ${(e.addIfMissing && e.addIfMissing.name) || e.match.nameIncludes}`, s:clip(e.club.note || e.club.length || '', 96), act:go('bag') };
     case 'club-add':      return { h:`New club · ${nm(club) || 'in the bag'}`, s:clip(club.spec || club.note, 96), act:go('bag') };
     // `target` is a club id OR a name, and an id is what most entries carry — so read the
