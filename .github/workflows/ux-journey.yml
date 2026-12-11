@@ -5,6 +5,9 @@ on:
       - 'app.js'
       - 'practice-lab.js'
       - 'practice-lab.css'
+      - 'overview.js'
+      - 'overview.css'
+      - 'tests/overview*'
       - 'data/practice-lab/**'
       - 'tests/practice-lab*'
       - 'course-prep.js'
@@ -19,6 +22,9 @@ on:
       - 'app.js'
       - 'practice-lab.js'
       - 'practice-lab.css'
+      - 'overview.js'
+      - 'overview.css'
+      - 'tests/overview*'
       - 'data/practice-lab/**'
       - 'tests/practice-lab*'
       - 'course-prep.js'
@@ -42,6 +48,7 @@ jobs:
           node --check app.js
           node --check course-prep.js
           node --check sw.js
+          node --check overview.js
           node tests/ux-journey.cjs
           node tests/findability.cjs
           node tests/course-prep.cjs
@@ -76,6 +83,7 @@ jobs:
           CADDIE_QA_DIR="$RUNNER_TEMP/caddie-ux-evidence" node tests/range-nov14-browser.cjs
           CADDIE_QA_DIR="$RUNNER_TEMP/caddie-ux-evidence" node tests/practice-lab-browser.cjs
           node tests/putter-history-browser.cjs
+          CADDIE_QA_DIR="$RUNNER_TEMP/caddie-ux-evidence/overview-phase3" node tests/overview-phase3-browser.cjs
       - name: Browser screenshots
         if: always()
         uses: actions/upload-artifact@v4

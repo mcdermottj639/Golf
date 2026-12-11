@@ -3,6 +3,42 @@
 Personal golf command center for **Jack McDermott** — bag, stroke diagnosis, coaching,
 and courses in one installable web app. This file is the guide for keeping it current.
 
+## Overview, Phase 3 (v302, December 11, 2026)
+
+Jack approved the Caddie HQ LAB's Phase 3 Overview (LAB artifact CBpS1M3MEDZH3mXcpvSi4x, version
+1797023922-769d, built on main 951f2d3) and asked for it in the real app. It lives in two files,
+**`overview.css`** and **`overview.js`**, both in sw.js ASSETS and `tests/live-shell.cjs`. The LAB's
+`lab-shim.js`, `lab.css` and LAB marker stay out; its `duet-kit.*` files are not shipped (only the tile
+tones and the lead-pane idea were taken).
+
+- **Display only.** `overview.js` reads what Overview already renders (hero, The numbers, the one-thing
+  card) and the saved state `caddiehq_v1` (read only, never written). No number or calculation changes;
+  a piece with no data is left out. `tests/overview-phase3-browser.cjs` asserts golf state is unchanged.
+- **Hooks:** `render()` calls `CaddieOverview.before()` first (any node moved into the Book left page
+  goes home before the view is replaced) and `CaddieOverview.after(view)` last (glance block, then the
+  fold decision). Don't replace these with a MutationObserver: the LAB used one and, in Book, left the
+  hero on the right page after a tab switch.
+- **Layout:** header one short row (workspace subline gone); Overview hides the page heading (the build
+  chip being visible is the home test), other pages keep the title and lose the tagline. Hero: no kicker,
+  headline or tagline; four numbers, The one thing (one line, tap scrolls to `.card.one`), three buttons
+  in one row, record line. Section shortcuts are one swipe row beside Sections.
+- **Tiles:** `.stat` and `.charttile` everywhere become label-on-top tiles (green / red alert / slate);
+  two across at ≤360px. The LAB used 9.5–10.5px labels; they are 11px here (v298 floor).
+- **Glance block** (`section.ov-glance`, right under the hero): Where your strokes go (Off the tee,
+  Greens, Up & down, Putts; red ring on the lowest of the three RATES, none on a tie), Putting at a glance
+  (1 / 2 / 3+ bar off the Putting tile rows; face and tempo from the newest putting session whose metrics
+  carry both), Course vs sim (18-hole averages; the gap is taken between the two shown averages so the
+  three numbers add up; handicap vs the tile's estimate). Indoor rows become one table (`.ov-indoor`);
+  rows open that round only when exactly one sim card matches course + score, else the indoor page.
+- **Overview Book** uses the Practice Lab's fold rules: mode `caddiehq:duo-mode` (shared, so a choice in
+  either place holds in both), `?duo=` override, Viewport Segments when reported, else a manual
+  **📖 Book / ✕ Single page** button in the header on the big inner screen (min side ≥600, wide), split
+  at the middle with a 24px gutter, never on the folded screen. Left page (`#ovLeft`): header, hero,
+  glance, The numbers, tab bar at its foot; `#view.ov-main` scrolls on the right. Book only, on Overview
+  only: Top · bottom (`seated`) leaves Overview on one page.
+- Not verified: a physical iPhone Duo; real Viewport Segments. Screenshots come from the CI browser job
+  (artifact `caddie-ux-evidence/overview-phase3`), since this cloud session cannot download a browser.
+
 ## Apple size minimums (v298, December 2, 2026)
 
 Jack approved applying Apple's iPhone minimums (HIG Typography + Accessibility): **no live text under
@@ -4511,7 +4547,7 @@ shadow darker than the mirrored point and open fairway; the sun side of the trun
 Quit and re-enter, golf state unchanged, zero errors). Nothing about a lie, bounce, score or pack changes,
 so it is not behind a flag.
 
-**Mown stripes (v302, branch links/20261204-mown-stripes).** Fairway and tee ground materials (the clones in `groundMaterials`) get an `onBeforeCompile` patch: after `#include <map_fragment>` the colour is multiplied by `mix(.9,1.08,smoothstep(-.18,.18,sin(dot(vMapUv,uStripeDir)*π/uStripeW)))`, i.e. alternating 6-yd bands (`stripe.w`). Ground UVs are the shape's local yard coordinates, so the band coordinate is in yards. `setHole` sets `uStripeDir` to the unit vector perpendicular to the first→last route point (so bands run tee to green); `info().stripe = {dir, width}`. Shading only: no polygon, lie, roll or score changes, so no flag; green, rough, sand and the 2D map are unchanged. The patch assumes three's fragment text contains `void main() {` and `#include <map_fragment>`; `tests/links-stripes-browser.cjs` catches a silent loss (pixel read: light band centres >6% brighter than dark ones on a synthetic fairway, no alternation along the hole; real app at 390×844 and 320×690). SwiftShader `drawMs()` main 1.09 / 1.12 ms vs 1.38 / 1.10 ms (noise). Real-device look unverified.
+**Mown stripes (v303, branch links/20261204-mown-stripes).** Fairway and tee ground materials (the clones in `groundMaterials`) get an `onBeforeCompile` patch: after `#include <map_fragment>` the colour is multiplied by `mix(.9,1.08,smoothstep(-.18,.18,sin(dot(vMapUv,uStripeDir)*π/uStripeW)))`, i.e. alternating 6-yd bands (`stripe.w`). Ground UVs are the shape's local yard coordinates, so the band coordinate is in yards. `setHole` sets `uStripeDir` to the unit vector perpendicular to the first→last route point (so bands run tee to green); `info().stripe = {dir, width}`. Shading only: no polygon, lie, roll or score changes, so no flag; green, rough, sand and the 2D map are unchanged. The patch assumes three's fragment text contains `void main() {` and `#include <map_fragment>`; `tests/links-stripes-browser.cjs` catches a silent loss (pixel read: light band centres >6% brighter than dark ones on a synthetic fairway, no alternation along the hole; real app at 390×844 and 320×690). SwiftShader `drawMs()` main 1.09 / 1.12 ms vs 1.38 / 1.10 ms (noise). Real-device look unverified.
 
 **Sunlit canopies (v294, PR #103, branch links/20261116-sunlit-canopies).** A tree crown is a camera-facing InstancedMesh card
 (`leafMat`, a `MeshBasicMaterial` patched in `onBeforeCompile`), so it was one flat tint. The patch now passes the card's UV
@@ -4716,7 +4752,7 @@ browser checks, not a claim of an on-device Safari test.
 
 **Backlog.** Surveyed terrain elevations and fuller feature coverage are needed for faithful course
 rehearsal. Graphics: 3D putting when it
-can preserve readability (canopy lighting shipped as v294, shadows as v273, mown stripes built as v302). The current renderer already includes textured surfaces, decorative trees, sun-cast
+can preserve readability (canopy lighting shipped as v294, shadows as v273, mown stripes built as v303). The current renderer already includes textured surfaces, decorative trees, sun-cast
 shadows and rippling water. Game: per-club dispersion from every bay session instead of
 the built-in table; green firmness and uphill/downhill carry.
 Standing plans are now available from each hole.
@@ -4735,7 +4771,7 @@ Authored as v276 on November 4 (main 2733fe9); the fourth course batch took v276
 the midday run rebased it onto 52b7144 and renumbered it v277.
 Shipped: sunlit canopies — PR #103, merged as v294 (main 2cb6c44).
 Shipped: tighter ¾ and ½ swings (beta flag `tightPartial`) — PR #106, merged as v297 (main 294d3e3). See *Partial-swing spread flag* above.
-Built, awaiting Jack's 'merge' reply: mown fairway stripes — branch links/20261204-mown-stripes, authored December 4 as v299, renumbered v302 on main 951f2d3; PR number in os/links. See *Mown stripes* above.
+Built, awaiting Jack's 'merge' reply: mown fairway stripes — branch links/20261204-mown-stripes, authored December 4 as v299, renumbered v303 on main fad019e; PR number in os/links. See *Mown stripes* above.
 
 ## Putter history (v301, December 11, 2026)
 

@@ -1,0 +1,200 @@
+/* v302 Overview, Phase 3 (Jack OK, Dec 11 2026). Display only: no number, calculation or state
+   changes. Ported from the Caddie HQ LAB (caddie-adapter.css); the LAB marker, lab.css and
+   lab-shim.js stay out. Text is floored at 11px (Apple minimum, v298); the LAB used 9.5-10.5px. */
+
+/* ---------- tile tones (from the Duet kit, only what these tiles use) ---------- */
+:root {
+  --ov-r: 10px;
+  --ov-green-bg: #f0fdf4; --ov-green-bd: #bbf7d0; --ov-green-lbl: #15803d; --ov-green-val: #065f46; --ov-green-sub: #16a34a;
+  --ov-red-bg:   #fef2f2; --ov-red-bd:   #fecaca; --ov-red-lbl:   #b91c1c; --ov-red-val:   #991b1b; --ov-red-sub:   #dc2626;
+  --ov-amber-bg: #fffbeb; --ov-amber-bd: #fde68a; --ov-amber-lbl: #b45309; --ov-amber-val: #78350f;
+  --ov-slate-bg: #f8fafc; --ov-slate-bd: #e2e8f0; --ov-slate-lbl: #475569; --ov-slate-val: #0f172a; --ov-slate-sub: #64748b;
+  --ov-crease: rgba(0, 0, 0, .10);
+}
+body.night {
+  --ov-green-bg: rgba(6, 55, 31, .40);  --ov-green-bd: #14532d; --ov-green-lbl: #34d399; --ov-green-val: #a7f3d0; --ov-green-sub: #6ee7b7;
+  --ov-red-bg:   rgba(127, 29, 29, .22); --ov-red-bd:  #7f1d1d; --ov-red-lbl:   #fca5a5; --ov-red-val:   #fecaca; --ov-red-sub:   #fca5a5;
+  --ov-amber-bg: rgba(120, 72, 10, .24); --ov-amber-bd: #78350f; --ov-amber-lbl: #fbbf24; --ov-amber-val: #fde68a;
+  --ov-slate-bg: rgba(148, 163, 184, .08); --ov-slate-bd: #334155; --ov-slate-lbl: #94a3b8; --ov-slate-val: #f1f5f9; --ov-slate-sub: #94a3b8;
+  --ov-crease: rgba(255, 255, 255, .07);
+}
+
+/* ---------- The numbers: stat row and chart tiles (label on top, big number, note) ---------- */
+.stat { --t-bg: var(--ov-green-bg); --t-bd: var(--ov-green-bd); --t-lbl: var(--ov-green-lbl); --t-val: var(--ov-green-val); --t-sub: var(--ov-green-sub); }
+.stat.alert { --t-bg: var(--ov-red-bg); --t-bd: var(--ov-red-bd); --t-lbl: var(--ov-red-lbl); --t-val: var(--ov-red-val); --t-sub: var(--ov-red-sub); }
+.charttile { --t-bg: var(--ov-slate-bg); --t-bd: var(--ov-slate-bd); --t-lbl: var(--ov-slate-lbl); --t-val: var(--ov-slate-val); --t-sub: var(--ov-slate-sub); }
+html .stat, html body.night .stat {
+  display: flex; flex-direction: column; align-items: flex-start; min-width: 0;
+  background: var(--t-bg); border: 1px solid var(--t-bd); border-top: 1px solid var(--t-bd); border-radius: var(--ov-r);
+  padding: 10px 8px; text-align: left; box-shadow: none;
+}
+html .stat .l { order: -1; color: var(--t-lbl); font-size: 11px; font-weight: 750; letter-spacing: .02em; text-transform: uppercase; line-height: 1.3; max-width: 100%; }
+html .stat .v, html .stat.alert .v { color: var(--t-val); font-weight: 800; letter-spacing: -.02em; margin-top: 3px; }
+html .stat .sv { color: var(--t-sub); padding-top: 4px; }
+/* the provenance chip (ON-COURSE) wraps inside its tile instead of running out of it */
+html .stat .l .prov { display: inline-block; max-width: 100%; white-space: normal; overflow-wrap: anywhere; letter-spacing: 0; }
+html .charttile, html body.night .charttile { background: var(--t-bg); border: 1px solid var(--t-bd); border-radius: var(--ov-r); box-shadow: none; }
+html .charttile .lab { color: var(--t-lbl); font-weight: 700; letter-spacing: .05em; }
+html .charttile .big { color: var(--t-val); font-weight: 800; }
+html .charttile .sub { color: var(--t-sub); }
+/* 4 tiles across leaves ~60px each on a 320px screen: two across there */
+@media (max-width: 360px) {
+  .nums > .rowgrid:not(.g2):not(.g3) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- hero metrics -> tiles on the dark hero ---------- */
+html .hq-hero .hq-metric { padding: 9px 11px; border: 1px solid #ffffff24; border-radius: var(--ov-r); background: #ffffff0d; text-align: left; min-width: 0; }
+html .hq-hero .hq-metric-label { order: -1; color: #d9f99d; text-transform: uppercase; letter-spacing: .05em; font-weight: 750; margin-top: 0; }
+html .hq-hero .hq-metric-value { margin-top: 3px; font-size: 24px; line-height: 1.1; }
+html .hq-hero .hq-metric-note { font-size: 12px; line-height: 1.3; }
+
+/* ---------- header: one short row ---------- */
+/* the workspace subline repeats the hero, so it goes */
+html .hq-shell .hq-brand small { display: none !important; }
+html .hero.hq-shell { padding-bottom: 6px; row-gap: 6px; }
+html .hq-shell .hq-brand-symbol { width: 38px; height: 38px; }
+/* Overview only (the build chip shows only there): the bottom tab already says Overview */
+html .hq-shell:has(#buildTag:not([hidden])) .hq-page-heading { display: none !important; }
+/* other pages: keep the title, drop the tagline under it */
+html .hq-shell .hq-page-heading .tag { display: none !important; }
+html .hq-shell .hq-page-heading { margin-top: 4px; }
+html .hq-shell .hq-page-heading h1 { font-size: clamp(26px, 7vw, 34px); line-height: 1.05; }
+
+/* ---------- hero: the four numbers, the one thing, the buttons, the record line ---------- */
+html .hq-hero .hq-kicker, html .hq-hero .hq-title, html .hq-hero .hq-subtitle { display: none !important; }
+html .hq-hero { display: flex !important; flex-direction: column; padding-top: 14px !important; padding-bottom: 14px !important; }
+html .hq-hero .hq-metrics { order: 1; margin-top: 0 !important; padding-top: 0 !important; border-top: 0 !important; gap: 8px; }
+html .hq-hero .hq-hero-actions { order: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px !important; }
+html .hq-hero .hq-hero-actions .hq-btn { min-width: 0; justify-content: center; text-align: center; padding: 9px 8px; line-height: 1.2; }
+@media (max-width: 430px) {
+  html .hq-hero .hq-hero-actions .hq-btn { font-size: 12px; gap: 5px; padding: 9px 6px; }
+  html .hq-hero .hq-hero-actions .hq-btn > svg { display: none; }
+}
+html .hq-hero .hq-hero-record { order: 3; margin: 10px 0 0 !important; }
+
+/* ---------- section shortcuts: one swipe row beside Sections ---------- */
+html #view .page-sections { margin-top: 6px; margin-bottom: 8px; }
+html #view .page-sections .jumpbar {
+  flex-wrap: nowrap !important; overflow-x: auto !important; scrollbar-width: none; min-width: 0; flex: 1 1 auto;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent) !important;
+  mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent) !important; padding-right: 22px;
+}
+html #view .page-sections .jumpbar::-webkit-scrollbar { display: none; }
+html #view .page-sections .jumpbar .jump { flex: none; white-space: nowrap; }
+
+/* ---------- glance: the one thing (one line in the hero) ---------- */
+html .hq-hero .ov-one { order: 1; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin-top: 8px; padding: 9px 11px;
+  border: 1px solid #d9f99d55; border-radius: var(--ov-r); background: #d9f99d14; color: #f6faee; font: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.ov-one > svg { flex: none; width: 22px; height: 22px; color: #d9f99d; }
+.ov-one-t { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+.ov-one-t small { color: #d9f99d; font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: .05em; line-height: 1.3; }
+.ov-one-t b { font-size: 14px; font-weight: 750; line-height: 1.3; }
+.ov-one-t em { font-style: normal; font-size: 12px; line-height: 1.35; color: #d3e0d6; }
+.ov-one > i { flex: none; font-style: normal; color: #d9f99d; }
+.ov-flash { outline: 3px solid var(--ov-green-bd); outline-offset: 2px; transition: outline-color .4s; }
+
+/* ---------- glance block right under the hero ---------- */
+.ov-glance { display: grid; gap: 8px; min-width: 0; margin-top: 10px; }
+.ov-strokes { min-width: 0; }
+.ov-steps { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 6px; }
+.ov-step { --t-bg: var(--ov-slate-bg); --t-bd: var(--ov-slate-bd); --t-lbl: var(--ov-slate-lbl); --t-val: var(--ov-slate-val); --t-sub: var(--ov-slate-sub);
+  display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: 44px; padding: 8px 8px 7px; text-align: left; font: inherit; cursor: pointer;
+  background: var(--t-bg); border: 1px solid var(--t-bd); border-radius: var(--ov-r); color: var(--t-val); }
+.ov-step small { color: var(--t-lbl); font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: .02em; line-height: 1.25; }
+.ov-step b { font-size: 20px; font-weight: 800; line-height: 1.15; margin-top: 2px; letter-spacing: -.02em; }
+.ov-step em { font-style: normal; font-size: 11px; line-height: 1.3; color: var(--t-sub); overflow-wrap: anywhere; }
+.ov-step.ov-low { --t-bg: var(--ov-red-bg); --t-bd: var(--ov-red-lbl); --t-lbl: var(--ov-red-lbl); --t-val: var(--ov-red-val); --t-sub: var(--ov-red-sub); box-shadow: 0 0 0 1px var(--ov-red-lbl) inset; }
+.ov-note { margin: 4px 2px 0; font-size: 11px; line-height: 1.4; color: var(--faint); }
+.ov-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; min-width: 0; }
+.ov-tile { --t-bg: var(--ov-slate-bg); --t-bd: var(--ov-slate-bd); --t-lbl: var(--ov-slate-lbl); --t-val: var(--ov-slate-val); --t-sub: var(--ov-slate-sub);
+  min-width: 0; padding: 9px 10px; background: var(--t-bg); border: 1px solid var(--t-bd); border-radius: var(--ov-r); color: var(--t-val); cursor: pointer; }
+.ov-lbl { display: block; color: var(--t-lbl); font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: .02em; line-height: 1.3; }
+/* putting: 1 / 2 / 3+ putt bar */
+.ov-bar { display: flex; height: 12px; margin: 7px 0 6px; border-radius: 6px; overflow: hidden; background: var(--line); }
+.ov-bar > span { display: block; height: 100%; }
+.ov-s1 { background: var(--ov-green-sub); } .ov-s2 { background: #5a8f6c; } .ov-s3 { background: var(--ov-red-sub); }
+.ov-legend { display: flex; flex-wrap: wrap; gap: 2px 9px; font-size: 11px; line-height: 1.35; color: var(--t-sub); }
+.ov-legend b { color: var(--t-val); font-weight: 800; }
+.ov-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: 0; }
+.ov-film { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.ov-film > span { display: flex; flex-direction: column; min-width: 0; padding: 5px 7px; border-radius: 8px; background: var(--ov-green-bg); border: 1px solid var(--ov-green-bd); }
+.ov-film small { color: var(--ov-green-lbl); font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: .02em; line-height: 1.25; }
+.ov-film b { color: var(--ov-green-val); font-size: 14px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.ov-tile .ov-note { margin: 5px 0 0; }
+/* course vs sim */
+.ov-gaprow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; margin-top: 6px; text-align: center; }
+.ov-gaprow > span { display: flex; flex-direction: column; min-width: 0; }
+.ov-gaprow b { font-size: 22px; font-weight: 800; line-height: 1.1; color: var(--t-val); letter-spacing: -.02em; }
+.ov-gaprow em { font-style: normal; font-size: 11px; line-height: 1.3; color: var(--t-sub); overflow-wrap: anywhere; }
+.ov-gaprow .ov-mid { padding: 4px 8px; border-radius: 999px; background: var(--ov-amber-bg); border: 1px solid var(--ov-amber-bd); max-width: 100px; }
+.ov-gaprow .ov-mid b { font-size: 16px; color: var(--ov-amber-val); }
+.ov-gaprow .ov-mid em { color: var(--ov-amber-lbl); font-size: 11px; }
+.ov-gap .ov-note b { color: var(--t-val); }
+/* indoor game as one table; the full cards stay one tap away */
+.ov-indoor { margin: 10px 0 0; padding: 10px 11px 8px; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-left: 4px solid var(--green); border-radius: var(--r, 12px); min-width: 0; }
+.ov-indoor-head { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 44px; padding: 0 0 6px; border: 0; background: none; font: inherit; font-size: 11px; line-height: 1.2;
+  text-transform: uppercase; letter-spacing: .1em; color: var(--gtext); cursor: pointer; text-align: left; }
+.ov-indoor-head b { display: flex; align-items: center; gap: 5px; } .ov-indoor-head em { margin-left: auto; font-style: normal; color: var(--faint); letter-spacing: .04em; }
+.ov-indoor-head i { font-style: normal; font-size: 15px; }
+.ov-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.ov-table th, .ov-table td { padding: 6px 3px; border-bottom: 1px solid var(--line); text-align: right; font-size: 13px; line-height: 1.25; }
+.ov-table thead th { font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: 0; color: var(--faint); vertical-align: bottom; overflow-wrap: anywhere; }
+.ov-table th:first-child { text-align: left; width: 34%; }
+.ov-table tbody tr { cursor: pointer; height: 44px; }
+.ov-table tbody th { font-weight: 700; color: var(--ink); text-transform: none; letter-spacing: 0; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-table td { font-weight: 700; color: var(--ink); }
+.ov-table td.ov-best { color: var(--ov-green-lbl); background: var(--ov-green-bg); }
+.ov-table td.ov-worst { color: var(--ov-red-lbl); background: var(--ov-red-bg); }
+.ov-indoor .ov-note { margin: 6px 0 0; }
+.ov-more { position: relative; margin-top: 6px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--gtext); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.ov-more::after { content: ""; position: absolute; inset: -9px 0; }
+.indoornums.ov-tucked:not(.ov-shown) { display: none !important; }
+
+/* ---------- Overview Book (iPhone Duo inner screen, opened like a book) ----------
+   Same rules as the Practice Lab's fold layouts (practice-lab.js): mode in caddiehq:duo-mode,
+   Viewport Segments when Safari reports them, else a manual Book on the big inner screen that
+   splits at the middle with a 24px gutter. Never on the folded screen. The left page holds the
+   header, the hero, the glance block, The numbers and the tab bar; the rest scrolls on the right. */
+#ovBookBtn { display: none; position: relative; align-items: center; gap: 6px; height: 42px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); font: 700 13px/1 var(--sans, system-ui); white-space: nowrap; cursor: pointer; }
+#ovBookBtn::after { content: ""; position: absolute; inset: -2px 0; }
+html.ov-can-book #ovBookBtn { display: inline-flex; }
+#ovLeft { display: none; }
+html.ov-book, html.ov-book body { overflow: hidden !important; height: 100%; overscroll-behavior: none; }
+html.ov-book body { padding: 0 !important; max-width: none !important; }
+html.ov-book #ovLeft {
+  display: flex; flex-direction: column; position: fixed; z-index: 30; top: 0; bottom: 0; left: 0; width: var(--ov-fold-left); box-sizing: border-box;
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  background: var(--paper); color: var(--ink); padding: 0 16px 0;
+}
+html.ov-book #ovLeft > * { flex-shrink: 0; }
+html.ov-book #view.ov-main {
+  position: fixed !important; z-index: 20; top: 0; bottom: 0; right: 0; left: var(--ov-fold-right); width: auto !important; box-sizing: border-box;
+  overflow-y: auto !important; overflow-x: hidden !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  max-width: none !important; margin: 0 !important; padding: 16px 16px 28px !important; background: var(--paper);
+}
+html.ov-book body::after {
+  content: ""; position: fixed; top: 0; bottom: 0; z-index: 31; pointer-events: none;
+  left: var(--ov-fold-left); width: calc(var(--ov-fold-right) - var(--ov-fold-left));
+  background: linear-gradient(90deg, var(--ov-crease), transparent 45%, transparent 55%, var(--ov-crease)), var(--sunk);
+}
+/* left page: brand and buttons share one row; icon-only search */
+html.ov-book #ovLeft > .hero.hq-shell { padding-top: calc(14px + env(safe-area-inset-top)); grid-template-columns: minmax(0, 1fr) auto !important; align-items: center; }
+html.ov-book .hq-shell-actions { grid-column: 2 !important; grid-row: 1 !important; margin-top: 0 !important; flex-wrap: nowrap; gap: 6px; }
+html.ov-book .hq-shell-actions > * { min-width: 38px; }
+html.ov-book .hq-search-trigger { min-width: 0 !important; width: 40px !important; padding: 0 !important; justify-content: center !important; }
+html.ov-book .hq-search-trigger span, html.ov-book .hq-search-trigger kbd { display: none !important; }
+html.ov-book #ovLeft > .hq-hero { margin-top: 4px; padding: 18px 18px 16px; }
+html.ov-book .hq-hero .hq-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html.ov-book .hq-hero .hq-hero-actions .hq-btn > svg { display: none; }
+html.ov-book #ovLeft > .ov-glance { margin: 10px 0 0; }
+html.ov-book #ovLeft > section.nums { margin: 12px 0 12px; }
+html.ov-book #ovLeft > section.nums h2 { margin-top: 0; }
+/* the tab bar sits at the foot of the left page */
+html.ov-book #ovLeft > #nav {
+  position: sticky !important; top: auto !important; bottom: 0 !important; left: auto !important; right: auto !important; transform: none !important;
+  width: auto !important; max-width: none !important; height: auto !important; margin: auto -16px 0; border-radius: 18px 18px 0 0;
+  flex-direction: row !important; padding: 8px 8px calc(10px + env(safe-area-inset-bottom)) !important;
+}
+html.ov-book #ovLeft > #nav::before, html.ov-book #ovLeft > #nav::after { content: none !important; display: none !important; }
+html.ov-book #ovLeft > #nav button { flex: 1 1 0 !important; flex-direction: column !important; justify-content: center !important; gap: 5px !important; padding: 7px 2px !important; min-height: 56px !important; }
