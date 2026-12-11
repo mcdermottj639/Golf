@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-11-03",
+  "updated": "2026-12-11",
   "entries": [
     {
       "id": "s4-session",
@@ -52931,6 +52931,316 @@
         ]
       },
       "finding": "THE SPIDER TOUR X CAME OUT ON TOP, AND FIVE PUTTS A PUTTER CANNOT PROVE IT. Makes: Spider 3/5, Newport 2 3/5, LINK.2.1 2/5 — read by watching the cup fill on every one of the 15, not off a tracker. A 3/5 against a 2/5 is well inside chance, so the ranking leans on start line, which is measured on all 15.\n\nSTART LINE, projected to the cup (inches right of the hole, looking down the line — from BEHIND the ball image-right is Jack's RIGHT, the push side): Spider 1.92\" mean with 0.53\" spread · LINK 0.90\" with 0.62\" · Newport 2.13\" with 1.50\". The Spider and the LINK repeat; the Newport scatters about three times as much — its makes started anywhere from 2.0\" to 4.0\" right, and one miss started dead centre and broke about 6\" left.\n\nTHE LINK STARTS IT CLOSEST TO THE HOLE AND THE MAT PUNISHED IT. Two of its three misses started only 0.4–0.6\" right and then broke 3.8–5.0\" LEFT [OBSERVED]. Putts started near the centre broke hard left on this mat; putts started about 2\" right mostly held — which is the line the Spider and the Newport happened to be on. So the LINK's lower make count is at least partly the mat, not the putter. Both Spider misses are the opposite case: they started on its usual line (~2.1\" right) and held straight past the right edge — an aim/read miss, not scatter.\n\nSPEED off the face (first 12\" of roll): Spider 64 in/s ±3.9 · LINK 61 ±2.2 · Newport 62 ±2.7. All close; the LINK is the most even.\n\nTEMPO is the same stroke on all three: Spider 1.48 ±0.07 · LINK 1.53 ±0.11 · Newport 1.46 ±0.06, about 0.37 s back and 0.25 s through. Pooled 1.49:1, n=15. That does NOT agree with the 2.0:1 the app holds (n=8, LINK film Jul 30 / Aug 10) or the 1.79:1 from the earlier pipeline (n=6) — see limits. Resolved Nov 3: you set 1.79:1 as the tempo of record.\n\nWHAT THIS FILM CANNOT ANSWER IS THE QUESTION THE 70° LINK WAS FOR. Lie angle at address and impact (toe or heel up), face angle, strike location and shaft lean need a face-on camera at hand height; a behind-and-above view cannot see them."
+    },
+    {
+      "id": "link21-bench-20261211",
+      "type": "club-bench",
+      "target": "link21-in-bag-20260730"
+    },
+    {
+      "id": "link21-bench-gist-20261211",
+      "type": "club-update",
+      "target": "L.A.B. Golf LINK.2.1",
+      "club": {
+        "noteGist": "On the bench since Dec 10 — the Spider Tour X L-neck is in. Kept, not sold; still the only zero-torque head you own."
+      }
+    },
+    {
+      "id": "spider-tourx-gamer-20261211",
+      "type": "club-patch",
+      "match": {
+        "nameIncludes": "spider tour x",
+        "cat": "putter"
+      },
+      "club": {
+        "status": "gaming",
+        "since": "2026-12-10",
+        "length": "34\"",
+        "spec": "Mallet · L-neck · 21° toe hang · 3° loft · 70° lie (TaylorMade retail spec)",
+        "noteGist": "The putter since Dec 10. Dec 11 film: face comes back to where you aimed it; path runs a little left; aim sat a touch left.",
+        "noteKeys": [
+          {
+            "k": "Neck",
+            "v": "L-neck"
+          },
+          {
+            "k": "Toe hang",
+            "v": "21°",
+            "n": "retail spec"
+          },
+          {
+            "k": "Loft · lie",
+            "v": "3° · 70°",
+            "n": "retail spec"
+          },
+          {
+            "k": "Length",
+            "v": "34\""
+          }
+        ],
+        "note": "THE PUTTER from Dec 10 (Jack). Same Spider Tour X as the Oct 30 shootout; it is the L-neck. Neck, toe hang, loft and lie are TaylorMade's retail spec for the L-neck, not measured on this club.\n\nDEC 11 FILM, 12 putts, five camera angles: the face opens 3–5° going back and returns to within 0.7° of its address aim; the path into the ball runs 0.5–5° left on 10 of 10; address aim read 0.3–2.8° left (±1°) on four overhead putts; the ball started where the face pointed. Tempo 1.9:1.\n\nTOE HANG: 21° is a toe-hang head against a stroke the app holds as straight-back-straight-through. No mismatch flag is set on it — the film shows the face returning to aim, which is the thing a mismatch would break. Revisit if that changes.\n\nOct 30 shootout: tightest start line of the three, 3/5 holed from about five feet."
+      },
+      "addIfMissing": {
+        "name": "TaylorMade Spider Tour X",
+        "cat": "putter"
+      }
+    },
+    {
+      "id": "putter-swap-history-20261211",
+      "type": "history",
+      "date": "2026-12-11",
+      "text": "Putter change (Jack): TaylorMade Spider Tour X L-neck is the gamer from Dec 10. L.A.B. LINK.2.1 moves to the bench — kept."
+    },
+    {
+      "id": "s21-spider-lneck-20261211",
+      "type": "session",
+      "date": "2026-12-11",
+      "src": "drive:1-PKNYZ1rv2VXQkCVf8JAosfw9EM_n8tzGoSGRoF_28Q",
+      "setup": "14 clips · Spider Tour X L-neck · 5 camera angles · conventional, claw, lowered hands",
+      "finding": "Face returns to its address aim within 0.7°; path into the ball 0.5–5° left on 10 of 10; address aim 0.3–2.8° left (±1°). Tempo 1.9:1.",
+      "detail": {
+        "gist": "Spider L-neck, 12 putts: face returns to aim within 0.7°; path 0.5–5° left on 10 of 10; aim sat a touch left. Tempo 1.9:1.",
+        "metrics": [
+          {
+            "k": "Path into the ball",
+            "v": "0.5–5° left",
+            "n": "10 of 10 putts · 3 cameras",
+            "s": "warn"
+          },
+          {
+            "k": "Face back to its aim",
+            "v": "Within 0.7°",
+            "n": "4 overhead putts",
+            "s": "good"
+          },
+          {
+            "k": "Aim at address",
+            "v": "0.3–2.8° left",
+            "n": "±1° · 4 overhead putts",
+            "s": "warn"
+          },
+          {
+            "k": "Start line",
+            "v": "0.2° R to 1.1° L",
+            "n": "normal hands · 4 putts",
+            "s": "mid"
+          },
+          {
+            "k": "Tempo",
+            "v": "1.9 : 1",
+            "n": "12 putts · through-stroke 0.24–0.29 s",
+            "s": "good"
+          },
+          {
+            "k": "Ball ÷ head speed",
+            "v": "1.64–1.70",
+            "n": "3 putts at 240 fps",
+            "s": "good"
+          }
+        ],
+        "story": "The ball starts where the face points, and the face comes back to where you aimed it — within 0.7° on four of four overhead putts.\n\nThe path into the ball runs left on 10 of 10. The head goes straight back along the line, then returns 0.2–0.7 inches closer to you on 9 of 12.\n\nYour aim at address read 0.3–2.8° left (±1°). Three of four balls started 0.7–1.1° left. Aim is the cheapest thing to check.\n\nConventional and claw gave the same path and start lines. Lowered hands (4 putts) showed no clear gain: the head returned closer to its spot, but start lines scattered and one missed about 4 inches left.\n\nSpeed is steady: head 34.5–36.3 in/s and still speeding up at impact, ball 57.8–59.5 in/s, legs still.",
+        "compare": "Path was settled straight-back-straight-through on the LINK.2.1 (Jul 30, Aug 24). On this head the backstroke still is; the through-stroke is not.\n\nTempo: 12 putts averaged 1.86 (1.45–2.16). You set the tempo of record to 1.9:1 on Dec 11, replacing your Nov 3 call of 1.79:1.\n\nFace at impact had never been measured directly. This is the first read: relative to its own address aim it is tight (±0.7°); the absolute aim number carries ±1°.\n\nThe Oct 30 shootout had this putter starting the ball 1.92 inches RIGHT of the cup from five feet on a different camera and lay; today's starts were mostly a touch left. Not reconciled.",
+        "limits": "Not measurable from these clips: toe-up or lie at impact, head lift and low point, shaft lean and forward press, the exact strike spot, ball skid, eye and shoulder line.\n\nThe head arriving closer to you points at a toe-side strike; it is not a strike measurement.\n\nFour of the ten path readings are about 1°, inside the ±1.5° per-putt error: the direction is consistent, the size is soft.\n\nNormal and lowered hands were filmed from different cameras, 2–4 putts per condition.\n\nThe mat is not flat near the target: 3 of 4 balls drifted right 0.5–2.5 inches over the last 20. Judge the stroke by the first two feet of roll.\n\nMethod: 14 clips, five camera positions, 120–240 fps. Head and ball tracked per frame; behind views projected to the ground through the mat's vanishing point with camera height solved from the ball's size; overhead read off the white T on the crown. Full report in Drive: Golf/Putting/Analysis Reports, dated 2026-12-11."
+      }
+    },
+    {
+      "id": "evolution-spider-20261211",
+      "type": "evolution",
+      "src": "drive:1-PKNYZ1rv2VXQkCVf8JAosfw9EM_n8tzGoSGRoF_28Q",
+      "evolution": {
+        "sessions": [
+          "Jul 30",
+          "Aug 10 pm",
+          "Aug 10 mat",
+          "Aug 24",
+          "Dec 11"
+        ],
+        "notes": [
+          "23 clips and 4 stills, every angle — the first full day on the LINK.2.1",
+          "Outdoor practice green, ~20 putts scored for pace. Direction unscored: every clip was oblique",
+          "Indoor mat with a printed centre line, 3 putts. Direction only",
+          "10 clips — 7 putts at a PuttOut trainer on the BREAKING AirBreak mat, two batches on one tilt, plus 3 ball-height stroke clips",
+          "14 clips, 12 putts measured — Spider Tour X L-neck, the first film on it as the gamer. Overhead, behind the ball low and high, hole-end and face-on low; conventional, claw and lowered hands"
+        ],
+        "foot": "A curving mat can score the line a putt LEAVES on, never whether you aimed it there — which is why Aug 24 moves Start line without closing it. Pre-LINK film was cleared on Aug 14; every number it produced is kept in the Workshop Log. The first four columns are LINK.2.1 film. Dec 11 is the Spider Tour X L-neck, the gamer from Dec 10 — a different head, so read that column against itself.",
+        "metrics": [
+          {
+            "name": "Path",
+            "state": "Left through impact · Spider",
+            "s": "warn",
+            "marks": [
+              "✓",
+              "—",
+              "—",
+              "✓",
+              "✗"
+            ],
+            "verdict": "DEC 11, SPIDER TOUR X L-NECK: left through impact on 10 of 10 putts, three cameras, 0.5–5°. The size is soft — four of the ten read about 1°, inside the ±1.5° per-putt error — so the direction is the finding. The backstroke still goes straight back along the target line (within 0.3 inches, four overhead putts); the head returns 0.2–0.7 inches closer to you on 9 of 12 and is already moving left at the ball. Same with conventional and claw. What follows below was measured on the LINK.2.1 and stands for that head.\n\nSETTLED — straight back, straight through, and now confirmed twice by unrelated methods. Jul 30, three overhead clips: a quarter to a half inch inside at the top, back on line by impact. Aug 24, the ball-height stroke clips: the head travels a straight line back AND through and essentially retraces it, by a test that needs no scale — residuals under 1% of its own lateral excursion. Two caveats on that second one: it is not free of the principal point, and barrel distortion bends straight lines if it was shot on the ultra-wide. Neither Aug 10 batch could see this row. It is the finding the whole zero-torque case rests on, and nothing has argued with it."
+          },
+          {
+            "name": "Tempo / load",
+            "state": "1.9:1 · your call",
+            "s": "good",
+            "marks": [
+              "✓",
+              "—",
+              "~",
+              "~",
+              "✓"
+            ],
+            "verdict": "TEMPO OF RECORD: 1.9:1 — your call, Dec 11, on the Spider Tour X L-neck. Twelve putts across four cameras averaged 1.86 (1.45–2.16); the five filmed at 240 fps from overhead and the hole end read 1.91–2.16. The through-stroke took 0.24–0.29 s on all twelve, the steadiest number in the session. Backstroke start is read as a departure from rest and varies by camera, so the ratio is softer than that time. 1.79:1 (your Nov 3 call), 2.0 and 1.49 stay in the record as superseded readings.\n\nTEMPO OF RECORD: 1.79:1 — your call, Nov 3. Three film readings disagreed: 2.0:1 (n=8, Jul 30 / Aug 10), 1.79:1 (n=6, Aug 24 pooled) and 1.49:1 (n=15, Oct 30 shootout). Film could not pick between them, so the number is yours: the app now reads your stroke as 1.79:1 against the 2:1 target — a little quick. 2.0 and 1.49 stay in the record as superseded readings, not deleted.\n\nHOLDING, BUT RUNNING QUICK. Jul 30 measured 2.0:1, with 7 of 8 clips landing 1.9–2.1. Aug 24 measured six strokes across two mats and two cameras: 1.56 to 2.13, mean about 1.79, five of six under 2:1. The direction is consistent enough to be a finding. The number is not — both analyses detect the start of the backswing as a departure from a plateau, which clips the slow first inches of the takeaway and shortens the ratio in ONE direction. If it is real the mechanism is a short backswing rather than a fast downswing, because the down-stroke durations cluster tightly and the backswings do not. ONE HAND-COUNTED STROKE calibrates the method against Jul 30's and settles this.\n\nAUG 26 RE-ANALYSIS of the Aug 10 mat film (IMG_3475, 240 fps) turns that column from a dash into a partial. It gives the first absolute stroke durations in the record: downstroke 0.200 s and 0.221 s, impact pinned to a single frame on both — brisk against the 0.23–0.30 s of Sessions 4 and 5, but inside his own range. The RATIO from it is only a bound, because a camera down the target line cannot see the takeaway begin: ≥1.90:1 and ≥1.51:1, both true values higher by an unknown amount. Putt 1's floor already clears 1.79. That is n=2 of bounds against 2.0 at n=8 and 1.79 at n=6, so it arbitrates nothing — and note a ratio is scale-free, so the 8x time-base error in that file does not touch any tempo number, only the absolute durations."
+          },
+          {
+            "name": "Early lift",
+            "state": "Closed · LINK only",
+            "s": "good",
+            "marks": [
+              "✓",
+              "—",
+              "—",
+              "?",
+              "?"
+            ],
+            "verdict": "DEC 11, SPIDER: not measurable — no camera at ball height square to the line. On one claw clip from the hole end the sole visibly leaves the mat on the backstroke; the direction was seen, the size was not established. The closure below was measured on the LINK.2.1.\n\nCLOSED Jul 30 — at 120 fps the sole held within 0.05–0.08 inches of its address height for the full 83 ms into impact, flat across ten consecutive frames. CHALLENGED Aug 24, AND THE CHALLENGE DID NOT SURVIVE, which is why that column is a question mark rather than a dash: the angle was tried and could not settle it. Comparing the head at matched depth reported it coming through up to half an inch higher — the exact shape lift has — but an independent replication using a different edge threshold returns the OPPOSITE sign, because the head is about 1.7× faster coming down and therefore more motion-blurred. Two methods, opposite signs, each in the direction its own bias predicts. Stays on the grid as maintenance; this is the fault that comes back quietly."
+          },
+          {
+            "name": "Start line / aim",
+            "state": "Open",
+            "s": "warn",
+            "marks": [
+              "✗",
+              "—",
+              "~",
+              "~",
+              "~"
+            ],
+            "verdict": "DEC 11, SPIDER, four overhead putts: the ball started 0.2° right, then 1.1°, 0.7° and 0.9° LEFT of the line to the target. Address aim read 0.3–2.8° left on all four, ±1° absolute. Each start followed that putt's face reading, not its path. One-directional again, and small: 1° is under an inch at four feet and about two inches at ten.\n\nTHE BIAS IS GONE. THE SCATTER IS NOT. Jul 30: 1.5° and 1.7° LEFT plus one straight — three putts pulling the same way, which is what an AIM error looks like, because aim does not vary between reps. Aug 10 against a printed line: 0.8° right, 1.0° left, 0.6° right, mean bias about 0.1°, and the one-way pull did not reproduce once. Aug 24 splits the row in two, and the split is the finding: on a BREAKING mat the start line IS measurable, to about ±0.3°, but aim ERROR is not, because nothing in the picture supplies intent — a 2.9° right start is either a perfect allowance or a shove. Four putts spread 3.0°, roughly 4 in at the hole, and THE ONLY MISS IS THE ONE THAT STARTED AT THE TARGET. Moving this row to AIM takes a FLAT mat with a printed line."
+          },
+          {
+            "name": "Face at impact",
+            "state": "Returns to aim ±0.7°",
+            "s": "mid",
+            "marks": [
+              "✗",
+              "—",
+              "?",
+              "—",
+              "~"
+            ],
+            "verdict": "FIRST DIRECT READ, DEC 11, SPIDER: from overhead the face opens 2.9–4.7° going back, closes 0.7–1.05° per inch through the last three inches, and arrives within 0.7° of its own address aim on four of four. That comparison is relative and tight. The absolute number — aimed 0.3–2.8° left of the target line — carries ±1° from camera tilt and a blurry marker, which is why this is a partial and not a tick.\n\nNEVER DIRECTLY MEASURED — every reading here is inferred. Jul 30 was a red by deduction: neutral path, square stance, and the ball still starting left, so the face was pointing left at impact. Aug 10 could not resolve it — the head spans about 70 pixels in those clips and 1.5° is under two of them. Aug 24 could not either: all ten clips were shot along the target line, none overhead, none face-on. On a zero-torque head this is the same question as AIM, since the face you set is the face you deliver. An OVERHEAD set is the only realistic route, and it pays this row and Path at the same time."
+          },
+          {
+            "name": "Strike location",
+            "state": "Never measured",
+            "s": "warn",
+            "marks": [
+              "?",
+              "?",
+              "?",
+              "?",
+              "?"
+            ],
+            "verdict": "DEC 11, SPIDER: still not measured. The head arrived 0.2–0.7 inches closer to you than where it was soled on 9 of 12 putts, four cameras, which points at contact toward the toe. It is a pointer, not a measurement — a face turned open would look the same from behind. Tape or powder on the face settles it in one set.\n\nNEVER MEASURED, on any of the four putters owned this month, and still the leading candidate for what is left. Heel and toe contact rotate the face in opposite directions, which produces scatter with NO bias — the exact shape the Aug 10 mat set came back in. That is an inference, not a finding. Aug 24 added the first thing in the record that POINTS at it rather than inferring it: at address the ball sits toward the TOE side of the head, read by eye at roughly 7% of head width, ±4%. That is address position, not strike, and it proves nothing. The foot-powder or impact-tape test settles the whole row in twelve minutes and has been owed since Jul 30."
+          },
+          {
+            "name": "Pace / distance",
+            "state": "The open fault",
+            "s": "warn",
+            "marks": [
+              "—",
+              "~",
+              "—",
+              "~",
+              "~"
+            ],
+            "verdict": "DEC 11, SPIDER: three same-length putts at 240 fps left the face at 57.8, 59.0 and 59.5 in/s off a head doing 34.5–36.3 in/s and still speeding up. Steady, on a putt of about four feet — it says the strike energy repeats, not that lag pace is calibrated. The 30-ft ladder is still unrun on this putter.\n\nTHE OPEN FAULT, and still the least-measured thing on this page — it has decided the fate of two putters. Aug 10 afternoon: about 20 putts off above-ground cups, nine finishing dead, the worst about 4 ft, nothing long all day. Aug 24 on the AirBreak: seven putts, the first batch dying at five to six inches past and the second keeping 80–95% of its speed over six feet with one running into the bumper. TWO PACE BANDS IN ONE SESSION is itself the finding — pace is not repeatable enough yet to carry a single number. On that mat it also decides LINE, because the break is monotonic in speed. The 30-ft ladder is what turns this row into a number, and it has still never been run."
+          }
+        ],
+        "on": "LINK.2.1, then Spider Tour X"
+      }
+    },
+    {
+      "id": "putt-faults-20261211-v12",
+      "type": "faults",
+      "discipline": "putting",
+      "src": "drive:1-PKNYZ1rv2VXQkCVf8JAosfw9EM_n8tzGoSGRoF_28Q",
+      "faults": [
+        {
+          "tag": "pace-calibration",
+          "why": "THE priority — and Aug 12 is the first time it has been measured anywhere near a real green, by accident rather than by design. STERLING FARMS, 18 holes on the LINK.2.1: 38 putts, THREE 3-PUTTS (holes 9, 14 and 16), and exactly ONE 1-putt all day — the birdie on 3. Read it honestly in both directions. THE GOOD HALF IS REAL: with only 6 greens in regulation, twelve holes were chip-and-putt, and fifteen of eighteen still finished in two putts or fewer. That is the card's version of Jack's 'made a lot of 5 footers' — they were SECOND putts, holed come-backers, and they are what kept 87 from being 92. THE BAD HALF IS ALSO REAL: three 3-putts is three strokes handed back, and hole 9 was a green hit in regulation turned into a bogey. Jack's report was 'good lags, not dropping 10–20 feet yet'; the card agrees with the second half exactly (one 1-putt) and only partly with the first — lags good enough to two-putt from most places, not good enough to stop three of them running away. WHAT THIS DOES NOT REPLACE: the 30-ft ladder, still unrun. A round tells you the total; it cannot tell you the SPREAD, the green speed, or whether the misses were short or long — the three numbers the ladder exists to capture. Prior evidence stands: the DF3i went back Aug 10 for distance control after three verdicts in eleven days without one calibrated lag session, and the Aug 10 afternoon (~20 putts, nine dead, worst ~4 ft) said calibrated-but-conservative on a second green speed. Tempo is not the missing piece (2.0:1 against a 2:1 target). Stroke length and strike are. Run the ladder with the gamer ball model only.\n\nAug 24 — CORRECTED, same day, after three more clips of the same session arrived. The first read here was built on one putt and said it finished at the target; it did not. THE FULL BATCH: three putts on the PuttOut AirBreak at a PuttOut trainer — one holed and left sitting in the cup, one caught the trainer's left edge and ran about 6 inches past, one missed 6.3 inches left and finished about 5 inches past — on a putt of about six feet, so a DYING pace rather than a firm one. Nothing short, nothing long. That is the same shape as the Aug 10 afternoon on a completely different surface, which makes two agreeing reads and still not a baseline. The lasting change is the practice surface: the AirBreak is the first indoor mat in the record that makes the ball CURVE, and a breaking putt is decided by speed while a straight strip hides the error. Run the 30-ft ladder outdoors; run the short work on this.\n\nAug 24, second batch — four more putts on the same mat and tilt, and they are FIRMER than the first three: the balls kept 80 to 95% of their speed from 12 to 60 inches and one ran into the near bumper. Batch 1 read as a dying ball at five to six inches past; batch 2 does not. Two pace bands on one surface within one session is the finding — pace is not yet repeatable enough to carry a single number, which is exactly what the 30-ft ladder exists to establish. The second thing that batch proved is why pace matters here at all: the mat's break is monotonic in speed across all four putts, 95% of speed retained breaking 2.54 in and 80% breaking 3.95. On a breaking putt, pace IS line.\n\nDec 11, Spider Tour X L-neck — nothing here measures lag pace, and one thing is worth carrying: over three same-length putts at 240 fps the ball left at 57.8–59.5 in/s off a head doing 34.5–36.3 in/s, still speeding up at impact. Strike energy repeats on a four-footer. The 30-ft ladder is now owed on THIS putter; every pace number above was made on the LINK or the DF3i."
+        },
+        {
+          "tag": "path-left",
+          "why": "Left through impact on the Spider Tour X L-neck — 10 of 10 filmed putts, three cameras, Dec 11. The size is 0.5–5° and soft: four of the ten read about 1°, inside the ±1.5° per-putt error, so the direction is the finding and the number is not yet.\n\nThe shape: the head goes straight back along the line to the target (within 0.3 inches, four overhead putts) and comes through 0.2–0.7 inches closer to you on 9 of 12, already moving left when it reaches the ball. Conventional and claw look the same, so it is not the grip.\n\nWhat it costs today: little. The ball starts where the FACE points, and the face came back to within 0.7° of its address aim on four of four. Published research (MacKenzie) puts the path-alone miss on a straight 12-footer at about 3.5°, against 0.7° for the face.\n\nWhat this does to the old record: Path was settled straight-back-straight-through on the LINK.2.1. That stands for that head. This is a different one — an L-neck with 21° of toe hang — and the backstroke half still agrees.\n\nNot established: why. Your toes sat parallel to the mat edge while the target line ran about 3° across it, and on the two putts where your hands could be tracked they finished about half an inch closer to your body. Both are leads. Lowering your hands did not clearly help (4 putts). The check is in Coach: stick on the target line, toes parallel, re-film overhead."
+        },
+        {
+          "tag": "strike-location",
+          "why": "The remaining candidate — but sized honestly now. Never measured on any putter, not once, across four heads. The Aug 10 evening start lines scattered ~0.8° either side of the line with no bias, and on a head that cannot twist, a face pointing a different way each rep is a face being MOVED by contact: heel closes it, toe opens it. That fits. What has changed is the STAKES: a 0.8° scatter still holes out to nearly eight feet, so as a LINE fault this is no longer costing strokes and does not need chasing. The reason to run the test anyway is PACE — an off-centre hit bleeds ball speed, so the same stroke finishes short and the lag spread widens, and pace is the fault that just cost a putter and has never been measured. Second nudge from the same day, also about pace, not line: the blue ball scattered 1.2–1.5 ft on putts the white killed from the same spot with the same putter. Twelve minutes — tap test for the sweet spot, foot-powder sheets from 5 ft and 30 ft, and the 30-footer is the one that matters. Run it with the barely-open address. Read the result as distance-control data. \n\nAug 12 adds a reason to hurry: 38 putts and three 3-putts over 18 holes is the pace fault showing up on a scorecard, and the twelve-minute test is still the cheapest thing that could explain it. The LINK's return window is open and the deadline is still unknown.\n\nAug 24 adds nothing, and that is the finding. Four more clips, not one of them showing the face: both camera positions sat ON the target line. This is now four filming days without a view of contact on a fault that has never been measured on any of four putters. The twelve-minute test — tap for the sweet spot, foot-powder sheets from 5 ft and 30 ft — is still the only thing that settles it, and it is still cheaper than any of the film shot since.\n\nAug 24 adds nothing, and that is the finding. Six clips, not one showing the face — both camera positions sat ON the target line. Four filming days now without a view of contact, on a fault never measured across four putters. The twelve-minute test — tap for the sweet spot, foot-powder sheets from 5 ft and 30 ft — is still the only thing that settles it, and it is still cheaper than any of the film shot since.\n\nAug 24, second batch — ten clips on the day now and not one shows the face. The head spans about 50 pixels at this distance, so 1.5° is sub-pixel even before the angle is wrong. Nothing has changed except that the gap is a day older.\n\nAug 24, the stroke clips — still no view of the face, but the first thing in the record that POINTS at this fault rather than inferring it. On the ball-height camera the head fills 224 to 365 pixels, and at address the ball sits toward the TOE side of the head's silhouette centre — roughly 7% of head width, ±4%, read by eye off a single frame because two automated attempts were contaminated by the bright wall behind. That is ADDRESS POSITION, not strike location, and it is an eyeball read, so it proves nothing. What it does is make the test cheaper than ever: that exact camera position, plus impact tape or dry shampoo on the face, one set. The whole fault closes in a session.\n\nDec 11, Spider Tour X L-neck — still not measured, and the film points the same way again. On 9 of 12 putts across four cameras the head arrived 0.2–0.7 inches closer to you than where it was soled, which puts the ball toward the toe. A face turned open looks identical from behind, so this is a pointer. Tape or powder, one set, on the Spider."
+        },
+        {
+          "tag": "delivery-unverified",
+          "why": "Open, and Aug 10 could not touch it — twice in one day. The afternoon's 23 clips were all oblique; the evening's six were all ON the target line, which is right for start line and blind to shaft lean, because lean lives in the plane those cameras look straight down. Face-on is now the ONLY angle never shot. What it has to settle: the Press Pistol 2° went back with the DF3i, so the LINK's Pistol 0 supplies no lean at all — shaft vertical at address, hands ~1.35\" behind the ball — and the soft press is now the ONLY lean in the stroke. The 'don't double-count the lean' arithmetic is retired; consistency replaces it, because a press that varies is a launch that varies, which is a pace that varies. One slo-mo face-on set gives lean at address versus impact AND ball position rep to rep in the same clips. Whatever the tape shows IS the press now, with no built-in 2° to subtract.\n\nWIDENED Aug 12 — the same clip now owes four things, not two, and two of them are new. HANDLE HEIGHT: one inch of hand lift on a 34\" putter is arcsin(1/34) ≈ 1.7° of presentation change, about fifty times the 69°-vs-70° build tolerance, which settles which of the two is worth thinking about — film already has you presenting ~68° against a 69° build. Measure the SPREAD across reps, not the average. LOW POINT and attack angle: where the head bottoms out relative to the ball is a distance-control input, and pace is the priority fault. And one flag to settle before anything else: an outside read of the face-on footage put the ball at or near stance CENTER rather than forward of it. Medium confidence off 30 fps, and it contradicts the live rule of 1–2 ball-widths inside the lead heel — so it is a question, not a finding. If it is true it is a PACE fault, not a line fault: a low-loft putter met at or before low point launches down, skids, and rolls out inconsistently. Related correction: the putter's loft is UNCONFIRMED. No retailer and no L.A.B. page publishes one, so the 2° this project quotes is an estimate. It does not change what the clip has to measure, but it does mean the de-lofting arithmetic downstream of it is softer than it reads.\n\nAug 24 — blind for the third filming day running. All six clips were shot ALONG the target line: three from the target end looking back, three from directly behind the ball at ball height. That is the exact plane shaft lean lives in, so the lens looks straight down it and sees nothing. FACE-ON REMAINS THE ONLY ANGLE NEVER SHOT ON THE LINK.2.1. Phone on the floor beside the mat, level with the ball, square to the stance line, one slo-mo set — that single clip gives lean at address versus impact AND ball position rep to rep, and nothing else on the filming list is owed as long.\n\nAug 24, second batch — still blind to lean, and now measured to be blind: from a camera on the target line the entire backstroke moves the shaft's image by four to seven pixels, so a tenth-inch lift is four tenths of a pixel. What that camera CAN see is the shaft's frontal-plane angle, which held from address to impact to within 0.2° on every one of four strokes — no handle rise, no lie drift. That is rotation, not height, and it does not touch this fault. TWO CLIPS ARE NOW OWED, and if only one gets shot make it the second: (1) FACE-ON, phone on the floor beside the mat, level with the ball, square to the stance line — lean at address versus impact, plus ball position rep to rep. (2) OVERHEAD, directly above the ball — the only angle that separates path from head rise and the only realistic route to face angle at impact. Overhead pays two open faults at once.\n\nAug 24, the stroke clips — the ball-height camera looks DOWN the target line too, so it is blind to lean for the same reason as the others, and every one of the day's ten clips is. But it produced the reshoot spec, which is now the concrete ask. THE STROKE-CLIP RESHOOT, four fixes and none of them cost anything: (1) note which LENS, or force 1x — the geometry only reconciles at a focal length around 700–780 px, i.e. the 0.5x ultra-wide, which makes every quoted angle scale with an unknown and adds barrel distortion; (2) put TWO BALLS EXACTLY 12 INCHES APART in frame before you start, so there is a scale; (3) move the light so the head's shadow does not fall toward the lens — at address the silhouette merges with its own shadow and the address baseline goes soft by 20–30 px; (4) shoot at the HIGHEST frame rate the phone offers, because the whole early-lift argument came apart on motion blur that is worse on the downswing than the backswing.\n\nDec 11, Spider Tour X L-neck — 14 clips and still no square face-on view, so shaft lean and forward press stay unmeasured. Two 'face-on' clips were shot from the hole end at ground level, which sees the face and not the lean. One rough read from behind: on the two putts where your hands could be tracked they finished about half an inch closer to your body at impact than at address (scale ±20%)."
+        },
+        {
+          "tag": "start-line-left",
+          "why": "DOWNGRADED Aug 10 — off the top of the card, and the reasoning is worth keeping because the old gate on this line was wrong. THE CRUX IS THE SIGN, NOT THE SIZE. Jul 30: 1.5° LEFT, 1.7° LEFT, one straight — three putts pulling the SAME way. Aug 10 pm: 0.8° right, 1.0° left, 0.6° right — mean bias ≈0.1°, i.e. zero. Aim doesn't change between reps, so a one-way pull is what an aim error looks like, and it did not reproduce on any of the three. The founding premise of this entire putter saga was a DIRECTIONAL claim — 'signature miss: left on short putts' — and a directional claim is a claim about bias. On the evidence available, that bias is gone, and it went away after a setup change Jack found himself, not after any of the four putters.\n\nIN STROKES, WHICH IS THE ONLY UNIT THAT MATTERS. Capture at the hole is ±1.29\" (4.25\" cup, 1.68\" ball, dying speed). A 1.6° bias puts the ball outside that from 3.8 ft — so the old miss started costing strokes at four feet, which is exactly where the 'left on SHORT putts' signature came from. A 0.8° miss holes out to 7.7 ft. At 0.6° it's 10.2 ft. So the residual has moved start line out of the range where an 8.5 handicap loses shots to it: beyond eight feet, make rates are governed by pace and read, not by a degree of face angle.\n\nTHE 0.5° GATE IS RETIRED — it was a bad standard and it was mine. Half a degree is around the level tour putters hold, it was being applied to a phone-on-a-mat measurement carrying ±0.5° of its own error, and it implied a precision nobody should be chasing. Worse, it pointed at the wrong quantity: it gated on magnitude when the thing that was actually broken was direction.\n\nAND THE RESIDUAL IS AN UPPER BOUND, not an estimate. Measurement noise can only ever INFLATE apparent dispersion — it cannot hide scatter that exists. So with ±0.5° of method error sitting inside an observed ~0.8°, the true dispersion is 0.8° or better, quite possibly nearer 0.6°. Jack's read that these are small numbers is correct and, if anything, understated.\n\nWHAT'S LEFT TO DO, and it is small: confirm the bias stays gone away from a printed line — five putts at a coin on a real green, filmed from behind. That is a check, not an investigation. If the pull is still absent, this fault closes and start line stops being a thing this project tracks.\n\nADDED Aug 12, for if it comes back. Plugged In Golf's reviewer, arriving at the LINK.2.1 from other L.A.B. models, reported a run of highly repeatable PULLS in his first session that resolved once he adapted to the conventional grip. Same model, same direction, and you changed to this head on Aug 10 — so a returning left miss is an ADAPTATION pattern first, ahead of the fitting or the head. One competing mechanism was examined and does not fit. Raising the handle presents the putter more upright (toe up), which on a lie-angle-balanced head breaks torque neutrality and is argued to close the face. But that argument is derived from L.A.B.'s design principle rather than any L.A.B. document, and the direction is wrong for you: film measured your presentation at ~68° against a 69° build — flatter, toe DOWN — which under the same mechanism predicts a miss RIGHT. Handle height still matters, but as consistency (1.7° per inch, measured as spread), not as an explanation of the old pull.\n\nDec 11, Spider Tour X L-neck — left again, small, and the first time the face was read directly. Four overhead putts: address aim 0.3–2.8° left of the target line (±1° absolute), starts 0.2° right then 1.1°, 0.7° and 0.9° left, each start following its own face reading. The face came back to within 0.7° of where it was aimed, so this is aim, not delivery — the Aug 10 read, now on a putter that can twist. Not reopened on four putts with ±1° on the number. The check is cheap: stick on the target line, toes parallel, re-film overhead."
+        },
+        {
+          "tag": "early-lift",
+          "why": "CLOSED Jul 30 ✓. At 120 fps and 37.5 px/inch the sole held within 0.05–0.08\" of its address height for the full 83 ms into impact, flat across ten consecutive frames, and never dropped below address height. Measured on the LINK, the head still in play, so it carries cleanly. Wants two more slo-mo strokes on sample size — the owed face-on set gives them for free, which is one more reason to shoot it.\n\nAug 24 — CHALLENGED, and the challenge did not survive; this stays closed. Two of the ball-height stroke clips were read by comparing the head at MATCHED APPARENT WIDTH, so both passes sit at the same depth and the mat's convex profile cancels, and that returned the head coming through HIGHER than it went back by up to 19.5 and 29.6 pixels approaching the ball — 0.3 to 0.5 inches, the exact shape lift has, and several times the 0.05–0.08 in measured Jul 30. Two checks were run against it here. The bucketing was right: address sits at a head width of 224 px against 365 at the top, so the effect really is measured at ball depth. But an independent replication using a background-difference mask rather than a darkness threshold returns the OPPOSITE SIGN at every matched depth. The reason is measurable, not hypothetical: at matched depth the downswing silhouette carries 5 to 18% fewer core-dark pixels than the backswing, worst near impact, because the head moves about 1.7 times faster through the same depths on the way down. A threshold excluding the blur halo eats the smeared bottom edge and RAISES the apparent sole; one including it LOWERS it. Two methods, opposite signs, each in the direction its own bias predicts — an artifact at the size of the effect. Kept on the card as maintenance, per the standing note that this is the fault that comes back quietly. The reshoot that settles it is on the to-do list.\n\nDec 11, Spider Tour X L-neck — not measurable from any of the five camera positions. On one claw clip from the hole end the sole visibly leaves the mat on the backstroke; direction seen, size not established. The closure above was measured on the LINK."
+        },
+        {
+          "tag": "stance-creep",
+          "why": "CLOSED Jul 30 ✓ — overhead film measured the toe line 0.6°, 2.9° and 3.6° CLOSED to the target line across three reps. Never open. Worth re-reading against the Aug 10 find: this measurement is what ruled the feet out and sent the search higher, which is exactly where the answer turned out to be.\n\nDec 11, Spider Tour X L-neck — four overhead putts read the toe line from 1° closed to about 6° open to the TARGET line (±2°). The ball sat about two inches off the mat's centre, so the target line ran about 3° across the mat and your toes followed the mat edge. That is a setup artifact of where the ball was placed, not the old creep, so this stays closed — but it is the first thing to rule out for the left path."
+        }
+      ]
+    },
+    {
+      "id": "action-overhead-spider-20261211",
+      "type": "action-update",
+      "target": "action-overhead-20260824",
+      "src": "drive:1-PKNYZ1rv2VXQkCVf8JAosfw9EM_n8tzGoSGRoF_28Q",
+      "text": "PUTTING — OVERHEAD, ROUND TWO (Dec 11). The overhead set got shot on the Spider and it paid: path, face rotation and start line all came off it. What the next one needs: a BRIGHT STICKER on the crown and more light (the white T was 45 blurry pixels), Slo-mo 240 on every clip, the ball on the mat's CENTRE LINE so the mat and target lines agree, and FIVE OR MORE putts per condition. Shoot it as Spider vs LINK.2.1 back to back, and once with a stick on the target line and your toes parallel to it.\n\nEarlier: PUTTING — SHOOT THE OVERHEAD SET. Phone directly above the ball, slo-mo, five putts. It is the highest-value clip left on the list because it pays TWO open faults at once: it is the only angle that separates stroke PATH from head rise, and the only realistic route to FACE ANGLE at impact. Ten clips were shot on Aug 24 and none of them could touch either, because every camera sat on the target line. The face-on set is still owed too (see its own to-do) — but if only one gets filmed, film this one. Shoot it on a FLAT mat with a printed line, not the AirBreak: a mat that curves the ball can score the line a putt leaves on but never whether you aimed it there."
+    },
+    {
+      "id": "action-faceon-spider-20261211",
+      "type": "action-update",
+      "target": "faceon-action-20260730",
+      "src": "drive:1-PKNYZ1rv2VXQkCVf8JAosfw9EM_n8tzGoSGRoF_28Q",
+      "text": "PUTTING — ONE TRUE FACE-ON CLIP, STILL OWED (Dec 11). Two clips were shot from the hole end at ground level; that position sees the face, not the shaft. What settles lean, forward press, hand path and head lift: phone at HIP HEIGHT, SQUARE to the ball, about SIX FEET away, 1× lens, Slo-mo 240, with your shoulders and head in frame. Now on the Spider Tour X.\n\nEarlier: PUTTING — ONE FACE-ON CLIP. It is now the only thing standing between you and a diagnosis: it separates 'face aimed left' from 'face closing through impact', settles shaft lean (angle at ADDRESS against angle at IMPACT — matching is the pass) and closes early-lift. Camera at ball height, square to the target line, 2–3 strokes. NOTE (Aug 25): the press question folded into this one and then closed on its own — the forward press is out, your trigger is a re-grip, and nothing in the routine moves the shaft, so this clip is back to the plain question of whether your hands hold vertical rather than whether a press gave its lean back. Easier to shoot and easier to grade than it was this morning. NOTE (Aug 14): this is the ONLY face-on ask. Two older ones were closed into it — the Session 4 clip request, whose early-lift question film answered on Jul 30, and the Session 5 leftover. Both predate the LINK; this one is on the putter you actually play. NOTE (Aug 25, and it applies before you press record): the phone settings that cost the chipping film a session apply to this clip too, because it is the same phone. AUTO FPS OFF so a dim room cannot silently halve your frame rate mid-stroke, PRESERVE SETTINGS → CAMERA MODE ON so it does not revert to a lower format when you reopen the app, shoot SLO-MO rather than Video (it is the only way this phone reaches 240), SEND THE ORIGINAL rather than an export, and TYPE THE FRAME RATE with the clip. The Aug 25 chipping clip was fine footage that measured nothing because the file claimed a flat 60 fps while actually running about eight times slow. This is the one clip in the project it would hurt most to lose that way."
+    },
+    {
+      "id": "lesson-toes-on-the-line-20261211",
+      "type": "lesson-add",
+      "src": "drive:1-PKNYZ1rv2VXQkCVf8JAosfw9EM_n8tzGoSGRoF_28Q",
+      "lesson": {
+        "id": "h18",
+        "shelf": "At-Home Putting",
+        "title": "Toes on the target line: the left-path check",
+        "min": 10,
+        "tags": [
+          "path-left",
+          "short-putts"
+        ],
+        "where": "home",
+        "kit": [
+          "putter",
+          "sticks",
+          "coins",
+          "phone"
+        ],
+        "body": "The Dec 11 film found two small things pointing the same way on the Spider: your aim sat 0.3–2.8° left at address, and the head came through a little left on every putt. It also found your toes lined up with the mat edge while the target line ran about 3° across the mat. This checks whether setup explains both, before anything in the stroke gets changed.\n\nThe face is doing its job — it comes back to where you aimed it within 0.7°. So the first job is where you aim it, and the second is what your feet are parallel to. Change one thing at a time and film it, because the numbers this is built on are small.",
+        "drill": "Stick on the target line, toes parallel, ten putts through a gate. Then film five from overhead.",
+        "steps": [
+          "Put the ball on the mat's centre line, or lay an alignment stick from the ball to the target.",
+          "Lay a second stick along your toes, parallel to the first. Square the face to the target stick, then take your stance.",
+          "Two coins or tees 2 inches in front of the ball, just wider than the putter head. Ten putts through the gate.",
+          "Miss the gate on the near side (toward you) and the head is still coming in left. Say which side each miss was.",
+          "Film five from overhead in Slo-mo 240 with a bright sticker on the crown. Same camera spot as Dec 11.",
+          "Only then try the other levers, one at a time: arms hanging instead of reaching; the LINK.2.1 for five putts as the zero-torque comparison."
+        ],
+        "score": "Clean through the gate 8 of 10 is the pass. The film answer is the head arriving within a quarter inch of where you soled it and the aim reading inside 1° of the target line."
+      }
     }
   ]
 }
