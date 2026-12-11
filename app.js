@@ -99,13 +99,14 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v301';
+const BUILD = 'v302';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v302', d:'2026-12-11', items:['OVERVIEW, NUMBERS FIRST: the header is one short row and Overview drops its big headline and tagline. The hero shows your four numbers first, then The one thing in one line (tap it for the full card), then Start a round, Explore courses and Play Links in one row. Other pages keep their title.','AT A GLANCE under the hero: where your strokes go (off the tee, greens, up & down, putts, with a red ring on the lowest of the three rates), a 1 / 2 / 3+ putt bar with face and tempo from your latest putting film, and course vs sim (18-hole averages and the gap). Every figure is one Overview already shows; nothing is recalculated.','TILES AND ONE TABLE: the stat row and the hero numbers are tiles (label, big number, note), two across on a small phone. The indoor rounds are one table; tap a row for that round, and the full cards are one tap away. On the Duo inner screen, 📖 Book puts all of this on the left page and the rest on the right.'] },
   { b:'v301', d:'2026-12-11', items:['FULL PUTTER HISTORY: every putter row in Bag, and every putter on the bench, now opens its own history: film sessions, the stroke-grid columns filmed on it, make tests and bag changes, with the club notes on top. Read straight from the record, nothing copied.'] },
   { b:'v300', d:'2026-12-11', items:['SPIDER TOUR X IS YOUR PUTTER: The L-neck Spider is in the bag from Dec 10 and the LINK.2.1 moves to the bench, kept. The Spider shows its neck, 21° toe hang, 3° loft and 70° lie as retail specs.','DEC 11 PUTTING FILM: 14 clips, 12 putts, five camera angles are in the Putting film room. The face comes back to where you aimed it within 0.7°. The path into the ball runs 0.5–5° left on 10 of 10, and your aim sat 0.3–2.8° left (±1°). Conventional and claw looked the same; lowered hands showed no clear gain.','TEMPO IS 1.9:1: Your call. Twelve putts averaged 1.9, with the through-stroke at 0.24–0.29 s every time. 1.79, 2.0 and 1.49 stay in the record as earlier readings.','ONE NEW OPEN ITEM, ONE NEW DRILL: Path left is on the Putting diagnosis with its uncertainty spelled out. Coach has a 10-minute check for it — stick on the target line, toes parallel, a coin gate. The stroke grid has a Dec 11 column for the Spider.'] },
   { b:'v298', d:'2026-12-02', items:['BIGGER SMALL PRINT: Every label and number in the app is now at least 11 px, Apple\'s minimum for iPhone text. Wording, numbers and layout are unchanged.','EASIER TO TAP: Small buttons, chips and section jumpers keep their look but now have a taller invisible tap area, closer to Apple\'s 44 pt target.'] },
@@ -2131,6 +2132,7 @@ window.addEventListener('popstate', e => {
   window.scrollTo(0,Number.isFinite(entry.y)?Math.max(0,entry.y):0);
 });
 function render(view, arg, keepScroll){
+  window.CaddieOverview?.before();  // v302: an Overview Book page sends its moved nodes home first
   window.CaddieCoursePrep?.unmount(view === 'courseprep');
   window.CaddiePracticeLab?.unmount();
   if(view !== 'links') window.CaddieLinks?.unmount();
@@ -2214,6 +2216,7 @@ function render(view, arg, keepScroll){
   if(view === 'practicelab') window.CaddiePracticeLab?.mount(document.getElementById('practice-lab'), { state:()=>S, save, toast, playingCarry:practicePlayingCarry });
   if(view === 'links') window.CaddieLinks?.mount(document.getElementById('lk-root'), { state:()=>S, clubCanon, toast, onExit:()=>render('home') });
   if(!keepScroll) window.scrollTo(0,0);
+  window.CaddieOverview?.after(view);  // v302: Overview glance block + Duo Book (display only)
 }
 
 // Fold existing sections in place so desktop grids and existing details keep their layout.

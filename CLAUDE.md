@@ -3,6 +3,42 @@
 Personal golf command center for **Jack McDermott** — bag, stroke diagnosis, coaching,
 and courses in one installable web app. This file is the guide for keeping it current.
 
+## Overview, Phase 3 (v302, December 11, 2026)
+
+Jack approved the Caddie HQ LAB's Phase 3 Overview (LAB artifact CBpS1M3MEDZH3mXcpvSi4x, version
+1797023922-769d, built on main 951f2d3) and asked for it in the real app. It lives in two files,
+**`overview.css`** and **`overview.js`**, both in sw.js ASSETS and `tests/live-shell.cjs`. The LAB's
+`lab-shim.js`, `lab.css` and LAB marker stay out; its `duet-kit.*` files are not shipped (only the tile
+tones and the lead-pane idea were taken).
+
+- **Display only.** `overview.js` reads what Overview already renders (hero, The numbers, the one-thing
+  card) and the saved state `caddiehq_v1` (read only, never written). No number or calculation changes;
+  a piece with no data is left out. `tests/overview-phase3-browser.cjs` asserts golf state is unchanged.
+- **Hooks:** `render()` calls `CaddieOverview.before()` first (any node moved into the Book left page
+  goes home before the view is replaced) and `CaddieOverview.after(view)` last (glance block, then the
+  fold decision). Don't replace these with a MutationObserver: the LAB used one and, in Book, left the
+  hero on the right page after a tab switch.
+- **Layout:** header one short row (workspace subline gone); Overview hides the page heading (the build
+  chip being visible is the home test), other pages keep the title and lose the tagline. Hero: no kicker,
+  headline or tagline; four numbers, The one thing (one line, tap scrolls to `.card.one`), three buttons
+  in one row, record line. Section shortcuts are one swipe row beside Sections.
+- **Tiles:** `.stat` and `.charttile` everywhere become label-on-top tiles (green / red alert / slate);
+  two across at ≤360px. The LAB used 9.5–10.5px labels; they are 11px here (v298 floor).
+- **Glance block** (`section.ov-glance`, right under the hero): Where your strokes go (Off the tee,
+  Greens, Up & down, Putts; red ring on the lowest of the three RATES, none on a tie), Putting at a glance
+  (1 / 2 / 3+ bar off the Putting tile rows; face and tempo from the newest putting session whose metrics
+  carry both), Course vs sim (18-hole averages; the gap is taken between the two shown averages so the
+  three numbers add up; handicap vs the tile's estimate). Indoor rows become one table (`.ov-indoor`);
+  rows open that round only when exactly one sim card matches course + score, else the indoor page.
+- **Overview Book** uses the Practice Lab's fold rules: mode `caddiehq:duo-mode` (shared, so a choice in
+  either place holds in both), `?duo=` override, Viewport Segments when reported, else a manual
+  **📖 Book / ✕ Single page** button in the header on the big inner screen (min side ≥600, wide), split
+  at the middle with a 24px gutter, never on the folded screen. Left page (`#ovLeft`): header, hero,
+  glance, The numbers, tab bar at its foot; `#view.ov-main` scrolls on the right. Book only, on Overview
+  only: Top · bottom (`seated`) leaves Overview on one page.
+- Not verified: a physical iPhone Duo; real Viewport Segments. Screenshots come from the CI browser job
+  (artifact `caddie-ux-evidence/overview-phase3`), since this cloud session cannot download a browser.
+
 ## Apple size minimums (v298, December 2, 2026)
 
 Jack approved applying Apple's iPhone minimums (HIG Typography + Accessibility): **no live text under
