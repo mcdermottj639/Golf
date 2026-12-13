@@ -28,14 +28,14 @@ const applied=ids=>{const a=JSON.parse(localStorage.getItem('caddiehq_v1')||'{}'
   assert.ok(st.faults.some(x=>x.discipline==='swing'),'swing faults untouched by a putting push');
   const s=st.sessions.find(x=>x._fid==='s21-spider-lneck-20261211');
   assert.equal(s.detail.metrics.length,6);assert.ok(s.setup.length<100,'one-line setup');
-  assert.equal(st.grids.putting.sessions.length,5);assert.ok(st.grids.swing,'swing grid untouched');
-  assert.equal(st.actions.filter(a=>/OVERHEAD, ROUND TWO|TRUE FACE-ON/.test(a.text)).length,2,'capture to-dos reworded, none minted');
+  assert.equal(st.grids.putting.sessions.length,6,'four LINK columns + Dec 11 + Dec 13 (v303)');assert.ok(st.grids.swing,'swing grid untouched');
+  assert.equal(st.actions.filter(a=>/OVERHEAD, ROUND TWO|TRUE FACE-ON/.test(a.text)).length,2,'capture to-dos reworded, none minted (v303 rewords face-on again)');
   await p.locator('#nav button[data-view="game"]').click();
   await p.locator('.labsel[data-disc="putting"]').click();
   assert.deepEqual(await p.locator('.faultrow h4').allInnerTexts(),['Pace calibration','Path left','Strike location','Delivery unverified']);
   assert.equal(await p.locator('#ev-fault-path-left').count()>0||await p.locator('.faultrow',{hasText:'Path left'}).locator('.evdl').count()===0,true,'path-left carries an evidence chip');
   assert.ok((await p.locator('#view h2').allInnerTexts()).some(t=>/Stroke evolution · on the LINK\.2\.1, then Spider Tour X/i.test(t)),'grid heading names both putters');
-  assert.equal(await p.locator('.evohead span').count(),6,'label cell + five columns');
+  assert.equal(await p.locator('.evohead span').count(),7,'label cell + six columns (Dec 13 added v303)');
   for(const r of await p.locator('.evorow summary').all()) assert.ok(await r.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'grid row fits');
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'lab: no sideways scroll');
   await p.locator('.seslog',{hasText:'Spider L-neck, 12 putts'}).first().click();
