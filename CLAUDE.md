@@ -4798,6 +4798,30 @@ every putter on the bench. Returned/sold putters have no row, so no link.
   Newport 2 from the bench, a film session opens, back to Bag, golf state unchanged), in the UX
   journey workflow. `tests/club-history-browser.cjs` already fails on main 75a2a1f; not touched.
 
+## Dec 13 reverse-overlap film (v303)
+
+`s22-reverse-overlap-20261213` is a putting `session` (src `drive:1FKxa6YIZGmGiyBfdXMKGNR1q1wQYYyIo`, report in
+`Golf/Putting/Analysis Reports/`, `FILM: NEW`). One iPhone slow-mo export, 3 putts, Spider Tour X L-neck,
+**reverse-overlap grip (Jack's label; no grip call made)**, one camera on the ground directly behind the ball.
+
+- **Slow-mo exports lie about their frame rate.** The file says 30 fps; the middle is an 8× slowdown (240 fps
+  effective) with real-time ramps at each end. Established by the impact click pitched down ~8× and by the
+  real-time third putt's backstroke matching the others ÷ 8. Putts 1–2 are 240 fps, putt 3 is 30 fps.
+- Tempo **1.83 / 1.90 at 240 fps (1.87, n=2)**, back 0.49 s, through 0.26–0.27 s; P3 1.88 at 30 fps. Impact
+  timed from ball first motion and from badge width returning to address — agree within 1–2 frames. Badge
+  HEIGHT is not a valid impact clock here: the head sits higher through impact and returns early in y.
+- Start-line spread **0.5°** (P1 vs P2), against the camera axis, not the target.
+- At matched depth (equal badge width) the head runs **closer to Jack** on the way through (3 of 3; agrees with
+  Dec 11) and **higher** (3 of 3, rear off the mat at impact). Lift vs forward tip-up is not separable from behind.
+- **The rear badge cannot read path direction into the ball.** It sits a head-depth behind the face, so face
+  closing swings it right. The chat's first read called that "no pull-left" against Dec 11's 10-of-10 path-left;
+  it was withdrawn before ingest. Do not reintroduce a path angle from a behind-the-ball rear marker.
+
+Pushed: the session, `evolution-reverse-overlap-20261213` (grid re-sent with a sixth column `Dec 13`; Path `~`,
+Tempo `✓`, Early lift `?`, Start line `~`; Dec 13 lines prepended to those four verdicts), and
+`action-faceon-20261213` (`action-update` of `faceon-action-20260730`, which now also settles lift vs tip-up).
+Not pushed: no faults re-send (nothing here moves a fault), no tempo change (1.9:1 stands), no new to-do.
+
 ## Dec 11 Spider film (v300)
 
 `s21-spider-lneck-20261211` is a putting `session` (src `drive:1-PKNYZ1rv2VXQkCVf8JAosfw9EM_n8tzGoSGRoF_28Q`,
