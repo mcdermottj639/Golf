@@ -19,8 +19,8 @@ const EV='evolution-tempo-call-20261103', SU='s20-putter-shootout-tempo-call-202
   assert.equal(t.state,'1.9:1 · your call');
   assert.ok(t.verdict.includes('1.79:1')&&t.verdict.includes('2.0:1')&&t.verdict.includes('1.49:1'),'earlier readings kept, not deleted');
   assert.equal(g.metrics.length,7,'all seven rows kept');
-  assert.equal(g.sessions.length,5,'four LINK columns + Dec 11');
-  assert.ok(g.metrics.every(m=>m.marks.length===5),'every row has a Dec 11 mark');
+  assert.equal(g.sessions.length,6,'four LINK columns + Dec 11 + Dec 13 (v303)');
+  assert.ok(g.metrics.every(m=>m.marks.length===6),'every row has a Dec 11 and a Dec 13 mark');
   const s=st.sessions.find(x=>x._fid==='s20-putter-shootout-20261030');
   assert.ok(!/Jack's call\./.test(s.finding),'shootout no longer says unresolved');
   assert.ok(s.detail.metrics.find(m=>m.k==='Tempo back:through').n.includes('1.79:1'));

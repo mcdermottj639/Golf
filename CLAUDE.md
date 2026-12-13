@@ -4547,7 +4547,7 @@ shadow darker than the mirrored point and open fairway; the sun side of the trun
 Quit and re-enter, golf state unchanged, zero errors). Nothing about a lie, bounce, score or pack changes,
 so it is not behind a flag.
 
-**Mown stripes (v303, branch links/20261204-mown-stripes).** Fairway and tee ground materials (the clones in `groundMaterials`) get an `onBeforeCompile` patch: after `#include <map_fragment>` the colour is multiplied by `mix(.9,1.08,smoothstep(-.18,.18,sin(dot(vMapUv,uStripeDir)*π/uStripeW)))`, i.e. alternating 6-yd bands (`stripe.w`). Ground UVs are the shape's local yard coordinates, so the band coordinate is in yards. `setHole` sets `uStripeDir` to the unit vector perpendicular to the first→last route point (so bands run tee to green); `info().stripe = {dir, width}`. Shading only: no polygon, lie, roll or score changes, so no flag; green, rough, sand and the 2D map are unchanged. The patch assumes three's fragment text contains `void main() {` and `#include <map_fragment>`; `tests/links-stripes-browser.cjs` catches a silent loss (pixel read: light band centres >6% brighter than dark ones on a synthetic fairway, no alternation along the hole; real app at 390×844 and 320×690). SwiftShader `drawMs()` main 1.09 / 1.12 ms vs 1.38 / 1.10 ms (noise). Real-device look unverified.
+**Mown stripes (v304, branch links/20261204-mown-stripes).** Fairway and tee ground materials (the clones in `groundMaterials`) get an `onBeforeCompile` patch: after `#include <map_fragment>` the colour is multiplied by `mix(.9,1.08,smoothstep(-.18,.18,sin(dot(vMapUv,uStripeDir)*π/uStripeW)))`, i.e. alternating 6-yd bands (`stripe.w`). Ground UVs are the shape's local yard coordinates, so the band coordinate is in yards. `setHole` sets `uStripeDir` to the unit vector perpendicular to the first→last route point (so bands run tee to green); `info().stripe = {dir, width}`. Shading only: no polygon, lie, roll or score changes, so no flag; green, rough, sand and the 2D map are unchanged. The patch assumes three's fragment text contains `void main() {` and `#include <map_fragment>`; `tests/links-stripes-browser.cjs` catches a silent loss (pixel read: light band centres >6% brighter than dark ones on a synthetic fairway, no alternation along the hole; real app at 390×844 and 320×690). SwiftShader `drawMs()` main 1.09 / 1.12 ms vs 1.38 / 1.10 ms (noise). Real-device look unverified.
 
 **Sunlit canopies (v294, PR #103, branch links/20261116-sunlit-canopies).** A tree crown is a camera-facing InstancedMesh card
 (`leafMat`, a `MeshBasicMaterial` patched in `onBeforeCompile`), so it was one flat tint. The patch now passes the card's UV
@@ -4752,7 +4752,7 @@ browser checks, not a claim of an on-device Safari test.
 
 **Backlog.** Surveyed terrain elevations and fuller feature coverage are needed for faithful course
 rehearsal. Graphics: 3D putting when it
-can preserve readability (canopy lighting shipped as v294, shadows as v273, mown stripes built as v303). The current renderer already includes textured surfaces, decorative trees, sun-cast
+can preserve readability (canopy lighting shipped as v294, shadows as v273, mown stripes built as v304). The current renderer already includes textured surfaces, decorative trees, sun-cast
 shadows and rippling water. Game: per-club dispersion from every bay session instead of
 the built-in table; green firmness and uphill/downhill carry.
 Standing plans are now available from each hole.
@@ -4771,7 +4771,7 @@ Authored as v276 on November 4 (main 2733fe9); the fourth course batch took v276
 the midday run rebased it onto 52b7144 and renumbered it v277.
 Shipped: sunlit canopies — PR #103, merged as v294 (main 2cb6c44).
 Shipped: tighter ¾ and ½ swings (beta flag `tightPartial`) — PR #106, merged as v297 (main 294d3e3). See *Partial-swing spread flag* above.
-Built, awaiting Jack's 'merge' reply: mown fairway stripes — branch links/20261204-mown-stripes, authored December 4 as v299, renumbered v303 on main fad019e; PR number in os/links. See *Mown stripes* above.
+Built, awaiting Jack's 'merge' reply: mown fairway stripes — branch links/20261204-mown-stripes, authored December 4 as v299, renumbered v304 on main 5f869ad; PR number in os/links. See *Mown stripes* above.
 
 ## Putter history (v301, December 11, 2026)
 
@@ -4800,6 +4800,30 @@ every putter on the bench. Returned/sold putters have no row, so no link.
 - Test: `tests/putter-history-browser.cjs` (320/390: Spider from its Bag row 2·1·0·2, LINK and
   Newport 2 from the bench, a film session opens, back to Bag, golf state unchanged), in the UX
   journey workflow. `tests/club-history-browser.cjs` already fails on main 75a2a1f; not touched.
+
+## Dec 13 reverse-overlap film (v303)
+
+`s22-reverse-overlap-20261213` is a putting `session` (src `drive:1FKxa6YIZGmGiyBfdXMKGNR1q1wQYYyIo`, report in
+`Golf/Putting/Analysis Reports/`, `FILM: NEW`). One iPhone slow-mo export, 3 putts, Spider Tour X L-neck,
+**reverse-overlap grip (Jack's label; no grip call made)**, one camera on the ground directly behind the ball.
+
+- **Slow-mo exports lie about their frame rate.** The file says 30 fps; the middle is an 8× slowdown (240 fps
+  effective) with real-time ramps at each end. Established by the impact click pitched down ~8× and by the
+  real-time third putt's backstroke matching the others ÷ 8. Putts 1–2 are 240 fps, putt 3 is 30 fps.
+- Tempo **1.83 / 1.90 at 240 fps (1.87, n=2)**, back 0.49 s, through 0.26–0.27 s; P3 1.88 at 30 fps. Impact
+  timed from ball first motion and from badge width returning to address — agree within 1–2 frames. Badge
+  HEIGHT is not a valid impact clock here: the head sits higher through impact and returns early in y.
+- Start-line spread **0.5°** (P1 vs P2), against the camera axis, not the target.
+- At matched depth (equal badge width) the head runs **closer to Jack** on the way through (3 of 3; agrees with
+  Dec 11) and **higher** (3 of 3, rear off the mat at impact). Lift vs forward tip-up is not separable from behind.
+- **The rear badge cannot read path direction into the ball.** It sits a head-depth behind the face, so face
+  closing swings it right. The chat's first read called that "no pull-left" against Dec 11's 10-of-10 path-left;
+  it was withdrawn before ingest. Do not reintroduce a path angle from a behind-the-ball rear marker.
+
+Pushed: the session, `evolution-reverse-overlap-20261213` (grid re-sent with a sixth column `Dec 13`; Path `~`,
+Tempo `✓`, Early lift `?`, Start line `~`; Dec 13 lines prepended to those four verdicts), and
+`action-faceon-20261213` (`action-update` of `faceon-action-20260730`, which now also settles lift vs tip-up).
+Not pushed: no faults re-send (nothing here moves a fault), no tempo change (1.9:1 stands), no new to-do.
 
 ## Dec 11 Spider film (v300)
 
