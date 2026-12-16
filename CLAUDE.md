@@ -22,6 +22,20 @@ the feeds but does not fail. It is not in pages.yml, so it never blocks a deploy
   are left out, as in realRounds(). `gir` and `fw` are `{hit, of}` or null.
 - Not in sw.js ASSETS and not cached. No BUILD or CACHE change: no app file changed.
 
+## Today · game launch and running build (v311, Dec 16 2026)
+
+The old Today header said v307 even on v308. Read the host's BUILD through todayModel and retain
+the host badge fallback for a mixed-version upgrade. Keep Play Links visible directly on Today.
+Use the existing todayExit('links') return path. Play and Play a round still open real scoring.
+Keep the folded toolbar out of the upper right status area and inside the left pane when open.
+
+The installed worker pins the entry documents and Today scripts for a release, verifies the host
+build at install, and responds to the update check. Keep BUILD and CACHE paired. Keep the rest
+of the shell network-first and leave course packs under course-packs.js. A first claim is remembered
+for the next update. Defer refresh during a game or scoring until returning home or reopening the app.
+Run tests/today-links-entry-browser.cjs for both themes and tests/installed-update-browser.cjs
+for the first-install, mid-game and offline update paths.
+
 ## Today · club comparisons and course records (v307, Dec 15 2026)
 
 - Open `?today=compare` or select Compare in Today, Bag or Studio. The parent app supplies Classic's TrackMan data and shares club selections. Keep unavailable readings blank and keep the preview fixtures out of production.
