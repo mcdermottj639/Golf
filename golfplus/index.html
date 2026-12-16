@@ -26,6 +26,18 @@ h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:-1px;line-height:1.15}h2{font-
 #forget{color:#ffb79c;min-height:42px;padding:0;margin-top:19px}
 #stats{display:grid;grid-template-columns:repeat(3,1fr);margin:18px auto 0;gap:12px}#stats div{border-top:1px solid #ffffff30;padding-top:10px}b{font-size:27px;display:block;letter-spacing:-.5px}
 @media(min-width:650px){nav button{flex-direction:row;gap:10px;font-size:14px;min-height:46px}}
+
+#activation{padding-top:8px}
+#activation label{display:block;font-size:13px;font-weight:650;margin-bottom:7px}
+#pairCode{width:100%;border:1px solid #5c7468;background:#0a1513;border-radius:12px;padding:16px;color:#f2f9f2;letter-spacing:.08em;font:600 clamp(16px,4.4vw,20px) ui-monospace,monospace;text-align:center}
+#pairCode::placeholder{color:#879c92;letter-spacing:0}
+#pairCode:focus{outline:2px solid var(--accent)}
+#activation .primary{min-height:50px;margin:12px auto}
+#activation small{line-height:1.55}
+#start svg{margin:0 0 18px;max-width:100%;color:var(--accent)}
+#start p{color:#c1cec9}
+button:disabled{opacity:.62}
+#status{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -37,10 +49,17 @@ h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:-1px;line-height:1.15}h2{font-
 <section id="setup">
 <article>
 <span class="label">GOLF+ &nbsp; / &nbsp; PUTTING</span>
-<h1 id="heading">Your putting dashboard</h1>
 <div id="start">
-<p>Open your private GOLF+ file from ChatGPT on this device, then choose it below. VR rounds stay separate from your course and simulator scores.</p>
+<svg width="84" height="58" viewBox="0 0 84 58" aria-hidden="true"><ellipse cx="43" cy="41" rx="39" ry="14" opacity=".3"/><ellipse cx="43" cy="41" rx="25" ry="9" opacity=".5"/><ellipse cx="43" cy="41" rx="8" ry="3" fill="currentColor"/><path d="M43 41V3l25 8-25 8"/><circle cx="14" cy="33" r="4.5" fill="#fff" stroke="#fff"/></svg>
 </div>
+<h1 id="heading">Connect your rounds</h1>
+<form id="activation" autocomplete="off">
+<p>Enter the one-time code from ChatGPT. Your rounds and tournament standings will refresh here automatically.</p>
+<label for="pairCode">Pairing code</label>
+<input id="pairCode" autocomplete="one-time-code" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="42" placeholder="XXXX XXXX XXXX XXXX" required>
+<button type="submit" id="connect" class="primary">Connect this device</button>
+<small>Use your own device. This browser remembers your connection and saves rounds for offline use.</small>
+</form>
 <div id="loaded" hidden>
 <div id="stats"></div>
 <p id="updated"></p>
@@ -48,9 +67,6 @@ h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:-1px;line-height:1.15}h2{font-
 <button id="refresh" class="soft" hidden>Check for updates</button>
 </div>
 <div role="status" id="status"></div>
-<input type="file" id="file" accept=".json,application/json" hidden>
-<button id="choose" class="primary">Choose GOLF+ file</button>
-<p id="privacy">Keep this file private. Your dashboard saves a copy in this browser for offline use.</p>
 <div id="grips" hidden>
 <h2>Grip by round</h2>
 <p>Changes here apply to Stroke Lab on this device. Choose “As recorded” to remove an override.</p>

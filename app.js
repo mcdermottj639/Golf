@@ -99,13 +99,14 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v304';
+const BUILD = 'v305';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v305', d:'2026-12-15', items:['GOLF+ sync. Connect once with your private code. Your standings, round history and putting stats refresh on opening the dashboard. The last saved rounds remain available offline.'] },
   { b:'v304', d:'2026-12-15', items:['GOLF+ Putting opens from Overview and Putting Lab. Track event standings, compare rounds against the field and top ten, and inspect every putt by distance or grip.','Your VR history has its own storage. It never changes your handicap, on-course stats, practice sessions or film.'] },
   { b:'v303', d:'2026-12-13', items:['DEC 13 PUTTING FILM, REVERSE OVERLAP: 3 slow-mo putts on the Spider are in the Putting film room. Tempo 1.87:1 (0.49 s back, 0.26 s through), right on your 1.9:1. The first two putts started 0.5° apart.','WHAT THE CAMERA COULD SEE: one camera behind the ball. The head comes back a little closer to you than it went out, the same as Dec 11, and it sits higher coming through than going back. From behind, a lift and the head tipping forward look alike, so nothing on the diagnosis changes. Path into the ball, face and strike are not readable from this angle.','The stroke grid has a Dec 13 column. The face-on clip to-do now also settles the lift question.'] },
   { b:'v302', d:'2026-12-11', items:['OVERVIEW, NUMBERS FIRST: the header is one short row and Overview drops its big headline and tagline. The hero shows your four numbers first, then The one thing in one line (tap it for the full card), then Start a round, Explore courses and Play Links in one row. Other pages keep their title.','AT A GLANCE under the hero: where your strokes go (off the tee, greens, up & down, putts, with a red ring on the lowest of the three rates), a 1 / 2 / 3+ putt bar with face and tempo from your latest putting film, and course vs sim (18-hole averages and the gap). Every figure is one Overview already shows; nothing is recalculated.','TILES AND ONE TABLE: the stat row and the hero numbers are tiles (label, big number, note), two across on a small phone. The indoor rounds are one table; tap a row for that round, and the full cards are one tap away. On the Duo inner screen, 📖 Book puts all of this on the left page and the rest on the right.'] },
