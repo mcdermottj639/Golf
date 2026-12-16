@@ -4466,6 +4466,8 @@ anyone reads the 12.9-yard 3H–4H gap as settled.
 
 ## Caddie HQ Links — Play Links (v308, December 16 2026)
 
+**Phone follow-up (v310 draft).** In Play Links v4, Flyover places distance labels around the Back button using its measured bounds. Keep the existing shot path and yardages. `tests/links-live-browser.cjs` checks the bunker label at Granite Links 27 at 390 × 844 and 320 × 620. The plan and hole map changes apply only inside Lab → Classic Links.
+
 **Default entry.** Overview → Play Links, Today → Tools → Play Links, Round prep, search and the one-time `?links` shortcut all open the full-width game. Book is opt-in. The top-left arrow returns to Caddie HQ. Today returns to Today. Lab → Classic Links retains the existing daily game, historical records and shareable cards. The old Slingshot selection is retired. Legacy players default to Trace if necessary. The open stripe proposal for the Classic renderer is separate.
 
 **Boundaries.** Load links-game.js before app.js so the very first Overview and history restoration can launch it. The same-origin document links-v4/index.html runs in a modal, with outer safe insets. It accepts course directory entries and the existing course-pack loader plus a copy of carry rows. The game uses stock playing carry by default and can switch to measured carry. Generic examples fill a missing bag. Game edits, saved lines, putting sessions and tournament records are stored only under chqlinks:v4:*. No Caddie HQ round, bag row, course plan, handicap or Classic score is written. Dismount the document when leaving. Avoid remounting on background feeds. An unavailable initial map tries saved maps, then offers retry, Classic or return.

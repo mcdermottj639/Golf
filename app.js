@@ -106,7 +106,7 @@ const BUILD = 'v310';
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
-  { b:'v310', d:'2026-12-16', items:['In Classic Links on a phone, Caddie plan sits below the hole map so you can see the ball and club. Switch side moves both controls together.'] },
+  { b:'v310', d:'2026-12-16', items:['In Play Links, Flyover keeps yardages clear of the Back button on phones.','In Lab → Classic Links, Caddie plan sits below the hole map so you can see the ball and club. Both buttons stay clear of Landing spot when the scorecard is open.'] },
   { b:'v309', d:'2026-12-16', items:['MOWN FAIRWAY STRIPES IN LINKS: fairways and tee boxes in the 3D view now have light and dark bands running tee to green, like a freshly mowed course. It is only shading, so where the ball lies, how it rolls and your score are exactly as before.'] },
   { b:'v308', d:'2026-12-16', items:['Open Play Links for full-screen golf with your bag. Fly a hole, compare clubs and save a shot plan.','Try four swings, three putting styles and a nine-putt challenge. Find the daily challenge and older scores under Lab → Classic Links.'] },
   { b:'v307', d:'2026-12-15', items:['Compare clubs across 11 TrackMan metrics from Today, Bag or Studio. Switch between your latest day and all sessions.', 'Tap into on-course results by club and hole. Open Tools to find the full scorecard, practice tools and backups.'] },

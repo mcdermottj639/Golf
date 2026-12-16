@@ -3,6 +3,33 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const {server,chromium,state,ready}=require('./course-prep-browser.cjs');
 const out=process.env.LINKS_QA;
+
+async function checkFlyoverLabels(page,frame,width,height){
+ await page.setViewportSize({width,height});
+ const result=await frame.locator('#aerial').evaluate(canvas=>{
+  // Record the actual badge rectangles on a synchronous Carry redraw.
+  const c=canvas.getContext('2d'),{roundRect,fillText}=c,labels=[];
+  let badge;
+  c.roundRect=function(x,y,w,h,...rest){
+   badge={left:x,top:y,right:x+w,bottom:y+h};
+   return roundRect.call(this,x,y,w,h,...rest);
+  };
+  c.fillText=function(text,...args){
+   if(badge && / · \d+ yd$/.test(text))labels.push({...badge,text});
+   return fillText.call(this,text,...args);
+  };
+  try{document.getElementById('tourCarry').click()}
+  finally{c.roundRect=roundRect;c.fillText=fillText}
+  const back=document.getElementById('tourExit').getBoundingClientRect();
+  return {
+   labels:labels.map(b=>b.text),
+   blocked:labels.filter(b=>b.right>back.left&&b.left<back.right&&b.bottom>back.top&&b.top<back.bottom)
+  };
+ });
+ assert.ok(result.labels.some(s=>s.startsWith('Sand edge · ')), 'Granite Links 27 still shows the bunker distance');
+ assert.deepEqual(result.blocked,[], 'Flyover Back covers a yardage at '+width+'×'+height);
+}
+
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port+'/';
@@ -36,7 +63,10 @@ const out=process.env.LINKS_QA;
    assert.ok(Object.values(hit).every(Boolean),JSON.stringify(hit));
    await click('#book');assert.equal(await frame.locator('#book').getAttribute('aria-pressed'),'true');await click('#book');
   }
-  await p.setViewportSize({width:390,height:825});
+  await click('#flyover');await see('#aerial');
+  await checkFlyoverLabels(p,frame,390,844);
+  await checkFlyoverLabels(p,frame,320,620);
+  await click('#tourExit');await p.setViewportSize({width:390,height:825});
   await click('#bag');await see('#bagPlay');
   assert.ok(await frame.locator('[data-pick]').count()>=4);
   assert.equal(await frame.locator('.bag-grid').getByText('Example',{exact:true}).count(),0);
