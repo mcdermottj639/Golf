@@ -99,14 +99,15 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v309';
+const BUILD = 'v312';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
-  { b:'v309', d:'2026-12-16', items:['MOWN FAIRWAY STRIPES IN LINKS: fairways and tee boxes in the 3D view now have light and dark bands running tee to green, like a freshly mowed course. It is only shading, so where the ball lies, how it rolls and your score are exactly as before.'] },
+  { b:'v312', d:'2026-12-16', items:['MOWN FAIRWAY STRIPES IN LINKS: fairways and tee boxes in the 3D view now have light and dark bands running tee to green, like a freshly mowed course. It is only shading, so where the ball lies, how it rolls and your score are exactly as before.'] },
+  { b:'v311', d:'2026-12-16', items:['Play Links opens directly from Today. Tools and Classic stay clear of the phone status panel.','Today shows the running app version. The update check now distinguishes an installation in progress from a completed update.'] },
   { b:'v308', d:'2026-12-16', items:['Open Play Links for full-screen golf with your bag. Fly a hole, compare clubs and save a shot plan.','Try four swings, three putting styles and a nine-putt challenge. Find the daily challenge and older scores under Lab → Classic Links.'] },
   { b:'v307', d:'2026-12-15', items:['Compare clubs across 11 TrackMan metrics from Today, Bag or Studio. Switch between your latest day and all sessions.', 'Tap into on-course results by club and hole. Open Tools to find the full scorecard, practice tools and backups.'] },
   { b:'v306', d:'2026-12-15', items:['Today brings course cards, scoring trends, Studio and your private putting dashboard together. Use Classic to return to Overview.'] },
@@ -2227,6 +2228,7 @@ function render(view, arg, keepScroll){
   });
   if(!keepScroll) window.scrollTo(0,0);
   window.CaddieOverview?.after(view);  // v302: Overview glance block + Duo Book (display only)
+  if(view==='home') window.caddieApplyUpdate?.();
 }
 
 // Fold existing sections in place so desktop grids and existing details keep their layout.
@@ -11457,14 +11459,22 @@ const ACTIONS = {
   },
   'cheat-open': el => openCheat(el.dataset.disc, el.dataset.id),
   'cheat-close': () => closeCheat(),
-  // A manual version of what visibilitychange does, for when you want to force it.
-  // A found update reloads the page on its own (see index.html), so the "up to date"
-  // toast only ever shows when there genuinely wasn't one.
-  'check-update': () => {
-    if(!navigator.serviceWorker){ toast('No updater on this browser'); return; }
-    navigator.serviceWorker.getRegistration()
-      .then(r => r ? r.update().then(() => toast(`Up to date · ${BUILD}`)) : toast('Not installed yet'))
-      .catch(() => toast('Update check failed — offline?'));
+  'check-update': async () => {
+    const sw=navigator.serviceWorker;
+    if(!sw){ toast('No updater on this browser'); return; }
+    toast('Checking for updates…');
+    try {
+      const reg=await sw.getRegistration();
+      if(!reg){ toast('Updater not installed yet'); return; }
+      await reg.update();
+      if(reg.installing || reg.waiting || reg.active?.state==='activating'){
+        toast('Installing update…'); return;
+      }
+      const installed=await window.caddieWorkerBuild?.();
+      if(installed===BUILD) toast('Up to date · '+BUILD);
+      else if(installed) toast('Running '+BUILD+' · installed '+installed+'. Reopen to refresh.');
+      else toast('Running '+BUILD+' · could not verify the installed version');
+    } catch { toast('Update check failed. Check your connection and try again.'); }
   },
 };
 
@@ -12240,7 +12250,7 @@ window.todayClubComparison = Object.freeze({
 });
 
 window.todayModel=function(){
- const model={};
+ const model={build:BUILD};
  for(const key of 'profile stats clubs sessions courses carries bagHistory tests bays briefings faults grids mental layouts kit matrix shortlist actions'.split(' ')) model[key]=S[key]??[];
  // Keep quick scores separate. Consumers of model.rounds require a hole-by-hole scorecard.
  const detailed=r=>r&&r.date&&Array.isArray(r.holes)&&r.holes.length&&r.holes.every(h=>h&&h.s!=null&&h.par!=null);

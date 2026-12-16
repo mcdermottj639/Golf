@@ -22,6 +22,20 @@ the feeds but does not fail. It is not in pages.yml, so it never blocks a deploy
   are left out, as in realRounds(). `gir` and `fw` are `{hit, of}` or null.
 - Not in sw.js ASSETS and not cached. No BUILD or CACHE change: no app file changed.
 
+## Today · game launch and running build (v311, Dec 16 2026)
+
+The old Today header said v307 even on v308. Read the host's BUILD through todayModel and retain
+the host badge fallback for a mixed-version upgrade. Keep Play Links visible directly on Today.
+Use the existing todayExit('links') return path. Play and Play a round still open real scoring.
+Keep the folded toolbar out of the upper right status area and inside the left pane when open.
+
+The installed worker pins the entry documents and Today scripts for a release, verifies the host
+build at install, and responds to the update check. Keep BUILD and CACHE paired. Keep the rest
+of the shell network-first and leave course packs under course-packs.js. A first claim is remembered
+for the next update. Defer refresh during a game or scoring until returning home or reopening the app.
+Run tests/today-links-entry-browser.cjs for both themes and tests/installed-update-browser.cjs
+for the first-install, mid-game and offline update paths.
+
 ## Today · club comparisons and course records (v307, Dec 15 2026)
 
 - Open `?today=compare` or select Compare in Today, Bag or Studio. The parent app supplies Classic's TrackMan data and shares club selections. Keep unavailable readings blank and keep the preview fixtures out of production.
@@ -4590,7 +4604,7 @@ shadow darker than the mirrored point and open fairway; the sun side of the trun
 Quit and re-enter, golf state unchanged, zero errors). Nothing about a lie, bounce, score or pack changes,
 so it is not behind a flag.
 
-**Mown stripes (v309, branch links/20261204-mown-stripes).** Fairway and tee ground materials (the clones in `groundMaterials`) get an `onBeforeCompile` patch: after `#include <map_fragment>` the colour is multiplied by `mix(.9,1.08,smoothstep(-.18,.18,sin(dot(vMapUv,uStripeDir)*π/uStripeW)))`, i.e. alternating 6-yd bands (`stripe.w`). Ground UVs are the shape's local yard coordinates, so the band coordinate is in yards. `setHole` sets `uStripeDir` to the unit vector perpendicular to the first→last route point (so bands run tee to green); `info().stripe = {dir, width}`. Shading only: no polygon, lie, roll or score changes, so no flag; green, rough, sand and the 2D map are unchanged. The patch assumes three's fragment text contains `void main() {` and `#include <map_fragment>`; `tests/links-stripes-browser.cjs` catches a silent loss (pixel read: light band centres >6% brighter than dark ones on a synthetic fairway, no alternation along the hole; real app at 390×844 and 320×690). SwiftShader `drawMs()` main 1.09 / 1.12 ms vs 1.38 / 1.10 ms (noise). Real-device look unverified.
+**Mown stripes (v312, branch links/20261204-mown-stripes).** Fairway and tee ground materials (the clones in `groundMaterials`) get an `onBeforeCompile` patch: after `#include <map_fragment>` the colour is multiplied by `mix(.9,1.08,smoothstep(-.18,.18,sin(dot(vMapUv,uStripeDir)*π/uStripeW)))`, i.e. alternating 6-yd bands (`stripe.w`). Ground UVs are the shape's local yard coordinates, so the band coordinate is in yards. `setHole` sets `uStripeDir` to the unit vector perpendicular to the first→last route point (so bands run tee to green); `info().stripe = {dir, width}`. Shading only: no polygon, lie, roll or score changes, so no flag; green, rough, sand and the 2D map are unchanged. The patch assumes three's fragment text contains `void main() {` and `#include <map_fragment>`; `tests/links-stripes-browser.cjs` catches a silent loss (pixel read: light band centres >6% brighter than dark ones on a synthetic fairway, no alternation along the hole; real app at 390×844 and 320×690). SwiftShader `drawMs()` main 1.09 / 1.12 ms vs 1.38 / 1.10 ms (noise). Real-device look unverified.
 
 **Sunlit canopies (v294, PR #103, branch links/20261116-sunlit-canopies).** A tree crown is a camera-facing InstancedMesh card
 (`leafMat`, a `MeshBasicMaterial` patched in `onBeforeCompile`), so it was one flat tint. The patch now passes the card's UV
@@ -4795,7 +4809,7 @@ browser checks, not a claim of an on-device Safari test.
 
 **Classic backlog.** Surveyed terrain elevations and fuller feature coverage are needed for faithful course
 rehearsal. Graphics: 3D putting when it
-can preserve readability (canopy lighting shipped as v294, shadows as v273, mown stripes built as v309). The current renderer already includes textured surfaces, decorative trees, sun-cast
+can preserve readability (canopy lighting shipped as v294, shadows as v273, mown stripes built as v312). The current renderer already includes textured surfaces, decorative trees, sun-cast
 shadows and rippling water. Game: per-club dispersion from every bay session instead of
 the built-in table; green firmness and uphill/downhill carry.
 Standing plans are now available from each hole.
@@ -4814,7 +4828,7 @@ Authored as v276 on November 4 (main 2733fe9); the fourth course batch took v276
 the midday run rebased it onto 52b7144 and renumbered it v277.
 Shipped: sunlit canopies — PR #103, merged as v294 (main 2cb6c44).
 Shipped: tighter ¾ and ½ swings (beta flag `tightPartial`) — PR #106, merged as v297 (main 294d3e3). See *Partial-swing spread flag* above.
-Built, awaiting Jack's 'merge' reply: mown fairway stripes — branch links/20261204-mown-stripes, authored December 4 as v299, renumbered v309 on main 786c880; PR number in os/links. See *Mown stripes* above.
+Built, awaiting Jack's 'merge' reply: mown fairway stripes — branch links/20261204-mown-stripes, authored December 4 as v299, renumbered v312 on main 1dd4d6c; PR number in os/links. See *Mown stripes* above.
 
 ## Putter history (v301, December 11, 2026)
 

@@ -30,7 +30,8 @@ function mast(){
  document.documentElement.classList.toggle('dark',dark)
  document.querySelector('meta[name="theme-color"]').content=dark?'#071511':'#faf7ed'
  let rec=active==='records'
- $('#mast').innerHTML='<button class="mastbtn" aria-label="'+(rec?'Close records':'Search all records')+'" onclick="'+(rec?'goBack()':"go('records')")+'">'+ico(rec?'back':'search')+'</button><button class="stampbrand" onclick="go(\'home\')" aria-label="Caddie HQ Today"><strong>Caddie <i>HQ</i></strong><small>Today · v307</small></button><span class="mastmode"><b>'+(tabs.find(x=>x[0]===active)?.[1]||(active==='compare'?'Bag':'Records'))+'</b><button onclick="go(\'rounds\',{stats:true})">'+D.profile.handicap+' HCP</button></span><button class="mastbtn" onclick="toggleTheme()" aria-label="Use '+(dark?'light':'dark')+' mode">'+ico(dark?'sun':'moon')+'</button>'
+ const build=D.build || parent.document.querySelector('#buildTag')?.textContent.trim() || ''
+ $('#mast').innerHTML='<button class="mastbtn" aria-label="'+(rec?'Close records':'Search all records')+'" onclick="'+(rec?'goBack()':"go('records')")+'">'+ico(rec?'back':'search')+'</button><button class="stampbrand" onclick="go(\'home\')" aria-label="Caddie HQ Today"><strong>Caddie <i>HQ</i></strong><small>Today'+(/^v[0-9]+$/.test(build)?' · '+esc(build):'')+'</small></button><span class="mastmode"><b>'+(tabs.find(x=>x[0]===active)?.[1]||(active==='compare'?'Bag':'Records'))+'</b><button onclick="go(\'rounds\',{stats:true})">'+D.profile.handicap+' HCP</button></span><button class="mastbtn" onclick="toggleTheme()" aria-label="Use '+(dark?'light':'dark')+' mode">'+ico(dark?'sun':'moon')+'</button>'
 }
 function toggleTheme(){dark=!dark;save('dark',dark);mast();document.querySelector('#recordsFrame')?.contentDocument?.documentElement?.classList.toggle('night',dark)}
 function render(keep=false){

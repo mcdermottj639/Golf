@@ -53,6 +53,14 @@
 .tool-body a{display:block;color:var(--accent);font-weight:bold;min-height:44px;padding:10px 0}
 @media(min-width:680px){.tool-body{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}}
 
-/* Keep the five Today shortcuts on one line when space allows. */
-.tdtools{gap:2px;padding-inline:0;flex-wrap:wrap}
-.tdtools button{padding-inline:2px;font-size:11px;letter-spacing:.045em;min-height:44px}
+
+/* Reserve the same right edge as the masthead on a folded phone.
+   On an open phone the toolbar lives in the left pane. */
+.tdtools{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:0 3px;padding:5px 0 2px}
+.tdtools button{padding-inline:2px;font-size:11px;letter-spacing:.04em;min-height:44px;text-align:center}
+.tdtools .td-links{display:flex;align-items:center;justify-content:center;gap:4px;background:var(--solid);color:var(--on);text-transform:none;letter-spacing:0;font-size:13px;border-radius:13px}
+@media(max-width:679px){
+ .tdtools{margin-right:calc(max(72px,20vw) - clamp(12px,3.6vw,18px))}
+ .tool-top{padding-right:max(54px,14vw)}
+}
+@media(max-width:355px){.tdtools .td-links svg{display:none}}
