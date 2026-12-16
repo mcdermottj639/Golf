@@ -3,12 +3,12 @@
 Personal golf command center for **Jack McDermott** — bag, stroke diagnosis, coaching,
 and courses in one installable web app. This file is the guide for keeping it current.
 
-## GOLF+ Putting (v304, Dec 15 2026)
+## GOLF+ Putting (v305, Dec 15 2026)
 
 Open from Overview or Putting Lab. The standalone golfplus/index.html keeps VR rounds,
 events, and device grip corrections separate in caddie_golfplus_v1. Do not merge them into
 real course history, pressure tests, coach feeds, or video. See golfplus/README.md.
-Never commit player files or connection data. The service worker caches only the display files.
+Connect using a single-use code. Never commit player files, device tokens or pairing codes. The service worker caches only the display files.
 
 ## Overview, Phase 3 (v302, December 11, 2026)
 

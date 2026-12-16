@@ -6,9 +6,9 @@
   const grips={press:'Forward press',conventional:'Conventional, no press',claw:'Claw, no press',mixed:'Mixed',unknown:'Unknown'};
   const key='caddie_golfplus_v1', frames=new Map(), smallStamp=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'America/New_York'});
   const fullStamp=new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:'America/New_York'});
-  let state, current='night', sequence=0, lastAttempt=0;
+  let revoked=false, state, current='night', sequence=0, lastAttempt=0;
   const feedback=message=>$('status').textContent=message;
-  function guard(ok){if(!ok)throw Error('Invalid GOLF+ file.');}
+  function guard(ok){if(!ok)throw Error('Invalid GOLF+ data.');}
   const idOK=id=>typeof id==='string'&&/^[a-z0-9_./:-]{1,180}$/i.test(id);
   const finite=v=>v==null||Number.isFinite(v);
   const line=s=>typeof s==='string'&&s.trim()&&s.length<=180;
@@ -89,9 +89,8 @@
   function describe(){
     $('loaded').hidden=$('grips').hidden=nav.hidden=!state;
     $('start').hidden=!!state;
-    $('choose').className=state?'soft':'primary';
-    $('choose').textContent=state?'Import updated GOLF+ file':'Choose GOLF+ file';
-    $('heading').textContent=state?'Rounds & grips':'Your putting dashboard';
+    $('activation').hidden=!!state?.pair&&!revoked;
+    $('heading').textContent=revoked?'Reconnect this device':state?'Rounds & grips':'Connect your rounds';
     if(!state){$('stamp').textContent='GOLF+ Putting';return;}
     const d=state.snapshot;
     $('stamp').textContent=smallStamp.format(new Date(d.asOf))+' · '+d.rounds.length+' rounds';
@@ -127,66 +126,122 @@
       const old=state.snapshot,ids=new Set(d.rounds.map(r=>r.id)),events=new Set(d.events.map(e=>e.id));
       guard(Date.parse(d.asOf)>=Date.parse(old.asOf)&&old.rounds.every(r=>ids.has(r.id))&&old.events.every(e=>events.has(e.id)));
     }
-    store({snapshot:d,tags:state?.tags||[],pair:link?.pair,publicKey:link?.publicKey});
+    store({snapshot:d,tags:state?.tags||[],pair:link.pair});
     for(const f of frames.values())render(f);
     describe();
   }
-  $('file').onchange=async event=>{
-    const f=event.target.files[0];event.target.value='';
-    if(!f)return;
-    const ticket=++sequence;
+  // The publishable key only identifies the API. A paired device secret gates every read.
+  const apiKey='sb_publishable_d5Jshv1Nakib7ROsgHVIVA_xHjp9QQV';
+  const pendingKey=key+'_pending';
+  async function rpc(name,body){
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
     try{
-      guard(f.size<5000000);
-      const d=JSON.parse(await f.text());
+      const response=await fetch('https://oqrfdhoyyogjmiqmjhnp.supabase.co/rest/v1/rpc/'+name,{
+        method:'POST',credentials:'omit',cache:'no-store',redirect:'error',signal:controller.signal,
+        headers:{apikey:apiKey,'Content-Type':'application/json'},body:JSON.stringify(body)
+      });
+      if(!response.ok)throw Error('Connection error');
+      const value=await response.text();
+      return value?JSON.parse(value):null;
+    }finally{clearTimeout(timer);}
+  }
+  function activate(snapshot,pair){
+    guard(Number.isSafeInteger(snapshot?.revision)&&snapshot.revision>0);
+    revoked=false;
+    accept(snapshot,{pair});
+    localStorage.removeItem(pendingKey);
+    $('pairCode').value='';
+    lastAttempt=Date.now();
+    feedback('Connected. Your rounds refresh automatically.');
+    openView('night');
+  }
+  // Keep only our random device token during a claim. If its response is lost,
+  // the next launch can complete the read without consuming a second code.
+  async function recover(ticket){
+    const pair=localStorage.getItem(pendingKey);
+    if(!pair)return false;
+    const d=await rpc('caddie_golfplus',{pair_code:pair});
+    if(ticket!==sequence)return true;
+    if(!d){localStorage.removeItem(pendingKey);return false;}
+    activate(d,pair);return true;
+  }
+  $('activation').onsubmit=async e=>{
+    e.preventDefault();
+    const code=$('pairCode').value.replace(/[\s-]/g,'').toUpperCase();
+    if(!/^[A-Z0-9]{16}$/.test(code)){feedback('Check your code. It should contain 16 letters or numbers.');return;}
+    const ticket=++sequence;
+    $('connect').disabled=$('pairCode').disabled=true;
+    feedback('Connecting to your rounds…');
+    try{
+      if(await recover(ticket))return;
+      const bytes=crypto.getRandomValues(new Uint8Array(32));
+      const pair=btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+      const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pair));
+      const device_hash=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
       if(ticket!==sequence)return;
-      const connect=d.format==='caddie-golfplus-1';
-      if(connect)guard(/^[\w-]{43}$/.test(d.pair)&&/^sb_publishable_[\w-]+$/.test(d.publicKey));
-      accept(connect?d.snapshot:d,connect?d:undefined);
-      feedback('File saved on this device.');openView('night');refresh();
-    }catch(err){feedback(err.name==='QuotaExceededError'?'Browser storage is full. Your previous data is safe.':'This file is invalid, incomplete or older than your saved rounds. Choose the latest GOLF+ JSON file.');}
+      localStorage.setItem(pendingKey,pair);
+      const payload=await rpc('caddie_pair_device',{code,device_hash});
+      if(ticket!==sequence)return;
+      if(!payload){
+        localStorage.removeItem(pendingKey);
+        feedback('Invalid or expired code. Check the code or ask for a new one in ChatGPT.');
+        return;
+      }
+      activate(payload,pair);
+    }catch(err){
+      if(ticket===sequence)feedback(err.name==='QuotaExceededError'?'There is no room to save rounds in this browser.':'Could not connect. Check your connection, then try again.');
+    }finally{
+      $('connect').disabled=$('pairCode').disabled=false;
+    }
   };
-  $('choose').onclick=()=>$('file').click();
   $('manage').onclick=manage;
   $('resume').onclick=()=>openView(current);
   nav.onclick=e=>{const b=e.target.closest('button');if(b)openView(b.dataset.view);};
   window.addEventListener('message',e=>{
     if(e.origin===location.origin&&e.source===frames.get('weekly')?.contentWindow&&e.data?.type==='golfplus:round'&&state?.snapshot.rounds.some(r=>r.id===e.data.id))openView('night',e.data.id);
   });
-  $('forget').onclick=()=>{
-    if(!confirm('Remove the GOLF+ copy, connection and grip edits from this browser? Your other golf data will stay intact.'))return;
-    ++sequence;localStorage.removeItem(key);location.reload();
+  $('forget').onclick=async()=>{
+    if(!confirm('Disconnect and remove GOLF+ rounds and grip edits from this device? Your other golf data will stay intact.'))return;
+    ++sequence;
+    const pair=state?.pair;
+    localStorage.removeItem(key);localStorage.removeItem(pendingKey);
+    state=null;
+    for(const frame of frames.values())frame.remove();
+    frames.clear();
+    if(pair){try{await rpc('caddie_disconnect',{pair_code:pair});}catch{/* Local access is cleared offline too. */}}
+    location.reload();
   };
-  // Only the pairing file can enable online reads. No uploads, access tokens in URLs or third-party scripts.
   async function refresh(){
-    if(!state?.pair)return;
+    if(!state?.pair||$('connect').disabled||$('refresh').disabled)return;
     lastAttempt=Date.now();
-    const ticket=++sequence,controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12500);
+    const ticket=++sequence;
+    $('refresh').disabled=true;
     feedback('Checking for updates…');
     try{
-      const response=await fetch('https://oqrfdhoyyogjmiqmjhnp.supabase.co/rest/v1/rpc/caddie_golfplus',{
-        method:'POST',credentials:'omit',cache:'no-store',redirect:'error',signal:controller.signal,
-        headers:{apikey:state.publicKey,'Content-Type':'application/json'},body:JSON.stringify({pair_code:state.pair})
-      });
-      if(!response.ok)throw Error();
-      const d=await response.json();
+      const d=await rpc('caddie_golfplus',{pair_code:state.pair});
       if(ticket!==sequence)return;
-      guard(Number.isSafeInteger(d?.revision)&&d.revision>=state.snapshot.revision);
+      if(!d){revoked=true;describe();feedback('This device is disconnected. Enter a new code to resume updates.');$('stamp').textContent='Reconnect';return;}
+      guard(Number.isSafeInteger(d.revision)&&d.revision>=state.snapshot.revision);
+      revoked=false;
       if(d.revision>state.snapshot.revision)accept(d,state);
       feedback('Connected. Checked '+fullStamp.format(new Date())+' ET.');
       describe();
     }catch{
       if(ticket!==sequence)return;
-      feedback('Could not refresh. Showing the last saved rounds. Check the connection or import a newer file.');
+      feedback('Could not refresh. Showing the last saved rounds. Try again when online.');
       $('stamp').textContent='Saved copy · '+smallStamp.format(new Date(state.snapshot.asOf));
-    }finally{clearTimeout(timer);}
+    }finally{$('refresh').disabled=false;}
   }
   $('refresh').onclick=refresh;
   window.addEventListener('online',refresh);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAttempt>300000)refresh();});
+  window.addEventListener('pageshow',e=>{if(e.persisted)refresh();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAttempt>60000)refresh();});
+  setInterval(()=>{if(!document.hidden&&Date.now()-lastAttempt>=300000)refresh();},300000);
   try{
     const saved=JSON.parse(localStorage.getItem(key)||'null');
     if(saved){validate(saved.snapshot);state=saved;}
-  }catch{feedback('Could not open saved data. Import the latest file to restore this dashboard.');}
+  }catch{feedback('Could not read the old copy. Connect your device again.');}
   describe();
-  if(state){openView('night');refresh();}
+  if(state?.pair){openView('night');refresh();}
+  if(!state?.pair)recover(sequence).catch(()=>feedback('Reconnect when online to finish setup.'));
 })();
