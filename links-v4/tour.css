@@ -1,0 +1,55 @@
+#flyover{pointer-events:auto;border:1px solid #ffffff66;box-shadow:0 4px 12px #0a171f25;background:#092c28e6;color:#fffcea;font-size:13px;border-radius:25px;padding-inline:13px;min-height:40px}
+#flyover i{color:#ffd177}#flyover svg{width:18px;height:18px}
+#recap:has(#report:not([hidden])) #flyover{display:none}
+#tour{position:fixed;inset:0;background:#6c9350;overflow:hidden;isolation:isolate;--tx:max(14px,env(safe-area-inset-left));--ty:max(14px,env(safe-area-inset-top));--tb:max(10px,env(safe-area-inset-bottom))}
+#tour canvas{cursor:crosshair;touch-action:none}
+.tourShading{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0b201fb0,transparent min(24%,114px),transparent 62%,#04251b99)}
+#tourTitle{display:flex;align-items:center;gap:12px;position:absolute;top:var(--ty);left:var(--tx);text-shadow:0 2px 6px #09211a;pointer-events:none}
+#tourHole{font:700 43px/.96 BC;border-right:1px solid #ffffff80;padding-right:11px}
+#tourCourse{font-size:19px;letter-spacing:-.4px;display:block}
+#tourTitle small{display:block;font-weight:bold;letter-spacing:.6px;text-transform:uppercase;color:#fafff5;font-size:11px}
+#tourExit{position:absolute;top:var(--ty);right:max(98px,env(safe-area-inset-right));color:#f5fff6;background:#0a2928db;border:1px solid #ffffff59;border-radius:24px;padding-inline:15px;font-size:14px}
+#tourExit svg{width:16px}
+#tourBar{position:absolute;bottom:var(--tb);left:50%;transform:translateX(-50%);width:min(575px,calc(100% - 20px));border-radius:22px;background:linear-gradient(108deg,#072422f2,#0c3029ed);border:1px solid #ffffff45;padding:11px 13px;box-shadow:0 6px 28px #00130f40;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.tourRow,#tourInfo{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#tourInfo{font-size:14px;font-variant-numeric:tabular-nums;padding-inline:4px}
+#tourTip{color:#c0dbce;font-size:12px}
+#tourBar button{min-width:44px;min-height:40px;font-size:14px}
+#tourPlay svg{width:19px;height:19px}
+#tourZoom{color:#ffd47c;min-width:53px!important}
+#tourPosition{appearance:none;-webkit-appearance:none;cursor:pointer;margin:0 3px;border:0;min-width:60px;background:linear-gradient(to right,#ffce69 var(--done),#ffffff45 var(--done)) center/100% 4px no-repeat;touch-action:none}
+#tourPosition::-webkit-slider-thumb{appearance:none;background:#ffda86;width:18px;height:18px;border:3px solid #fff6ce;border-radius:16px}
+#tourPosition::-moz-range-thumb{background:#ffda86;border:3px solid #fff6ce;border-radius:16px}
+#tourActions button{flex:1 auto;background:#ffffff10;border:1px solid #ffffff27;white-space:nowrap}
+#tourActions #tourCompare{color:#ffda80;border-color:#ffda8077}
+#tourActions #tourApply{background:#ffce69;color:#10271f}
+#inside .prepTools{display:flex;gap:6px;margin:13px 0 9px}
+#inside .prepTools button{flex:1;text-align:center;white-space:nowrap}
+#inside .prepTools button:first-child{color:#ffe2a0;border-color:#ffcb6077}
+#inside .prepTools svg{width:15px;height:15px}
+#inside .labNav{margin-top:11px}
+#inside .labNav button{min-height:69px;padding:10px 12px}
+#inside .labNav b{font-size:14px}
+#inside .labNav button:nth-child(2){background:#608d792b;border-color:#9be3b552}
+#inside .labNav small{line-height:1.3}
+@media(max-width:615px){
+ #tourBar{padding:8px 9px;border-radius:19px}
+ #tourInfo{flex-direction:column;gap:2px;align-items:center}
+ #tourExit{right:14px;top:max(53px,calc(env(safe-area-inset-top) + 6px))}
+ #tourCourse{font-size:17px}
+ #tourHole{font-size:37px}
+ #tourBar button{font-size:13px}
+ #tourActions{gap:4px}#tourActions.picked button{font-size:12px}
+ #tourTip{font-size:12px}
+}
+@media(max-height:490px){
+ #tour{--ty:max(7px,env(safe-area-inset-top));--tb:max(6px,env(safe-area-inset-bottom))}
+ #tourBar{padding:5px 10px 7px;border-radius:17px}
+ #tourBar button{min-height:35px;font-size:13px}
+ #tourPosition{height:32px}
+ #tourInfo{font-size:13px}#tourTip{font-size:11px}
+ #tourExit{min-height:40px}#tourHole{font-size:36px}
+ #tourCourse{font-size:17px}
+ #inside .labNav button{padding:8px 10px;min-height:60px}
+}
+@media(max-width:385px){#inside .prepTools svg{display:none}#inside .labNav button{padding:9px 7px}#inside .labNav b{gap:4px;font-size:13px}}

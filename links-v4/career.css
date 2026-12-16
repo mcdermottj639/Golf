@@ -1,0 +1,68 @@
+/* Keep the tour in the standard sheet so play always gets the full canvas. */
+.cr{font-variant-numeric:tabular-nums;line-height:1.35;container-type:inline-size}
+.cr nav,.cr-pick,.cr-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cr nav{margin-bottom:13px}
+.cr-hero{position:relative;isolation:isolate;background:linear-gradient(112deg,#24614f 5%,#4b907e 60%,#b1d5a9);border-radius:17px;overflow:hidden;border:1px solid #cef8ce33}
+.cr-hero svg{position:absolute;z-index:-1;bottom:0;right:-1px;height:100%;width:auto}
+.cr-hero>div{display:grid;gap:3px;background:linear-gradient(90deg,#184437 0%,#184437ca 48%,transparent 82%);padding:16px}
+.cr-hero strong{font:700 34px/1.06 DM,sans-serif;letter-spacing:-1.2px;color:#fff7d9}
+.cr-hero small{color:#d5f8dd;font-weight:700;letter-spacing:1px;font-size:11px;text-transform:uppercase}
+.cr-hero span{font-size:13px}
+.cr-pick{grid-template-columns:1fr 1fr;margin:13px 0 10px}
+.cr select{background:#0b2824;border:1px solid #ffffff40;font-weight:700;font-size:15px;min-width:0;width:100%;border-radius:11px;height:46px;padding:0 6px;color:#fffdf3}
+.cr select:focus-visible,.cr summary:focus-visible{outline:2px solid var(--gold)}
+.cr-route,.cr-line,#inside button.cr-line{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.cr-route{color:#d7eee4}
+.cr-line,#inside button.cr-line{background:transparent;width:100%;text-align:left;padding:11px 1px;border:none;border-bottom:1px solid var(--line);border-radius:0}
+.cr-line b{color:var(--gold);white-space:nowrap}
+.cr-line>span:nth-child(2){text-align:right}
+.cr-line small{display:block;margin-top:1px;font-weight:400}
+.cr p{font-size:14px;margin:11px 0}
+.cr .cr-foot{margin:15px 0 0;font-size:12px;color:#a8c6bd;line-height:1.45}
+.cr details{border-bottom:1px solid var(--line);padding-bottom:5px}
+.cr summary{color:var(--gold);font-size:14px;cursor:pointer;font-weight:700;padding:13px 0}
+.cr-stats>div{display:grid;gap:3px;padding:10px 8px;background:#ffffff09;border-radius:12px}
+.cr-stats b{font-size:22px}
+.cr-stats small{font-size:12px}
+.cr-nines{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.cr-nines span{padding:7px 5px;color:var(--gold);border-radius:6px;background:#ffffff0a;font-size:14px}
+.cr table{width:100%;font-size:14px;border-collapse:collapse;margin-bottom:9px}
+.cr th{font-weight:700;color:var(--dim);font-size:12px}
+.cr td,.cr th{padding:7px;border-bottom:1px solid var(--line);text-align:left}
+.cr-board td:last-child,.cr-board th:last-child{text-align:right}
+.cr-board td:first-child{width:22%}
+.cr .cr-you{font-weight:700;background:#ffca6018;color:var(--gold)}
+.cr .cr-card :is(th,td){padding:6px 1px;text-align:center}
+.cr-card td:last-child{font-weight:700}
+.cr-under{color:#93f1ba;background:#61da9319}
+.cr-over{color:#ffd4ab;background:#ed925019}
+@container (max-width:350px){
+ .cr-hero>div{padding:12px}
+ .cr-hero strong{font-size:27px}
+ .cr-hero small{letter-spacing:.5px}
+ .cr-hero svg{right:-14px;height:88%}
+ .cr select{font-size:13px;padding:0 3px}
+ .cr-stats>div{padding:8px 5px}
+ .cr table{font-size:13px}
+}
+@media(max-height:520px){
+ .cr nav{margin-bottom:8px}
+ .cr-hero>div{padding:9px 14px;gap:0}
+ .cr-hero strong{font-size:25px}
+ .cr-pick{margin:8px 0}
+ #inside .cr .gold{margin-top:8px;min-height:44px}
+}
+.cr nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#inside .cr nav button{font-size:13px;padding:6px 2px}
+.cr-holes{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin:11px 0}
+#inside .cr-holes button{border-radius:9px;min-height:41px;padding:0;font-size:14px}
+#inside .cr-holes button[aria-pressed=true]{outline:2px solid white;outline-offset:-2px}
+.cr-legend{display:flex;gap:11px;flex-wrap:wrap;font-size:12px;color:var(--dim)}
+.cr-legend span::before{content:'';display:inline-block;height:10px;width:10px;margin-right:4px;border-radius:50%}
+#inside .cr-holes .good,.cr-legend span:first-child::before{background:#257653}
+#inside .cr-holes .mid,.cr-legend span:nth-child(2)::before{background:#88642d}
+#inside .cr-holes .high,.cr-legend span:nth-child(3)::before{background:#a54c3f}
+@container (max-width:350px){
+ .cr-holes{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #inside .cr nav button{font-size:12px}
+}

@@ -8,6 +8,7 @@
  const groups=[
    ['On the course',[
     ['Play','Hole maps, tee selection and scoring',()=>go('play')],
+    ['Play Links','Fly the hole, compare clubs and swing',()=>full?parent.todayExit('links'):window.location.assign('../?links')],
     ['Rounds','Scorecards and hole reviews',()=>go('rounds',{sim:false})],
     ['Shot breakdown','Fairways, approaches and putting',()=>Today.breakdown()],
    ]],
@@ -35,7 +36,6 @@
   ['Activity log','Range, course, simulator and film','sessions'],
   ['Practice Lab','Swing and equipment experiments','practicelab'],
   ['Coach','Practice planner, lessons and streaks','coach'],
-  ['Links','Play the course game','links'],
   ['Numbers','Metric definitions and sources','numbers'],
   ['Evidence timeline','Trace an observation back to its source','timeline'],
   ['Data & backup','Classic settings, export and import','data'],
