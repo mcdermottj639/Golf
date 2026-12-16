@@ -3,6 +3,13 @@
 Personal golf command center for **Jack McDermott** — bag, stroke diagnosis, coaching,
 and courses in one installable web app. This file is the guide for keeping it current.
 
+## GOLF+ Putting (v304, Dec 15 2026)
+
+Open from Overview or Putting Lab. The standalone golfplus/index.html keeps VR rounds,
+events, and device grip corrections separate in caddie_golfplus_v1. Do not merge them into
+real course history, pressure tests, coach feeds, or video. See golfplus/README.md.
+Never commit player files or connection data. The service worker caches only the display files.
+
 ## Overview, Phase 3 (v302, December 11, 2026)
 
 Jack approved the Caddie HQ LAB's Phase 3 Overview (LAB artifact CBpS1M3MEDZH3mXcpvSi4x, version

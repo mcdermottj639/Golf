@@ -198,3 +198,15 @@ html.ov-book #ovLeft > #nav {
 }
 html.ov-book #ovLeft > #nav::before, html.ov-book #ovLeft > #nav::after { content: none !important; display: none !important; }
 html.ov-book #ovLeft > #nav button { flex: 1 1 0 !important; flex-direction: column !important; justify-content: center !important; gap: 5px !important; padding: 7px 2px !important; min-height: 56px !important; }
+
+/* This launcher stays with the Overview hero when it moves to the left Duo pane. */
+html body .gp-open {
+  display:flex; align-items:center; order:4; gap:10px; margin:12px 0; padding:10px 13px;
+  color:#fafdfb; background:linear-gradient(112deg,#0b1511,#21372b); min-height:46px;
+  font-size:14px; line-height:1.25; font-weight:650; border-radius:12px; text-decoration:none;
+  border:1px solid #a0bfa347; text-align:left; width:100%; box-sizing:border-box;
+}
+html body .hq-hero .gp-open { margin:8px 0 0; }
+html body .gp-brand {color:#cefa59;font-weight:850;letter-spacing:-.04em;flex:none;font-style:italic}
+html body .gp-title {flex:1;letter-spacing:-.015em}
+html body .gp-open:focus-visible {outline:3px solid #80a124;outline-offset:2px}
