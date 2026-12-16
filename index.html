@@ -58,27 +58,51 @@
 <script src="./app.js"></script>
 <script src="./explorer.js"></script>
 <script>
-// Keeping the installed app up to date.
-// Registering once on load is NOT enough: an installed PWA can sit suspended for days
-// and resume without ever re-fetching app.js, so a shipped fix silently never reaches
-// the phone — which is exactly what happened on Aug 14. Two things fix it. We ask the
-// browser to re-check sw.js on every load (and app.js's visibilitychange handler asks
-// again each time the app comes back to the foreground), and because sw.js calls
-// skipWaiting() + clients.claim(), a new build takes control the moment it installs and
-// fires 'controllerchange' — at which point we reload once to pick up the new code.
+// A first install claims the open page, too. Remember that first claim so
+// subsequent releases also reach an app that has never been fully closed.
 if ('serviceWorker' in navigator && window.top === window) {
-  // A first-ever visit also fires controllerchange (from clients.claim), and reloading
-  // there would be a pointless flash — so only an app that was ALREADY controlled counts.
-  var hadController = !!navigator.serviceWorker.controller, reloading = false;
-  navigator.serviceWorker.addEventListener('controllerchange', function(){
-    if (reloading || !hadController) return;
+  const sw = navigator.serviceWorker;
+  let controlled = !!sw.controller, pending = false, reloading = false;
+  window.caddieWorkerBuild = () => new Promise(resolve => {
+    const worker = sw.controller;
+    if (!worker) return resolve(null);
+    const channel = new MessageChannel();
+    const finish = build => {
+      clearTimeout(timeout);
+      channel.port1.close();
+      resolve(build);
+    };
+    const timeout = setTimeout(() => finish(null), 2000);
+    channel.port1.onmessage = event => finish(/^v[0-9]+$/.test(event.data) ? event.data : null);
+    try { worker.postMessage('caddie-build', [channel.port2]); }
+    catch { finish(null); }
+  });
+  sw.addEventListener('controllerchange', async () => {
+    if (reloading || !sw.controller) return;
+    const first = !controlled;
+    controlled = true;
+    const installed = await window.caddieWorkerBuild();
+    if (reloading || (first && !installed) || installed === document.getElementById('buildTag').textContent) return;
+    pending = true;
+    applyUpdate();
+  });
+  function applyUpdate() {
+    if (!pending || reloading || document.visibilityState === 'hidden') return;
+    // Do not discard an ongoing game, score entry, or form during a background update.
+    const view = document.getElementById('view').dataset.page;
+    const today = document.querySelector('#todayShell iframe')?.contentDocument;
+    if (!['home','data'].includes(view) || document.querySelector('dialog[open]:not(#todayShell), input:focus, textarea:focus, select:focus')) return;
+    if (today && (today.getElementById('view')?.dataset.route !== 'home' || today.querySelector('dialog[open], input:focus, textarea:focus, select:focus'))) return;
     reloading = true;
     location.reload();
-  });
-  window.addEventListener('load', function(){
-    navigator.serviceWorker.register('./sw.js')
-      .then(function(reg){ reg.update(); })
-      .catch(function(){});
+  }
+  window.caddieApplyUpdate = applyUpdate;
+  document.addEventListener('visibilitychange', applyUpdate);
+  window.addEventListener('pageshow', applyUpdate);
+  window.addEventListener('load', () => {
+    sw.register('./sw.js', {updateViaCache:'none'})
+      .then(reg => reg.update())
+      .catch(() => {});
   });
 }
 </script>

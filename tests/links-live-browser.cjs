@@ -60,7 +60,7 @@ const out=process.env.LINKS_QA;
   await p.goto(origin+'?today');
   const today=p.frameLocator('#todayShell iframe');
   await today.getByRole('button',{name:'Tools',exact:true}).first().click();
-  await today.getByRole('button',{name:/Play Links/}).click();
+  await today.locator('#all-tools').getByRole('button',{name:/Play Links/}).click();
   await see('#exitHQ');await click('#exitHQ');await p.locator('#todayShell iframe').waitFor({state:'visible'});
   assert.deepEqual(errors,[]);await ctx.close();
   console.log('PASS live bag, full view, Book, flyover, comparison, course change, ladder, Today and state isolation');
