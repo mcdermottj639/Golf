@@ -3,6 +3,25 @@
 Personal golf command center for **Jack McDermott** — bag, stroke diagnosis, coaching,
 and courses in one installable web app. This file is the guide for keeping it current.
 
+## Home Screen widget summary (Dec 16 2026, draft PR)
+
+`scripts/build-widget-summary.cjs` writes `data/widget-summary.json`, served at
+https://mcdermottj639.github.io/golf/data/widget-summary.json. **Rerun it whenever a range
+or round feed is added**, and commit the file with the feed. `tests/widget-summary.cjs` (in
+pages.yml) warns when the file is behind the feeds but does not fail, so a feed never blocks a deploy.
+
+- **No new analysis.** The script lifts app.js's own functions by name (isClearMishit,
+  struckShots, premierMeans, analysisClubs, analysisDelivery, clubCanon, clubEvidenceKey,
+  clubCanonLabel, sameRound, targetedRound) and runs bay-takeaways.js prepare(), exactly as the
+  full-day Range view does. It reads the feed list from fetchFeed() and replays applyFeed()'s
+  bay and round semantics. Renaming one of those functions breaks the script and its test on purpose.
+- **practice**: the newest range day, one combined row per club. `clean` is the retained
+  shots and `captured` the source rows. carry, best of 5 (or 3), path and face-to-path are
+  null with no clean shot, never 0. `focus` is the day's written takeaway or gist, as fed.
+- **stats**: fed rounds only, from the published feed entries. No phone data. Simulator cards
+  are left out, as in realRounds(). `gir` and `fw` are `{hit, of}` or null.
+- Not in sw.js ASSETS and not cached. No BUILD or CACHE change: no app file changed.
+
 ## Today · club comparisons and course records (v307, Dec 15 2026)
 
 - Open `?today=compare` or select Compare in Today, Bag or Studio. The parent app supplies Classic's TrackMan data and shares club selections. Keep unavailable readings blank and keep the preview fixtures out of production.
