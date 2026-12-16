@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102a24">
+<title>Play Links · Caddie HQ</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="career.css">
+<link rel="stylesheet" href="strategy.css">
+<link rel="stylesheet" href="trainer.css">
+<link rel="stylesheet" href="notebook.css">
+<link rel="stylesheet" href="tour.css">
+</head>
+<body>
+<main id="app">
+ <section id="stage" aria-label="Golf hole">
+  <canvas id="field" tabindex="0" aria-label="Play area. Drag to aim, or use the left and right arrow keys."></canvas>
+  <div class="grad"></div>
+  <header>
+   <div class="holeHeader"><button id="exitHQ" title="Back to Caddie HQ" aria-label="Back to Caddie HQ"><i data-i="left"></i></button>
+   <button id="course" title="Select a course or hole"><span id="holeNo">27</span><span><strong id="place">Granite Links</strong><span id="score"></span></span><i data-i="chev"></i></button></div>
+   <div class="tools">
+    <button id="wind" aria-label="Weather and wind" aria-haspopup="dialog"><i data-i="wind"></i><b></b><span>mph</span></button>
+    <button id="readMode" hidden title="Cycle green reading overlay"><i data-i="flow"></i><span>Flow</span></button>
+    <button id="elev" aria-label="Switch between high and low camera"><i data-i="elev"></i><span>High</span></button>
+    <button id="scout" aria-label="Scout the hole" aria-haspopup="dialog"><i data-i="scope"></i><span>Scout</span></button>
+    <button id="book" aria-pressed="false" aria-controls="panel" title="Toggle yardage book"><i data-i="book"></i><span>Book</span></button>
+    <button id="lab" aria-label="Swing Lab" aria-haspopup="dialog"><i data-i="lab"></i><span>Lab</span></button>
+   </div>
+  </header>
+  <div id="recap">
+   <button id="flyover" title="Fly over the hole"><i data-i="air"></i>Flyover</button>
+   <div id="report" hidden role="status"></div>
+   <button id="replay" hidden aria-label="Instant replay of last shot"><i data-i="replay"></i>Replay</button>
+  </div>
+  <div id="telecast" hidden>
+   <div id="onAir"><span id="take">LIVE</span><b id="flightInfo"></b></div>
+   <div id="cameraBar" role="group" aria-label="Flight cameras">
+    <div id="angleSet"><button data-track="director">Director</button><button data-track="chase">Chase</button><button data-track="side">Side</button><button data-track="landing">Landing</button></div>
+    <button id="rate" aria-label="Change playback speed">1×</button>
+   </div>
+
+  </div>
+  <div id="toaster" hidden role="status"></div>
+  <nav id="cameras" aria-label="Camera">
+   <button data-view="ball"><i data-i="ball"></i>Ball</button>
+   <button data-view="carry"><i data-i="scope"></i>Carry</button>
+   <button data-view="green"><i data-i="flag"></i>Green</button>
+   <button data-view="map"><i data-i="map"></i>Map</button>
+   <button id="wideView" title="Fill screen with the course" aria-label="Fill screen with the course" aria-pressed="false"><i data-i="expand"></i></button>
+  </nav>
+ </section>
+ <aside id="panel" aria-label="Shot controls">
+  <div class="wide">
+   <div class="branding"><i data-i="crest"></i><b>LINKS</b><span>SWING LAB</span><button id="info" aria-label="Lab guide"><i data-i="help"></i></button></div>
+   <div id="navigator"><canvas id="plan" aria-label="Interactive overhead yardage map. Tap to aim."></canvas>
+    <div class="maptext"><b id="planHole"></b><span id="planPar"></span></div>
+    <div id="maplabel">Tap map to aim</div></div>
+  </div>
+  <div id="panelBase">
+   <section id="read" aria-label="Shot distances">
+    <div><span id="d1">To pin</span><strong id="toPin"></strong></div>
+    <button id="bag"><span>Club <i data-i="chev"></i></span><strong id="club"></strong></button>
+    <button id="setup"><span id="d2">Carry <i data-i="chev"></i></span><strong id="carry"></strong></button>
+    <div><span id="d3">Roll</span><strong id="roll"></strong></div>
+   </section>
+   <div id="scrub" hidden><button id="pauseReplay" title="Pause or resume"><i data-i="pause"></i></button><input type="range" aria-label="Seek replay" id="seek" max="1000" value="0"></div>
+   <div id="tune"><button id="minus" aria-label="Aim left"><i data-i="left"></i></button><button id="target">Aim</button><button id="plus" aria-label="Aim right"><i data-i="right"></i></button></div>
+   <div id="meter" hidden><div id="zone"></div><div id="needle"></div></div>
+   <div id="hint" aria-live="polite"></div>
+   <div class="controls">
+    <button id="swingMode" class="secondary"><i data-i="pulse"></i><span>Tempo</span><i data-i="chev"></i></button>
+    <button id="swing">Hold to swing</button>
+    <button id="undo" aria-label="Retry last shot" title="Retry last shot"><i data-i="undo"></i></button>
+   </div>
+  </div>
+ </aside>
+</main>
+<section id="tour" aria-label="Interactive flyover" hidden>
+ <canvas id="aerial" aria-label="Tap to plan a shot, drag to orbit"></canvas>
+ <div class="tourShading"></div>
+ <div id="tourTitle"><b id="tourHole"></b><div><strong id="tourCourse"></strong><small id="tourCard"></small></div></div>
+ <button id="tourExit"><i data-i="x"></i>Back</button>
+ <div id="tourBar">
+  <div id="tourInfo"><b id="tourStatus"></b><span id="tourTip"></span></div>
+  <div class="tourRow"><button id="tourPlay" aria-label="Pause flyover"></button><input type="range" id="tourPosition" min="0" max="1000" value="0" aria-label="Flyover position"><button id="tourZoom">1×</button></div>
+  <div class="tourRow" id="tourActions"><button id="tourTee">Ball</button><button id="tourCarry">Carry</button><button id="tourPin">Green</button><button id="tourCompare">Compare</button><button id="tourApply" hidden>Use shot</button></div>
+ </div>
+</section>
+<dialog id="sheet"><div class="sheetbar"><h2 id="title"></h2><button id="close" aria-label="Close"><i data-i="x"></i></button></div><div id="inside"></div></dialog>
+<div id="loading"><i data-i="crest"></i><span>LINKS</span><small>Preparing the tee…</small></div>
+<script src="host.js"></script><script src="courses.js"></script><script src="engine.js"></script><script src="sky.js"></script><script src="trees.js"></script><script src="world.js"></script><script src="club.js"></script><script src="green.js"></script><script src="scout.js"></script><script src="overlay.js"></script><script src="weather.js"></script><script src="career.js"></script><script src="bag.js"></script><script src="cinema.js"></script><script src="sound.js"></script><script src="tour.js"></script><script src="strategy.js"></script><script src="trainer.js"></script><script src="notebook.js"></script><script src="main.js"></script>
+</body></html>

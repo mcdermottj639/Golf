@@ -275,7 +275,8 @@ course-prep.js/.css   Shared course planner and live maps; lazy Google 3D views
 hole-guide.js        Sourced illustrated hole renderer; offline, tee-to-green
 course-prep-data.js   Generated lightweight directory; scorecards and coverage, no geometry
 course-packs.js       Versioned downloads, offline cache, favorites and recent-course limits
-links-game.js/.css    Caddie HQ Links — perspective course game; reads packs + bag, writes only chqlinks:* keys
+links-game.js/.css    Caddie HQ Links host, Classic daily challenge and prior scores
+links-v4/             Default full-screen game, shot planning, practice, career, local fonts and licenses
 links-scene.js        Lazy Three.js renderer, camera, ray aiming; draws only, no scoring/state writes
 vendor/              Local Three.js r186 bundle and MIT license (no runtime build/CDN)
 assets/links/        Decorative tree texture, cached for offline play
@@ -4463,11 +4464,20 @@ carry row's `meas` (replacing the Nov 4 offer) and the live carries stay 201 / 1
 has no `carry`/`force` entry and the test asserts that. A 4-shot 4H sample is thin; say so before
 anyone reads the 12.9-yard 3H–4H gap as settled.
 
-## Caddie HQ Links — the course game (v277, November 4 2026)
+## Caddie HQ Links — Play Links (v308, December 16 2026)
+
+**Default entry.** Overview → Play Links, Today → Tools → Play Links, Round prep, search and the one-time `?links` shortcut all open the full-width game. Book is opt-in. The top-left arrow returns to Caddie HQ. Today returns to Today. Lab → Classic Links retains the existing daily game, historical records and shareable cards. The old Slingshot selection is retired. Legacy players default to Trace if necessary. The open stripe proposal for the Classic renderer is separate.
+
+**Boundaries.** Load links-game.js before app.js so the very first Overview and history restoration can launch it. The same-origin document links-v4/index.html runs in a modal, with outer safe insets. It accepts course directory entries and the existing course-pack loader plus a copy of carry rows. The game uses stock playing carry by default and can switch to measured carry. Generic examples fill a missing bag. Game edits, saved lines, putting sessions and tournament records are stored only under chqlinks:v4:*. No Caddie HQ round, bag row, course plan, handicap or Classic score is written. Dismount the document when leaving. Avoid remounting on background feeds. An unavailable initial map tries saved maps, then offers retry, Classic or return.
+
+**Courses.** Filter unmapped holes while retaining physical numbers and matching the original tee positions. The current directory includes 477 playable holes at 26 courses. Three scorecard-only courses have no playable geometry. Tournament nines need the entire named nine. Preserve the existing verified downloads and cache policy, and never embed or precache an extra copy of a pack. Scenery, elevation, green contours, weather and shot outcomes are simulations. Keep OpenStreetMap attribution. Aiming, flyover and overlay share a camera model. Planning and replay consume no shots. Four swing inputs, three putting styles, a nine-putt ladder, 100 samples per club, notebook and tournament play are accessed from the game.
+
+**Verification.** Keep all runtime assets in sw.js and tests/live-shell.cjs. Run tests/links-live-{courses,bag,career,browser}.cjs, tests/links-exit-browser.cjs and tests/links-practice.cjs. Browser suites use isolated storage. Physical iOS audio and GPU performance require hardware verification.
+
+### Classic Links (original game, v277 onward)
 
 **What it is.** A perspective golf game played on the app's mapped courses with Jack's own
-bag. Full shots use a behind-ball 3D view and a following camera; putting and the optional hole map remain 2D. Entry: Rounds → Round prep → *Play Links*, the Overview hero's *Play Links* button, or search
-"Links". The view is `links` (parent `rounds`); it uses the compact `cpfocus` masthead like Course
+bag. Full shots use a behind-ball 3D view and a following camera; putting and the optional hole map remain 2D. Entry: Play Links → Lab → Classic Links. The view is `links` (parent `rounds`); it uses the compact `cpfocus` masthead like Course
 Prep, and while a round is on screen `body.lk-ingame` hides the masthead and bottom nav so the hole
 canvas and the control dock fit one phone screen (Quit inside the game restores them).
 
@@ -4781,7 +4791,7 @@ browser checks, not a claim of an on-device Safari test.
 
 **v256 safe exit.** The in-game body supplies top safe-area padding because its normal masthead is hidden. A 44 px minimum Back to Caddie HQ button calls the app bridge to render Home; render unmounts Links and restores the masthead/navigation. Leaving discards the current game without changing golf records. Keep this exit visible when adjusting viewport sizing.
 
-**Backlog.** Surveyed terrain elevations and fuller feature coverage are needed for faithful course
+**Classic backlog.** Surveyed terrain elevations and fuller feature coverage are needed for faithful course
 rehearsal. Graphics: 3D putting when it
 can preserve readability (canopy lighting shipped as v294, shadows as v273). The current renderer already includes textured surfaces, decorative trees, sun-cast
 shadows and rippling water. Game: per-club dispersion from every bay session instead of
