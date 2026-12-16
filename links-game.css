@@ -248,3 +248,15 @@ body.lk-ingame #view{padding-bottom:0}
 .lk .lk-flag{text-transform:none;letter-spacing:0;font-weight:400;display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:8px 2px;font-size:13px;color:var(--ink);cursor:pointer}
 .lk .lk-flag input{width:22px;height:22px;flex:0 0 auto;margin:2px 0 0}
 .lk .lk-flag small{text-transform:none;letter-spacing:0;font-weight:400;display:block;margin-top:2px;font-size:11.5px;line-height:1.4;color:var(--ink62)}
+
+/* The outer document owns iOS insets. Keep the frame in the top layer even
+   with a bottom nav, folded sections and a custom color theme underneath. */
+#lk-window{position:fixed;box-sizing:border-box;inset:0;margin:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;color:#fffdf3;background:#092721;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);border:0;border-radius:0;overflow:hidden}
+#lk-window::backdrop{background:#092721}
+#lk-window iframe{display:block;width:100%;height:100%;border:none}
+.lk-wait:not([hidden]){position:absolute;inset:0;display:grid;justify-items:center;align-content:center;text-align:center;gap:10px;padding:24px}
+.lk-wait strong{font:700 32px system-ui;letter-spacing:3px}
+#lk-window .lk-wait p{color:#cce3d6;max-width:30ch}
+#lk-window .lk-wait button,#lk-upgrade{background:#ffca60;color:#062d25;font:700 15px system-ui;padding:0 16px;border-radius:14px;border:0;min-height:44px}
+#lk-window #lk-old{background:#24463c;color:white}
+#lk-upgrade{margin-top:10px}

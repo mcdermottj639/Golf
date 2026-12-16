@@ -99,14 +99,15 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v308';
+const BUILD = 'v309';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
-  { b:'v308', d:'2026-12-16', items:['MOWN FAIRWAY STRIPES IN LINKS: fairways and tee boxes in the 3D view now have light and dark bands running tee to green, like a freshly mowed course. It is only shading, so where the ball lies, how it rolls and your score are exactly as before.'] },
+  { b:'v309', d:'2026-12-16', items:['MOWN FAIRWAY STRIPES IN LINKS: fairways and tee boxes in the 3D view now have light and dark bands running tee to green, like a freshly mowed course. It is only shading, so where the ball lies, how it rolls and your score are exactly as before.'] },
+  { b:'v308', d:'2026-12-16', items:['Open Play Links for full-screen golf with your bag. Fly a hole, compare clubs and save a shot plan.','Try four swings, three putting styles and a nine-putt challenge. Find the daily challenge and older scores under Lab → Classic Links.'] },
   { b:'v307', d:'2026-12-15', items:['Compare clubs across 11 TrackMan metrics from Today, Bag or Studio. Switch between your latest day and all sessions.', 'Tap into on-course results by club and hole. Open Tools to find the full scorecard, practice tools and backups.'] },
   { b:'v306', d:'2026-12-15', items:['Today brings course cards, scoring trends, Studio and your private putting dashboard together. Use Classic to return to Overview.'] },
   { b:'v305', d:'2026-12-15', items:['GOLF+ sync. Connect once with your private code. Your standings, round history and putting stats refresh on opening the dashboard. The last saved rounds remain available offline.'] },
@@ -2221,7 +2222,9 @@ function render(view, arg, keepScroll){
   hqUpdateShell();hqHasRendered=true;
   if(view === 'courseprep') window.CaddieCoursePrep?.mount(document.getElementById('course-prep'));
   if(view === 'practicelab') window.CaddiePracticeLab?.mount(document.getElementById('practice-lab'), { state:()=>S, save, toast, playingCarry:practicePlayingCarry });
-  if(view === 'links') window.CaddieLinks?.mount(document.getElementById('lk-root'), { state:()=>S, clubCanon, toast, onExit:()=>render('home') });
+  if(view === 'links') window.CaddieLinks?.mount(document.getElementById('lk-root'), {
+    state:()=>S, clubCanon, toast, onExit:()=>{render('home');if(arg==='today')window.openCaddieToday()}
+  });
   if(!keepScroll) window.scrollTo(0,0);
   window.CaddieOverview?.after(view);  // v302: Overview glance block + Duo Book (display only)
 }
@@ -2363,6 +2366,8 @@ let current = { view:'home' };
 // top on every tap made the live logger unusable, since scoring a hole meant scrolling
 // back down six times. Navigation (nav bar, links, back) still resets to the top.
 function rerender(){
+  // Background feed updates must not restart a swing, tournament or Classic round.
+  if(current.view==='links'&&document.getElementById('lk-root'))return;
   const y = window.scrollY;
   render(current.view, current.arg, true);
   if(window.scrollY !== y) window.scrollTo(0, y);
@@ -2434,7 +2439,7 @@ function preps(){
   // you arrived at from somewhere — the segmented control above it is the way back out.
   return `
   ${window.CaddieCoursePrep?.teaser() || ''}
-  ${window.CaddieLinks ? '<section class="cp-entry"><div><span class="cp-eyebrow">LINKS · THE COURSE GAME</span><h2 data-no-fold>Play your courses with your own bag.</h2><p>Every mapped course, top-down. Your carries, your misses, sloped greens.</p></div><button class="hq-btn" data-action="open-links">Play Links <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></section>' : ''}
+  ${window.CaddieLinks ? '<section class="cp-entry"><div><span class="cp-eyebrow">LINKS · THE COURSE GAME</span><h2 data-no-fold>Play your courses with your own bag.</h2><p>Scout the landing, compare clubs and play the hole.</p></div><button class="hq-btn" data-action="open-links">Play Links <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></section>' : ''}
   ${any ? cheatBtn('prep') : ''}
   ${!any ? `<div class="card"><p class="sm">No course plans yet. Tell Claude where you're playing and one lands here — tee strategy, the holes that cost you, lay-up numbers off your ladder, and a note on every hole the research can support.</p></div>` : ''}
   ${block('Coming up', p.up)}
@@ -3235,7 +3240,7 @@ function hqExplore(){
     item('Play & improve','Start or resume a round','Live hole-by-hole logging and scoring',{a:'live-new'}),
     item('Play & improve','Rounds & scorecards','Your complete scoring record and analytics',{a:'go',v:'rounds',seg:'cards'}),
     item('Play & improve','GOLF+ Putting','VR rounds, tournament leaders, strokes gained and Stroke Lab',{a:'open-golfplus'}),
-    item('Play & improve','Links · the course game','Play any mapped course top-down with your own bag',{a:'open-links'}),
+    item('Play & improve','Links · the course game','Fly the hole and play with your own bag',{a:'open-links'}),
     ...(window.CADDIE_PREP_COURSES || []).map(c=>item('Play & improve',c.shortName+' · Course Prep',c.holes.length+' holes, Google 3D, targets and your club distances',{a:'open-course-prep',course:c.id})),
     item('Play & improve','Course plans','Personal tee strategy, holes and preparation',{a:'go',v:'rounds',seg:'prep'}),
     item('Play & improve','Courses','Every course, rating, record and bucket-list stop',{a:'go',v:'rounds',seg:'courses'}),
@@ -12268,7 +12273,7 @@ window.todayExit=function(route){
  if(el)el.remove();
  if(route==='home'){try{localStorage.setItem('caddie.today.mode','classic')}catch{}}
  const u=new URL(location.href);u.searchParams.delete('today');history.replaceState(history.state,'',u);
- render(route||'home')
+ render(route||'home',route==='links'?'today':undefined)
 };
 window.openCaddieToday=function(){
  if(document.getElementById('todayShell'))return;
@@ -12283,6 +12288,10 @@ function launchToday(){
  const url=new URL(location.href);
  let mode='';try{mode=localStorage.getItem('caddie.today.mode')||''}catch{}
  if(prepResume||current.view!=='home'||url.hash||url.searchParams.has('classic'))return;
+ if(url.searchParams.has('links')){
+   url.searchParams.delete('links');history.replaceState(history.state,'',url);
+   render('links');return;
+ }
  if(url.searchParams.has('today')||mode==='today'||(!mode&&!S.live&&(window.navigator.standalone||window.matchMedia?.('(display-mode: standalone)').matches)))window.openCaddieToday();
 }
 // ---------- Boot ----------

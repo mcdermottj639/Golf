@@ -1,0 +1,66 @@
+/* Putting challenges live in the existing sheet and leave the entire green playable. */
+.pt{line-height:1.32;font-variant-numeric:tabular-nums;container-type:inline-size}
+.pt nav,.pt-filters,.pt-stats,.pt-rule,.pt-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pt nav{margin-bottom:11px}
+#inside .pt nav button[aria-pressed=true]{border-color:var(--gold);background:#ffc45b16;color:var(--gold)}
+.pt-hero{background:linear-gradient(112deg,#1d5141,#327058 62%,#68926a);border-radius:15px;isolation:isolate;position:relative;overflow:hidden;border:1px solid #c3efc236}
+.pt-hero svg{position:absolute;right:0;top:0;width:auto;height:100%;z-index:-1}
+.pt-hero>div{display:grid;gap:3px;background:linear-gradient(90deg,#163f36 3%,#164337b5 48%,transparent 81%);padding:13px 14px}
+.pt-hero small{color:#d4f5dc;font-size:11px;letter-spacing:.9px;text-transform:uppercase;font-weight:700}
+.pt-hero strong{font-size:29px;letter-spacing:-.9px;line-height:1.1;color:#fffbe2}
+.pt-hero span{font-size:13px;color:#edffe8}
+.pt-filters{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+.pt-filters.pt-three{grid-template-columns:.82fr 1fr 1.12fr}
+#inside .pt .pt-label{display:grid;min-width:0;grid-template-columns:minmax(0,1fr);gap:4px;font-size:12px;color:var(--dim)}
+.pt select{border-radius:10px;border:1px solid #fff3;min-width:0;color:white;background:#0a2621;height:44px;padding:0 6px;font-size:16px}
+.pt select:focus-visible{outline:2px solid var(--gold)}
+#inside .pt button.gold{margin-top:10px}
+.pt-rule,.pt-stats{margin-block:12px}
+.pt-rule span{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;background:#ffffff08;border-radius:9px;padding:9px 3px}
+.pt-rule b,.pt-strip b{font-size:16px;color:var(--gold)}
+.pt p{font-size:14px;line-height:1.45;margin-block:11px}
+.pt p.pt-note{color:#b0cbbf;font-size:12px}
+.pt-strip{grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin-top:10px}
+.pt-strip>div,.pt-stats>div{display:grid;gap:2px;padding:8px;border-radius:10px;background:#ffffff09}
+.pt-strip>div{padding:5px 0;text-align:center;border-radius:8px}
+.pt-strip small{font-size:11px}
+.pt-strip b{color:#fff9}
+.pt-strip .pt-p3{background:var(--gold)}
+.pt-strip .pt-p3>*{color:#0b2821}
+.pt-strip .pt-p2 b{color:var(--gold)}
+.pt-strip .pt-p1 b{color:#90ecc7}
+.pt-strip .pt-p0 b{color:#fe9b78}
+.pt-stats b{font-size:21px;letter-spacing:-.6px}
+.pt-stats small{font-size:12px}
+.pt table{width:100%;font-size:14px;margin:12px 0 16px;border-collapse:collapse}
+.pt th,.pt td{font-weight:400;text-align:right;padding:8px 0 8px 4px;border-bottom:1px solid #fff2}
+.pt th:first-child{padding-left:0;text-align:left;font-weight:700}
+.pt thead th{font-size:12px;color:var(--dim)}
+.pt-map{background:#062b24;border-radius:15px;border:1px solid #ffffff22;padding:6px 6px 12px}
+.pt-map svg{width:100%;height:auto;display:block;max-height:258px}
+.pt-map>div{display:flex;align-items:center;justify-content:space-evenly;gap:5px;font-size:12px}
+.pt-map small{font-size:12px}
+.pt-map span:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#ffce63;margin-right:4px}
+.pt-map span:nth-child(2):before{background:#90ecc7}
+.pt-map span:nth-child(3):before{background:#fe9b78}
+@container(max-width:365px){
+ .pt-hero strong{font-size:26px}
+ .pt-hero svg{height:90%;right:-9px}
+ .pt-hero>div{padding:12px 10px}
+ .pt-rule span{font-size:12px;gap:3px}
+ .pt-hero span,.pt-hero small{max-width:75%}
+ .pt-filters.pt-three{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pt-three label:last-child{grid-column:1/-1}
+ .pt-stats b{font-size:18px}
+ .pt th,.pt td{font-size:12px}
+}
+@media(max-height:490px){
+ .pt nav{margin-bottom:6px}
+ .pt-hero>div{padding:8px 12px;gap:2px}
+ .pt-hero strong{font-size:24px}
+ .pt-hero small{font-size:11px}
+ .pt-hero span{font-size:12px}
+ .pt-filters{margin-top:6px}
+ #inside .pt button.gold{margin-top:7px;min-height:44px}
+ .pt-strip{margin-top:6px}
+}

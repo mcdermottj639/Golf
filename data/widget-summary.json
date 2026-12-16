@@ -1,0 +1,163 @@
+{
+ "schema": 1,
+ "generatedAt": "2026-12-16T06:30:25.449Z",
+ "practice": {
+  "date": "2026-11-17",
+  "title": "Range day · 3 sessions",
+  "clubs": [
+   {
+    "club": "Mini Driver",
+    "clean": 7,
+    "captured": 11,
+    "carry": 197.5,
+    "best5": 202.3,
+    "path": -3.3,
+    "faceToPath": 1.8
+   },
+   {
+    "club": "5-wood",
+    "clean": 10,
+    "captured": 22,
+    "carry": 191.5,
+    "best5": 196.8,
+    "path": -1.6,
+    "faceToPath": 2
+   },
+   {
+    "club": "4H",
+    "clean": 14,
+    "captured": 25,
+    "carry": 177,
+    "best5": 184.6,
+    "path": -1.6,
+    "faceToPath": 1.9
+   },
+   {
+    "club": "5-iron",
+    "clean": 7,
+    "captured": 10,
+    "carry": 151.2,
+    "best5": 155.2,
+    "path": -8.4,
+    "faceToPath": 6.1
+   },
+   {
+    "club": "6-iron",
+    "clean": 16,
+    "captured": 22,
+    "carry": 149.6,
+    "best5": 163.6,
+    "path": -6.3,
+    "faceToPath": 5.2
+   },
+   {
+    "club": "PW",
+    "clean": 3,
+    "captured": 4,
+    "carry": 110.9,
+    "best5": 110.9,
+    "path": -2.7,
+    "faceToPath": 2.3
+   },
+   {
+    "club": "7-iron",
+    "clean": 7,
+    "captured": 8,
+    "carry": 136.3,
+    "best5": 140.2,
+    "path": -4.7,
+    "faceToPath": 5.8
+   },
+   {
+    "club": "9-iron",
+    "clean": 2,
+    "captured": 5,
+    "carry": 116,
+    "best5": null,
+    "path": -0.9,
+    "faceToPath": 4.3
+   },
+   {
+    "club": "56°",
+    "clean": 0,
+    "captured": 3,
+    "carry": null,
+    "best5": null,
+    "path": null,
+    "faceToPath": null
+   }
+  ],
+  "focus": "B1 · Baseline: 33 clean of 63 · Mini · 5W · 4H · 5i · 6i · PW"
+ },
+ "stats": {
+  "rounds": [
+   {
+    "date": "2026-08-12",
+    "course": "Sterling Farms Golf Course",
+    "nine": null,
+    "score": 87,
+    "par": 72,
+    "putts": 38,
+    "gir": {
+     "hit": 6,
+     "of": 18
+    },
+    "fw": {
+     "hit": 6,
+     "of": 14
+    }
+   },
+   {
+    "date": "2026-07-11",
+    "course": "Wianno Club",
+    "nine": "F",
+    "score": 41,
+    "par": 35,
+    "putts": null,
+    "gir": null,
+    "fw": null
+   },
+   {
+    "date": "2026-07-11",
+    "course": "Wianno Club",
+    "nine": "B",
+    "score": 41,
+    "par": 35,
+    "putts": null,
+    "gir": null,
+    "fw": null
+   },
+   {
+    "date": "2026-07-10",
+    "course": "Wianno Club",
+    "nine": "F",
+    "score": 40,
+    "par": 35,
+    "putts": null,
+    "gir": null,
+    "fw": null
+   },
+   {
+    "date": "2026-07-10",
+    "course": "Wianno Club",
+    "nine": "B",
+    "score": 44,
+    "par": 35,
+    "putts": null,
+    "gir": null,
+    "fw": null
+   },
+   {
+    "date": "2026-07-09",
+    "course": "Wianno Club",
+    "nine": "F",
+    "score": 46,
+    "par": 35,
+    "putts": null,
+    "gir": null,
+    "fw": null
+   }
+  ],
+  "source": "fed rounds only"
+ }
+}
