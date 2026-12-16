@@ -4640,10 +4640,13 @@ Landing inspection hides swing input, works in all three styles and the map fall
 on a new hole, replay or full-hole map selection. It is transient, not persisted with camera preference.
 The close-up uses existing game geometry, not a new Google map or surveyed terrain.
 
-**Phone controls (v258).** Header contains the accessible Caddie HQ exit, current hole and a scorecard
-toggle. Club and shape controls are collapsed drawers; Slingshot/putting use a vertical side rail whose
-pull sets power without changing the selected aim. Switch side mirrors rail, map and plan placement.
-Direct ball slingshots are retired; Trace and Shape dial remain optional menu choices.
+**Classic phone controls (v310).** The header contains the Caddie HQ exit, current hole and scorecard
+toggle. Club and shape controls open in drawers. Trace and Shape dial are the current swing choices.
+The putting rail sets power without changing aim. Switch side mirrors the rail, map and plan.
+At widths up to 450 CSS pixels, stack Caddie plan below the hole map on the same edge. Side by
+side, the plan could cover the ball and club even without any horizontal overflow. Check both hands
+against the projected ball position with `node tests/links-classic-dial-browser.cjs`. The test also
+opens and closes the hole plan and follows a touch swing from aim through flight to the next shot.
 Native buttons/summary controls retain keyboard operation. Flight hides the dock and adds distance
 so far plus Skip flight (Finish putt on the green); skipping resolves the existing shot exactly once. Caddie plan opens the existing
 read-only standing-plan dialog. The stage, dock and safe areas share the visible viewport at 320/390 px.

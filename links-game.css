@@ -190,6 +190,12 @@ body.lk-ingame #view{padding-bottom:0}
 .lk.lk-left-handed .lk-powerrail{left:8px;right:auto}
 .lk.lk-left-handed .camrow{left:auto;right:10px}
 .lk.lk-left-handed .lk-plan{left:auto;right:86px}
+/* Stack map and plan along the same edge, clear of the ball and club. */
+@media(max-width:450px){
+  .lk .camrow{bottom:98px}
+  .lk .lk-plan{left:10px;bottom:46px;width:66px;min-height:44px;padding:5px}
+  .lk.lk-left-handed .lk-plan{left:auto;right:10px}
+}
 .lk .instr{min-height:28px;padding:5px 8px;background:transparent;color:var(--ink62);box-shadow:none;font-size:11px}
 .lk .lk-tools{display:flex;gap:4px;align-items:center}
 .lk .lk-tools>button,.lk .lk-tools summary{font:11px var(--sans);min-height:36px;padding:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;cursor:pointer;text-align:center;display:flex;align-items:center;justify-content:center}
