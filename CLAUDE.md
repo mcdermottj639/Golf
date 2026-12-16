@@ -3,6 +3,21 @@
 Personal golf command center for **Jack McDermott** — bag, stroke diagnosis, coaching,
 and courses in one installable web app. This file is the guide for keeping it current.
 
+## iPhone widget feed (v308, December 16, 2026)
+
+- After appending a range or round, run `node scripts/build-widget-summary.cjs` and
+  `node tests/widget-summary.cjs`. Commit `data/widget-summary.json` alongside the feeds.
+  The existing Pages job also builds and tests it before publishing. If needed, that
+  job includes the generated file only in its detached Pages mirror. The public path
+  is `/Golf/data/widget-summary.json` with a capital G. Keep it below 50,000 bytes.
+- Register new feeds in `fetchFeed()` in their application order, the service worker
+  and the live shell test. The builder calls Classic’s importer and range readers with
+  empty round and bay collections. Each day uses all its source blocks. The focus is
+  the last batch’s own finding or authored gist. Best five requires five clean carries.
+- Round totals cover published indoor and outdoor rounds only. GIR and fairways count
+  hits. Missing or partial totals stay null, including a score-only card’s hole stats.
+  Keep live rounds, handicap, notes, and phone storage out of this feed.
+
 ## Today · club comparisons and course records (v307, Dec 15 2026)
 
 - Open `?today=compare` or select Compare in Today, Bag or Studio. The parent app supplies Classic's TrackMan data and shares club selections. Keep unavailable readings blank and keep the preview fixtures out of production.
@@ -230,8 +245,9 @@ The final apply-once feed, bag-20261024-feed.json, adds the screenshot-confirmed
 
 ## What it is
 
-A **static, offline-first PWA** — no backend, no build step, no framework. Plain
-HTML/CSS/vanilla JS. All of a user's data lives in the browser (`localStorage`).
+A **static, offline-first PWA** in plain HTML, CSS and vanilla JS.
+Personal changes live in the browser (`localStorage`). The public feeds and generated
+widget summary ship separately from device storage.
 Hosted on GitHub Pages; installs to the phone home screen via the service worker.
 
 ```
@@ -271,7 +287,7 @@ design-options/       Pre-approval design candidates (historical snapshots — d
 mockup/               Original pre-approval mockup (historical snapshot — don't edit)
 ```
 
-There is **no bundler.** "Build" = the files as-is. The simulator and browser layout tests live in `tests/`.
+There is **no bundler.** The shell ships as written. Generated data includes course packs and the widget summary. The simulator and browser layout tests live in `tests/`.
 Run `node tests/round-review.cjs` and `node tests/round-review-import.cjs`. Validate before
 committing:
 

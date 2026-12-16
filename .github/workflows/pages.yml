@@ -26,6 +26,8 @@ jobs:
           node-version: '22'
       - name: Verify data and existing-install updates
         run: |
+          node scripts/build-widget-summary.cjs
+          node tests/widget-summary.cjs
           node --check app.js
           node --check explorer.js
           node --check round-review.js
@@ -73,6 +75,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Keep the public widget current even when a feed-only change
+          # arrives without a rebuilt copy. Never write back to main.
+          if ! git diff --quiet -- data/widget-summary.json; then
+            git switch --detach
+            git commit -m "Build the widget from published feeds" -- data/widget-summary.json
+          fi
           git push -f origin HEAD:gh-pages
 
       - name: Verify public Pages served assets

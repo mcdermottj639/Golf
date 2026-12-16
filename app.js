@@ -99,13 +99,14 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v307';
+const BUILD = 'v308';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v308', d:'2026-12-16', items:['Your iPhone widget can read the latest range day and published rounds. Live rounds and handicap stay on your phone.'] },
   { b:'v307', d:'2026-12-15', items:['Compare clubs across 11 TrackMan metrics from Today, Bag or Studio. Switch between your latest day and all sessions.', 'Tap into on-course results by club and hole. Open Tools to find the full scorecard, practice tools and backups.'] },
   { b:'v306', d:'2026-12-15', items:['Today brings course cards, scoring trends, Studio and your private putting dashboard together. Use Classic to return to Overview.'] },
   { b:'v305', d:'2026-12-15', items:['GOLF+ sync. Connect once with your private code. Your standings, round history and putting stats refresh on opening the dashboard. The last saved rounds remain available offline.'] },
