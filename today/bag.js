@@ -1,20 +1,21 @@
 (()=>{
 'use strict'
 const num=Number.isFinite, val=(x,n=1)=>num(x)?x.toFixed(n).replace(/\.0+$/,''):'—',
- day=s=>new Date(s+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}),
+ day=s=>s?new Date(s+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'Date unknown',
  mean=a=>a.length?a.reduce((t,v)=>t+v,0)/a.length:null,
  side=t=>{if(typeof t!=='string')return null;const m=t.match(/^(?:(\d+)'\s*)?(?:(\d+)")?([LR])?$/);if(!m||(!m[1]&&!m[2]))return null;let n=(Number(m[1]||0)*12+Number(m[2]||0))/36;return m[3]==='L'?-n:m[3]==='R'||!n?n:null},
  norm=x=>x.split(' ·')[0].toLowerCase().replace(/[- ]|wedge/g,''),
  blocks={B1:'Baseline',B2:'Lower hands',B3:'Extra low hands'},
  sessions=(v)=>D.bays.flatMap((b,id)=>(b.detail?.clubs||[]).filter(c=>norm(c.club)===norm(v.club)&&!c.club.includes('15.5°')&&num(c.carry)&&c.n>0).map(c=>{
-  let g=b.detail.rangeShots?.find(r=>r.club===c.club),batch=b.detail.practiceLab?.batch,mode=batch?blocks[batch]:b.setup.includes('PDF block')?b.setup.split(' · ')[1]:b.mode==='Sim'?'Sim tee':b.mode==='Map My Bag'?b.mode:b.setup.includes('deck')?'Off deck':b.setup.includes('complete')?'Full session':'Range'
+  let g=b.detail.rangeShots?.find(r=>r.club===c.club),batch=b.detail.practiceLab?.batch,setup=b.setup||'',mode=batch?blocks[batch]:setup.includes('PDF block')?setup.split(' · ')[1]:b.mode==='Sim'?'Sim tee':b.mode==='Map My Bag'?b.mode:setup.includes('deck')?'Off deck':setup.includes('complete')?'Full session':'Range'
   if(c.club.includes('target')||c.club.includes('after slot'))mode=c.club.split(' · ')[1]
   const raw=(g?.shots||[]).filter(r=>num(r.carry)).map((r,i)=>({...r,idx:i,lateral:side(r.carrySide),out:!!(r.mishit||g.excludedShotNumbers?.includes(r.shot))}))
   const good=raw.filter(x=>!x.out),valid=good.length===c.n&&Math.abs(mean(good.map(x=>x.carry))-c.carry)<.12
-  return {id,b,c,g,raw,good,valid,mode,date:b.date,name:day(b.date)+' · '+mode}
+  return {id,b,c,g,raw,good,valid,mode,date:b.date||'',name:day(b.date)+' · '+mode}
  })).sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id)
 const clubs=D.carries.map((v,i)=>({...v,index:i,sets:sessions(v)}))
-let target=158, basis=0, pick=clubs.findIndex(v=>v.club==='7-iron'), group=0,selected=-1,all=false
+const available=[clubs.some(v=>num(v.carry)),clubs.some(v=>v.sets.length)]
+let target=158, basis=!available[0]&&available[1]?1:0, pick=Math.max(0,clubs.findIndex(v=>v.club==='7-iron')), group=0,selected=-1,all=false
 const dist=v=>basis?v.sets[0]?.c.carry:v.carry
 const ranked=()=>clubs.filter(v=>num(dist(v))).sort((a,b)=>Math.abs(dist(a)-target)-Math.abs(dist(b)-target))
 const actual=(v)=>v.sets[0]?.c.carry
@@ -22,7 +23,7 @@ const offset=n=>num(n)?Math.abs(n-target)<.05?'On target':val(Math.abs(n-target)
 const btn=(evt,html,cl='',a='')=>'<button type="button" onclick="'+evt+'" class="'+cl+'" '+(a?'aria-label="'+esc(a)+'"':'')+'>'+html+'</button>'
 const option=(k,v,current)=>'<option value="'+k+'" '+(k===current?'selected':'')+'>'+esc(v)+'</option>'
 const seg=(s,k,handler)=>'<div class="seg">'+s.map((v,i)=>btn(handler+'('+i+')',v,+k===i?'active':'')).join('')+'</div>'
-const dash=()=>{pick=ranked()[0].index;group=0;selected=-1;all=false}
+const dash=()=>{pick=ranked()[0]?.index??0;group=0;selected=-1;all=false}
 const lead=()=>{let v=ranked()[0],n=dist(v)
  return '<div class="bg-fit"><div><span>Nearest carry</span><b>'+esc(v.club)+'</b></div><div><span>'+val(n)+' yd</span><strong>'+offset(n)+'</strong></div>'+ico('chevron',17)+'</div>'}
 const ruler=()=>'<div class="bg-target"><div class="bg-ruler">'+btn('bagTarget(-1)',ico('minus',18),'','Subtract one yard')+'<label><span>Target carry</span><strong id="bg-distance">'+target+'</strong> yd</label>'+btn('bagTarget(1)',ico('plus',18),'','Add one yard')+'</div><input aria-label="Target carry in yards" type="range" min="65" max="270" value="'+target+'" oninput="bagTarget(this.value,true)" onchange="bagTarget(this.value,false,true)" />'+btn('bagChoose(-1)',lead(),'bg-nearest')+'</div>'
@@ -36,11 +37,14 @@ const gapChart=()=>{
 }
 const contours='<svg class="bg-contour" viewBox="0 0 170 180" aria-hidden="true">'+Array.from({length:18},(_,i)=>'<path d="M 0,45 C 0,-16 113,-50 117,34 S 28,93 0,45Z" transform="translate(151,44) rotate(-32) scale('+(i*.16+.2)+') translate(-64,-29)"/>').join('')+'</svg>'
 function first(){
- let v=ranked()[0],d=actual(v),latest=v.sets[0]
- return '<section class="pane bg-pane"><div class="bg-heading"><div class="eyebrow">Equipment</div><h1>Club finder</h1></div>'+
- seg(['Saved carries','Latest tests'],basis,'bagBasis')+ruler().replace('<div class="bg-ruler">',contours+'<div class="bg-ruler">')+
- '<p class="bg-note">'+(basis?(v.carry?'Saved at <b>'+v.carry+' yd</b>':'No saved carry'):'Last test <b>'+val(d)+' yd</b>')+' · <span style="white-space:nowrap">'+day(latest.date)+'</span> · '+latest.c.n+' retained'+(basis?'. Test conditions vary.':'')+'</p>'+
- '<div class="bg-actions">'+btn('bagChoose(-1)','Inspect shots '+ico('arrow',17),'btn')+(v.carry?btn('bagPlay('+v.index+')',ico('flag',17)+' Plan shot','btn alt'):'')+'</div>'+
+ let v=ranked()[0],latest=v?.sets[0]
+ const intro='<section class="pane bg-pane"><div class="bg-heading"><div class="eyebrow">Equipment</div><h1>Club finder</h1></div>'+
+ '<button class="cc-launch" onclick="CC.open()">'+CC.mark+'<span><b>Compare clubs</b><small>TrackMan · Side by side</small></span>'+ico('arrow',18)+'</button>'+
+ (available.every(Boolean)?seg(['Saved carries','Latest tests'],basis,'bagBasis'):'')
+ if(!v)return intro+'<p class="bg-note">No saved carries or range tests available. Reopen Today once your records are loaded.</p></section>'
+ return intro+ruler().replace('<div class="bg-ruler">',contours+'<div class="bg-ruler">')+
+ '<p class="bg-note">'+(latest?(basis?(v.carry?'Saved at <b>'+v.carry+' yd</b>':'No saved carry'):'Last test <b>'+val(actual(v))+' yd</b>')+' · <span style="white-space:nowrap">'+day(latest.date)+'</span> · '+latest.c.n+' retained'+(basis?'. Test conditions vary.':''):'Saved carry only. No matching range test available.')+'</p>'+
+ '<div class="bg-actions">'+btn('bagChoose(-1)',(latest?'Inspect shots ':'Club details ')+ico('arrow',17),'btn')+(v.carry?btn('bagPlay('+v.index+')',ico('flag',17)+' Plan shot','btn alt'):'')+'</div>'+
  '<div class="bg-headline"><h2>Carry gaps</h2><small>Yards</small></div>'+gapChart()+
  '<p class="bg-note">Gap is the difference from the next longer club. Select a row to inspect the evidence. '+(basis?'Each average uses its own test and exclusions. Small samples can change the ranking.':'Only saved distances enter the comparison. A dash means no playing carry is set.')+'</p>'+
  '<details class="bg-info"><summary>How the fit works</summary><p>The closest average or saved carry wins by absolute difference. This excludes roll, wind, lie and elevation. Results outside the measured range still show the nearest club. Latest tests use the most recent matching club label, with separate blocks kept apart. Other lofts and known alternate iron sets are excluded. The course planner always uses saved distances.</p></details></section>'
@@ -79,16 +83,19 @@ function inspect(set){
  '<div class="bg-data">'+data.map(([label,n,u,k=1])=>'<div><small>'+label+'</small><b>'+val(n,k)+u+'</b></div>').join('')+'</div></div>'
 }
 function second(){
- let v=clubs[pick]||clubs[0],g=v.sets[group]||v.sets[0],r=v.meas,save=v.carry
+ let v=clubs[pick]||clubs[0]
+ if(!v)return '<section class="pane bg-pane"><h2>Club review</h2><p class="bg-note">No clubs on your carry list.</p></section>'
+ let g=v.sets[group]||v.sets[0],r=v.meas,save=v.carry
  return '<section class="pane bg-pane"><div class="bg-heading"><div class="eyebrow">Club review · '+esc(v.loft)+'</div><h1>'+esc(v.club)+'</h1></div>'+
- '<div class="bg-filters"><select aria-label="Choose club" onchange="bagChoose(+this.value)">'+clubs.map(x=>option(x.index,x.club,pick)).join('')+'</select><select aria-label="Choose set" onchange="bagGroup(+this.value)">'+v.sets.map((x,i)=>option(i,x.name,group)).join('')+'</select></div>'+
- numset([['Saved',val(save)],['Reference',val(r.carry)],['This test',val(g.c.carry)]])+
+ '<div class="bg-filters"><select aria-label="Choose club" onchange="bagChoose(+this.value)">'+clubs.map(x=>option(x.index,x.club,pick)).join('')+'</select>'+(g?'<select aria-label="Choose set" onchange="bagGroup(+this.value)">'+v.sets.map((x,i)=>option(i,x.name,group)).join('')+'</select>':'')+'</div>'+
+ numset([['Saved',val(save)],['Reference',val(r?.carry)],['This test',val(g?.c.carry)]])+
+ (!g?'<p class="bg-note">Carry in yards. No range test available for this club.</p>':
  '<div class="bg-note">Carry in yards · '+g.c.n+' retained'+(g.c.held?' of '+(g.c.n+g.c.held):'')+'. '+(save?'<b>'+(Math.abs(g.c.carry-save)<.05?'Matches saved.':val(Math.abs(g.c.carry-save))+' yd '+(g.c.carry>save?'above':'below')+' saved.')+'</b>':'No playing carry set.')+'</div>'+
  inspect(g)+
- '<details class="bg-info"><summary>Compare sources</summary><p><b>Bag reference · '+day(r.date)+' · '+r.n+' shots</b><br>'+esc(r.how)+'</p><p><b>Selected test · '+esc(g.name)+'</b><br>'+esc(g.b.setup)+'</p><p>Normalization · '+esc(g.b.norm||'unknown')+'. Ball · '+esc(g.b.ball||'unknown')+'.</p><p>Distances vary with the setup, swing and conditions. Session comparisons are descriptive. The saved carry is unchanged.</p></details>'+
+ '<details class="bg-info"><summary>Compare sources</summary><p>'+(r?'<b>Bag reference · '+day(r.date)+(r.n?' · '+r.n+' shots':'')+'</b><br>'+esc(r.how):'No bag reference recorded.')+'</p><p><b>Selected test · '+esc(g.name)+'</b><br>'+esc(g.b.setup)+'</p><p>Normalization · '+esc(g.b.norm||'unknown')+'. Ball · '+esc(g.b.ball||'unknown')+'.</p><p>Distances vary with the setup, swing and conditions. Session comparisons are descriptive. The saved carry is unchanged.</p></details>')+
  '<div class="bg-actions">'+(save?btn('bagPlay('+pick+')',ico('flag',15)+' Plan shot','btn'):'')+btn("go('records')",'View records','btn alt')+'</div></section>'
 }
-window.bagBasis=i=>{basis=i;dash();render(true)}
+window.bagBasis=i=>{if(!available[i])return;basis=i;dash();render(true)}
 window.bagGroup=i=>{group=i;selected=-1;all=false;render(true)}
 window.bagTarget=(n,drag=false,done=false)=>{
  target=Math.min(270,Math.max(65,drag||done?+n:target+n))
@@ -101,8 +108,8 @@ window.bagChoose=i=>{pick=i===-1?ranked()[0].index:i;group=0;all=false;selected=
 window.bagShot=i=>{selected=i;render(true)}
 window.bagAll=i=>{all=!!i;selected=-1;render(true)}
 views.bag=arg=>{
- if(arg&&num(arg.target)){target=Math.max(65,Math.min(270,Math.round(arg.target)));basis=0;dash()}
- if(arg?.club){let v=clubs.find(c=>c.club===arg.club);if(v){pick=v.index;target=Math.round(v.carry||actual(v));basis=v.carry?0:1;group=0;selected=-1;all=false}}
+ if(arg&&num(arg.target)){target=Math.max(65,Math.min(270,Math.round(arg.target)));if(available[0])basis=0;dash()}
+ if(arg?.club){let v=clubs.find(c=>c.club===arg.club);if(v){pick=v.index;target=Math.round(v.carry||actual(v)||target);basis=v.carry?0:available[1]?1:0;group=0;selected=-1;all=false}}
  return first()+second()
 }
 document.head.insertAdjacentHTML('beforeend',`<style>

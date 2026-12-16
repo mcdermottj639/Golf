@@ -99,13 +99,14 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v306';
+const BUILD = 'v307';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v307', d:'2026-12-15', items:['Compare clubs across 11 TrackMan metrics from Today, Bag or Studio. Switch between your latest day and all sessions.', 'Tap into on-course results by club and hole. Open Tools to find the full scorecard, practice tools and backups.'] },
   { b:'v306', d:'2026-12-15', items:['Today brings course cards, scoring trends, Studio and your private putting dashboard together. Use Classic to return to Overview.'] },
   { b:'v305', d:'2026-12-15', items:['GOLF+ sync. Connect once with your private code. Your standings, round history and putting stats refresh on opening the dashboard. The last saved rounds remain available offline.'] },
   { b:'v304', d:'2026-12-15', items:['GOLF+ Putting opens from Overview and Putting Lab. Track event standings, compare rounds against the field and top ten, and inspect every putt by distance or grip.','Your VR history has its own storage. It never changes your handicap, on-course stats, practice sessions or film.'] },
@@ -12210,10 +12211,37 @@ function initCoursePrep(){
 window.CaddieHQ={search:hqSearch,explore:hqExplore};
 // The new shell uses the existing scored rounds, lessons and course directory.
 // No feeds, golf credentials or personal exports in its static assets.
+// Inside the Classic app closure. Both views use the same retained shots and local picks.
+window.todayClubComparison = Object.freeze({
+  read(requested) {
+    const pref = cmpPrefs();
+    const src = (requested ?? pref?.src) === 'all' ? 'all' : 'latest';
+    const data = compareClubData(src);
+    const keys = cumulativeClubKeys(data);
+    const bag = new Set((S.carries || []).map(c => clubCanon(c.club)));
+    const clubs = pref?.clubs?.filter(k => typeof k === 'string')
+      .map(k => !data.has(k) && data.has(clubCanon(k)) ? clubCanon(k) : k);
+    return {
+      src, keys, rows: CMP_ROWS.map(row => row.slice()), data: Object.fromEntries(data),
+      inBag: keys.filter(k => bag.has(k)), prefs: {src, clubs}
+    };
+  },
+  save({src, clubs}) {
+    cmpSave({src, clubs});
+    const saved = cmpPrefs();
+    return saved?.src === src && JSON.stringify(saved.clubs) === JSON.stringify(clubs);
+  }
+});
+
 window.todayModel=function(){
  const model={};
  for(const key of 'profile stats clubs sessions courses carries bagHistory tests bays briefings faults grids mental layouts kit matrix shortlist actions'.split(' ')) model[key]=S[key]??[];
- model.rounds=(S.rounds||[]).filter(r=>r&&r.date&&Array.isArray(r.holes)&&r.holes.length&&r.holes.every(h=>h.s!=null&&h.par!=null)).map(r=>({...r,par:roundPar(r),course:r.course||'Course'}));
+ // Keep quick scores separate. Consumers of model.rounds require a hole-by-hole scorecard.
+ const detailed=r=>r&&r.date&&Array.isArray(r.holes)&&r.holes.length&&r.holes.every(h=>h&&h.s!=null&&h.par!=null);
+ model.rounds=(S.rounds||[]).filter(detailed).map(r=>({...r,par:roundPar(r),course:r.course||'Course'}));
+ model.scoreOnly=(S.rounds||[]).filter(r=>r&&Number.isFinite(r.score)&&!detailed(r))
+   .map(r=>({course:r.course||'Course not recorded',date:r.date||'',score:r.score,sim:!!r.sim,
+             putts:Number.isFinite(r.putts)?r.putts:null}));
  model.lessons=lessons();model.prep=window.CADDIE_PREP_COURSES||[];
  model.hasLive=!!S.live;
  return JSON.parse(JSON.stringify(model));
@@ -12245,7 +12273,7 @@ window.openCaddieToday=function(){
  if(document.getElementById('todayShell'))return;
  const panel=document.createElement('dialog');panel.id='todayShell';panel.setAttribute('aria-label','Caddie HQ Today');
  panel.style.cssText='margin:0;padding:0;border:0;max-width:none;max-height:none;width:100%;height:100%;background:#faf7ed;overflow:hidden';
- panel.innerHTML='<iframe src="./today/index.html" title="Caddie HQ Today" style="border:0;display:block;width:100%;height:100%"></iframe>';
+ panel.innerHTML='<iframe src="./today/index.html'+(new URL(location.href).searchParams.get('today')==='compare'?'#compare':'')+'" title="Caddie HQ Today" style="border:0;display:block;width:100%;height:100%"></iframe>';
  panel.addEventListener('cancel',e=>{e.preventDefault();window.todayExit('home')});
  document.body.append(panel);panel.showModal();
  try{localStorage.setItem('caddie.today.mode','today')}catch{}

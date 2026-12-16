@@ -22,7 +22,30 @@ function listByLength(rounds){
   return '<div class="rdListHead">'+cap(n+(n===1?' hole · ':' holes · ')+rows.length+' card'+(rows.length>1?'s':''))+(rows.length>1?'<small>Avg '+(sum(rows,x=>x.score)/rows.length).toFixed(1)+'</small>':'')+'</div>'+rows.map(r=>line(r,rounds.indexOf(r))).join('')
  }).join('')
 }
-const misses={S:'short',L:'left',R:'right',Lg:'long',X:'(side unknown)'};
+// Entries without a complete hole list stay out of all averages and per-hole calculations.
+const summaries=()=> (Array.isArray(D.scoreOnly)?D.scoreOnly:[])
+ .filter(r=>r&&Number.isFinite(r.score)&&!!r.sim===!!mode)
+ .sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+function scoreRows(){
+ const rows=summaries();
+ if(!rows.length)return '';
+ return '<section class="rdSummary" aria-label="Score only"><div class="rdListHead">'+cap('Score only · '+rows.length)+'</div>'+
+ rows.map(r=>{
+   const stamp=r.date&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&Number.isFinite(Date.parse(r.date))?date(r.date):'Date not recorded';
+   const putts=Number.isFinite(r.putts)?' · '+r.putts+(r.putts===1?' putt':' putts'):'';
+   return '<div class="rdLine"><span><b>'+esc(r.course||'Course not recorded')+'</b><small>'+stamp+putts+'</small></span><span class="rdLineScore">'+r.score+'<small>strokes</small></span></div>';
+ }).join('')+note('These scores have no complete hole breakdown. Averages and hole charts use detailed cards only.')+'</section>'
+}
+function emptyRound(){
+ const title=mode===2?'No GHIN history':mode?'No simulator cards':'No on-course cards';
+ const rows=mode===2?'':scoreRows();
+ const left=mainhead()+(rows||'<div class="rdFocus"><h3>'+title+'</h3>'+note('Choose another tab to review your other rounds.')+'</div>');
+ const right=head('Scorebook',rows?'Score only':'Round details')+
+  note(rows?'Hole totals will appear here when you save a detailed card.':'This view has no hole data to show yet.')+
+  btn(mode?'View on-course rounds':'Plan a round',mode?'mode(0)':'play()','rdOpen');
+ return [left,right]
+}
+const misses={OB:'out of bounds',S:'short',L:'left',R:'right',Lg:'long',X:'(side unknown)'};
 function card(r){
  const H=r.holes,h=H[hi],c=fit(r),max=Math.max(...H.map(dif)),worst=H.filter(x=>dif(x)===max),shots=(r.review?.shots||[]).filter(x=>x.hole===h.n);
  const ntrack=(k,cond)=>{let rows=H.filter(x=>x[k]!=null&&cond(x));return rows.length?rows.filter(x=>x[k]).length+'/'+rows.length:'—'};
@@ -53,22 +76,26 @@ function history(){
  return [left,right]
 }
 function current(){let rows=list();return rows.find(x=>ref(x)===sel)||rows.find(x=>x.holes.length===18)||rows[0]}
-window.roundX={select,hole,mode:n=>{mode=n;hi=null;sel=null;render()},year:n=>{year=n;render();jumpRight()},plan:()=>{let r=current();go('play',{course:fit(r).id,hole:r.holes[hi].n})},train:()=>go('train'),top:()=>{document.querySelector('#view').scrollTop=0}};
+window.roundX={select,hole,play:()=>go('play'),mode:n=>{mode=n;hi=null;sel=null;render()},year:n=>{year=n;render();jumpRight()},plan:()=>{let r=current();go('play',{course:fit(r).id,hole:r.holes[hi].n})},train:()=>go('train'),top:()=>{document.querySelector('#view').scrollTop=0}};
 views.rounds=arg=>{
  if(arg?.stats||typeof arg?.sim==='boolean'){mode=arg.stats?2:+arg.sim;sel=hi=null;if(arg.stats)year=D.stats.length-1}
  if(arg?.card){let r=list().find(x=>ref(x)===ref(arg.card));if(r){sel=ref(r);hi=r.holes.findIndex(h=>h.n===arg.hole)}}
  let sides;
- if(mode===2)sides=history();
+ if(mode===2)sides=D.stats[year]?history():emptyRound();
+ else if(!list().length)sides=emptyRound();
  else{
   let rows=list(),r=current();sel=ref(r);
   if(!r.holes[hi])hi=r.holes.findIndex(h=>dif(h)===Math.max(...r.holes.map(dif)));
-  let left=mainhead()+roll(r)+btn('<span>Review hole '+r.holes[hi].n+' · '+pm(dif(r.holes[hi]))+'</span>'+ico('arrow',18),'hole('+hi+')','rdOpen')+listByLength(rows);
+  let left=mainhead()+roll(r)+btn('<span>Review hole '+r.holes[hi].n+' · '+pm(dif(r.holes[hi]))+'</span>'+ico('arrow',18),'hole('+hi+')','rdOpen')+listByLength(rows)+scoreRows();
   sides=[left,card(r)]
  }
  return sides.map(s=>'<section class="pane rdPane">'+s+'</section>').join('')
 };
 document.head.insertAdjacentHTML('beforeend',`<style>
 .rdPane{font-variant-numeric:tabular-nums}
+.rdSummary .rdLine>span:first-child{min-width:0;overflow-wrap:anywhere}
+.rdSummary .rdLineScore{flex-shrink:0}
+.rdPane .rdFocus>h3{margin-top:10px}
 .rdPane .rdHead{max-width:calc(100% - 56px);min-height:58px;margin-bottom:9px}.rdHead h1,.rdHead h2{margin-top:4px}.rdSeg{margin-bottom:13px}
 .rdVisual{background:radial-gradient(ellipse at 100% 0%,#396341,transparent 82%),var(--solid);border-radius:17px;color:var(--on);padding:15px 15px 10px}
 .rdHeroHead,.rdBaseline,.rdListHead,.rdLine,.rdFocusTitle,.rdActions,.rdOpen,.rdBack{display:flex;align-items:center;justify-content:space-between;gap:9px}

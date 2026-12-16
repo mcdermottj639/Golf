@@ -176,7 +176,7 @@ views.play=arg=>{
   if(c>=0)draft().plan[hole().n]={id:c};
   remember();
  }
- return '<section class="pane plyFirst">'+map()+clubInfo()+'<dialog aria-labelledby="plySheetName" id="plySheet"></dialog></section><section class="pane plySecond">'+planPanel()+'</section>'
+ return '<section class="pane plyFirst">'+map()+clubInfo()+'<button class="cc-finder" onclick="parent.todayExit(\'live\')">Full scorecard in Classic '+ico('arrow',16)+'</button><p class="cc-note">For approach clubs, misses and notes. Each view keeps a separate draft.</p>'+'<dialog aria-labelledby="plySheetName" id="plySheet"></dialog></section><section class="pane plySecond">'+planPanel()+'</section>'
 };
 document.head.insertAdjacentHTML('beforeend',`<style>
 .plyFirst,.plySecond,#plySheet{font-variant-numeric:tabular-nums;--path:#ffdd7c;--plyWhite:#fffaf0;min-width:0}
