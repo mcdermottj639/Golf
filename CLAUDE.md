@@ -4645,8 +4645,11 @@ toggle. Club and shape controls open in drawers. Trace and Shape dial are the cu
 The putting rail sets power without changing aim. Switch side mirrors the rail, map and plan.
 At widths up to 450 CSS pixels, stack Caddie plan below the hole map on the same edge. Side by
 side, the plan could cover the ball and club even without any horizontal overflow. Check both hands
-against the projected ball position with `node tests/links-classic-dial-browser.cjs`. The test also
-opens and closes the hole plan and follows a touch swing from aim through flight to the next shot.
+against the projected ball position with `node tests/links-classic-dial-browser.cjs`. When an open
+scorecard shortens the stage, hide the map thumbnail first, then move Landing spot to the opposite
+edge as needed. The test checks map taps with an open scorecard at 320×524, opens and closes the
+hole plan and follows a touch swing from aim through flight to the next shot. The launcher's initial
+Tempo icon uses the same `tempo` key as the swing selector. Browser console errors fail the test.
 Native buttons/summary controls retain keyboard operation. Flight hides the dock and adds distance
 so far plus Skip flight (Finish putt on the green); skipping resolves the existing shot exactly once. Caddie plan opens the existing
 read-only standing-plan dialog. The stage, dock and safe areas share the visible viewport at 320/390 px.

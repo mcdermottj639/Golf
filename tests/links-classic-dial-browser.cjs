@@ -24,7 +24,7 @@ async function checkControls(page, leftHanded) {
       separate: boxes.every((box, i) => boxes.slice(i+1).every(other => !overlaps(box, other))),
       tappable: boxes.every((box, i) =>
         controls[i].contains(document.elementFromPoint(box.x+box.width/2, box.y+box.height/2))),
-      compact: innerWidth > 450 || (plan.top >= map.bottom && plan.height >= 44 &&
+      compact: innerWidth > 450 || (plan.top >= map.bottom && plan.height >= 44 && map.height >= 44 &&
         Math.abs(plan[edge]-map[edge]) < 1),
       fits: document.documentElement.scrollWidth <= innerWidth
     };
@@ -38,14 +38,10 @@ async function check(browser, origin, width, height) {
   });
   const p = await ctx.newPage();
   p.setDefaultTimeout(30000);
-  const faults = [], launcher = [];
-  let launching = true;
+  const faults = [];
   p.on('pageerror', e => faults.push(e.message));
   p.on('console', msg => {
-    if (msg.type() !== 'error') return;
-    // Track v308's transient mode icon separately. Other SVG errors must fail.
-    if (launching && !launcher.length && /Expected moveto path command.*undefined/.test(msg.text())) launcher.push(msg.text());
-    else faults.push(msg.text());
+    if (msg.type() === 'error') faults.push(msg.text());
   });
   await p.goto(origin);
   await ready(p);
@@ -53,7 +49,6 @@ async function check(browser, origin, width, height) {
   await p.locator('[data-action="open-links"]').first().tap();
   const frame = p.frameLocator('#lk-window iframe');
   await frame.locator('#lab').tap();
-  launching = false;
   await frame.locator('#classic').tap();
   await p.locator('#lk-courses [data-id="wianno"]').tap();
   await p.locator('#lk-modeseg [data-mode="dial"]').tap();
@@ -71,6 +66,22 @@ async function check(browser, origin, width, height) {
   await p.locator('#lk-hand').tap();
   await checkControls(p, true);
   await p.locator('#lk-hand').tap();
+  if (width === 320) {
+    // An open scorecard can shrink the stage enough for Landing spot to steal map taps.
+    await p.setViewportSize({width, height:524});
+    await p.locator('#lk-score-toggle').tap();
+    await p.locator('#lk-gcard').waitFor({state:'visible'});
+    for (const left of [false, true]) {
+      await checkControls(p, left);
+      await p.locator('#lk-camtog').tap();
+      assert.equal(await p.evaluate(() => CaddieLinks.debug().camMode), 'hole');
+      await p.locator('#lk-camtog').tap();
+      assert.equal(await p.evaluate(() => CaddieLinks.debug().camMode), 'shot');
+      await p.locator('#lk-hand').tap();
+    }
+    await p.locator('#lk-score-toggle').tap();
+    await p.setViewportSize({width, height});
+  }
   await p.locator('#lk-plan').tap();
   await p.locator('#cp-hole-plan-dialog').waitFor({state:'visible'});
   assert.match(await p.locator('#cp-hole-plan-title').innerText(), /Hole 1\b/);
@@ -102,7 +113,6 @@ async function check(browser, origin, width, height) {
   await p.locator('#lk-quit').tap();
   await p.locator('[data-action="open-links"]').first().waitFor();
   assert.ok(JSON.stringify(await state(p)) === JSON.stringify(before), 'golf state preserved');
-  if (launcher.length) console.warn('Launcher SVG diagnostics', launcher);
   assert.deepEqual(faults, []);
   console.log('PASS', width, height, 'Dial aim → armed → flight → aim, stripe preserved, golf state unchanged');
   await ctx.close();
