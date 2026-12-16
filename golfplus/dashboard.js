@@ -87,6 +87,11 @@
     describe();
   }
   function describe(){
+    // Same-origin display adapter. Only validated, grip-adjusted score data crosses the frame boundary.
+    try{
+      if(parent!==window && parent.location.origin===location.origin && parent.document.getElementById('todayTour')?.contentWindow===window)
+        parent.receiveTour?.(state&&!revoked ? applyTags() : null);
+    }catch{}
     $('loaded').hidden=$('grips').hidden=nav.hidden=!state;
     $('start').hidden=!!state;
     $('activation').hidden=!!state?.pair&&!revoked;

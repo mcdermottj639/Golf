@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#faf7ed"><title>Caddie HQ · Today</title><link rel="stylesheet" href="journal.css"><style>
+
+:root{--bg:#faf7ed;--paper:#fffdf6;--ink:#103b32;--muted:#52675e;--sub:#edece0;--accent:#b53c10;--line:#d3d4c6;--good:#167247;--bad:#ba421c;--solid:#103e34;--on:#faf7ed;--button:#103e34;--btnink:#fffdf5;--serif:F,Georgia,serif;--sans:D,Arial,sans-serif;--mono:Mono,monospace;--pad:clamp(16px,4.9vw,24px);--warm:#ef5620;--head:68px;--foot:62px;--top:env(safe-area-inset-top,0px);--low:env(safe-area-inset-bottom,0px)}
+:root.dark{color-scheme:dark;--bg:#071511;--paper:#13251e;--ink:#f6f9f6;--muted:#b1c4ba;--sub:#1b3228;--accent:#d0fc59;--line:#314339;--good:#cffb5a;--bad:#ff9c79;--solid:#152b22;--on:#f7fcf8;--button:#d1fb5a;--btnink:#0b1c13;--serif:Club,D,Arial,sans-serif;--sans:D,Arial,sans-serif;--warm:#d1fb5a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;scrollbar-width:none}*::-webkit-scrollbar{display:none}body,html{margin:0;height:100%;overflow:hidden}body{font:15px/1.43 var(--sans);background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}button,select,summary{cursor:pointer;touch-action:manipulation}button{background:none;border:0;padding:0;text-align:inherit}button:active{opacity:.76}button:disabled{cursor:default;opacity:.45}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}svg{flex:none;vertical-align:middle}h1,h2,h3,p{margin:0}h1,h2,h3{font:400 31px/1.08 var(--serif);letter-spacing:-.045em}h2{font-size:24px}h3{font-size:19px}.dark :is(h1,h2,h3){font-weight:700}a{color:var(--accent)}.eyebrow{font:700 10.5px/1.42 var(--sans);letter-spacing:.145em;text-transform:uppercase;color:var(--accent)}.muted{color:var(--muted)}.btn{border:0;background:var(--button);color:var(--btnink);border-radius:12px;font-weight:700;font-size:15px;min-height:44px;padding:9px 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}.btn.alt{background:var(--sub);color:var(--ink)}.seg{display:flex;background:var(--sub);border-radius:13px;padding:3px;gap:2px}.seg button{border-radius:10px;flex:1;min-height:39px;text-align:center;font:700 13px var(--sans);color:var(--muted);padding:4px}.seg button.active{background:var(--button);color:var(--btnink)}.card{border:1px solid var(--line);border-radius:17px;padding:16px;background:var(--paper)}
+#shell{height:100vh;height:100dvh;width:min(100%,1152px);margin:0 auto;display:grid;grid-template-rows:calc(var(--head) + var(--top)) minmax(0,1fr) calc(var(--foot) + var(--low));background:var(--bg);box-shadow:0 0 0 1px var(--line)}
+#mast{display:flex;align-items:center;gap:1px;padding:var(--top) max(68px,19vw) 0 6px;border-bottom:1px solid var(--line);position:relative}.stampbrand{display:flex;flex:1;align-items:center;justify-content:center;flex-direction:column;gap:5px;min-height:48px;white-space:nowrap;line-height:1}.stampbrand strong{font:700 clamp(26px,8.45vw,39px)/.98 F,Georgia,serif;letter-spacing:-.068em}.stampbrand i{font-weight:400}.stampbrand small{font:700 9px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase}.dark .stampbrand strong{font:700 clamp(23px,7vw,33px)/1 Club,D,Arial,sans-serif;letter-spacing:-.055em}.dark .stampbrand i{font-style:normal;font-weight:700;color:var(--accent);margin-left:-4px}.mastbtn{width:44px;min-height:46px;display:grid;place-items:center}.mastbtn svg{width:22px;height:22px}.mastmode{display:none}#view{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;position:relative}#view .pane{padding:14px var(--pad) 24px;min-width:0;overflow-wrap:anywhere}
+#dock{display:grid;grid-template-columns:repeat(6,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:var(--low);align-items:stretch;z-index:5}#dock button{display:flex;align-items:center;justify-content:center;gap:4px;flex-direction:column;position:relative;font-weight:700;font-size:11px;white-space:nowrap;color:var(--muted)}#dock button.on{color:var(--accent)}#dock button.on:before{content:'';width:65%;max-width:51px;height:2px;background:var(--warm);position:absolute;top:-1px}#dock .goicon{color:var(--on);background:var(--warm);border-radius:50%;padding:7px;margin-top:-14px;outline:2px solid var(--bg);box-shadow:0 0 0 3px var(--warm)}.dark #dock .goicon{color:var(--bg)}#dock button.on:has(.goicon):before{display:none}
+#toast{position:fixed;bottom:calc(var(--foot) + var(--low) + 10px);inset-inline:0;margin:auto;max-width:min(90%,450px);background:var(--solid);color:var(--on);padding:12px 18px;border-radius:14px;box-shadow:0 3px 20px #0002;text-align:center;font-size:14px;z-index:99;pointer-events:none}
+@media(max-width:360px){:root{--head:64px;--foot:58px}#mast{padding-left:3px}.stampbrand small{font-size:8px}}
+@media(min-width:680px){:root{--head:79px;--foot:69px}#mast{padding:var(--top) 76px 0 16px;gap:10px}.stampbrand{flex:none;width:calc(50% - 63px);margin-left:-17px}.stampbrand small{font-size:10px}.mastmode{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0;margin-left:auto}.mastmode b{font:700 11px var(--sans);letter-spacing:.14em;color:var(--muted);text-transform:uppercase}.mastmode button{min-height:44px;display:flex;align-items:center;gap:6px;font:700 14px var(--sans)}#view{display:grid;grid-template-columns:calc(50% - 13px) calc(50% - 13px);gap:26px;overflow:hidden}#view:after{content:'';position:absolute;inset:0 auto 0 50%;width:1px;background:var(--line);pointer-events:none}#view .pane{height:100%;overflow:auto;overscroll-behavior:contain;padding-top:20px}#dock{column-gap:4px}#dock button{font-size:13px;gap:6px}#dock button:nth-child(3){margin-right:15px}#dock button:nth-child(4){margin-left:15px}}
+@media(min-width:1100px){body{background:var(--sub)}#dock button:hover,.mastbtn:hover{color:var(--accent)}}
+@media(min-width:680px) and (max-width:750px){.mastmode b{display:none}}
+@media(max-height:560px) and (min-width:680px){:root{--head:64px;--foot:56px}.stampbrand strong{font-size:29px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style><link rel="stylesheet" href="today.css"></head><body>
+<div id="shell"><header id="mast"></header><main id="view" tabindex="-1"></main><nav id="dock" aria-label="Caddie HQ"></nav></div>
+<div role="status" id="toast" hidden></div>
+<script src="maps.js"></script><script src="model.js"></script><script>
+const D=window.CADDIE,views={},$=s=>document.querySelector(s),view=$('#view'),book=matchMedia('(min-width:680px)')
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;'),fmt=(num,n=0)=>num==null||!Number.isFinite(+num)?'—':(num>0?'+':'')+Number(num).toFixed(n).replace('-','−')
+const iconpaths={flag:'M5 21V3l14 5-14 5m-3 8h8',pin:'M19 10Q19 15 12 22Q5 15 5 10A7 7 0 1 1 19 10M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',chart:'M3 20h18M4 15l6-7 5 5 6-9m-6 0h6v6',target:'M21 12a9 9 0 1 1-9-9m5 9a5 5 0 1 1-5-5m0 5 8-8m-3-2v5h5',plus:'M4 12h16M12 4v16',minus:'M4 12h16',next:'M9 6l6 6-6 6',chevron:'M9 6l6 6-6 6',back:'M20 12H4m7-7-7 7 7 7',down:'M6 9l6 6 6-6',check:'M4 12l5 5 11-11',arrow:'M4 12h16m-7-7 7 7-7 7',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-1.5 5.5L21 21',close:'M5 5l14 14M5 19 19 5',book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',ball:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M10 15h.1M6 12h.1M14 17h.1M6 16h.1M9 18h.1',bag:'M5 21h11l2-13H4zM7 8V3H3m9 5V2h4m1 6V5h4M6 14h10',play:'M7 4v16l13-8z',edit:'M5 15 17 3l4 4-12 12-6 2zM15 5l4 4',sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',moon:'M21 14.5A9.3 9.3 0 0 1 9.5 3 9.4 9.4 0 1 0 21 14.5Z',card:'M4 3h16v18H4zM8 8h8m-8 4h8m-8 4h4',golf:'M3 6q0-2 2-2h14q2 0 2 2v10q0 4-4 3l-5-3-5 3q-4 1-4-3zM7 10h2m6 0h2',swap:'M3 7h18l-4-4M21 17H3l4 4'}
+function ico(name,size=20){return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(iconpaths[name]||iconpaths.arrow)+'"/></svg>'}
+let tm,mem={};function toast(t){$('#toast').textContent=t;$('#toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('#toast').hidden=true,2800)}
+function save(k,v){mem[k]=v;try{localStorage.setItem('chq2.'+k,JSON.stringify(v));return true}catch{toast('Storage unavailable. This change lasts until reload.');return false}}
+function load(k,f){if(k in mem)return mem[k];try{return JSON.parse(localStorage.getItem('chq2.'+k))??f}catch{return f}}
+const tabs=[['home','Today','book'],['rounds','Rounds','card'],['play','Play','flag'],['bag','Bag','bag'],['train','Train','target'],['putt','GOLF+','golf']]
+let active='home',stack=[],dark=load('dark',false),currentArg
+function mast(){
+ document.documentElement.classList.toggle('dark',dark)
+ document.querySelector('meta[name="theme-color"]').content=dark?'#071511':'#faf7ed'
+ let rec=active==='records'
+ $('#mast').innerHTML='<button class="mastbtn" aria-label="'+(rec?'Close records':'Search all records')+'" onclick="'+(rec?'goBack()':"go('records')")+'">'+ico(rec?'back':'search')+'</button><button class="stampbrand" onclick="go(\'home\')" aria-label="Caddie HQ Today"><strong>Caddie <i>HQ</i></strong><small>Today · v306</small></button><span class="mastmode"><b>'+(tabs.find(x=>x[0]===active)?.[1]||'Records')+'</b><button onclick="go(\'rounds\',{stats:true})">'+D.profile.handicap+' HCP</button></span><button class="mastbtn" onclick="toggleTheme()" aria-label="Use '+(dark?'light':'dark')+' mode">'+ico(dark?'sun':'moon')+'</button>'
+}
+function toggleTheme(){dark=!dark;save('dark',dark);mast();document.querySelector('#recordsFrame')?.contentDocument?.documentElement?.classList.toggle('night',dark)}
+function render(keep=false){
+ const old=[view.scrollTop,...[...view.children].map(x=>x.scrollTop)]
+ mast()
+ $('#dock').innerHTML=tabs.map(([k,t,ic])=>'<button onclick="go(\''+k+'\')" class="'+(k===active?'on':'')+'" '+(k===active?'aria-current="page"':'')+'><span class="'+(k==='play'?'goicon':'')+'">'+ico(ic,21)+'</span>'+t+'</button>').join('')
+ const frag=(views[active]||(()=>''))(currentArg);currentArg=undefined
+ view.innerHTML=frag;view.dataset.route=active
+ view.scrollTop=keep?old[0]:0
+ if(keep)[...view.children].forEach((x,i)=>x.scrollTop=old[i+1]||0)
+ if(active==='records')window.openRecordsFrame?.()
+}
+function jumpRight(){let el=view.children[1];if(!el)return;if(book.matches)el.scrollTop=0;else view.scrollTo(0,el.offsetTop)}
+function go(k,arg){
+ if(k==='home'&&typeof Today!=='undefined')Today.reset();
+ if(k==='putt'&&!D.golf.rounds.length)return tourOpen();
+ if(k==='play'&&D.hasLive&&!arg)return parent.todayExit('live');
+ if(!views[k])return;if(active!==k&&k==='records')stack.push({k:active,y:view.scrollTop,panes:[...view.children].map(x=>x.scrollTop)});else if(k!=='records')stack=[];active=k;currentArg=arg;render()}
+function goBack(){let a=stack.pop();if(!a)return go('home');active=a.k;render();view.scrollTop=a.y;[...view.children].forEach((x,i)=>x.scrollTop=a.panes[i]||0)}
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&active==='records')goBack()})
+book.addEventListener('change',e=>{const a=view.children[0],b=view.children[1];if(!a||!b)return;requestAnimationFrame(()=>{if(e.matches)view.scrollTop=0})})
+</script>
+<script src="home.js"></script>
+<script src="train.js"></script>
+<script src="rounds.js"></script>
+<script src="play.js"></script>
+<script src="bag.js"></script>
+<script src="putt.js"></script>
+<script src="records.js"></script>
+<dialog id="tdmodal"><button onclick="document.querySelector('#tdmodal').close()">← Back to Today</button><iframe title="Studio" id="tdframe"></iframe></dialog><script src="today.js"></script><script>function routeToBookmark(){
+ const id=location.hash.slice(1)
+ if(id==='portrush'){go('putt',{event:'weekly'});Putt.pivot(1);Putt.replay(2,7);return}
+ if(id==='lab'){go('putt',{lab:true});return}
+ if(id==='test'){go('train',{drill:'grip'});return}
+ if(views[id]){go(id);return}
+ go('home')
+}
+window.addEventListener('hashchange',routeToBookmark)
+routeToBookmark()
+startTour()
+</script></body></html>
