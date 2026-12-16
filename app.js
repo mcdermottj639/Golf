@@ -99,13 +99,14 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v305';
+const BUILD = 'v306';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v306', d:'2026-12-15', items:['Today brings course cards, scoring trends, Studio and your private putting dashboard together. Use Classic to return to Overview.'] },
   { b:'v305', d:'2026-12-15', items:['GOLF+ sync. Connect once with your private code. Your standings, round history and putting stats refresh on opening the dashboard. The last saved rounds remain available offline.'] },
   { b:'v304', d:'2026-12-15', items:['GOLF+ Putting opens from Overview and Putting Lab. Track event standings, compare rounds against the field and top ten, and inspect every putt by distance or grip.','Your VR history has its own storage. It never changes your handicap, on-course stats, practice sessions or film.'] },
   { b:'v303', d:'2026-12-13', items:['DEC 13 PUTTING FILM, REVERSE OVERLAP: 3 slow-mo putts on the Spider are in the Putting film room. Tempo 1.87:1 (0.49 s back, 0.26 s through), right on your 1.9:1. The first two putts started 0.5° apart.','WHAT THE CAMERA COULD SEE: one camera behind the ball. The head comes back a little closer to you than it went out, the same as Dec 11, and it sits higher coming through than going back. From behind, a lift and the head tipping forward look alike, so nothing on the diagnosis changes. Path into the ball, face and strike are not readable from this angle.','The stroke grid has a Dec 13 column. The face-on clip to-do now also settles the lift question.'] },
@@ -3170,6 +3171,7 @@ function hqOverview(){
   const outdoor=realRounds().length,indoor=(S.rounds||[]).filter(r=>r.sim).length;
   const metric=(value,label,note,act)=>`<button type="button" class="hq-metric" ${hqAttrs(act)}><span class="hq-metric-label">${esc(label)}</span><b class="hq-metric-value">${esc(String(value))}</b><span class="hq-metric-note">${esc(note)}</span></button>`;
   return `<div class="hq-dashboard">
+  <button type="button" id="openToday" onclick="window.openCaddieToday()" style="background:#164d3b;color:#fffdf6;border:0;border-radius:14px;padding:12px 16px;min-height:46px;font:700 15px system-ui;width:100%;display:flex;justify-content:space-between;align-items:center;grid-column:1/-1"><span>Today</span><span>Stats &amp; Studio →</span></button>
     <section class="hq-hero" aria-label="Your golf overview">
       <div class="hq-kicker">JACK'S GOLF WORKSPACE <span class="hq-badge">PERSONAL</span></div>
       <h2 class="hq-title" data-no-fold>Your game.<br>A clearer picture.</h2>
@@ -12141,7 +12143,7 @@ function fetchFeed(){
   // after a new build has already reached the same phone. `cache:'no-store'` bypasses the
   // browser cache, but it does not change that CDN cache key. Tie the feed URL to BUILD so
   // every app release gets a fresh edge key and cannot render new code against old data.
-  Promise.all(['coach-feed.json','front9-feed.json','path-feed.json','corrections-20260922.json','range-20260922-feed.json','futurefit-feed.json','range-20260925-feed.json','bag-20261001-feed.json','range-20261001-feed.json','round-20261001-feed.json','course-prep-feed.json','bag-20261024-feed.json','range-20261104-feed.json','range-20261111-feed.json','range-20261114-feed.json','range-20261117-feed.json'].map(name => fetch(`./${name}?build=${encodeURIComponent(BUILD)}`, { cache:'no-store' }).then(r => r.ok ? r.json() : null).catch(()=>null)))
+  return Promise.all(['coach-feed.json','front9-feed.json','path-feed.json','corrections-20260922.json','range-20260922-feed.json','futurefit-feed.json','range-20260925-feed.json','bag-20261001-feed.json','range-20261001-feed.json','round-20261001-feed.json','course-prep-feed.json','bag-20261024-feed.json','range-20261104-feed.json','range-20261111-feed.json','range-20261114-feed.json','range-20261117-feed.json'].map(name => fetch(`./${name}?build=${encodeURIComponent(BUILD)}`, { cache:'no-store' }).then(r => r.ok ? r.json() : null).catch(()=>null)))
     .then(feeds => feeds.forEach(f => { if(f) applyFeed(f); })); // offline — try again next open
 }
 
@@ -12206,6 +12208,54 @@ function initCoursePrep(){
 }
 
 window.CaddieHQ={search:hqSearch,explore:hqExplore};
+// The new shell uses the existing scored rounds, lessons and course directory.
+// No feeds, golf credentials or personal exports in its static assets.
+window.todayModel=function(){
+ const model={};
+ for(const key of 'profile stats clubs sessions courses carries bagHistory tests bays briefings faults grids mental layouts kit matrix shortlist actions'.split(' ')) model[key]=S[key]??[];
+ model.rounds=(S.rounds||[]).filter(r=>r&&r.date&&Array.isArray(r.holes)&&r.holes.length&&r.holes.every(h=>h.s!=null&&h.par!=null)).map(r=>({...r,par:roundPar(r),course:r.course||'Course'}));
+ model.lessons=lessons();model.prep=window.CADDIE_PREP_COURSES||[];
+ model.hasLive=!!S.live;
+ return JSON.parse(JSON.stringify(model));
+};
+window.todayFinish=function(input){
+ const r=JSON.parse(JSON.stringify(input));
+ if(!r.todayId||!r.holes?.length||r.holes.length>18||!r.holes.every(h=>Number.isInteger(h.s)&&h.s>0&&Number.isInteger(h.par)))return false;
+ if(S.rounds.some(x=>x.todayId===r.todayId))return true;
+ const before=JSON.stringify(S);
+ try{
+   // Never overwrite a more recent save from another window.
+   const latest=JSON.parse(localStorage.getItem(LS_KEY));
+   if(JSON.stringify(latest.rounds)!==JSON.stringify(S.rounds)||JSON.stringify(latest.live)!==JSON.stringify(S.live))return false;
+   S=latest;
+   const card=liveRound(r);
+   card.todayId=r.todayId;card.tees=r.tees;card.troubles=[];card.note='';
+   if(fullCard(card)&&r.rating&&r.slope){card.rating=r.rating;card.slope=r.slope}
+   S.rounds.push(card);bumpGearCounters();save();return true;
+ }catch{S=JSON.parse(before);return false}
+};
+window.todayExit=function(route){
+ const el=document.getElementById('todayShell');
+ if(el)el.remove();
+ if(route==='home'){try{localStorage.setItem('caddie.today.mode','classic')}catch{}}
+ const u=new URL(location.href);u.searchParams.delete('today');history.replaceState(history.state,'',u);
+ render(route||'home')
+};
+window.openCaddieToday=function(){
+ if(document.getElementById('todayShell'))return;
+ const panel=document.createElement('dialog');panel.id='todayShell';panel.setAttribute('aria-label','Caddie HQ Today');
+ panel.style.cssText='margin:0;padding:0;border:0;max-width:none;max-height:none;width:100%;height:100%;background:#faf7ed;overflow:hidden';
+ panel.innerHTML='<iframe src="./today/index.html" title="Caddie HQ Today" style="border:0;display:block;width:100%;height:100%"></iframe>';
+ panel.addEventListener('cancel',e=>{e.preventDefault();window.todayExit('home')});
+ document.body.append(panel);panel.showModal();
+ try{localStorage.setItem('caddie.today.mode','today')}catch{}
+};
+function launchToday(){
+ const url=new URL(location.href);
+ let mode='';try{mode=localStorage.getItem('caddie.today.mode')||''}catch{}
+ if(prepResume||current.view!=='home'||url.hash||url.searchParams.has('classic'))return;
+ if(url.searchParams.has('today')||mode==='today'||(!mode&&!S.live&&(window.navigator.standalone||window.matchMedia?.('(display-mode: standalone)').matches)))window.openCaddieToday();
+}
 // ---------- Boot ----------
 load(); save();
 initCoursePrep();
@@ -12224,7 +12274,10 @@ if(!S.live && current.view==='live'){
 }
 
 if(prepResume === 'live')window.CaddieCoursePrep.resumeLiveMap();
-fetchFeed();
+if(typeof document!=='undefined'&&typeof location!=='undefined'&&typeof window.openCaddieToday==='function'&&window.HTMLDialogElement){
+ const ready=fetchFeed();
+ Promise.race([ready,new Promise(resolve=>setTimeout(resolve,2800))]).then(launchToday,launchToday);
+}else fetchFeed();
 if(S.weather) fetchWeather();  // silent refresh only if previously enabled
 // iOS resumes a suspended PWA without reloading the page — re-check the
 // coach feed whenever the app comes back to the foreground.

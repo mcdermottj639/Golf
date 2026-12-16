@@ -1,0 +1,228 @@
+(()=>{
+'use strict';
+const labels={unknown:'Unknown',claw:'Claw, no press',press:'Conventional + press',conventional:'Conventional, no press',mixed:'Mixed, no press'};
+const bands=[['All distances',n=>true],['Under 4 ft',n=>n<4],['4 to <8 ft',n=>n>=4&&n<8],['8 to 10 ft',n=>n>=8&&n<=10],['>10 to 20 ft',n=>n>10&&n<=20],['>20 to 35 ft',n=>n>20&&n<=35],['Over 35 ft',n=>n>35]];
+const sum=(a,f)=>a.reduce((s,p)=>s+f(p),0),sg=a=>Math.round(sum(a,p=>p.sg)*100)/100,withSG=a=>a.length&&a.every(p=>Number.isFinite(p.sg))?sg(a):null;
+const signed=x=>Number.isFinite(x)?fmt(Math.abs(x)<.005?0:x,2):'—';
+const gain=x=>'<span class="'+(Number.isFinite(x)?x>0?'gpWin':x<0?'gpLoss':'':'')+'">'+signed(x)+'</span>';
+const pace=p=>p.made?'In':!Number.isFinite(p.roll)||!Number.isFinite(p.start)?'Unknown':p.roll<p.start?'Short':p.roll>p.start?'Long':'Level';
+const avgLeave=x=>{const a=x.filter(p=>p.made===false&&Number.isFinite(p.leave));return a.length?(sum(a,p=>p.leave)/a.length).toFixed(1)+' ft':'—'};
+const stamp=x=>x&&!isNaN(Date.parse(x))?new Date(x).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET':'Time unavailable';
+const tag=t=>'<div class="gpTag">'+t+'</div>',foot=t=>'<p class="gpFoot">'+t+'</p>';
+const toggle=(fn,arr,i)=>'<div class="gpSwitch">'+arr.map(([k,v])=>'<button aria-pressed="'+(k===i)+'" onclick="Putt.'+fn+'(\''+k+'\')">'+v+'</button>').join('')+'</div>';
+const trio=(arr,ink=false)=>'<div class="gpStats'+(ink?' gpInk':'')+'">'+arr.map(([v,s])=>'<div><b>'+v+'</b><small>'+s+'</small></div>').join('')+'</div>';
+const push=(fn,t)=>'<button class="gpPush" onclick="'+fn+'">'+t+ico('arrow',18)+'</button>';
+const details=(title,body)=>'<details class="gpBook"><summary>'+title+ico('down',18)+'</summary>'+body+'</details>';
+const table=(labels,vals)=>'<table class="gpTable"><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+vals.map(a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const log=a=>table(['H · P','Start','Roll','Leave','Pace','SG'],a.map(p=>[p.hole+' · '+p.putt,p.start??'—',p.roll??'—',p.made?'0':p.leave??'—',pace(p),gain(p.sg)]));
+const V={event:'weekly',lab:false,r:0,h:null,band:4,grip:'all',scope:'all',stage:'all'};
+let E=[],R=[],A=[],holes=[],curve=[],roundInfo=null;
+const chooseH=i=>{V.h=+i;drawHole()};
+const current=()=>E.find(e=>e.kind===V.event)||E[0];
+const rebuild=()=>{
+ R=D.golf?.rounds||[];
+ E=latestEvents().sort((x,y)=>Date.parse(y.asOf)-Date.parse(x.asOf)).filter((e,i,a)=>a.findIndex(x=>x.kind===e.kind)===i);
+ A=R.flatMap((r,i)=>r.putts.map(p=>({...p,grip:r.grip||'untagged',rid:r.id,round:i})));
+};
+const topbar=()=>'<div class="gpTop">'+tag('GOLF+ &nbsp; / &nbsp; Putting')+'<h2>'+(V.lab?'Putting lab':'Tournaments')+'</h2></div>'+toggle('mode',[...[['daily','Daily'],['weekly','Weekly']].filter(([k])=>E.some(e=>e.kind===k)),['lab','All putts']],V.lab?'lab':V.event);
+window.Putt={
+ mode(k){if(k==='lab')V.lab=true;else Object.assign(V,{event:k,r:0,h:null,lab:false});render()},
+ round(i){V.r=+i;V.h=null;render(true);jumpRight()},
+ hole:chooseH,
+ step(d){chooseH((V.h+d+18)%18)},
+ extreme(max){const vals=holes.map(withSG);chooseH(vals.indexOf(max?Math.max(...vals):Math.min(...vals)))},
+ filter(k,v){V[k]=k==='band'?+v:v; render(true);if(k==='band')jumpRight()},
+ all(){Object.assign(V,{grip:'all',stage:'all',scope:'all',band:4});render()},
+ band(b){V.band=+b;render(true);jumpRight()},
+ explore(){Object.assign(V,{lab:true,grip:'all',scope:'all',stage:'all',band:4});render()},
+ back(){const el=document.querySelector('#view');el.scrollTop=0;document.querySelector('.gpPane').scrollTop=0},
+ drill(){go('train',{drill:'grip'})},
+};
+
+function repeatStart(){
+ const ev=current()
+ if(!ev||ev.rounds.length<2)return ''
+ const first=holes[V.h]?.[0]
+ if(!first||!Number.isFinite(first.start))return ''
+ let i=ev.rounds.findIndex((x,j)=>j!==V.r && R.find(q=>q.id===x.id)?.putts.some(p=>p.putt===1&&p.start===first.start))
+ if(i===-1)return ''
+ let r=R.find(q=>q.id===ev.rounds[i].id),s=r.putts.find(p=>p.putt===1&&p.start===first.start),a=r.putts.filter(p=>p.hole===s.hole)
+ return '<div class="gpSame">'+tag('Same start · '+s.start+' ft')+'<p>On R'+(i+1)+' H'+s.hole+' you '+(s.made?'holed it':('left '+s.leave+' ft'))+' from this distance. '+a.length+' putt'+(a.length===1?'':'s')+' · '+gain(sg(a))+' SG.</p>'+push('Putt.replay('+i+','+(s.hole-1)+')','Compare R'+(i+1)+' · Hole '+s.hole)+'</div>'
+}
+let lens=0
+window.Putt.pivot=i=>{lens=i;render(true)}
+window.Putt.replay=(r,h)=>{V.r=r;V.h=h;render(true);jumpRight()}
+function swings(e,rounds){
+ if(!rounds.every(a=>a?.putts?.length))return ''
+ const a=[]
+ rounds.forEach((r,id)=>{
+  for(let h=0;h<18;h++){
+   const p=r.putts.filter(x=>x.hole===h+1)
+   if(!p.length)continue
+   const b=e.rounds[id][lens===1?'top10Holes':'fieldHoles']?.[h],delta=lens?(Number.isFinite(b)?b-p.length:null):withSG(p)
+   if(Number.isFinite(delta))a.push({id,h,p,delta,b})
+  }
+ })
+ const losses=a.filter(x=>x.delta<-.001).sort((x,y)=>x.delta-y.delta),gains=a.filter(x=>x.delta>.001)
+ const tabs=['SG','vs. top 10','vs. field'].map((t,i)=>'<button onclick="Putt.pivot('+i+')" aria-pressed="'+(lens===i)+'">'+t+'</button>').join('')
+ return '<section class="gpSwings"><h3>Costliest holes</h3>'+foot('All '+a.length+' holes · Tap a hole to replay its putts.')+'<div class="gpSwitch">'+tabs+'</div>'+losses.slice(0,3).map((x,i)=>'<button class="gpReplay" onclick="Putt.replay('+x.id+','+x.h+')"><span><b>R'+(x.id+1)+' · Hole '+(x.h+1)+'</b><small>'+x.p[0].start+' ft to start · '+x.p.length+' putts'+(lens?' vs. '+x.b.toFixed(1):'')+'</small></span><b>'+gain(x.delta)+(lens?'':' SG')+'</b>'+ico('chevron',17)+'</button>').join('')+foot(lens?'Your putt count compared with rounded hole averages. Positive margins mean fewer putts. The displayed field for a hole can differ from the completed event field.':'Total SG on each hole, including follow-up putts.')+'</section>'
+}
+document.head.insertAdjacentHTML('beforeend','<style>.gpSwings{margin-top:19px}.gpSwings>h3{font-size:23px}.gpReplay{display:flex;width:100%;align-items:center;text-align:left;border-bottom:1px solid var(--line);padding-block:10px;gap:9px}.gpReplay span:first-child{flex:1}.gpReplay small{display:block;font-weight:400;color:var(--muted);margin-top:3px;font-size:13px}</style>')
+function eventView(){
+ const e=current(),rounds=e.rounds.map(a=>R.find(r=>r.id===a.id)),complete=rounds.length>0&&rounds.every(r=>r&&r.putts.length&&new Set(r.putts.map(p=>p.hole)).size===18),putts=rounds.flatMap(r=>r?.putts||[]);
+ V.event=e.kind;
+ if(V.r>=rounds.length)V.r=0;
+ const byHole=rounds[V.r],ref=e.rounds[V.r];
+ const title='<div class="gpTitle">'+esc(e.course)+'</div>';
+ const head='<div class="gpHero"><div><strong>'+esc(e.rank||'—')+'</strong><span> / '+(e.entries??'—')+' entries</span></div><div><b>'+fmt(e.score)+'</b><small>to par</small></div></div>';
+ const standing=e.finishedRank&&e.finishers?esc(e.finishedRank)+' among '+e.finishers+' finishers':'Finishers unavailable';
+ const stats=trio([[gain(e.field),'vs. field'],[gain(e.top10),'vs. top 10'],[complete?gain(withSG(putts)):'—','Event SG']],true);
+ const stampLine=foot((e.closed?'Final':'In progress at snapshot')+' · '+stamp(e.asOf||D.golf.asOf));
+ const group=tag('Round review')+'<div class="gpRounds">'+rounds.map((a,i)=>'<button aria-pressed="'+(i===V.r)+'" onclick="Putt.round('+i+')"><span>R'+(i+1)+'</span><b>'+signed(a&&withSG(a.putts))+'</b></button>').join('')+'</div>';
+ const benchmarks=details('How you compare',foot('Positive margins mean you took fewer putts than the comparison average. SG is the sum of GOLF+ strokes gained, a separate measure.')+table(['Score','To par','vs. field','vs. top 10'],[...e.rounds.map((a,i)=>['R'+(i+1),fmt(a.score),gain(a.field),gain(a.top10)]),['Event',fmt(e.score),gain(e.field),gain(e.top10)]])+foot('The displayed rank includes all entries. Your rank among finishers was '+esc(e.finishedRank||'unavailable')+'.'));
+ const left=topbar()+title+head+'<div class="gpMeta">'+(complete?putts.length+' putts &nbsp;·&nbsp; '+18*rounds.length+' holes':'Partial shot history')+'</div>'+stats+foot(standing)+(rounds.length>1?group:'')+stampLine+swings(e,rounds)+benchmarks+push('Putt.explore()','Compare grips by distance');
+ if(!byHole||!complete)return [left,'<h3>Round details pending</h3>'+foot('The snapshot has no complete set of putts for this event.')];
+ holes=Array.from({length:18},(_,i)=>byHole.putts.filter(p=>p.hole===i+1));
+ if(holes.some(a=>withSG(a)==null))return [left,'<h3>Incomplete SG</h3>'+log(byHole.putts)];
+ curve=holes.map((a,i)=>sg(holes.slice(0,i+1).flat()));
+ if(V.h==null)V.h=holes.map(sg).indexOf(Math.min(...holes.map(sg)));
+ roundInfo=ref;
+ const first=byHole.putts.filter(p=>p.putt===1),follow=byHole.putts.filter(p=>p.putt>1);
+ const titleR='<div class="gpTop">'+tag('Round '+(V.r+1)+' &nbsp;/&nbsp; '+byHole.putts.length+' putts')+'<h2>Strokes gained</h2></div>';
+ const summary=trio([[gain(sg(byHole.putts)),'Round SG'],[gain(sg(first)),'First putts'],[gain(sg(follow)),'Follow-ups']]);
+ const review='<div class="gpChartBox"><div class="gpBetween">'+tag('Cumulative SG')+'<b id="gpCumulative">'+cumulative()+'</b></div>'+chart()+'<div class="gpBetween"><button onclick="Putt.extreme(0)">Biggest loss</button><button onclick="Putt.extreme(1)">Biggest gain</button></div></div>';
+ const detail='<div id="gpDetail">'+holeView()+'</div>';
+ const full=details('All '+byHole.putts.length+' putts',foot('Hole · putt number, distances in feet, pace and strokes gained.')+log(byHole.putts));
+ const hist=details('Every hole vs. the field',table(['Hole','Putts','Field','Top 10','SG'],holes.map((a,i)=>[i+1,a.length,benchmark('field',i),benchmark('top10',i),gain(sg(a))]))+foot('Hole averages use rounded putt counts. The event comparisons use the supplied unrounded margins.'));
+ return [left,titleR+summary+review+detail+full+hist+foot(esc(labels[byHole.grip]||'Grip not recorded')+' · '+stamp(byHole.playedAt))];
+}
+function benchmark(k,i){return roundInfo?.[k+'Holes']?.[i]?.toFixed(1)??'—'}
+function cumulative(){return 'H'+(V.h+1)+' &nbsp; '+gain(curve[V.h])}
+function holeView(){
+ const i=V.h,a=holes[i];return '<div class="gpStep"><button aria-label="Previous hole" onclick="Putt.step(-1)">'+ico('back')+'</button><h3>Hole '+(i+1)+' &nbsp; '+gain(sg(a))+' SG</h3><button aria-label="Next hole" onclick="Putt.step(1)">'+ico('next')+'</button></div>'+
+ '<div class="gpSub">Putts &nbsp;·&nbsp; You '+a.length+' &nbsp; / &nbsp; Field '+benchmark('field',i)+' &nbsp; / &nbsp; Top 10 '+benchmark('top10',i)+'</div>'+log(a)+foot('Distances in feet. Pace compares roll with start. Break can add roll. Left and right are unavailable.')+repeatStart();
+}
+function drawHole(){
+ const q=id=>document.getElementById('gp'+id);
+ const d=q('Detail');if(!d)return;
+ const focus=document.activeElement,arrow=d.contains(focus)?focus.getAttribute('aria-label'):null;
+ q('Cumulative').innerHTML=cumulative();q('Curve').innerHTML=plot();
+ d.innerHTML=holeView();q('Scrub').value=V.h+1;q('Scrub').setAttribute('aria-valuetext','Hole '+(V.h+1)+' of 18, '+signed(curve[V.h])+' cumulative strokes gained');
+ if(arrow)d.querySelector('[aria-label="'+arrow+'"]')?.focus({preventScroll:true});
+}
+function plot(){
+ const min=Math.min(0,...curve),max=Math.max(0,...curve),x=i=>13+274*i/17,y=s=>11+94*(max-s)/(max-min||1),zero=y(0);
+ const points=curve.map((s,i)=>x(i)+','+y(s)).join(' '),X=x(V.h),Y=y(curve[V.h]);
+ return '<defs><linearGradient id="gpF" x1="0%" x2="0%" y1="0%" y2="100%"><stop stop-color="currentColor" stop-opacity=".2"/><stop offset="1" stop-color="currentColor" stop-opacity=".01"/></linearGradient></defs>'+
+ '<path d="M4 '+zero+'h292" stroke="currentColor" stroke-opacity=".42" stroke-dasharray="3 4"/>'+
+ '<polygon points="13,112 '+points+' 287,112" fill="url(#gpF)"/><polyline points="'+points+'" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2.4"/>'+
+ curve.map((s,i)=>'<circle cx="'+x(i)+'" cy="'+y(s)+'" r="2.5" fill="currentColor"/>').join('')+
+ '<path d="M'+X+' 3V112" stroke="var(--accent)" opacity=".8" stroke-dasharray="3 3"/><circle cx="'+X+'" cy="'+Y+'" r="6" fill="var(--accent)" stroke="var(--paper)" stroke-width="2"/>'+
+ [0,4,8,13,17].map(i=>'<text x="'+x(i)+'" y="129" font-size="12" text-anchor="middle" fill="currentColor">H'+(i+1)+'</text>').join('');
+}
+function chart(){return '<div class="gpPlot"><svg viewBox="0 0 300 134" id="gpCurve" aria-hidden="true">'+plot()+'</svg><input id="gpScrub" aria-label="Select a hole on the chart" type="range" min="1" max="18" step="1" value="'+(V.h+1)+'" aria-valuetext="Hole '+(V.h+1)+' of 18, '+signed(curve[V.h])+' cumulative strokes gained" oninput="Putt.hole(this.value-1)"></div>'}
+function pick(k,title,values){return '<label><span>'+title+'</span><select aria-label="'+title+'" onchange="Putt.filter(\''+k+'\',this.value)">'+values.map(([x,n])=>'<option value="'+x+'" '+(String(V[k])===String(x)?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>'}
+const byStage=p=>V.stage==='all'||(V.stage==='first'?p.putt===1:p.putt>1);
+const byRound=p=>V.scope==='all'||p.round===+V.scope;
+const byGrip=p=>V.grip==='all'||V.grip===p.grip;
+const byBand=p=>bands[V.band][1](p.start);
+const rate=a=>a.length?a.filter(p=>p.made).length+'/'+a.length:'—';
+const per=a=>withSG(a)==null?null:sg(a)/a.length;
+
+let pacePoints=[];
+const plotShot=i=>{
+ const {p}=pacePoints[i];
+ return '<div class="gpBetween"><b>'+esc(R[p.round].name)+' · H'+p.hole+' · P'+p.putt+'</b><b>'+gain(p.sg)+' SG</b></div>'+foot('Start '+p.start+' ft · Roll '+p.roll+' ft · Leave '+p.leave+' ft');
+};
+window.Putt.pickDot=idx=>{
+ const selected=pacePoints[idx];if(!selected)return;
+ const ring=document.querySelector('#gpRing');ring.setAttribute('cx',selected.x);ring.setAttribute('cy',selected.y);
+ document.querySelector('#gpReadout').innerHTML=plotShot(idx);
+};
+window.Putt.tapDot=e=>{
+ const svg=e.currentTarget,click=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+ const ds=pacePoints.map(({x,y})=>Math.hypot(x-click.x,y-click.y));
+ Putt.pickDot(ds.indexOf(Math.min(...ds)));
+};
+function scatter(missed){
+ const q=missed.filter(p=>Number.isFinite(p.roll)&&Number.isFinite(p.start));
+ if(!q.length)return '';
+ const lo=Math.floor(Math.min(...q.map(p=>p.start))),hi=Math.max(lo+1,Math.ceil(Math.max(...q.map(p=>p.start)))),extent=Math.max(1,Math.ceil(Math.max(...q.map(p=>Math.abs(p.roll-p.start)))));
+ pacePoints=q.map(p=>({p,x:44+242*(p.start-lo)/(hi-lo),y:70-53*(p.roll-p.start)/extent})).sort((a,b)=>b.p.leave-a.p.leave);
+ const selected=pacePoints[0];
+ return '<div class="gpScatter"><div class="gpBetween">'+tag('Roll minus start · ft')+'<small>'+q.length+' misses</small></div><svg viewBox="0 0 300 154" role="group" aria-label="Roll minus start by starting distance. Select a miss." onclick="Putt.tapDot(event)"><path d="M35 17H294M35 123H294" stroke="var(--line)"/><path d="M35 70H294" stroke="currentColor" opacity=".5" stroke-dasharray="3 4"/><g fill="var(--muted)" font-size="12"><text x="3" y="21">+'+extent+'</text><text x="4" y="74">0</text><text x="3" y="127">−'+extent+'</text><text x="36" y="148">'+lo+'</text><text x="162" y="148" text-anchor="middle">Starting distance · ft</text><text x="292" y="148" text-anchor="end">'+hi+'</text></g>'+pacePoints.map(({p,x,y},i)=>'<circle role="button" aria-label="'+esc(R[p.round].name)+' hole '+p.hole+', putt '+p.putt+'" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();Putt.pickDot('+i+')}" cx="'+x+'" cy="'+y+'" r="4" fill="'+(p.roll<p.start?'var(--ink)':'var(--accent)')+'" fill-opacity=".78" stroke="var(--paper)" stroke-width=".6"/>').join('')+'<circle id="gpRing" cx="'+selected.x+'" cy="'+selected.y+'" r="7" fill="none" stroke="var(--ink)" stroke-width="1.5"/></svg>'+foot('Tap a miss. Above zero means a longer roll. The largest leave is selected first.')+'<div id="gpReadout" aria-live="polite">'+plotShot(0)+'</div></div>';
+}
+function explorer(){
+ const gripPairs=Object.entries(labels).filter(([k])=>A.some(p=>p.grip===k)),stages=[['all','All putts'],['first','First putts'],['next','Follow-ups']];
+ const selector='<div class="gpFilters">'+pick('scope','Round',[['all','All '+R.length+' rounds'],...R.map((r,i)=>[i,r.name])])+pick('stage','Stroke',stages)+pick('grip','Grip',[['all','All grips'],...gripPairs.map(([k,t])=>[k,({press:'Press',conventional:'No press',mixed:'Mixed'})[k]])])+pick('band','Start',bands.map(([t],i)=>[i,t]))+'</div>';
+ const base=A.filter(p=>byStage(p)&&byRound(p)),pool=base.filter(byGrip),a=pool.filter(byBand);
+ const slices=bands.map(([,test])=>pool.filter(p=>test(p.start))),scale=Math.max(...slices.slice(1).map(p=>Math.abs(withSG(p)||0)),.01);
+ const rows=slices.slice(1).map((p,i)=>{
+  const val=withSG(p),w=Math.abs(val||0)/scale*49;
+  return '<button class="gpBar" aria-pressed="'+(i+1===V.band)+'" onclick="Putt.band('+(i+1)+')"><span>'+esc(bands[i+1][0].replace(' ft',''))+'</span><span>'+rate(p)+'</span><span class="gpTrack"><i style="left:'+(val<0?50-w:50)+'%;width:'+w+'%;background:var('+(val<0?'--bad':'--good')+')"></i></span><b>'+gain(val)+'</b></button>';
+ }).join('');
+ const graph='<div class="gpBetween gpReset">'+tag('Distance · '+pool.length+' putts')+'<button onclick="Putt.all()">Reset filters</button></div><div class="gpBar gpHeader"><span>Start · ft</span><span>Made</span><span>Loss &nbsp; Gain</span><span>Total SG</span></div>'+rows;
+ const left=topbar()+selector+graph+foot('Select a row to inspect its putts. Bars show total strokes gained for the selected rounds, stroke and grip.')+push('Putt.drill()','Train from 10 to 20 feet');
+ const title='<div class="gpTop">'+tag('Shot review &nbsp; / &nbsp; '+a.length+' putts')+'<h2>'+esc(bands[V.band][0])+'</h2></div>';
+ const context='<p class="gpContext">'+(V.scope==='all'?'All rounds':esc(R[+V.scope].name))+' · '+(labels[V.grip]||'All grips')+' · '+stages.find(([k])=>V.stage===k)[1]+'</p>';
+ const metrics=trio([[rate(a),'Made'],[gain(withSG(a)),'Total SG'],[gain(per(a)),'SG / putt']]);
+ const miss=a.filter(p=>p.made===false),s=miss.filter(p=>pace(p)==='Short').length,l=miss.filter(p=>pace(p)==='Long').length,level=miss.length-s-l;
+ const paceview=miss.length?'<div class="gpPace">'+tag(miss.length+' misses')+'<div class="gpRail"><i style="width:'+s/miss.length*100+'%"></i><i style="width:'+level/miss.length*100+'%"></i><i style="width:'+l/miss.length*100+'%"></i></div><div class="gpBetween"><b>'+s+' short</b>'+(level?'<span>'+level+' other</span>':'')+'<b>'+l+' long</b></div>'+foot('Average leave on misses <b>'+avgLeave(miss)+'</b> · Beyond 3 ft <b>'+miss.filter(p=>p.leave>3).length+'</b>')+'</div>':foot('No misses in this selection.');
+ const groups=gripPairs.map(([k,t])=>[k,base.filter(p=>p.grip===k&&byBand(p))]).filter(([,x])=>x.length);
+ const comparison='<div class="gpCompare">'+tag('Grip comparison')+foot('Same distance, rounds and stroke · All grips')+groups.map(([key,g])=>{const m=g.filter(p=>!p.made);return '<div class="gpGroup"><div class="gpBetween"><b>'+labels[key]+'</b><span>'+gain(per(g))+' / putt</span></div><div>'+rate(g)+' in · '+gain(withSG(g))+' SG · '+avgLeave(g)+' avg. leave</div><div>'+m.filter(p=>pace(p)==='Short').length+' short · '+m.filter(p=>pace(p)==='Long').length+' long</div></div>'}).join('')+foot('Mixed includes claw and conventional without a press. Individual grips are unknown in that round. Different courses and sample sizes limit comparisons.')+'</div>';
+ const history=R.map((r,i)=>{let subset=a.filter(p=>p.round===i);return subset.length?details(esc(r.name)+' · '+subset.length+' putts',foot(stamp(r.playedAt)+' · '+esc(labels[r.grip]||'Unknown grip'))+log(subset)):''}).join('');
+ const notes=foot('Pace compares roll with starting distance. Break can add roll. Left and right were not recorded. H · P means hole and putt number. Distances are in feet.');
+ const right=title+context+(a.length?metrics+paceview+(V.band===4?push('Putt.drill()','Start a three-grip test'):'')+scatter(miss)+notes+comparison+tag('Putt log')+history:foot('No putts match this combination.')+push("Putt.all()","Clear filters"))+push('Putt.back()','Back to filters');
+ return [left,right];
+}
+views.putt=arg=>{
+ rebuild();
+ if(arg?.event)Object.assign(V,{event:arg.event,lab:false,r:0,h:null});
+ if(arg?.lab)Object.assign(V,{lab:true,band:4,stage:'all',grip:'all',scope:'all'});
+ if(!E.length)V.lab=true;
+ if(!R[+V.scope])V.scope='all';
+ return (V.lab?explorer():eventView()).map(content=>'<section class="pane gpPane">'+content+'</section>').join('');
+};
+document.head.insertAdjacentHTML('beforeend','<style id="puttStyles"></style>');
+document.getElementById('puttStyles').textContent=[
+'.gpSame{padding:13px 12px 0;border-radius:14px;margin-block:15px;background:var(--sub)}.gpSame p{margin-top:5px}.gpSame .gpPush{margin-bottom:13px}',
+'.gpPane{color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.38;min-width:0}',
+'.gpPane button{color:inherit;font-size:14px;font-weight:700;min-height:44px}',
+'.gpPane button:focus-visible,.gpPane summary:focus-visible,.gpPane select:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}',
+'.gpTag{color:var(--accent);font-size:11px;text-transform:uppercase;letter-spacing:.13em;font-weight:700}',
+'.gpPane .gpInk+.gpFoot{margin-bottom:20px}.gpTop{min-height:56px;padding-right:65px;margin-bottom:7px}',
+'.gpTop h2{margin-top:4px;font:400 26px/1.1 var(--serif);letter-spacing:-.04em}',
+'.gpFoot,.gpContext,.gpSub{font-size:13px;color:var(--muted);margin:9px 0 12px;line-height:1.45}',
+'.gpFoot b,.gpSub{color:var(--ink)}',
+'.gpBetween,.gpHero,.gpStep,.gpBook summary,.gpPane .gpPush{display:flex;align-items:center;justify-content:space-between;gap:5px}',
+'.gpHero strong{font:400 clamp(48px,14vw,66px)/1.02 var(--serif);letter-spacing:-.06em}',
+'.gpHero span{font-size:16px;color:var(--muted)}.gpHero div+div{text-align:right}',
+'.gpHero b{font:400 32px/1 var(--serif)}.gpHero small{display:block;color:var(--muted);font-size:13px}',
+'.gpMeta{margin:5px 0 12px;font-size:14px;font-weight:700}',
+'.gpTitle{font:400 clamp(27px,7.7vw,33px)/1.1 var(--serif);letter-spacing:-.045em;margin:16px 0 10px}',
+'.gpStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;padding:14px 3px;text-align:center;background:var(--sub);border-radius:14px}',
+'.gpStats>div+div{border-left:1px solid var(--line)}.gpStats b{font:400 clamp(22px,6.25vw,29px)/1 var(--serif);letter-spacing:-.045em;display:block}',
+'.gpStats small{display:block;font-size:11.5px;margin:6px 0 0}.gpInk{background:var(--solid);color:var(--on)}.gpInk>div+div{border-color:#ffffff53}',
+'.gpInk .gpWin{color:#d7f6a0}.gpInk .gpLoss{color:#ffb090}.gpSwitch,.gpRounds{display:flex;gap:4px;padding:3px;background:var(--sub);border-radius:13px}',
+'.gpSwitch button,.gpRounds button{text-align:center;flex:1;min-width:0;border-radius:10px}.gpPane button[aria-pressed=true]:not(.gpBar){color:var(--btnink);background:var(--button)}',
+'.gpRounds{margin:8px 0 13px}.gpRounds button{padding:7px 0}.gpRounds b{display:block;font-size:13px}.gpRounds span{font-size:12px;font-weight:400}',
+'.gpBook{border-bottom:1px solid var(--line)}.gpBook summary{min-height:51px;list-style:none;cursor:pointer;font-weight:700}.gpBook summary::-webkit-details-marker{display:none}.gpBook[open] summary svg{transform:rotate(180deg)}',
+'.gpPane .gpPush{margin:15px 0 6px;width:100%;border-radius:13px;background:var(--button);color:var(--btnink);padding:13px 15px;text-align:left}',
+'.gpWin{color:var(--good)}.gpLoss{color:var(--bad)}.gpChartBox{margin:12px 0 6px;background:var(--paper);border-radius:15px;border:1px solid var(--line);padding:13px 13px 0}',
+'.gpChartBox .gpBetween button,.gpReset button{font-size:13px;color:var(--accent)}.gpChartBox .gpBetween:last-child{border-top:1px solid var(--line);margin-top:9px}',
+'.gpPlot{position:relative;margin-top:9px}.gpPlot svg{display:block;width:100%;max-height:205px}.gpPlot input{display:block;opacity:0;position:absolute;width:100%;height:100%;margin:0;inset:0;cursor:crosshair;touch-action:pan-y}',
+'.gpPlot:focus-within{outline:2px dotted var(--accent);outline-offset:2px}.gpStep button{display:grid;place-items:center;width:44px}.gpStep h3{font-size:20px;letter-spacing:-.03em}',
+'.gpSub{text-align:center;margin:3px 0 9px}.gpTable{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;text-align:right;margin:6px 0 13px;color:var(--ink)}',
+'.gpTable th,.gpTable td{text-align:right;padding:10px 1px;border-bottom:1px solid var(--line)}.gpTable th{color:var(--muted);font-size:12px}.gpTable th:first-child,.gpTable td:first-child{text-align:left}.gpTable td:last-child{font-weight:700}',
+'.gpFilters{display:grid;grid-template-columns:1fr 1fr;gap:8px 9px;margin-top:13px}.gpFilters label{min-width:0}.gpFilters label span{display:block;color:var(--muted);font-size:12px;margin-bottom:3px}',
+'.gpFilters select{width:100%;text-overflow:ellipsis;min-height:44px;border:1px solid var(--line);color:var(--ink);background:var(--paper);font:400 15px var(--sans);border-radius:10px;padding:0 6px}',
+'.gpReset{margin-top:7px}.gpBar{display:grid;grid-template-columns:26% 19% 32% 23%;width:100%;align-items:center;justify-items:stretch;text-align:right;padding:3px 7px;border-bottom:1px solid var(--line)}',
+'.gpPane button.gpBar{font-size:13px;font-weight:400;min-height:46px}.gpBar span:first-child{text-align:left}.gpBar span:nth-child(2),.gpBar span:nth-child(3){text-align:center}',
+'.gpScatter{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:13px 13px 0;margin-top:15px}.gpScatter svg{width:100%;margin-top:8px;cursor:crosshair}.gpScatter .gpFoot{margin-top:5px}.gpScatter #gpReadout{font-size:14px;padding-top:9px;border-top:1px solid var(--line)}',
+'.gpTrack{position:relative;height:10px}.gpTrack:after{content:"";width:1px;position:absolute;top:-3px;bottom:-3px;left:50%;background:var(--muted)}.gpTrack i{position:absolute;top:0;height:100%;border-radius:2px}',
+'.gpBar[aria-pressed=true]{background:var(--sub);box-shadow:inset 3px 0 0 var(--accent)}.gpHeader{font-size:12px;color:var(--muted);padding-bottom:7px}.gpPace,.gpCompare{margin:18px 0}',
+'.gpRail{display:flex;gap:0;height:12px;border-radius:9px;overflow:hidden;margin:9px 0 6px}.gpRail i:first-child{background:var(--ink)}.gpRail i:nth-child(2){background:var(--line)}.gpRail i:last-child{background:var(--accent)}',
+'.gpGroup{padding:11px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.6}.gpGroup b{font-size:14px}.gpGroup .gpBetween>span{white-space:nowrap}',
+'@media(max-width:350px),(min-width:680px) and (max-width:760px){.gpStats b{font-size:22px}.gpTable{font-size:12px}.gpTop h2{font-size:24px}.gpTag{letter-spacing:.1em}.gpFilters select{font-size:14px}}'
+].join('');
+})();
