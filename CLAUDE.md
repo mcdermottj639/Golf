@@ -3,6 +3,13 @@
 Personal golf command center for **Jack McDermott** — bag, stroke diagnosis, coaching,
 and courses in one installable web app. This file is the guide for keeping it current.
 
+## Today · club comparisons and course records (v307, Dec 15 2026)
+
+- Open `?today=compare` or select Compare in Today, Bag or Studio. The parent app supplies Classic's TrackMan data and shares club selections. Keep unavailable readings blank and keep the preview fixtures out of production.
+- Today drills into actual on-course tee shots, approaches and putting. Tools opens the full Classic destinations. Score-only cards belong in history and stay out of hole statistics. Full score entry remains available in Classic.
+- Classic backups still exclude separate Today drafts and grip practice. Preserve both stores. Test save, resume and restore with an isolated profile before changing persistence.
+- Verify comparisons against Classic in both session modes, including signed axes, picker persistence and missing data. Check compact and open Duo layouts in both themes. The live shell check includes the new assets.
+
 ## GOLF+ Putting (v305, Dec 15 2026)
 
 Open from Overview or Putting Lab. The standalone golfplus/index.html keeps VR rounds,

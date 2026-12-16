@@ -13,7 +13,7 @@
 @media(min-width:680px) and (max-width:750px){.mastmode b{display:none}}
 @media(max-height:560px) and (min-width:680px){:root{--head:64px;--foot:56px}.stampbrand strong{font-size:29px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-</style><link rel="stylesheet" href="today.css"></head><body>
+</style><link rel="stylesheet" href="today.css"><link rel="stylesheet" href="compare.css"></head><body>
 <div id="shell"><header id="mast"></header><main id="view" tabindex="-1"></main><nav id="dock" aria-label="Caddie HQ"></nav></div>
 <div role="status" id="toast" hidden></div>
 <script src="maps.js"></script><script src="model.js"></script><script>
@@ -30,13 +30,13 @@ function mast(){
  document.documentElement.classList.toggle('dark',dark)
  document.querySelector('meta[name="theme-color"]').content=dark?'#071511':'#faf7ed'
  let rec=active==='records'
- $('#mast').innerHTML='<button class="mastbtn" aria-label="'+(rec?'Close records':'Search all records')+'" onclick="'+(rec?'goBack()':"go('records')")+'">'+ico(rec?'back':'search')+'</button><button class="stampbrand" onclick="go(\'home\')" aria-label="Caddie HQ Today"><strong>Caddie <i>HQ</i></strong><small>Today · v306</small></button><span class="mastmode"><b>'+(tabs.find(x=>x[0]===active)?.[1]||'Records')+'</b><button onclick="go(\'rounds\',{stats:true})">'+D.profile.handicap+' HCP</button></span><button class="mastbtn" onclick="toggleTheme()" aria-label="Use '+(dark?'light':'dark')+' mode">'+ico(dark?'sun':'moon')+'</button>'
+ $('#mast').innerHTML='<button class="mastbtn" aria-label="'+(rec?'Close records':'Search all records')+'" onclick="'+(rec?'goBack()':"go('records')")+'">'+ico(rec?'back':'search')+'</button><button class="stampbrand" onclick="go(\'home\')" aria-label="Caddie HQ Today"><strong>Caddie <i>HQ</i></strong><small>Today · v307</small></button><span class="mastmode"><b>'+(tabs.find(x=>x[0]===active)?.[1]||(active==='compare'?'Bag':'Records'))+'</b><button onclick="go(\'rounds\',{stats:true})">'+D.profile.handicap+' HCP</button></span><button class="mastbtn" onclick="toggleTheme()" aria-label="Use '+(dark?'light':'dark')+' mode">'+ico(dark?'sun':'moon')+'</button>'
 }
 function toggleTheme(){dark=!dark;save('dark',dark);mast();document.querySelector('#recordsFrame')?.contentDocument?.documentElement?.classList.toggle('night',dark)}
 function render(keep=false){
  const old=[view.scrollTop,...[...view.children].map(x=>x.scrollTop)]
  mast()
- $('#dock').innerHTML=tabs.map(([k,t,ic])=>'<button onclick="go(\''+k+'\')" class="'+(k===active?'on':'')+'" '+(k===active?'aria-current="page"':'')+'><span class="'+(k==='play'?'goicon':'')+'">'+ico(ic,21)+'</span>'+t+'</button>').join('')
+ $('#dock').innerHTML=tabs.map(([k,t,ic])=>'<button onclick="go(\''+k+'\')" class="'+(k===active||(active==='compare'&&k==='bag')?'on':'')+'" '+(k===active||(active==='compare'&&k==='bag')?'aria-current="page"':'')+'><span class="'+(k==='play'?'goicon':'')+'">'+ico(ic,21)+'</span>'+t+'</button>').join('')
  const frag=(views[active]||(()=>''))(currentArg);currentArg=undefined
  view.innerHTML=frag;view.dataset.route=active
  view.scrollTop=keep?old[0]:0
@@ -57,10 +57,10 @@ book.addEventListener('change',e=>{const a=view.children[0],b=view.children[1];i
 <script src="train.js"></script>
 <script src="rounds.js"></script>
 <script src="play.js"></script>
-<script src="bag.js"></script>
+<script src="compare-data.js"></script><script src="compare.js"></script><script src="course-stats.js"></script><script src="bag.js"></script>
 <script src="putt.js"></script>
 <script src="records.js"></script>
-<dialog id="tdmodal"><button onclick="document.querySelector('#tdmodal').close()">← Back to Today</button><iframe title="Studio" id="tdframe"></iframe></dialog><script src="today.js"></script><script>function routeToBookmark(){
+<dialog id="tdmodal"><div class="cc-studio-nav"><button onclick="document.querySelector('#tdmodal').close()">← Back to Today</button><button onclick="document.querySelector('#tdmodal').close();CC.open()">Compare clubs ↗</button></div><iframe title="Studio" id="tdframe"></iframe></dialog><script src="today.js"></script><script src="tools.js"></script><script>function routeToBookmark(){
  const id=location.hash.slice(1)
  if(id==='portrush'){go('putt',{event:'weekly'});Putt.pivot(1);Putt.replay(2,7);return}
  if(id==='lab'){go('putt',{lab:true});return}
