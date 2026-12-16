@@ -1,0 +1,25 @@
+if(parent===window||!parent.todayModel)location.replace('../index.html?today')
+const model=parent.todayModel()
+model.range=model.bays.find(b=>b._fid==='bay-20261117-b3-v1')?.detail?.rangeShots||model.bays.slice().reverse().find(b=>b.detail?.rangeShots?.length)?.detail.rangeShots||[]
+model.golf={rounds:[],events:[]}
+window.CADDIE=model
+function latestEvents(){
+ const events=model.golf.events.slice().sort((a,b)=>Number(a.closed)-Number(b.closed)||Date.parse(b.asOf)-Date.parse(a.asOf)||b.id.localeCompare(a.id,undefined,{numeric:true}))
+ return ['daily','weekly'].map(k=>events.find(e=>e.kind===k)).filter(Boolean)
+}
+function tourTime(){return model.golf.asOf?new Date(model.golf.asOf).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET':'No saved events'}
+function tourOpen(){document.getElementById('tourBox').showModal()}
+function startTour(){
+ const box=document.createElement('dialog')
+ box.id='tourBox';box.style.cssText='border:0;background:var(--bg);color:var(--ink);padding:var(--top) 0 var(--low);margin:0;width:100%;height:100%;max-width:none;max-height:none'
+ box.innerHTML='<button style="min-height:46px;padding-left:20px;font-weight:700" onclick="this.closest(&quot;dialog&quot;).close()">← Caddie HQ</button><iframe style="border:0;width:100%;height:calc(100% - 48px)" title="Private GOLF+ dashboard" id="todayTour" src="../golfplus/index.html"></iframe>'
+ document.body.append(box)
+}
+function receiveTour(snapshot){
+ const latest=snapshot||{rounds:[],events:[]}
+ if(JSON.stringify(latest)===JSON.stringify(model.golf))return
+ Object.assign(model.golf,{asOf:null},latest)
+ const studio=document.querySelector('#tdframe')
+ if(studio?.getAttribute('src'))studio.contentWindow.location.reload()
+ if(active==='home'||active==='putt'){if(!snapshot&&active==='putt')go('home');else render(true)}
+}

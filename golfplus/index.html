@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1512">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://oqrfdhoyyogjmiqmjhnp.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>GOLF+ Putting · Caddie HQ</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.42 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;background:#0a1411;color:#f8fbf4;--accent:#cbf857;--muted:#b4c7bf;--left:max(14px,env(safe-area-inset-left));--right:max(14px,env(safe-area-inset-right));display:flex;flex-direction:column;height:100vh;height:100dvh}
+[hidden]{display:none!important}a,button,select,input{font:inherit;color:inherit}button,a,label{cursor:pointer}button{border:0;background:none}button,a{touch-action:manipulation}a{text-decoration:none}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #cbf857}
+header,nav,.line,header a,header button{display:flex;align-items:center;justify-content:space-between;gap:6px}header{padding:env(safe-area-inset-top) var(--right) 0 var(--left);border-bottom:1px solid #ffffff16;flex:none}header a,header button{font-size:13px;min-height:44px;font-weight:650}header button{padding:0;color:var(--muted);font-size:12px}#stamp{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{flex:1;min-height:0}iframe{width:100%;height:100%;display:block;border:0}
+nav{border-top:1px solid #ffffff1f;flex:none;padding:3px var(--right) max(4px,env(safe-area-inset-bottom)) var(--left);justify-content:center}
+nav button{flex:1;max-width:220px;min-height:55px;display:flex;align-items:center;justify-content:center;gap:3px;flex-direction:column;padding:4px 0;font-size:12px;font-weight:620;color:var(--muted);border-radius:13px}
+nav button[aria-pressed=true]{color:var(--accent);background:#cbf85711}svg{display:block;flex-shrink:0;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.75}
+#setup{height:100%;overflow:auto;background:radial-gradient(ellipse 640px 520px at 76% -120px,#274938,transparent)}
+article{max-width:610px;margin:0 auto;padding:25px var(--right) 50px var(--left)}
+h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:-1px;line-height:1.15}h2{font-size:18px;letter-spacing:-.45px;margin-top:27px}p{margin:9px 0 16px;color:var(--muted);font-size:14px}small{display:block;font-size:12px;color:var(--muted)}
+.label{display:block;color:var(--accent);font-size:11px;font-weight:700;letter-spacing:1.6px;margin-bottom:9px}#status{font-size:13px;line-height:1.4;color:var(--accent);margin:12px 0}#status:empty{margin:0}
+.primary,.soft{background:var(--accent);border-radius:13px;display:flex;align-items:center;justify-content:center;min-height:46px;font-weight:660;color:#10221b;width:100%;padding:10px 13px;margin-top:10px}.soft{color:#e7f2eb;background:#24362e}
+.line{padding:12px 0;border-top:1px solid #ffffff20}.line span{font-size:14px;font-weight:650}.line small{font-weight:400;margin-top:3px}.line select{min-width:90px;width:47%;max-width:200px;min-height:44px;background:#20322c;color:#fff;border:1px solid #475d52;border-radius:10px;font-size:16px;padding:4px}
+#forget{color:#ffb79c;min-height:42px;padding:0;margin-top:19px}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);margin:18px auto 0;gap:12px}#stats div{border-top:1px solid #ffffff30;padding-top:10px}b{font-size:27px;display:block;letter-spacing:-.5px}
+@media(min-width:650px){nav button{flex-direction:row;gap:10px;font-size:14px;min-height:46px}}
+
+#activation{padding-top:8px}
+#activation label{display:block;font-size:13px;font-weight:650;margin-bottom:7px}
+#pairCode{width:100%;border:1px solid #5c7468;background:#0a1513;border-radius:12px;padding:16px;color:#f2f9f2;letter-spacing:.08em;font:600 clamp(16px,4.4vw,20px) ui-monospace,monospace;text-align:center}
+#pairCode::placeholder{color:#879c92;letter-spacing:0}
+#pairCode:focus{outline:2px solid var(--accent)}
+#activation .primary{min-height:50px;margin:12px auto}
+#activation small{line-height:1.55}
+#start svg{margin:0 0 18px;max-width:100%;color:var(--accent)}
+#start p{color:#c1cec9}
+button:disabled{opacity:.62}
+#status{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header>
+<a href="../" aria-label="Return to Caddie HQ"><svg width="17" height="17" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Caddie HQ</a>
+<button id="manage"><span id="stamp">GOLF+ Putting</span><svg viewBox="0 0 24 24" width="19" height="19"><path d="M3 7h9m5 0h4M3 17h4m5 0h9"/><circle cx="14.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg></button>
+</header>
+<main>
+<section id="setup">
+<article>
+<span class="label">GOLF+ &nbsp; / &nbsp; PUTTING</span>
+<div id="start">
+<svg width="84" height="58" viewBox="0 0 84 58" aria-hidden="true"><ellipse cx="43" cy="41" rx="39" ry="14" opacity=".3"/><ellipse cx="43" cy="41" rx="25" ry="9" opacity=".5"/><ellipse cx="43" cy="41" rx="8" ry="3" fill="currentColor"/><path d="M43 41V3l25 8-25 8"/><circle cx="14" cy="33" r="4.5" fill="#fff" stroke="#fff"/></svg>
+</div>
+<h1 id="heading">Connect your rounds</h1>
+<form id="activation" autocomplete="off">
+<p>Enter the one-time code from ChatGPT. Your rounds and tournament standings will refresh here automatically.</p>
+<label for="pairCode">Pairing code</label>
+<input id="pairCode" autocomplete="one-time-code" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="42" placeholder="XXXX XXXX XXXX XXXX" required>
+<button type="submit" id="connect" class="primary">Connect this device</button>
+<small>Use your own device. This browser remembers your connection and saves rounds for offline use.</small>
+</form>
+<div id="loaded" hidden>
+<div id="stats"></div>
+<p id="updated"></p>
+<button id="resume" class="primary">Open Night Tour</button>
+<button id="refresh" class="soft" hidden>Check for updates</button>
+</div>
+<div role="status" id="status"></div>
+<div id="grips" hidden>
+<h2>Grip by round</h2>
+<p>Changes here apply to Stroke Lab on this device. Choose “As recorded” to remove an override.</p>
+<div id="tags"></div>
+<button id="forget">Disconnect and clear this device’s GOLF+ data</button>
+</div>
+</article>
+</section>
+</main>
+<nav aria-label="GOLF+ views" hidden>
+<button data-view="night"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 19h18M3 14l6-7 5 5 7-9m-5 0h5v5"/></svg>Night Tour</button>
+<button data-view="weekly"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 21V3l12 4-12 5M3 21h9"/></svg>Links</button>
+<button data-view="stroke"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Stroke Lab</button>
+</nav>
+<script src="./dashboard.js"></script>
+</body></html>

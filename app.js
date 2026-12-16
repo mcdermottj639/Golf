@@ -99,14 +99,18 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v304';
+const BUILD = 'v308';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
-  { b:'v304', d:'2026-12-13', items:['MOWN FAIRWAY STRIPES IN LINKS: fairways and tee boxes in the 3D view now have light and dark bands running tee to green, like a freshly mowed course. It is only shading, so where the ball lies, how it rolls and your score are exactly as before.'] },
+  { b:'v308', d:'2026-12-16', items:['MOWN FAIRWAY STRIPES IN LINKS: fairways and tee boxes in the 3D view now have light and dark bands running tee to green, like a freshly mowed course. It is only shading, so where the ball lies, how it rolls and your score are exactly as before.'] },
+  { b:'v307', d:'2026-12-15', items:['Compare clubs across 11 TrackMan metrics from Today, Bag or Studio. Switch between your latest day and all sessions.', 'Tap into on-course results by club and hole. Open Tools to find the full scorecard, practice tools and backups.'] },
+  { b:'v306', d:'2026-12-15', items:['Today brings course cards, scoring trends, Studio and your private putting dashboard together. Use Classic to return to Overview.'] },
+  { b:'v305', d:'2026-12-15', items:['GOLF+ sync. Connect once with your private code. Your standings, round history and putting stats refresh on opening the dashboard. The last saved rounds remain available offline.'] },
+  { b:'v304', d:'2026-12-15', items:['GOLF+ Putting opens from Overview and Putting Lab. Track event standings, compare rounds against the field and top ten, and inspect every putt by distance or grip.','Your VR history has its own storage. It never changes your handicap, on-course stats, practice sessions or film.'] },
   { b:'v303', d:'2026-12-13', items:['DEC 13 PUTTING FILM, REVERSE OVERLAP: 3 slow-mo putts on the Spider are in the Putting film room. Tempo 1.87:1 (0.49 s back, 0.26 s through), right on your 1.9:1. The first two putts started 0.5° apart.','WHAT THE CAMERA COULD SEE: one camera behind the ball. The head comes back a little closer to you than it went out, the same as Dec 11, and it sits higher coming through than going back. From behind, a lift and the head tipping forward look alike, so nothing on the diagnosis changes. Path into the ball, face and strike are not readable from this angle.','The stroke grid has a Dec 13 column. The face-on clip to-do now also settles the lift question.'] },
   { b:'v302', d:'2026-12-11', items:['OVERVIEW, NUMBERS FIRST: the header is one short row and Overview drops its big headline and tagline. The hero shows your four numbers first, then The one thing in one line (tap it for the full card), then Start a round, Explore courses and Play Links in one row. Other pages keep their title.','AT A GLANCE under the hero: where your strokes go (off the tee, greens, up & down, putts, with a red ring on the lowest of the three rates), a 1 / 2 / 3+ putt bar with face and tempo from your latest putting film, and course vs sim (18-hole averages and the gap). Every figure is one Overview already shows; nothing is recalculated.','TILES AND ONE TABLE: the stat row and the hero numbers are tiles (label, big number, note), two across on a small phone. The indoor rounds are one table; tap a row for that round, and the full cards are one tap away. On the Duo inner screen, 📖 Book puts all of this on the left page and the rest on the right.'] },
   { b:'v301', d:'2026-12-11', items:['FULL PUTTER HISTORY: every putter row in Bag, and every putter on the bench, now opens its own history: film sessions, the stroke-grid columns filmed on it, make tests and bag changes, with the club notes on top. Read straight from the record, nothing copied.'] },
@@ -1787,6 +1791,7 @@ function searchIndex(state){
     { a:'go', v:'swing' }));
   add('Numbers', 'The Combine', 'combine trackman benchmark score', { a:'go', v:'swing' });
   add('Labs', 'Swing Lab', 'swing lab film bay', { a:'go', v:'swing' });
+  add('Labs', 'GOLF+ Putting', 'golfplus vr stroke lab tour putting tournaments', { a:'open-golfplus' });
   add('Labs', 'Putting Lab', 'putting lab 5-foot 5-ft 20-ball', { a:'go', v:'putting' });
   add('Numbers', 'Numbers Index', 'numbers index catalog metrics', { a:'go', v:'numbers' });
   add('Numbers', 'Evidence timeline', 'evidence timeline landed rounds bay film', { a:'go', v:'timeline' });
@@ -2429,7 +2434,7 @@ function preps(){
   // you arrived at from somewhere — the segmented control above it is the way back out.
   return `
   ${window.CaddieCoursePrep?.teaser() || ''}
-  ${window.CaddieLinks ? '<section class="cp-entry"><div><span class="cp-eyebrow">LINKS · THE COURSE GAME</span><h2 data-no-fold>Play your courses with your own bag.</h2><p>Every mapped course, top-down. Your carries, your misses, sloped greens.</p></div><button class="hq-btn" data-action="open-links">Play Links <span aria-hidden="true">↗</span></button></section>' : ''}
+  ${window.CaddieLinks ? '<section class="cp-entry"><div><span class="cp-eyebrow">LINKS · THE COURSE GAME</span><h2 data-no-fold>Play your courses with your own bag.</h2><p>Every mapped course, top-down. Your carries, your misses, sloped greens.</p></div><button class="hq-btn" data-action="open-links">Play Links <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></section>' : ''}
   ${any ? cheatBtn('prep') : ''}
   ${!any ? `<div class="card"><p class="sm">No course plans yet. Tell Claude where you're playing and one lands here — tee strategy, the holes that cost you, lay-up numbers off your ladder, and a note on every hole the research can support.</p></div>` : ''}
   ${block('Coming up', p.up)}
@@ -3159,12 +3164,16 @@ function hqActivityRows(rows){
     <span class="hq-activity-body"><span class="hq-activity-meta">${esc(labels[x.kind]||x.kind)} · ${esc(x.date?fmtDate(x.date):'Date not recorded')}</span><b class="hq-activity-title">${esc(x.title)}</b><span class="hq-activity-meta">${esc(x.sub||'Open the complete record')}</span></span>
     <span class="hq-activity-stat">${hqIcon('arrow')}</span></button>`).join('')}</div>`;
 }
+function golfPlusEntry(){
+  return `<a class="gp-open" href="./golfplus/index.html"><span class="gp-brand">GOLF<span>+</span></span><span class="gp-title">Putting dashboard</span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>`;
+}
 function hqOverview(){
   const rows=allDayRows(),range=rows.find(r=>r.kind==='range'),latest=rows.find(r=>r.kind==='sim'||r.kind==='outdoor');
   const rangeDay=range?bayDayData(S.bays[range.i]):null,round=latest?S.rounds[latest.i]:null;
   const outdoor=realRounds().length,indoor=(S.rounds||[]).filter(r=>r.sim).length;
   const metric=(value,label,note,act)=>`<button type="button" class="hq-metric" ${hqAttrs(act)}><span class="hq-metric-label">${esc(label)}</span><b class="hq-metric-value">${esc(String(value))}</b><span class="hq-metric-note">${esc(note)}</span></button>`;
   return `<div class="hq-dashboard">
+  <button type="button" id="openToday" onclick="window.openCaddieToday()" style="background:#164d3b;color:#fffdf6;border:0;border-radius:14px;padding:12px 16px;min-height:46px;font:700 15px system-ui;width:100%;display:flex;justify-content:space-between;align-items:center;grid-column:1/-1"><span>Today</span><span>Stats &amp; Studio →</span></button>
     <section class="hq-hero" aria-label="Your golf overview">
       <div class="hq-kicker">JACK'S GOLF WORKSPACE <span class="hq-badge">PERSONAL</span></div>
       <h2 class="hq-title" data-no-fold>Your game.<br>A clearer picture.</h2>
@@ -3176,6 +3185,7 @@ function hqOverview(){
         ${metric(round?.score??'—','Latest round',latest?`${latest.kind==='sim'?'Simulator':'On course'} · ${latest.date?fmtDate(latest.date):'date unknown'}`:'No score recorded',latest?{a:'open-round',i:latest.i}:{a:'go',v:'rounds'})}
         ${metric(activeBagCount(),'Clubs in play','14-club limit · equipment & history',{a:'go',v:'bag'})}
       </div>
+      ${golfPlusEntry()}
       <p class="hq-hero-record">Your record: ${outdoor} course rounds · ${indoor} simulator rounds · ${(S.sessions||[]).length} film sessions</p>
     </section>
     <div class="hq-overview-grid">
@@ -3224,6 +3234,7 @@ function hqExplore(){
     item('Your workspace','Activity log','Every range day, simulator round, course round and film',{a:'session-category',kind:'days'}),
     item('Play & improve','Start or resume a round','Live hole-by-hole logging and scoring',{a:'live-new'}),
     item('Play & improve','Rounds & scorecards','Your complete scoring record and analytics',{a:'go',v:'rounds',seg:'cards'}),
+    item('Play & improve','GOLF+ Putting','VR rounds, tournament leaders, strokes gained and Stroke Lab',{a:'open-golfplus'}),
     item('Play & improve','Links · the course game','Play any mapped course top-down with your own bag',{a:'open-links'}),
     ...(window.CADDIE_PREP_COURSES || []).map(c=>item('Play & improve',c.shortName+' · Course Prep',c.holes.length+' holes, Google 3D, targets and your club distances',{a:'open-course-prep',course:c.id})),
     item('Play & improve','Course plans','Personal tee strategy, holes and preparation',{a:'go',v:'rounds',seg:'prep'}),
@@ -6317,6 +6328,7 @@ function putting(){
   const other = plans.filter(b => !isRoutine(b));
   return `
   ${labBar('putting')}
+  ${golfPlusEntry()}
   ${cheatBtn('putting')}
   ${routineBlock(plans)}
 
@@ -10768,6 +10780,7 @@ function bumpGearCounters(){
 const ACTIONS = {
   'live-hole-guide': el => window.CaddieCoursePrep?.openGuide(el.dataset.course,+el.dataset.n),
   'live-hole-map': el => window.CaddieCoursePrep?.openLiveMap(el.dataset.course,+el.dataset.n),
+  'open-golfplus': () => location.assign('./golfplus/index.html'),
   'open-links': () => render('links'),
   'open-course-prep': el => { if(!el?.dataset.course)window.CaddieCoursePrep?.openNearest(); window.CaddieCoursePrep?.openHole(el?.dataset.n || 1,el?.dataset.course); render('courseprep'); },
   'hq-explore': () => window.CaddieExplorer?.open(),
@@ -12132,7 +12145,7 @@ function fetchFeed(){
   // after a new build has already reached the same phone. `cache:'no-store'` bypasses the
   // browser cache, but it does not change that CDN cache key. Tie the feed URL to BUILD so
   // every app release gets a fresh edge key and cannot render new code against old data.
-  Promise.all(['coach-feed.json','front9-feed.json','path-feed.json','corrections-20260922.json','range-20260922-feed.json','futurefit-feed.json','range-20260925-feed.json','bag-20261001-feed.json','range-20261001-feed.json','round-20261001-feed.json','course-prep-feed.json','bag-20261024-feed.json','range-20261104-feed.json','range-20261111-feed.json','range-20261114-feed.json','range-20261117-feed.json'].map(name => fetch(`./${name}?build=${encodeURIComponent(BUILD)}`, { cache:'no-store' }).then(r => r.ok ? r.json() : null).catch(()=>null)))
+  return Promise.all(['coach-feed.json','front9-feed.json','path-feed.json','corrections-20260922.json','range-20260922-feed.json','futurefit-feed.json','range-20260925-feed.json','bag-20261001-feed.json','range-20261001-feed.json','round-20261001-feed.json','course-prep-feed.json','bag-20261024-feed.json','range-20261104-feed.json','range-20261111-feed.json','range-20261114-feed.json','range-20261117-feed.json'].map(name => fetch(`./${name}?build=${encodeURIComponent(BUILD)}`, { cache:'no-store' }).then(r => r.ok ? r.json() : null).catch(()=>null)))
     .then(feeds => feeds.forEach(f => { if(f) applyFeed(f); })); // offline — try again next open
 }
 
@@ -12197,6 +12210,81 @@ function initCoursePrep(){
 }
 
 window.CaddieHQ={search:hqSearch,explore:hqExplore};
+// The new shell uses the existing scored rounds, lessons and course directory.
+// No feeds, golf credentials or personal exports in its static assets.
+// Inside the Classic app closure. Both views use the same retained shots and local picks.
+window.todayClubComparison = Object.freeze({
+  read(requested) {
+    const pref = cmpPrefs();
+    const src = (requested ?? pref?.src) === 'all' ? 'all' : 'latest';
+    const data = compareClubData(src);
+    const keys = cumulativeClubKeys(data);
+    const bag = new Set((S.carries || []).map(c => clubCanon(c.club)));
+    const clubs = pref?.clubs?.filter(k => typeof k === 'string')
+      .map(k => !data.has(k) && data.has(clubCanon(k)) ? clubCanon(k) : k);
+    return {
+      src, keys, rows: CMP_ROWS.map(row => row.slice()), data: Object.fromEntries(data),
+      inBag: keys.filter(k => bag.has(k)), prefs: {src, clubs}
+    };
+  },
+  save({src, clubs}) {
+    cmpSave({src, clubs});
+    const saved = cmpPrefs();
+    return saved?.src === src && JSON.stringify(saved.clubs) === JSON.stringify(clubs);
+  }
+});
+
+window.todayModel=function(){
+ const model={};
+ for(const key of 'profile stats clubs sessions courses carries bagHistory tests bays briefings faults grids mental layouts kit matrix shortlist actions'.split(' ')) model[key]=S[key]??[];
+ // Keep quick scores separate. Consumers of model.rounds require a hole-by-hole scorecard.
+ const detailed=r=>r&&r.date&&Array.isArray(r.holes)&&r.holes.length&&r.holes.every(h=>h&&h.s!=null&&h.par!=null);
+ model.rounds=(S.rounds||[]).filter(detailed).map(r=>({...r,par:roundPar(r),course:r.course||'Course'}));
+ model.scoreOnly=(S.rounds||[]).filter(r=>r&&Number.isFinite(r.score)&&!detailed(r))
+   .map(r=>({course:r.course||'Course not recorded',date:r.date||'',score:r.score,sim:!!r.sim,
+             putts:Number.isFinite(r.putts)?r.putts:null}));
+ model.lessons=lessons();model.prep=window.CADDIE_PREP_COURSES||[];
+ model.hasLive=!!S.live;
+ return JSON.parse(JSON.stringify(model));
+};
+window.todayFinish=function(input){
+ const r=JSON.parse(JSON.stringify(input));
+ if(!r.todayId||!r.holes?.length||r.holes.length>18||!r.holes.every(h=>Number.isInteger(h.s)&&h.s>0&&Number.isInteger(h.par)))return false;
+ if(S.rounds.some(x=>x.todayId===r.todayId))return true;
+ const before=JSON.stringify(S);
+ try{
+   // Never overwrite a more recent save from another window.
+   const latest=JSON.parse(localStorage.getItem(LS_KEY));
+   if(JSON.stringify(latest.rounds)!==JSON.stringify(S.rounds)||JSON.stringify(latest.live)!==JSON.stringify(S.live))return false;
+   S=latest;
+   const card=liveRound(r);
+   card.todayId=r.todayId;card.tees=r.tees;card.troubles=[];card.note='';
+   if(fullCard(card)&&r.rating&&r.slope){card.rating=r.rating;card.slope=r.slope}
+   S.rounds.push(card);bumpGearCounters();save();return true;
+ }catch{S=JSON.parse(before);return false}
+};
+window.todayExit=function(route){
+ const el=document.getElementById('todayShell');
+ if(el)el.remove();
+ if(route==='home'){try{localStorage.setItem('caddie.today.mode','classic')}catch{}}
+ const u=new URL(location.href);u.searchParams.delete('today');history.replaceState(history.state,'',u);
+ render(route||'home')
+};
+window.openCaddieToday=function(){
+ if(document.getElementById('todayShell'))return;
+ const panel=document.createElement('dialog');panel.id='todayShell';panel.setAttribute('aria-label','Caddie HQ Today');
+ panel.style.cssText='margin:0;padding:0;border:0;max-width:none;max-height:none;width:100%;height:100%;background:#faf7ed;overflow:hidden';
+ panel.innerHTML='<iframe src="./today/index.html'+(new URL(location.href).searchParams.get('today')==='compare'?'#compare':'')+'" title="Caddie HQ Today" style="border:0;display:block;width:100%;height:100%"></iframe>';
+ panel.addEventListener('cancel',e=>{e.preventDefault();window.todayExit('home')});
+ document.body.append(panel);panel.showModal();
+ try{localStorage.setItem('caddie.today.mode','today')}catch{}
+};
+function launchToday(){
+ const url=new URL(location.href);
+ let mode='';try{mode=localStorage.getItem('caddie.today.mode')||''}catch{}
+ if(prepResume||current.view!=='home'||url.hash||url.searchParams.has('classic'))return;
+ if(url.searchParams.has('today')||mode==='today'||(!mode&&!S.live&&(window.navigator.standalone||window.matchMedia?.('(display-mode: standalone)').matches)))window.openCaddieToday();
+}
 // ---------- Boot ----------
 load(); save();
 initCoursePrep();
@@ -12215,7 +12303,10 @@ if(!S.live && current.view==='live'){
 }
 
 if(prepResume === 'live')window.CaddieCoursePrep.resumeLiveMap();
-fetchFeed();
+if(typeof document!=='undefined'&&typeof location!=='undefined'&&typeof window.openCaddieToday==='function'&&window.HTMLDialogElement){
+ const ready=fetchFeed();
+ Promise.race([ready,new Promise(resolve=>setTimeout(resolve,2800))]).then(launchToday,launchToday);
+}else fetchFeed();
 if(S.weather) fetchWeather();  // silent refresh only if previously enabled
 // iOS resumes a suspended PWA without reloading the page — re-check the
 // coach feed whenever the app comes back to the foreground.
