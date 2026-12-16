@@ -7,8 +7,8 @@ and courses in one installable web app. This file is the guide for keeping it cu
 
 `scripts/build-widget-summary.cjs` writes `data/widget-summary.json`, served at
 https://mcdermottj639.github.io/golf/data/widget-summary.json. **Rerun it whenever a range
-or round feed is added**, and commit the file with the feed. `tests/widget-summary.cjs` (in
-pages.yml) warns when the file is behind the feeds but does not fail, so a feed never blocks a deploy.
+or round feed is added**, and commit the file with the feed. `node tests/widget-summary.cjs` warns when the file is behind
+the feeds but does not fail. It is not in pages.yml, so it never blocks a deploy.
 
 - **No new analysis.** The script lifts app.js's own functions by name (isClearMishit,
   struckShots, premierMeans, analysisClubs, analysisDelivery, clubCanon, clubEvidenceKey,
