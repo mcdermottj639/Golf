@@ -37,8 +37,8 @@ function surface(g){
    case 'tee':rim('#68933c',1.4);mow('#92bc58',2.5,facing);break;
    case 'green':rim('#638e37',5);rim('#8ec54d',3.9);rim('#73a841',1.8);mow('#b0d46b',3.8,facing+.3);break;
    case 'bunker':
-    rim('#60833c',3);rim('#32491c',1.97);rim('#755334',1.16);fill(style.key==='shore'?'#f9e7bf':'#eed495');
-    c.save();c.clip();rim('#91613b',2.32);rim('#523c29',.84);c.restore();break;
+    rim('#6c883f',1.7);rim('#455d2a',.96);rim('#886741',.54);fill(style.key==='shore'?'#f1dfbc':'#e4cda2');
+    c.save();c.clip();rim('#c09c6d',1.23);rim('#9a754b',.46);c.restore();break;
    case 'water':
     rim('#657731',4.4);rim('#97834d',2.23);rim('#414731',1.38);fill(style.key==='shore'?'#238693':style.key==='lake'?'#145161':'#186782');
     c.save();c.clip();rim('#478a85',5.5);rim('#84af86',1.4);c.restore();break;
@@ -118,6 +118,14 @@ function relief(g,mat,visible){
   return d
  }
  let water=signed(2),sand=signed(0),green=signed(1),z=new Float32Array(a);
+ // Reconstruct a continuous bank around rasterized outlines. Leave the
+ // mapped sand boundary and ball classification in the engine untouched.
+ const bankDistance=new Float32Array(sand);
+ for(let j=1;j<m-1;j++)for(let i=j*m+1;i<(j+1)*m-1;i++){
+  if(Math.abs(sand[i])>9)continue;
+  bankDistance[i]=(4*sand[i]+2*(sand[i-1]+sand[i+1]+sand[i-m]+sand[i+m])
+    +sand[i-1-m]+sand[i+1-m]+sand[i-1+m]+sand[i+1+m])/16;
+ }
  const region=mat.style.key,coast=region==='shore',dune=region==='links',rock=region==='granite',lake=region==='lake';
  let A=sin(heading),B=cos(heading),phase=(g.hole.n+g.course.id.length*7)*1.72;
  let plateau=5.5+sin(phase)*1.7,target=3.4+cos(phase*2)*2.5;
@@ -138,9 +146,11 @@ function relief(g,mat,visible){
     let elev=target-(px*slope.bx+py*slope.by+slope.dome*(px*px+py*py)/(2*gr));
     t=mix(elev,t,max(1-ease(water[ix]/9),ease(min(green[ix],Math.sqrt(px*px+py*py)-gr)/33)))
    }
-   if(sand[ix]<5){
-    let r=sand[ix];
-    t+=.57*ease((4.8-r)/4.3)-2.61*ease((.58-r)/3.3)-.23*ease((-r-3)/4)
+   if(bankDistance[ix]<5){
+    // Low rolled shoulders and a playable floor, with a little variation
+    // across the face. Keep the tiny greenside traps shallower than big ones.
+    const r=bankDistance[ix],bank=.95+.12*cos(x*.17+y*.06)+.09*sin(y*.21);
+    t+=.25*ease((4.8-r)/4.5)-bank*ease((.48-r)/3.35)-.16*ease((-r-2.4)/4)
    }
    // Hold the entire playable tee level, including near a lake. Fade out
    // only beyond the cut line, preserving the shoreline and adjacent sand.
@@ -192,9 +202,9 @@ function relief(g,mat,visible){
  for(let j=0;j<m;j++)for(let i=0;i<m;i++){
   let z=j*m+i,dx=(fine[z+1]-fine[z-1])*.5*u||0,dy=(fine[z+m]-fine[z-m])*.5*u||0;
   let det=dx*sx+dy*sy,light=cl((1+1.68*det)/Math.sqrt(1+dx*dx+dy*dy),.55,1.32);
-  let edge=sand[z],bank=water[z];
+  let edge=bankDistance[z],bank=water[z];
   if(bank>0&&bank<4)light*=.74+.26*ease(bank/4);
-  if(edge<2)light*=.78+.22*ease(abs(edge)*.81);
+  if(edge<2)light*=.9+.1*ease(abs(edge)*.81);
   // Rough coloration follows uncropped, world-locked patches. A separate
   // surface bit keeps dry turf out of the rake lines on bunker faces.
   let meadow=!pixels[z*4+3],field=0;
@@ -213,7 +223,7 @@ function relief(g,mat,visible){
    data[q+3]=sandy?1:meadow?2:3;
    if(meadow){R+=field*23;G+=field*4;V-=field*9}
    if(sandy){
-    let sun=cl(.97+det*.93,.48,1.11);
+    let sun=cl(.98+det*.64,.68,1.085);
     R=R*sun+noise;G=G*sun+noise;V=V*(sun*.72+.29)+noise;
     data[q]=R;data[q+1]=G;data[q+2]=V
    }else{
@@ -222,13 +232,26 @@ function relief(g,mat,visible){
   }
  }
 }
-function camera(g,view,F,a,high=false){
+function camera(g,view,F,a,high=false,focus=.757){
  let b=g.s.ball,p=g.hole.pin,d=D(b,p),t=F.target;
  if(view==='map')return {at:mid(g.hole.tee,p,.5),a:ang(g.hole.tee,p),size:max(124,D(g.hole.tee,p)*1.39),pitch:PI/2,focus:.52};
  if(view==='green')return {at:p,a:ang(b,p),size:78,pitch:1.02,focus:.52};
  if(view==='carry')return {at:t,a,size:cl(d*.4,65,136),pitch:.87,focus:.56};
  if(g.s.club.putter)return {at:mid(b,p,.43),a:ang(b,p),size:max(6,d*1.85),pitch:1.25,focus:.55};
- return {at:b,a,size:(high?1.65:1)*cl(d*.18,13,27),pitch:high?.55:.17,focus:.757};
+ const size=(high?1.65:1)*cl(d*.18,13,27);
+ let pitch=high?.55:.17;
+ // The old eye ray could hit the near wall of the trap first. Lift the
+ // viewpoint just enough to see the ball, keeping the address point fixed.
+ if(g.height&&g.s.lie==='bunker'){
+   const base=g.height(b),offset=atan((focus-.5)/.95);
+   let slope=0;
+   for(let back=.15;back<size;back+=.19){
+     const rise=g.height(point(b,a,0,-back))-base;
+     slope=max(slope,rise/back)
+   }
+   pitch=max(pitch,atan(slope)+.085-offset)
+ }
+ return {at:b,a,size,pitch,focus};
 }
 function blend(u,v,k){
  const da=atan2(sin(v.a-u.a),cos(v.a-u.a));
@@ -269,7 +292,7 @@ function lens(w,h,cam,mat){
 const waves=Float32Array.from({length:1024},(_,i)=>sin(i*PI/512));
 function land(ctx,L,mat,quick,weather){
  let {w,h,horizon,row,pos,s,c,up,C,S,f,base}=L,{data,x0,y0,n,k,sample}=mat;
- const p=quick?min(1,540/w,436/h):min(1.8,1620/w,1270/h);
+ const p=quick?min(1,704/w,480/h):min(1.8,1620/w,1270/h);
  let W=max(1,round(w*p)),H=max(1,round(h*p));
  let cv=mat.buffer||(mat.buffer=sheet(W,H));
  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
@@ -316,8 +339,12 @@ function land(ctx,L,mat,quick,weather){
        for(let iy=end;iy<edge[ix];iy++,u+=du,v+=dv,off+=W*4){
         let addr=((v|0)*n+(u|0))*4,valid=u>=0&&v>=0&&u<n-1&&v<n-1;
         let R=valid?data[addr]:93,G=valid?data[addr+1]:135,B=valid?data[addr+2]:65;
-        if(!quick&&valid&&den<f*.46){
-          const xf=u-(u|0),yf=v-(v|0),A=(1-xf)*(1-yf),B1=xf*(1-yf),T=(1-xf)*yf,D=xf*yf,l=addr+4*n;
+        // Blend the near texture through landing and the transition into
+        // address. A texel's centre is half a sample inside the course map.
+        if(valid&&den<f*(quick?.16:.46)&&u>=.5&&v>=.5){
+          const tx=u-.5,ty=v-.5,xf=tx-(tx|0),yf=ty-(ty|0);
+          addr=((ty|0)*n+(tx|0))*4;
+          const A=(1-xf)*(1-yf),B1=xf*(1-yf),T=(1-xf)*yf,D=xf*yf,l=addr+4*n;
           R=R*A+data[addr+4]*B1+data[l]*T+data[l+4]*D;
           G=G*A+data[addr+5]*B1+data[l+1]*T+data[l+5]*D;
           B=B*A+data[addr+6]*B1+data[l+2]*T+data[l+6]*D
@@ -335,7 +362,10 @@ function land(ctx,L,mat,quick,weather){
           B+=l+(warm?-8-shine*25:grey?-4:13)-trees*10;
         }else{
           let l=noise*(strength*21+3);
-          if(valid&&data[addr+3]===1)l+=sin((u*.84+v*.54)*13/k)*7*strength;
+          if(valid&&data[addr+3]===1){
+            const rake=(u*.84+v*.54)/k+.2*waves[((u-v)*13)&1023];
+            l=l*.65+waves[(rake*3160)&1023]*3.4*strength
+          }
           R+=l+(warm?16:0);G+=l-(grey?9:0);B+=l*.57+(warm?-7:grey?6:0)
         }
         out[off]=R+(188-R)*haze;out[off+1]=G+(210-G)*haze;out[off+2]=B+(190-B)*haze;out[off+3]=opacity

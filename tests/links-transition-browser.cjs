@@ -86,7 +86,7 @@ async function exercise(page, origin) {
   await tap('#swing');
   await tap('#goPlay');
   await el('#sheet').waitFor({state: 'hidden'});
-  for (const power of [1, 0.85, 0.4, 0.4, 1]) await draw(frame, session, power);
+  for (const power of [1, 0.97, 0.3, 0.4, 1]) await draw(frame, session, power);
   assert.match(await el('#score').textContent(), /6 shots$/);
   assert.match(await el('#report').textContent(), /Double bogey.*6 strokes.*100% pace.*Square/);
   await nextTee(frame, 3);

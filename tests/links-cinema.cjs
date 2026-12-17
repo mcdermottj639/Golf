@@ -33,7 +33,7 @@ function frameAt(g, a, mode, f) {
   const [x, y] = project(f);
   assert.ok(x > 8 && x < field.clientWidth - 8 && y > 8 && y < field.clientHeight - 8);
   if (LinksHinge) assert.ok(x > LinksHinge.right + 8, 'keep the ball clear of the hinge');
-  return {x, y, dx: x - project(f - .04)[0]};
+  return {x, y, dx: x - project(f - .04)[0], mark: l.proj(a.land), yaw: v.cam.a};
 }
 for (const hinge of [null, {left: 368, right: 390}]) {
   global.LinksHinge = hinge;
@@ -70,4 +70,31 @@ for (const hinge of [null, {left: 368, right: 390}]) {
     }
   }
 }
-console.log('PASS Director and Chase tracer, 300 projections, 12 spin checks, hinge and replay');
+// A low pitch and a drive should not play out at almost identical speeds.
+// Hold the strike and landing fixed to test the presentation independently.
+const chipGame = course('pitch', 27 / 121000, '56°');
+const pitch = {
+  b: [0, 0], land: [27, 0], end: [30, 0], curve: 0, rgt: [0, -1],
+  apex: 4, carry: 27, roll: 3, ground: 'Firm', lieLand: 'green', runOut: true
+};
+const drive = {...pitch, carry: 267, apex: 41, roll: 2, runOut: false, lieLand: 'rough'};
+assert.ok(Cinema.duration(pitch) < Cinema.duration(drive) * .7);
+assert.ok(Cinema.duration({...pitch, apex: 10}) > Cinema.duration(pitch) + 300,
+  'a lob stays in the air longer than a low shot with matching carry');
+global.LinksHinge = null;
+Object.assign(field, {clientWidth: 660, clientHeight: 377});
+for (const mode of ['director', 'chase']) {
+  const peak = frameAt(chipGame, pitch, mode, .5);
+  const flagHeight = cl(peak.mark[2] * 2.6, 24, 46);
+  assert.ok(peak.y + 7 < peak.mark[1] - flagHeight, 'ball clears the projected flag at the apex');
+  for (const curve of [-.7, 0, .7]) {
+    const shot = {...pitch, curve};
+    const land = frameAt(chipGame, shot, mode, 1);
+    const stop = frameAt(chipGame, shot, mode, 4 / 3);
+    assert.ok(stop.y < land.y - 20, 'visible forward roll');
+    assert.ok(D(land.mark, stop.mark) < 8, 'steady landing point');
+    assert.ok(Math.abs(land.yaw - stop.yaw) < .002, 'avoid orbiting during a short bounce');
+    if (!curve) assert.ok(Math.abs(land.x - stop.x) < .5, 'a straight shot stays on its line');
+  }
+}
+console.log('PASS Director and Chase tracer, 300 projections, 12 spin checks, hinge, replay, pitch timing and bounce');

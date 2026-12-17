@@ -3,6 +3,13 @@
 Personal golf command center for **Jack McDermott** — bag, stroke diagnosis, coaching,
 and courses in one installable web app. This file is the guide for keeping it current.
 
+## Play Links · Sterling Farms realism (v318)
+
+- Use the mapped fairway and green edges to estimate the lie. Fringe, first cut, rough and deep rough still score as rough. Keep the grade consistent across the shot suggestion, address, actual carry, contact effects and replay. These are gameplay estimates. Grass heights and bunker depths were not surveyed.
+- The close camera must see the ball over the rear bunker lip. Check the first intersection of the viewing ray and the underlying sand in both normal and high views. The 31-yard shot on Sterling Farms 3 previously appeared on grass.
+- Changing conditions keep the same sky and turf through a hole. The opening approach suggestion allows for carry, slope, wind and roll. Keep manual overrides and Draw independent. A chip rolling past the flag should show its full forecast. Leave the existing two-foot tap-in rule and putting simulation intact.
+- In addition to v317 checks, run node tests/links-sterling.cjs. For the canvas tests set CADDIE_CHROMIUM to the browser executable if needed. Regression shots are reconstructed on the maps, independent of real golf records.
+
 ## Play Links · Right-handed Draw and directional spin (v317)
 
 - This supersedes v316's finish-only curve. Treat the gesture as a right-handed swing. A down-left takeaway and up-right return produce a stronger draw than a straight pull with the same finish. Mirror for a fade. Keep the hook and slice limits, the crossing offset for launch, time-independent power, and the separate putting read.

@@ -107,8 +107,8 @@ async function waitForWorker(page, expected) {
       await game.locator('#drawPractice').waitFor();
       assert.deepEqual(await game.locator('body').evaluate(() => {
         const zones = window.LinksEngine.drawZones;
-        return [zones.stock,zones.high,typeof window.fly,typeof window.LinksReview.peakHeight];
-      }),[.4,.95,'function','function'],'offline Draw guide uses the updated engine and renderer');
+        return [zones.stock,zones.high,typeof window.fly,typeof window.LinksReview.peakHeight,typeof window.LinksEngine.prototype.lieDetail,typeof window.LinksEngine.prototype.approachPower];
+      }),[.4,.95,'function','function','function','function'],'offline Draw guide uses the updated engine and renderer');
       assert.deepEqual(await rounds(),before);
       await ctx.close();
       console.log('PASS first-install upgrade',inGame?'after game exit':'on foreground', 'and offline reopen');
