@@ -57,6 +57,8 @@ async function checkLayout(frame,view,gap){
 }
 
 async function checkTempo(page,frame){
+ await frame.locator('#swingMode').click();
+ await frame.locator('[data-style="tempo"]').click();
  const swing=frame.locator('#swing');
  assert.match(await frame.locator('#swingMode svg path').first().getAttribute('d'),/^M/);
  await swing.click({delay:825});

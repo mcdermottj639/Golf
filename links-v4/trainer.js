@@ -80,7 +80,7 @@
  const emblem='<svg viewBox="0 0 105 92" aria-hidden="true"><g fill="none" stroke="#e2fcbd" stroke-opacity=".44"><circle cx="48" cy="41" r="48"/><circle cx="48" cy="41" r="36"/><circle cx="48" cy="41" r="24"/><circle cx="48" cy="41" r="12"/></g><circle cx="48" cy="41" r="5.5" fill="#0a3027" stroke="#e0f9d6"/><path d="M91 98Q87 52 48 41" fill="none" stroke="#fffbd1" stroke-dasharray="3 3" stroke-width="1.6"/><circle cx="80" cy="64" r="5" fill="#16392e7d"/><circle cx="79" cy="62" r="5" fill="#fff"/><circle cx="54" cy="20" r="4" fill="#ffcc67"/><circle cx="30" cy="47" r="4" fill="#ffcc67"/></svg>';
  const rules='<div class="pt-rule"><span><b>+3</b> Holed</span><span><b>+2</b> ≤ 1 ft</span><span><b>+1</b> ≤ 3 ft</span></div>';
  function setup(){
-   const tag=run?.tag||db.latest?.rows[0]?.tag||'none',mode=run?.mode||ctx.puttMode||'tempo';
+   const tag=run?.tag||db.latest?.rows[0]?.tag||'none',mode=run?.mode||ctx.puttMode||'trace';
    view(0,hero('Nine balls · Three angles each','10 / 15 / 20 ft',db.best===null?'One roll per ball · 27 points possible':'Personal best · '+db.best+' / 27 points',emblem)+
      '<div class="pt-filters">'+select('stroke','Stroke',strokes,mode)+select('grip','Grip tag',tags,tag)+'</div>'+
      '<button id="pt-start" class="gold">'+(run&&!complete()?'Restart ladder':'Start ladder')+'</button>'+rules+
@@ -146,7 +146,7 @@
      '<p class="pt-note">The top row shows feet, rounded to the nearest foot. The bottom row shows points. Makes count within 3 ft. Average miss excludes makes.</p>');
    $('again').onclick=()=>{
      if(run&&!full){if(run.waiting)next();else document.getElementById('sheet').close()}
-     else start(tag,rows.at(-1)?.mode||ctx.puttMode||'tempo')
+     else start(tag,rows.at(-1)?.mode||ctx.puttMode||'trace')
    };
  }
  let filter;
