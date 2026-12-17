@@ -455,3 +455,15 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold)}
  .spanned #app:not(.book) header{right:var(--right)}
  .spanned #app:not(.book) :is(#wind span,#book i,#elev i,#scout i){display:none}
 }
+
+/* Practice stays inside the guide so a trial never changes the hole. */
+#drawPractice{
+ position:static;inset:auto;
+ display:block;width:100%;height:clamp(190px,34dvh,255px);border:1px solid #ffffff30;
+ border-radius:16px;background:radial-gradient(ellipse at center,#26644c,#103a2e);
+ touch-action:none;cursor:crosshair
+}
+#drawFeedback{
+ display:block;min-height:44px;padding:10px 0;color:var(--gold);text-align:center;
+ font-size:14px;font-weight:700;font-variant-numeric:tabular-nums
+}

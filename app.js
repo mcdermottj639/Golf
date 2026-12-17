@@ -99,13 +99,14 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v314';
+const BUILD = 'v315';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v315', d:'2026-12-16', items:['Play Links now starts with Draw to Hit for shots and putts. Start on the ball, pull back along the guide and sweep through.','Watch the feedback as you draw. A canceled stroke leaves the ball in place. You can still choose a different swing or putting style.'] },
   { b:'v314', d:'2026-12-16', items:['Today opens in Full with a single scroll across the open screen. Choose Book in the header for two independent pages.','On course, tap Putting to compare finish distance bands and see one mark per tracked hole. Select a band or a mark to find the original scorecard. Concessions and missing lengths stay separate.'] },
   { b:'v313', d:'2026-12-16', items:['Flyover keeps distance labels clear of Back. Play Links positions controls around folded status indicators and the Book hinge.','Tempo shows its swing icon. In Classic Links, a compact plan and scorecard keep the ball, map and controls usable on either side.'] },
   { b:'v312', d:'2026-12-16', items:['MOWN FAIRWAY STRIPES IN LINKS: fairways and tee boxes in the 3D view now have light and dark bands running tee to green, like a freshly mowed course. It is only shading, so where the ball lies, how it rolls and your score are exactly as before.'] },

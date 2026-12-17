@@ -3,6 +3,12 @@
 Personal golf command center for **Jack McDermott** — bag, stroke diagnosis, coaching,
 and courses in one installable web app. This file is the guide for keeping it current.
 
+## Play Links · Draw to Hit (v315)
+
+- New Play Links sessions default to Draw (internal style `trace`) on the tee, fairway and green. Keep swing and putting choices independent. Preserve other styles, explicit URL selections and the opt-in Book layout. Classic Links has its own controls.
+- Start on the ball, pull back against the guide and sweep through. Canceling must leave the score and ball unchanged. Preserve the selected control after a demonstration. Keep game gestures and scores separate from on-course cards, grip tests and GOLF+.
+- Keep the Play Links entry, main, engine, style and trainer in the worker's versioned entry set alongside the v314 Today files. Check fresh launch, a valid shot and putt, cancellation, explicit alternatives, in-game upgrades and offline reopen.
+
 ## Full layout and putting finishes (v314)
 
 - Today uses one scroll surface by default. At 680px or wider, Full / Book switches the existing DOM without rerendering in-progress controls. Returning from a folded width starts in Full. Classic Overview and Practice Lab start in single-page mode and still honor explicit options.
