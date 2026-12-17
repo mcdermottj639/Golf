@@ -59,7 +59,17 @@ function sample(){
     assert.equal(await row('s').getAttribute('aria-pressed'),'true');
     await loc('.csMark[data-finish=m]').last().tap();
     assert.match(await loc('.csHoles button').first().innerText(),/Hole 8/);
-    await mode('Book').tap();
+    for(const width of [680,760,825,900,951]){
+      await page.setViewportSize({width,height:670});
+      for(const layout of ['Full','Book']){
+        await mode(layout).tap();
+        const safe=await loc('#mast').evaluate(el=>[...el.querySelectorAll('button')].every(button=>{
+          const r=button.getBoundingClientRect();
+          return r.right<=innerWidth/2-12 || r.left>=innerWidth/2+12;
+        }));
+        assert.ok(safe,layout+' header avoids fold at '+width);
+      }
+    }
     assert.equal(await loc('.pane').first().evaluate(el=>getComputedStyle(el).overflowY),'auto');
     assert.equal(await row('m').getAttribute('aria-pressed'),'true');
     await mode('Full').tap();

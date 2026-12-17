@@ -101,9 +101,7 @@
  .layoutSwitch button{min-height:44px;padding-inline:18px;border-radius:11px;text-align:center;font:700 14px var(--sans)}
  .layoutSwitch [aria-pressed=true]{background:var(--button);color:var(--btnink)}
  .mastmode{margin-left:auto}
- /* Avoid spanning the hinge when using separate pages. */
- .td-book .layoutSwitch{margin-left:auto}
- .td-book .mastmode{margin-left:0}
+ /* Keep the layout toggle on the left of the fold in either mode. */
  :root:not(.td-book){--head:69px;--foot:63px}
  :root:not(.td-book) #view{display:block;overflow:auto;scroll-padding-block:6px}
  :root:not(.td-book) #view:after{display:none}
