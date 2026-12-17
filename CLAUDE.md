@@ -22,6 +22,20 @@ the feeds but does not fail. It is not in pages.yml, so it never blocks a deploy
   are left out, as in realRounds(). `gir` and `fw` are `{hit, of}` or null.
 - Not in sw.js ASSETS and not cached. No BUILD or CACHE change: no app file changed.
 
+## Today · game launch and running build (v311, Dec 16 2026)
+
+The old Today header said v307 even on v308. Read the host's BUILD through todayModel and retain
+the host badge fallback for a mixed-version upgrade. Keep Play Links visible directly on Today.
+Use the existing todayExit('links') return path. Play and Play a round still open real scoring.
+Keep the folded toolbar out of the upper right status area and inside the left pane when open.
+
+The installed worker pins the entry documents and Today scripts for a release, verifies the host
+build at install, and responds to the update check. Keep BUILD and CACHE paired. Keep the rest
+of the shell network-first and leave course packs under course-packs.js. A first claim is remembered
+for the next update. Defer refresh during a game or scoring until returning home or reopening the app.
+Run tests/today-links-entry-browser.cjs for both themes and tests/installed-update-browser.cjs
+for the first-install, mid-game and offline update paths.
+
 ## Today · club comparisons and course records (v307, Dec 15 2026)
 
 - Open `?today=compare` or select Compare in Today, Bag or Studio. The parent app supplies Classic's TrackMan data and shares club selections. Keep unavailable readings blank and keep the preview fixtures out of production.
@@ -4466,9 +4480,9 @@ anyone reads the 12.9-yard 3H–4H gap as settled.
 
 ## Caddie HQ Links — Play Links (v308, December 16 2026)
 
-**Phone follow-up (v310 draft).** In Play Links v4, Flyover places distance labels around the Back button using its measured bounds. Keep the existing shot path and yardages. `tests/links-live-browser.cjs` checks the bunker label at Granite Links 27 at 390 × 844 and 320 × 620. The plan and hole map changes apply only inside Lab → Classic Links.
+**Phone and Book controls (v313 draft).** In Play Links v4, Flyover places distance labels around the Back button using its measured bounds. Keep the existing shot path and yardages. `tests/links-live-browser.cjs` checks the bunker label at Granite Links 27 at 390 × 844 and 320 × 620. The plan and hole map changes apply only inside Lab → Classic Links.
 
-**Default entry.** Overview → Play Links, Today → Tools → Play Links, Round prep, search and the one-time `?links` shortcut all open the full-width game. Book is opt-in. The top-left arrow returns to Caddie HQ. Today returns to Today. Lab → Classic Links retains the existing daily game, historical records and shareable cards. The old Slingshot selection is retired. Legacy players default to Trace if necessary. The open stripe proposal for the Classic renderer is separate.
+**Default entry.** Today → Play Links, Overview → Play Links, Today → Tools → Play Links, Round prep, search and the one-time `?links` shortcut all open the full-width game. Book is opt-in. The top-left arrow returns to Caddie HQ. Today returns to Today. Lab → Classic Links retains the existing daily game, historical records and shareable cards. The old Slingshot selection is retired. Legacy players default to Trace if necessary. The open stripe proposal for the Classic renderer is separate.
 
 **Boundaries.** Load links-game.js before app.js so the very first Overview and history restoration can launch it. The same-origin document links-v4/index.html runs in a modal, with outer safe insets. It accepts course directory entries and the existing course-pack loader plus a copy of carry rows. The game uses stock playing carry by default and can switch to measured carry. Generic examples fill a missing bag. Game edits, saved lines, putting sessions and tournament records are stored only under chqlinks:v4:*. No Caddie HQ round, bag row, course plan, handicap or Classic score is written. Dismount the document when leaving. Avoid remounting on background feeds. An unavailable initial map tries saved maps, then offers retry, Classic or return.
 
@@ -4592,7 +4606,7 @@ shadow darker than the mirrored point and open fairway; the sun side of the trun
 Quit and re-enter, golf state unchanged, zero errors). Nothing about a lie, bounce, score or pack changes,
 so it is not behind a flag.
 
-**Mown stripes (v309, branch links/20261204-mown-stripes).** Fairway and tee ground materials (the clones in `groundMaterials`) get an `onBeforeCompile` patch: after `#include <map_fragment>` the colour is multiplied by `mix(.9,1.08,smoothstep(-.18,.18,sin(dot(vMapUv,uStripeDir)*π/uStripeW)))`, i.e. alternating 6-yd bands (`stripe.w`). Ground UVs are the shape's local yard coordinates, so the band coordinate is in yards. `setHole` sets `uStripeDir` to the unit vector perpendicular to the first→last route point (so bands run tee to green); `info().stripe = {dir, width}`. Shading only: no polygon, lie, roll or score changes, so no flag; green, rough, sand and the 2D map are unchanged. The patch assumes three's fragment text contains `void main() {` and `#include <map_fragment>`; `tests/links-stripes-browser.cjs` catches a silent loss (pixel read: light band centres >6% brighter than dark ones on a synthetic fairway, no alternation along the hole; real app at 390×844 and 320×690). SwiftShader `drawMs()` main 1.09 / 1.12 ms vs 1.38 / 1.10 ms (noise). Real-device look unverified.
+**Mown stripes (v312, branch links/20261204-mown-stripes).** Fairway and tee ground materials (the clones in `groundMaterials`) get an `onBeforeCompile` patch: after `#include <map_fragment>` the colour is multiplied by `mix(.9,1.08,smoothstep(-.18,.18,sin(dot(vMapUv,uStripeDir)*π/uStripeW)))`, i.e. alternating 6-yd bands (`stripe.w`). Ground UVs are the shape's local yard coordinates, so the band coordinate is in yards. `setHole` sets `uStripeDir` to the unit vector perpendicular to the first→last route point (so bands run tee to green); `info().stripe = {dir, width}`. Shading only: no polygon, lie, roll or score changes, so no flag; green, rough, sand and the 2D map are unchanged. The patch assumes three's fragment text contains `void main() {` and `#include <map_fragment>`; `tests/links-stripes-browser.cjs` catches a silent loss (pixel read: light band centres >6% brighter than dark ones on a synthetic fairway, no alternation along the hole; real app at 390×844 and 320×690). SwiftShader `drawMs()` main 1.09 / 1.12 ms vs 1.38 / 1.10 ms (noise). Real-device look unverified.
 
 **Sunlit canopies (v294, PR #103, branch links/20261116-sunlit-canopies).** A tree crown is a camera-facing InstancedMesh card
 (`leafMat`, a `MeshBasicMaterial` patched in `onBeforeCompile`), so it was one flat tint. The patch now passes the card's UV
@@ -4642,7 +4656,7 @@ Landing inspection hides swing input, works in all three styles and the map fall
 on a new hole, replay or full-hole map selection. It is transient, not persisted with camera preference.
 The close-up uses existing game geometry, not a new Google map or surveyed terrain.
 
-**Classic phone controls (v310).** The header contains the Caddie HQ exit, current hole and scorecard
+**Classic phone controls (v313).** The header contains the Caddie HQ exit, current hole and scorecard
 toggle. Club and shape controls open in drawers. Trace and Shape dial are the current swing choices.
 The putting rail sets power without changing aim. Switch side mirrors the rail, map and plan.
 At widths up to 450 CSS pixels, stack Caddie plan below the hole map on the same edge. Side by
@@ -4803,7 +4817,7 @@ browser checks, not a claim of an on-device Safari test.
 
 **Classic backlog.** Surveyed terrain elevations and fuller feature coverage are needed for faithful course
 rehearsal. Graphics: 3D putting when it
-can preserve readability (canopy lighting shipped as v294, shadows as v273, mown stripes built as v309). The current renderer already includes textured surfaces, decorative trees, sun-cast
+can preserve readability (canopy lighting shipped as v294, shadows as v273, mown stripes built as v312). The current renderer already includes textured surfaces, decorative trees, sun-cast
 shadows and rippling water. Game: per-club dispersion from every bay session instead of
 the built-in table; green firmness and uphill/downhill carry.
 Standing plans are now available from each hole.
@@ -4822,7 +4836,7 @@ Authored as v276 on November 4 (main 2733fe9); the fourth course batch took v276
 the midday run rebased it onto 52b7144 and renumbered it v277.
 Shipped: sunlit canopies — PR #103, merged as v294 (main 2cb6c44).
 Shipped: tighter ¾ and ½ swings (beta flag `tightPartial`) — PR #106, merged as v297 (main 294d3e3). See *Partial-swing spread flag* above.
-Built, awaiting Jack's 'merge' reply: mown fairway stripes — branch links/20261204-mown-stripes, authored December 4 as v299, renumbered v309 on main 786c880; PR number in os/links. See *Mown stripes* above.
+Built, awaiting Jack's 'merge' reply: mown fairway stripes — branch links/20261204-mown-stripes, authored December 4 as v299, renumbered v312 on main 1dd4d6c; PR number in os/links. See *Mown stripes* above.
 
 ## Putter history (v301, December 11, 2026)
 

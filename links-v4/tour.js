@@ -121,7 +121,9 @@ function paint(c,L,g,R,t,opts={}){
     c.beginPath();c.moveTo(x,y-stroke);c.lineTo(x+stroke*.63,y-stroke*.86+wave);c.lineTo(x,y-stroke*.62);c.fillStyle='#ff5522';c.fill()
    }
    c.font='bold '+(main?'13':'12')+'px DM,sans-serif';
-   const wide=c.measureText(label).width+18,tx=cl(x,wide/2+6,w-wide/2-6);
+   const wide=c.measureText(label).width+18,pad=wide/2+6,gap=opts.hinge;
+   // Move the badge to the nearest pane, leaving its leader at the real hazard.
+   const tx=cl(x,gap&&x>=gap.mid?gap.right+pad:pad,gap&&x<gap.mid?gap.left-pad:w-pad);
    let ty=null;
    for(const dy of [-stroke-16,-stroke-47,stroke+14,stroke+45]){
      const z=y+dy;
@@ -196,7 +198,7 @@ function open({game:g,world,shot:F,mode,reduced,icon,onExit}){
    L=world.paint(c,w,h,cam,quick,g.s.weather);
    const time=performance.now();
    Weather.draw(c,L,g,{moving:quick,time,reduced});
-   paint(c,L,g,R,t,{pick,time:reduced?0:time,back:$('tourExit').getBoundingClientRect(),
+   paint(c,L,g,R,t,{pick,time:reduced?0:time,back:$('tourExit').getBoundingClientRect(),hinge:window.LinksHinge,
      top:$('tourTitle').getBoundingClientRect().bottom+2,bottom:h-$('tourBar').getBoundingClientRect().top+3});
    $('tourPosition').value=round(t*1000);
    $('tourPosition').style.setProperty('--done',(t*100).toFixed(1)+'%');
@@ -240,7 +242,7 @@ function open({game:g,world,shot:F,mode,reduced,icon,onExit}){
  function finish(action){
    if(closed)return;
    closed=true;cancelAnimationFrame(raf);cancelAnimationFrame(task);
-   window.removeEventListener('resize',resize);el.onkeydown=null;
+   window.removeEventListener('resize',resize);window.removeEventListener('linksgeometrychange',resize);el.onkeydown=null;
    el.hidden=true;$('app').inert=false;
    const saved=pick;
    for(const id of ['tourExit','tourPlay','tourCarry','tourPin','tourTee','tourCompare','tourApply','tourZoom'])$(id).onclick=null;
@@ -283,7 +285,7 @@ function open({game:g,world,shot:F,mode,reduced,icon,onExit}){
    drag=null;controls();draw()
  };
  canvas.onpointercancel=canvas.onlostpointercapture=()=>{if(drag){drag=null;draw()}};
- window.addEventListener('resize',resize);el.onkeydown=key;
+ window.addEventListener('resize',resize);window.addEventListener('linksgeometrychange',resize);el.onkeydown=key;
  controls();draw(play);
  if(play)raf=requestAnimationFrame(tick)
 }

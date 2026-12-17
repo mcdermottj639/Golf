@@ -407,3 +407,51 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold)}
 @container scene (min-width:595px) and (max-width:665px){#wind{min-width:38px;width:42px;gap:1px}#wind svg{width:14px}#wind b{font-size:14px}.tools{gap:3px}.tools button{padding-inline:3px}#score{letter-spacing:0}#holeNo{font-size:29px;padding-right:5px}#course{gap:5px}}
 @container scene (max-width:594px){.holeHeader{max-width:calc(100% - 40px)}}
 @container scene (max-width:345px){.holeHeader{max-width:calc(100% - 14px);gap:6px}#course i{display:none}}
+
+/* Reserve the same upper-right status area as Today on a folded phone. */
+@media (max-width:594px) and (orientation:portrait){
+ :root{--status-inset:max(20vw,68px,env(safe-area-inset-right))}
+ header{right:var(--status-inset)}
+ .tools{gap:4px}
+ .tools button,#wind{gap:3px;font-size:12px;padding-inline:5px}
+ .holeHeader{max-width:100%}
+}
+@media (max-width:440px) and (orientation:portrait){
+ #wind span,#elev i,#lab span{display:none}
+}
+@media (max-width:390px) and (orientation:portrait){
+ #scout i,#book i{display:none}
+}
+@media (max-width:345px) and (orientation:portrait){
+ .tools{gap:2px}
+ .tools button,#wind{padding-inline:3px}
+}
+
+/* The course stays full width until Book opens. Align the HUD and the two
+   Book panes to measured segment edges, including asymmetric hinges. */
+.spanned{--fold-gap:calc(var(--fold-right) - var(--fold-left))}
+.spanned #app.book:not(.look){
+ grid-template-columns:var(--fold-left) minmax(0,1fr);column-gap:var(--fold-gap)
+}
+.spanned #app.book:not(.look) #stage{--camera-clear:64px}
+.spanned #app:not(.book):not(.look) header{
+ display:grid;grid-template-columns:calc(var(--fold-left) - var(--left) - 6px) minmax(0,1fr);
+ column-gap:calc(var(--fold-gap) + 12px);right:max(98px,var(--right))
+}
+.spanned #app:not(.book) .tools{justify-self:end;gap:4px}
+.spanned #app:not(.book) .tools button,.spanned #app:not(.book) #wind{padding-inline:5px;font-size:12px;gap:3px}
+.spanned #app:not(.book) #panelBase{
+ --edge:max(16px,env(safe-area-inset-left));
+ max-width:none;padding-left:var(--edge);
+ grid-template-areas:"read hint" "tune controls";grid-template-rows:52px 48px;
+ grid-template-columns:calc(var(--fold-left) - var(--edge) - 6px) minmax(0,1fr);column-gap:calc(var(--fold-gap) + 12px)
+}
+.spanned #app:not(.book) #telecast{right:calc(100% - var(--fold-left))}
+.spanned #app:not(.book) #cameraBar button{padding-inline:8px}
+.spanned #sheet{left:var(--fold-right);max-width:calc(100% - var(--fold-right) - 20px)}
+.spanned #sheet:has(#sc-plan){max-width:calc(100% - var(--fold-right) - 20px)}
+.spanned #sc-plan{grid-template-columns:minmax(0,1fr)}
+@media (max-width:940px){
+ .spanned #app:not(.book) header{right:var(--right)}
+ .spanned #app:not(.book) :is(#wind span,#book i,#elev i,#scout i){display:none}
+}

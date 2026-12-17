@@ -53,3 +53,12 @@
  #inside .labNav button{padding:8px 10px;min-height:60px}
 }
 @media(max-width:385px){#inside .prepTools svg{display:none}#inside .labNav button{padding:9px 7px}#inside .labNav b{gap:4px;font-size:13px}}
+
+@media(max-width:594px) and (orientation:portrait){
+ #tourExit{right:var(--status-inset)}
+}
+.spanned #tourBar{
+ left:calc(var(--fold-right) + 10px);transform:none;
+ width:min(575px,calc(100% - var(--fold-right) - 20px))
+}
+.spanned #tourInfo{flex-direction:column;gap:2px}

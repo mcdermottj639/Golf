@@ -48,7 +48,13 @@
  const clubs=D.range
  const sessionDate=D.bays.find(day=>day.detail?.rangeShots===clubs)?.date
  function studio(){if(!clubs.length)return card(head("Practice","Club distances",link("bag","Bag")));let c=clubs[club],a=c.avg;return card(head('TrackMan'+(sessionDate?' · '+when(sessionDate):''),'Shot studio',b('Today.studio(true)','Full Studio '+ico('arrow',14),'tdlink'))+'<select aria-label="Club" onchange="Today.club(+this.value)">'+clubs.map((v,i)=>'<option value="'+i+'" '+(i===club?'selected':'')+'>'+esc(v.club.split(' · ')[0])+'</option>').join('')+'</select><div class="tdtrio">'+[['Carry · yd',a.carry],['Apex · ft',a.apex],['Ball · mph',a.bs],['Smash',a.smash]].map(([k,v],i)=>'<div><b>'+fix(v,i===3?2:1)+'</b>'+k+'</div>').join('')+'</div><p>'+a.n+' of '+c.shots.length+' swings in average · Path '+fmt(a.path,1)+'° · Face '+fmt(a.face,1)+'°</p>'+b('CC.open()','Compare clubs '+ico('arrow',14),'tdlink')+link('bag','Club finder','{target:'+Math.round(a.carry)+'}'),'tdstudio')}
- function toolbar(){return '<div class="tdtools">'+b("parent.todayExit('home')","Classic")+b('Today.edition()',edition?'Today':'Journal')+b('Today.studio(false)','Studio')+b('CC.open()','Compare')+b('AllTools.show()','Tools')+'</div>'}
+ function toolbar(){
+  return '<div class="tdtools">'+
+   b("parent.todayExit('links')",ico('flag',16)+'Play Links','td-links')+
+   b('AllTools.show()','Tools')+b("parent.todayExit('home')","Classic")+
+   b('Today.edition()',edition?'Today':'Journal')+b('Today.studio(false)','Studio')+
+   b('CC.open()','Compare')+'</div>'
+ }
  views.home=()=>{
  if(!real().length)return noCourse();if(edition)return journal().replace('<section class="pane edCover">','<section class="pane edCover">'+toolbar())
  const d=calc(),r=full(false)[0]||real()[0],v=window.roundSummary?.(),a=real()
