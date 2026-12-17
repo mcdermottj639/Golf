@@ -78,6 +78,13 @@ void main(){
   const groundOrder={wood:-90,fairway:-80,tee:-70,water:-60,rough:-51,bunker:-50,green:-40};
   const groundMaterials={water:waterMat}; // the water shader is shared, not cloned, so one clock drives every pond
   for(const kind of Object.keys(groundOrder)){if(kind==='water')continue;const mat=materials[kind].clone();mat.depthTest=false;mat.depthWrite=false;groundMaterials[kind]=mat;}
+  // v299 - mown stripes: fairway and tee grass alternate light/dark bands that run along the hole, like a mowed course.
+  // Shading only (a about +-9% brightness swing on the texture colour); polygons, lies and scoring are untouched.
+  const stripe={dir:{value:new T.Vector2(1,0)},w:{value:6}};
+  for(const kind of ['fairway','tee']){groundMaterials[kind].onBeforeCompile=shader=>{
+    shader.uniforms.uStripeDir=stripe.dir;shader.uniforms.uStripeW=stripe.w;
+    shader.fragmentShader=shader.fragmentShader.replace('void main() {','uniform vec2 uStripeDir;uniform float uStripeW;\nvoid main() {').replace('#include <map_fragment>',`#include <map_fragment>
+    {float sv=sin(dot(vMapUv,uStripeDir)*3.14159265/uStripeW);diffuseColor.rgb*=mix(.9,1.08,smoothstep(-.18,.18,sv));}`);};}
   // Sky is decorative; the playable ground stays planar until elevation is sourced.
   const sky=new T.Mesh(new T.SphereGeometry(1500,24,12),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 v;float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}void main(){vec3 d=normalize(v);float h=d.y;vec3 c=mix(vec3(.83,.88,.82),vec3(.24,.55,.80),smoothstep(-.04,.65,h));vec2 p=d.xz/max(.12,h)*1.5;float n=noise(p)*.55+noise(p*2.03)*.27+noise(p*4.13)*.12+noise(p*8.17)*.06;float cloud=smoothstep(.48,.73,n)*smoothstep(.015,.22,h);c=mix(c,vec3(.96,.97,.92),cloud*.8);gl_FragColor=vec4(c,1.);}`}));scene.add(sky);
   const shadowTex=radial();textures.push(shadowTex);
@@ -125,6 +132,7 @@ void main(){
   function releaseRoot(){root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.isInstancedMesh)o.dispose();});scene.remove(root);root=new T.Group();scene.add(root);}
   function setHole(course,h){
     const next=course.id+':'+h.n;if(key===next)return;key=next;origin=h.tee.slice();valid=false;releaseRoot();
+    {const a=h.path[0],b=h.path[h.path.length-1],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1;stripe.dir.value.set(-dy/len,dx/len);} // across the hole, so bands run tee to green
     const base=new T.PlaneGeometry(2400,2400);base.rotateX(-Math.PI/2);const uv=base.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,base.attributes.position.getX(i)/9,base.attributes.position.getZ(i)/9);
     const ground=new T.Mesh(base,materials.rough);ground.renderOrder=-100;root.add(ground);
     const byKind={};
@@ -220,5 +228,5 @@ void main(){
   function unproject(x,y){ray.setFromCamera(new T.Vector2(x/W*2-1,1-y/H*2),camera);const hit=ray.ray.intersectPlane(plane,temp);if(!hit||hit.distanceTo(camera.position)>650)return null;return[hit.x+origin[0],origin[1]-hit.z];}
   function lost(e){e.preventDefault();if(!disposed)onLost?.();}canvas.addEventListener('webglcontextlost',lost);
   function dispose(){if(disposed)return;disposed=true;canvas.removeEventListener('webglcontextlost',lost);const geoms=new Set(),mats=new Set([...Object.values(materials),...Object.values(groundMaterials)]);scene.traverse(o=>{if(o.geometry)geoms.add(o.geometry);if(o.material){for(const m of(Array.isArray(o.material)?o.material:[o.material]))mats.add(m);}if(o.isInstancedMesh)o.dispose();});for(const g of geoms)g.dispose();for(const m of mats)m.dispose();for(const t of textures)t.dispose();renderer.dispose();renderer.forceContextLoss();}
-  return{render,project,unproject,dispose,reset:()=>{valid=false;},info:()=>({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,camera:camera.position.toArray(),sun:{dir:[SUN.dir.x,SUN.dir.z],elevationDeg:Math.round(SUN.elevation*180/Math.PI*10)/10,stretch:SUN.stretch},ballShadow:ballShadow.position.toArray(),ballPos:ball.position.toArray(),poleShadow:poleShadow.position.toArray(),water:hasWater,waterTime,leafSun:leafSun.value.toArray()})};
+  return{render,project,unproject,dispose,reset:()=>{valid=false;},info:()=>({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,camera:camera.position.toArray(),sun:{dir:[SUN.dir.x,SUN.dir.z],elevationDeg:Math.round(SUN.elevation*180/Math.PI*10)/10,stretch:SUN.stretch},ballShadow:ballShadow.position.toArray(),ballPos:ball.position.toArray(),poleShadow:poleShadow.position.toArray(),water:hasWater,waterTime,leafSun:leafSun.value.toArray(),stripe:{dir:stripe.dir.value.toArray(),width:stripe.w.value}})};
 }
