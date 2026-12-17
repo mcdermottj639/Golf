@@ -144,7 +144,10 @@ function start(idx,h,initial=false,drill=false,ladder=false){
  const terrain=game&&world?.mat&&idx===packIndex&&h===hole?world.mat:null;
  cancelFrames();clear();drag=null;phase='idle';practice=false;trial=null;hist=[];auto=null;nowPower=null;freeze=null;
  clip=film=null;
- game=new LinksEngine(PACKS[idx],h);Bag.apply(game);Weather.apply(game);game._setup();CourseSound.scene(game);greenDrill=drill;
+ game=new LinksEngine(PACKS[idx],h);
+ // Lab: real USGS green tilt when its flag is on. Otherwise this only loads the display data.
+ window.LinksElevation?.apply(game,()=>{if(packIndex===idx&&hole===h&&game.hole.n===h&&!game.s.strokes&&phase==='idle'&&!drill&&!ladder)start(idx,h)});
+ Bag.apply(game);Weather.apply(game);game._setup();CourseSound.scene(game);greenDrill=drill;
  if(drill){
    // Begin on actual playable green geometry, aiming back at the cup.
    const pin=game.hole.pin,dir=ang(pin,game.hole.tee)+drillSide*pi/4;
@@ -157,7 +160,7 @@ function start(idx,h,initial=false,drill=false,ladder=false){
    else{greenDrill=false;Trainer.leave();toast('No practice line here · Try another green')}
  }
  packIndex=idx;hole=h;
- if(terrain){game.height=terrain.height;world.g=game;world.signature=''}
+ if(terrain&&world.g?.hole===game.hole){game.height=terrain.height;world.g=game;world.signature=''}
  else world=new World(game);
  planWorld=Object.create(world);planWorld.signature='';planWorld.layer=null;
  newBall();if(initial&&['map','carry','green'].includes(params.get('view')))view=params.get('view');
@@ -1109,6 +1112,7 @@ function lab(){
  show('Links · Swing Lab','<div class="eyebrow">'+game.course.name+' · '+PACKS.length+' courses · '+PACKS.reduce((sum,c)=>sum+c.holes.length,0)+' holes</div>'+
  '<button id="linksMenu" class="option">'+icon('crest')+'<span><b>Links home</b><small>Choose a course or mode, or return to this hole.</small></span></button>'+
  '<label><input type="checkbox" id="autoHoles"'+checked(autoHoles)+'>Auto-advance to the next hole after 5 seconds</label>'+
+ (window.LinksElevation?.tilt(LinksElevation.hole(game.course.id,hole))?'<label><input type="checkbox" id="realGreens"'+checked(LinksElevation.on())+'>Real green tilt from USGS elevation (beta) · Restarts this hole</label>':'')+
  '<div class="labNav">'+
  (!put()&&!game.s.done?link('takeTour','air','Flyover','Tap to plan a landing')+link('compareBag','chart','Compare clubs','100 shots per club'):'')+
  link('training','flag','Putting ladder','9 putts · 10 to 20 ft')+
@@ -1131,6 +1135,7 @@ function lab(){
  '<h3>Shots on this hole</h3>'+(hist.length?hist.map(v=>'<p><b>'+v.style+' · '+v.club+' · '+v.grade+'</b><br>'+(v.style.startsWith('Putt')?(v.carry*3).toFixed(1)+' ft roll':v.carry+' yd carry')+' · '+cap(v.lie)+'<br>'+v.detail+'</p>').join(''):'<p>Take a swing to see contact, distance and lie. Retries stay here for comparison.</p>')+
  '<hr><small>Use Carry or Green to look ahead. The dotted oval estimates spread and the small gold dot marks the finish. The grass depth is estimated from mapped fairway and green edges. Elevation, weather, green breaks and scenery are simulations. Check real distances on the course. Career results, plans and game bag edits stay in this browser, separate from your real rounds and bag. Course geometry © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</small>');
  $('linksMenu').onclick=home;
+ if($('realGreens'))$('realGreens').onchange=e=>{if(!LinksElevation.set(e.target.checked))toast('Could not save this setting');modal.close();start(packIndex,hole)};
  $('autoHoles').onchange=e=>{
    autoHoles=e.target.checked;
    try{localStorage.setItem('links:auto-holes',autoHoles?'on':'off')}
