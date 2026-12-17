@@ -175,21 +175,78 @@
 
   /* ---------- putting physics (feet/seconds; positions kept in yards) ---------- */
   const STIMP_DECEL=1.9, G_ROLL=32.2*0.714;
-  function simPutt(h,start,dir,v0){
-    let p=start.slice(),vx=dir[0]*v0,vy=dir[1]*v0;const dt=0.02,path=[p.slice()];let holed=false,lip=false,t=0,lastOn=true;
+  function simPutt(h,start,dir,v0,playCup=true){
+    const dt=.02,path=[start.slice()],pin=h.pin;
+    let p=start.slice(),vx=dir[0]*v0,vy=dir[1]*v0;
+    let lipIndex=-1,cupIndex=-1,t=0,lastOn=true;
+    // Record contact in the path itself. A high-speed roll can traverse
+    // the entire opening within one integration step.
     for(let i=0;i<1500;i++){
-      const sp=Math.hypot(vx,vy);if(sp<0.08)break;
-      const s=slopeAt(h,p);const onG=(i%4)?lastOn:(lastOn=inPoly(p,h.green));const mu=onG?STIMP_DECEL:6;
+      const sp=Math.hypot(vx,vy);if(sp<.08)break;
+      const s=slopeAt(h,p),onG=(i%4)?lastOn:(lastOn=inPoly(p,h.green));
+      const mu=onG?STIMP_DECEL:6;
       vx+=(-mu*vx/sp+G_ROLL*s[0])*dt;vy+=(-mu*vy/sp+G_ROLL*s[1])*dt;
+      const speed=Math.hypot(vx,vy),step=speed*dt;
+      const dx=(pin[0]-p[0])*FT,dy=(pin[1]-p[1])*FT;
+      if(playCup&&lipIndex<0&&Math.abs(dx)<HOLE_R_FT+step&&Math.abs(dy)<HOLE_R_FT+step&&speed>0){
+        const ux=vx/speed,uy=vy/speed;
+        const along=dx*ux+dy*uy,offset=dx*uy-dy*ux;
+        const side=Math.abs(offset)/HOLE_R_FT;
+        const half=HOLE_R_FT*Math.sqrt(Math.max(0,1-side*side));
+        const entry=Math.max(0,along-half);
+        if(along>0&&side<1&&entry<=step){
+          const rim=[p[0]+ux*entry/FT,p[1]+uy*entry/FT];
+          t+=entry/speed;
+          const index=path.push(rim)-1;
+          // A centred putt has more time to drop than a glancing one.
+          // The threshold models the available chord, not a guaranteed
+          // make whenever the ball touches the front of the hole.
+          const limit=5.25*Math.sqrt(Math.max(0,1-side*side));
+          if(speed<=limit){
+            cupIndex=index;p=pin.slice();path.push(p);t+=.14;break
+          }
+          lipIndex=index;
+          // Turn around the near side of the rim and release tangentially.
+          // A hard centre hit can skim straight across the opening.
+          const sign=Math.sign(offset)||1;
+          const wrap=Math.acos(side);
+          const loss=clamp(limit/speed,0,1);
+          const turn=wrap*(1+.42*loss*side);
+          const speedOut=speed*(.83-.45*loss);
+          for(let j=1;j<=4;j++){
+            const theta=turn*j/4;
+            const f=HOLE_R_FT*(side*Math.sin(theta)-Math.cos(theta)*half/HOLE_R_FT);
+            const r=sign*HOLE_R_FT*(side*Math.cos(theta)+Math.sin(theta)*half/HOLE_R_FT);
+            const blend=clamp((side-.06)/.35,0,1);
+            const ahead=blend*f+(1-blend)*half*(j*.5-1);
+            const across=blend*r+(1-blend)*offset;
+            p=[pin[0]+(ahead*ux-across*uy)/FT,pin[1]+(ahead*uy+across*ux)/FT];
+            path.push(p)
+          }
+          const angle=-sign*(turn-wrap)*side;
+          vx=speedOut*(ux*Math.cos(angle)-uy*Math.sin(angle));
+          vy=speedOut*(uy*Math.cos(angle)+ux*Math.sin(angle));
+          t+=Math.max(.07,2*half/speedOut);continue
+        }
+      }
       p=[p[0]+vx*dt/FT,p[1]+vy*dt/FT];t+=dt;
-      const d=dist(p,h.pin)*FT;
-      if(d<HOLE_R_FT){const sp2=Math.hypot(vx,vy);if(sp2<4.6||(sp2<6.2&&d<0.09)){holed=true;p=h.pin.slice();path.push(p.slice());break}
-        if(!lip){lip=true;const nx=(p[0]-h.pin[0])*FT/(d||1e-6),ny=(p[1]-h.pin[1])*FT/(d||1e-6);const k=0.5;vx=(vx+nx*sp2*0.9)*k;vy=(vy+ny*sp2*0.9)*k}}
-      if(i%5===0)path.push(p.slice());
+      if(i%5===4)path.push(p.slice());
     }
-    path.push(p.slice());return{path,end:p,holed,lip,t};
+    path.push(p.slice());
+    return {path,end:p,holed:cupIndex>=0,lip:lipIndex>=0,cupIndex,lipIndex,pin:pin.slice(),t};
   }
-  function perfectSpeed(h,start,dir){const need=dist(start,h.pin)*FT+1.5;let lo=0.5,hi=45;for(let i=0;i<22;i++){const mid=(lo+hi)/2;const r=simPutt(h,start,dir,mid);const L=pathLen(r.path)*FT;if(r.holed||L>need)hi=mid;else lo=mid}return(lo+hi)/2}
+  // Calibrate a full putt against an uninterrupted roll. Otherwise a line
+  // through the cup gets a different suggested pace than a tiny aim change.
+  function perfectSpeed(h,start,dir){
+    const need=dist(start,h.pin)*FT+1.5;
+    let lo=.5,hi=45;
+    for(let i=0;i<20;i++){
+      const mid=(lo+hi)/2;
+      if(pathLen(simPutt(h,start,dir,mid,false).path)*FT>need)hi=mid;
+      else lo=mid
+    }
+    return (lo+hi)/2
+  }
   function windFor(seed,h){const r=mulberry(hashStr(seed+':'+h.n));return{mph:Math.round(2+r()*14),from:r()*Math.PI*2}}
   function grade(t){const a=Math.abs(t);return a<=0.08?'PURED':a<=0.25?'SOLID':'STRUCK'}
   const carryOf = c => c.carry;
@@ -212,7 +269,9 @@
     return{power:punch?power*0.8:power,phase:'through',g:gq,curve,start,punch,read,faceDeg,pathDeg};
   }
 
-  const drawZones=Object.freeze({stock:.4,high:.95});
+  // Fractions of usable space ABOVE address. The power scale below
+  // the ball is intentionally independent of this follow-through.
+  const drawZones=Object.freeze({stock:.44,high:.84});
   // Interpolate by travel, so a finger, a high-rate pen and a sparse touch
   // stream describing the same line all get the same turn and impact.
   function crossing(points,from,to,y){
@@ -226,8 +285,8 @@
   // The pull sets power. An inside takeaway (left on screen) sweeping
   // through to the right creates a right-handed draw. A reversal after
   // the highest point is an independent spin input, never a second swing.
-  function gesture(points,full,putting=false){
-    if(!points?.length||!Number.isFinite(full)||full<=0||
+  function gesture(points,full,putting=false,rise=full*2.5){
+    if(!points?.length||!Number.isFinite(full)||full<=0||!Number.isFinite(rise)||rise<=0||
        !points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)))return null;
     const first=points[0],last=points[points.length-1];
     const minPull=putting?14:clamp(full*.145,7,14);
@@ -235,7 +294,7 @@
     for(let i=1;i<points.length;i++){
       // Once through the stock gate, even a long spin flick on a chip
       // cannot replace the original backswing.
-      if(!putting&&points[bottom].y-first.y>=minPull&&first.y-points[i].y>=full*drawZones.stock)break;
+      if(!putting&&points[bottom].y-first.y>=minPull&&first.y-points[i].y>=rise*drawZones.stock)break;
       if(points[i].y>points[bottom].y)bottom=i;
     }
     const back=points[bottom],pull=back.y-first.y;
@@ -247,7 +306,7 @@
     if(up<pull*(putting?.6:.25)||Math.abs(finish.x-back.x)>up)return {phase:'back',power};
     const r=traceRead(points.slice(0,peak+1),full,minPull);
     if(!r||r.phase!=='through'||putting)return r;
-    const height=(first.y-finish.y)/full;
+    const height=(first.y-finish.y)/rise;
     const traj=height<drawZones.stock?-1:height>=drawZones.high?1:0;
     const sx=last.x-finish.x,sy=last.y-finish.y;
     const threshold=Math.max(14,full*.15);
@@ -286,7 +345,7 @@
 
   class LinksEngine {
     static get drawZones(){return drawZones}
-    static gesture(points,full,putting=false){return gesture(points,full,putting)}
+    static gesture(points,full,putting=false,rise){return gesture(points,full,putting,rise)}
     constructor(pack, holeNumber=1) {
       if (!prepared.has(pack)) prepared.set(pack, prepCourse(convertPack(pack)));
       this.course = prepared.get(pack);
@@ -457,7 +516,10 @@
         }
       }
       const land=landing(carry);
-      const dir=[land[0]-b[0],land[1]-b[1]],dl=Math.hypot(...dir)||1;const ud=[dir[0]/dl,dir[1]/dl];
+      // Roll follows the arriving tangent of the curved flight, not
+      // the chord from the original address to the landing point.
+      const dir=land.map((v,i)=>v-b[i]+F.curve*F.rgt[i]);
+      const dl=Math.hypot(...dir)||1,ud=[dir[0]/dl,dir[1]/dl];
       const lieLand=lieAt(cur,land);
       const firm=lieLand==='green'&&ground==='Firm';
       const soft=lieLand==='green'&&['Soft','Damp','Wet'].includes(ground);
@@ -481,11 +543,30 @@
         }
         if(rough)roll*=1+.55*F.lieDepth;
       }
-      const advance=d=>[land[0]+ud[0]*d,land[1]+ud[1]*d];
-      if(this.height&&roll>.01){
-        const slope=(this.height(advance(roll))-this.height(land))/roll;
-        roll*=clamp(1-slope*4,.54,1.5);
+      // Use the same downhill gradient as a putt on this green. Elsewhere
+      // sample the baked terrain across and along the ball's run. Grass
+      // that checks a ball quickly also gives gravity less time to turn it.
+      const across=[ud[1],-ud[0]];
+      const onGreen=lieLand==='green'&&inPoly(land,h.green);
+      let crossFall=0;
+      if(roll>.01){
+        const centre=[land[0]+ud[0]*roll*.46,land[1]+ud[1]*roll*.46];
+        let down=0;
+        if(onGreen){
+          const grad=slopeAt(h,centre);
+          down=grad[0]*ud[0]+grad[1]*ud[1];
+          crossFall=(grad[0]*across[0]+grad[1]*across[1])*(firm?4.8:soft?2.7:4);
+        }else if(this.height){
+          const z=(d,q)=>this.height([land[0]+ud[0]*d+across[0]*q,land[1]+ud[1]*d+across[1]*q]);
+          down=(z(0,0)-z(roll,0))/roll;
+          crossFall=(z(roll*.46,-.5)-z(roll*.46,.5))*(lieLand==='rough'?.48:1.65)
+        }
+        crossFall=clamp(crossFall,-.19,.19);
+        roll*=clamp(1+down*(onGreen?7:4),.54,1.5);
       }
+      // Roll distance may be shortened again by a hazard below. Anchor
+      // its curvature to the original line even when it is cut short.
+      const advance=d=>[land[0]+ud[0]*d,land[1]+ud[1]*d];
       // Extra backspin is a game input, not a measured RPM. It takes
       // some roll off a fairway landing. A clean iron or wedge on the
       // green may check back, stopping at the edge of the putting surface.
@@ -533,23 +614,30 @@
       }
       // Trap a rolling ball on entry. Do not let it jump clear of a
       // narrow hazard on a long, firm fairway.
-      let end=checked||advance(roll);
-      for(let d=.25;d<roll;d+=.25){
-        const p=advance(d),lie=lieAt(cur,p);
-        if(lie==='bunker'||lie==='water'||lie==='ob'){end=p;break}
+      const runLength=roll;
+      const curveAt=d=>crossFall*d*d/Math.max(.75,runLength);
+      const run=d=>[land[0]+ud[0]*d+across[0]*curveAt(d),land[1]+ud[1]*d+across[1]*curveAt(d)];
+      for(let d=.2;d<roll;d+=.2){
+        const p=run(d),lie=lieAt(cur,p);
+        if(lie==='bunker'||lie==='water'||lie==='ob'){roll=d;break}
         if(lie==='rough'&&lieLand!=='rough'){
           const depth=lieDetail(cur,p,lie).depth;
-          roll=Math.max(d,roll-(.042+depth*.95));end=advance(roll)
+          roll=Math.max(d,roll-(.034+depth*.76))
         }
       }
+      let end=checked||run(roll);
+      let rollBend=checked||roll<.01?null:across.map(v=>v*curveAt(roll));
       // Measure forecasts through the hole. Catching a fast chip just
       // because its path crossed the flag used to mask the actual rollout.
       // Only the slow tail of a played roll can fall into the cup.
       if(contact&&lieLand==='green'&&lieAt(cur,end)==='green'){
         const origin=kick||land;
         const length=dist(origin,end);
-        const tail=lerp(origin,end,Math.max(0,1-.7/Math.max(.001,length)));
-        if(segDist(h.pin,tail,end)<HOLE_R_FT/FT)end=h.pin.slice()
+        const tail=checked?lerp(origin,end,Math.max(0,1-.7/Math.max(.001,length))):run(Math.max(0,roll-.7));
+        if(segDist(h.pin,tail,end)<HOLE_R_FT/FT){
+          if(rollBend)rollBend=rollBend.map(v=>v*(dist(land,h.pin)/Math.max(.01,length))**2);
+          end=h.pin.slice()
+        }
       }
       let endLie=lieAt(cur,end);if(lieLand==='water'||lieLand==='ob'){end=land;endLie=lieLand}
       const loft=isWedge(c.id)?.265:c.id==='Dr'?.132:c.id.includes('i')?.196:.157;
@@ -561,7 +649,7 @@
       const rise=profile?profile[16]-profile[0]:0;
 
       const runOut=firm&&!checked&&dist(land,end)>.25;
-      return {...F,b,land,target:land,end,from,ground,runOut,apex,rise,profile,flatCarry,spin,spinSide,kick,checkBack:checked?dist(land,end):0,carryW:carry,carry,lat,roll:dist(land,end),
+      return {...F,b,land,target:land,end,from,ground,runOut,rollBend,apex,rise,profile,flatCarry,spin,spinSide,kick,checkBack:checked?dist(land,end):0,carryW:carry,carry,lat,roll:dist(land,end),
               lieLand,lie:endLie,club:c.id,putt:false,grade:contact,penalty:0};
     }
     _putt(power,contact,start=0) {

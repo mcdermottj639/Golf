@@ -29,15 +29,39 @@ function rise(g,a,b){
 }
 let mode='flow',cache;
 const setMode=v=>mode=['flow','contours','clean'].includes(v)?v:'flow';
+// Keep the aperture and the read ring concentric at every magnification.
+const cupRadius=(L,s)=>cl(2.125*s/36,max(7.4,radius(L)*.9),max(19,radius(L)*1.5));
+const squash=.947;
+const smooth=t=>{t=cl(t,0,1);return t*t*(3-2*t)};
+// The cup may be just two pixels wide at distance. Magnify its immediate
+// surroundings along with it so that a lip-out still follows the rim.
+// This local correction fades out before the address point and is shared
+// by the green read, the trace and the rolling ball.
+function rollLens(L,A){
+ const pin=A.pin||(A.holed?A.end:null);
+ if(!pin)return p=>L.proj(p);
+ const [cx,cy,k]=L.proj(pin),r=cupRadius(L,k),actual=2.125*k/36;
+ const range=max(.01,min(3*r,D(A.b,pin)*k-actual));
+ return p=>{
+   const q=L.proj(p),d=D(p,pin)*k;
+   if(d<=.00001||d>=actual+range)return q;
+   const scale=1+(r-actual)/d*(d<=actual?d/actual:1-smooth((d-actual)/range));
+   q[0]=cx+(q[0]-cx)*scale;q[1]=cy+(q[1]-cy)*scale;
+   return q
+ }
+}
 function cup(c,L,g){
- const [x,y,s]=L.proj(g.hole.pin),r=cl(2.125*s/36,6.4,19);
- c.save();c.translate(x,y);c.scale(r,r*.947);
+ const [x,y,s]=L.proj(g.hole.pin),r=cupRadius(L,s);
+ shade(c,x+r*.11,y+r*.16,r*1.37,r*1.24,0,.51);
+ c.save();c.translate(x,y);c.scale(r,r*squash);
  const disc=(v,r,col)=>disk(c,0,v,r,col);
- disc(.11,1.19,'#25431b66');disc(.03,1.11,'#293710');
- disc(0,1.02,color(c,0,-1,0,1,['#fdfbe5','#ededd9','#fffef6']));
- disc(0,.91,color(c,-.65,.33,.52,-.81,['#0d1e1c','#152a23','#566350']));
- c.clip();disc(.29,1,color(c,.11,-.73,-.07,.49,['#7a8b73','#283e31','#123832']));
- disc(.44,1,color(c,.13,-.56,0,1,['#182920','#0b140f','#050b09']));
+ disc(.02,1.1,color(c,0,-1,0,1,['#1b3416','#422f1c','#64762e']));
+ disc(0,1.01,color(c,-.8,-1,.5,.8,['#fffef0','#d6d8c4','#fffff1']));
+ disc(0,.912,color(c,0,-.94,0,.42,['#5d6a53','#26382a','#0b1913']));
+ c.clip();
+ disc(.19,.955,color(c,-.87,-.76,.74,-.05,['#8d947d','#405447','#1e3327']));
+ disc(.36,.97,color(c,0,-.66,0,.86,['#192d24','#091712','#040a09']));
+ c.beginPath();c.arc(0,.13,.936,3.64,4.98);c.lineWidth=.036;c.strokeStyle='#ffffdfa6';c.stroke();
  c.restore()
 }
 
@@ -192,7 +216,7 @@ function build(c,L,g,b,key,reading){
 function read(c,L,g,F,time,animate){
  const {w,h,proj}=L,b=g.s.ball,pin=g.hole.pin,d=D(b,pin),u=F.u;
  const heading=atan2(u[0],u[1]),p=point(b,heading,0,d);
- const line=[proj(b),proj(p)],path=F.path.map(v=>proj(v));
+ const project=rollLens(L,F),line=[proj(b),proj(p)],path=F.path.map(project);
  const [tx,ty]=line[1],cup=proj(pin);
  const clean=mode==='clean';
  const start=clean?[line[0],mid(...line,min(.34,85/max(1,D(...line))))]:line;
@@ -207,7 +231,7 @@ function read(c,L,g,F,time,animate){
  if(animate){
    let t=time/cl((F.t||2)*.64,1.2,3)%1.2;
    if(t<1){
-     let [v]=fly(F,t),[x,y]=proj(v),k=cl(min(t,1-t)*6,0,1);
+     let [v]=fly(F,t),[x,y]=project(v),k=cl(min(t,1-t)*6,0,1);
      disk(c,x,y,8*k,'#fffae744');disk(c,x,y,5*k,'#fffae796');disk(c,x,y,3*k,'#fff')
    }
  }
@@ -218,7 +242,7 @@ function read(c,L,g,F,time,animate){
    }
  }else{
    c.strokeStyle='#fcffdbba';c.lineWidth=1.5;
-   c.beginPath();c.arc(cup[0],cup[1],cl(cup[2]*2.125/36,6.4,19)+4,0,TAU);c.stroke()
+   c.beginPath();c.arc(cup[0],cup[1],cupRadius(L,cup[2])+4,0,TAU);c.stroke()
  }
  // Cross-track drift at cup distance or, for a short putt, at the end of
  // its roll. Exclude the snap of a successful putt to the cup's centre.
@@ -331,29 +355,45 @@ function mallet(c,L,A,travel,opacity){
  tube(3.38,limit,.172,.195,['#14232c','#5c7079','#f3f6ee','#7a8c9a','#354350','#0f161a']);
  c.restore()
 }
-function orb(c,L,A,p,travel=0,drop=0){
- const {proj}=L,sc=proj(A.b)[2],unit=radius(L)/sc;
- const [x,y,k]=proj(p,(1-drop)*unit),r=(1-drop)*k*unit;
- if(r<.3)return;
- const q=proj([p[0]+A.u[0]*unit,p[1]+A.u[1]*unit],unit);
- shade(c,x+r*.62,y+r*.41,1.94*r,1.12*r,.31,.75);
- c.save();c.translate(x,y);c.scale(r,r);
+function orb(c,L,A,p,{spin=0,heading=A.u,fit=1,drop=0,hole,dip=0,ground}={}){
+ const {proj}=L,unit=radius(L)*fit/proj(A.b)[2];
+ const origin=proj(p),[gx,gy]=ground||origin,[x,y,k]=proj(p,unit*(1-dip-drop));
+ const size=k*unit,r=size*(1-.23*drop*drop);
+ const q=proj([p[0]+heading[0]*unit,p[1]+heading[1]*unit],unit*(1-dip-drop));
+ // The contact shadow stays on the turf as the ball enters the cup.
+ shade(c,gx+r*.47,gy+r*.24,1.67*r,1.05*r,.31,.56*(1-drop));
+ shade(c,gx,gy,.94*r,.83*r,0,.79*(1-drop));
+ c.save();
+ if(drop>.43&&hole){
+   // Occlude the lower hemisphere with the near lip. The upper half of
+   // the mask is open so that an incoming ball can still cover the rim.
+   const [cx,cy,R]=hole;
+   c.beginPath();c.ellipse(cx,cy,R*.912,R*.912*squash,0,0,PI);
+   c.lineTo(cx-R*.912,cy-R*2);c.lineTo(cx+R*.912,cy-R*2);c.closePath();c.clip()
+ }
+ c.translate(x+gx-origin[0],y+gy-origin[1]+size*2.65*drop*drop);c.scale(r,r);
  let g=c.createRadialGradient(-.3,-.36,0,-.29,-.32,1.4);
  ['#fff','#fffef7','#e4ebf0','#abbfc8','#697985','#40505c'].forEach((s,i)=>g.addColorStop([0,.39,.65,.82,.95,1][i],s));
  disk(c,0,0,1,g);c.clip();c.rotate(atan2(q[1]-y,q[0]-x)+PI/2);
- if(r>7){
-   for(let i=-7;i<=7;i++)for(let j=-7;j<=7;j++){
-     const a=(i+(j%2)*.5)*.205,z=j*.207-travel/unit,m=cos(z)*cos(a);
-     if(m<=.05)continue;
-     const x=sin(a),y=sin(z)*cos(a);disk(c,x,y,.071,'#485d6c23');disk(c,x,y+.027,.053,'#ffffff55')
+ // Stagger rows around the entire sphere. Foreshortening fades each
+ // dimple and the two ends of the alignment stripe independently.
+ if(r>6)for(let j=0;j<28;j++){
+   const z=j*TAU/28-spin,m=cos(z);
+   if(m<.05)continue;
+   for(let i=-6;i<=6;i++){
+     const a=(i+(j%2)*.5)*.214,u=cos(a),x=sin(a),y=sin(z)*u;
+     disk(c,x,y,.078*Math.sqrt(m*u),'#485d6c28');disk(c,x,y+.026,.053*m,'#ffffff60')
    }
  }
- // A short ink line rotates around the axis perpendicular to the roll.
- const phi=travel/unit,alpha=cl(cos(phi)*1.8,0,1);
- c.globalAlpha*=alpha;
  c.lineCap='round';
- shape(c,[[0,-sin(phi+.6)],[0,-sin(phi-.43)]],null,'#122935',.124);
- disk(c,0,-sin(phi-.65),.11,'#f5a627');c.restore()
+ const phi=atan2(sin(spin),cos(spin)),lo=max(-PI/2,phi-.43),hi=min(PI/2,phi+.6);
+ if(hi>lo){
+   c.save();c.globalAlpha*=min(1,(hi-lo)*2.3);
+   shape(c,[[0,-sin(hi)],[0,-sin(lo)]],null,'#143342',.122);c.restore()
+ }
+ if(cos(phi-.65)>0)disk(c,0,-sin(phi-.65),.109*Math.sqrt(cos(phi-.65)),'#db8e1d');
+ if(dip||drop){c.globalAlpha*=cl(.38*dip+1.27*drop*drop,0,1);disk(c,0,0,1.1,'#07140f')}
+ c.restore()
 }
 let stance;
 function address(c,L,g,F,state={}){
@@ -373,21 +413,61 @@ function follow(c,L,A,state){
  const u=stance&&D(stance.b,A.b)<.0001?mid(stance.u,A.u,cl(t/110,0,1)):A.u;
  mallet(c,L,{b:A.b,u},-travel,cl((220-t)/93,0,1))
 }
+// Cache arc length, never the previous frame. Seeking backward reproduces
+// the same rotation, even when the ball doubles back off the edge.
+const lengths=new WeakMap();
+function distance(path,i){
+ let d=lengths.get(path);
+ if(!d){
+   d=new Float64Array(path.length);
+   for(let j=1;j<path.length;j++)d[j]=d[j-1]+D(path[j],path[j-1]);
+   lengths.set(path,d)
+ }
+ const j=Math.floor(i);return mix(d[j],d[min(j+1,d.length-1)],i-j)
+}
 function roll(c,L,A,state){
  const k=cl(state.progress||0,0,1),[p]=fly(A,k),t=state.elapsed??0;
- const q=L.proj(p),drop=A.holed?cl((k-.94)/.06,0,1):0;
- let path=[];
- for(let j=0;j<=18;j++){
-   const [v]=fly(A,max(0,k-.36*(1-j/18)));path.push(L.proj(v))
- }
- if(t>0&&path.length>1){
-   let start=path[0];
-   if(hypot(start[0]-q[0],start[1]-q[1])>1){
-     let col=color(c,start[0],start[1],q[0],q[1],['#ffedbe00','#ffca5ec5','#fffef1']);
-     shape(c,path,null,col,2.75)
+ const project=rollLens(L,A),q=project(p),last=A.path.length-1,i=k*last,quiet=state.reduced;
+ const pin=A.pin||(A.holed?A.end:null),cup=pin&&L.proj(pin),R=cup&&cupRadius(L,cup[2]);
+ let fit=1,drop=0,dip=0;
+ if(cup){
+   // At long range the address ball is intentionally enlarged for touch.
+   // Ease towards playing scale so it cannot be wider than the opening.
+   const near=1-D(p,pin)/max(.01,D(A.b,pin));
+   fit=mix(1,min(1,R*.49*L.proj(A.b)[2]/(cup[2]*radius(L))),smooth(near));
+   if(A.holed){
+     const rim=A.cupIndex>=0?A.cupIndex:max(0,last-2);
+     drop=smooth((i-rim)/max(1,last-rim))
+   }
+   if(A.lip&&!A.holed&&!quiet&&A.lipIndex>=0){
+     const contact=1-smooth(abs(i-A.lipIndex)/1.65);
+     dip=.42*contact;
+     if(contact>0){
+       const [x,y]=L.proj(A.path[A.lipIndex]),a=atan2(y-cup[1],x-cup[0]);
+       c.save();c.globalAlpha*=contact;c.beginPath();c.arc(cup[0],cup[1],R*.96,a-.64,a+.64);
+       c.lineWidth=R*.1;c.strokeStyle='#fff1ba';c.stroke();c.restore()
+     }
    }
  }
- orb(c,L,A,p,D(A.b,p),drop)
+ if(t>0&&!quiet&&k<1){
+   const path=[];
+   for(let j=0;j<=18;j++)path.push(project(fly(A,max(0,k-.29*(1-j/18)))[0]));
+   const start=path[0];
+   if(hypot(start[0]-q[0],start[1]-q[1])>1){
+     c.save();c.globalAlpha*=min(1,(1-k)*10)*(1-drop);
+     if(cup){
+       c.beginPath();c.rect(0,0,L.w,L.h);c.ellipse(cup[0],cup[1],R,R*squash,0,0,TAU);
+       c.clip('evenodd')
+     }
+     const col=color(c,start[0],start[1],q[0],q[1],['#ffedbe00','#ffca5eb2','#fffef1']);
+     shape(c,path,null,col,2.3);c.restore()
+   }
+ }
+ if(drop>=1)return;
+ const a=fly(A,max(0,k-.6/max(last,1)))[0],b=fly(A,min(1,k+.6/max(last,1)))[0],d=D(a,b);
+ const heading=d>1e-6&&!quiet?[(b[0]-a[0])/d,(b[1]-a[1])/d]:A.u;
+ const spin=quiet?0:distance(A.path,i)*L.proj(A.b)[2]/radius(L);
+ orb(c,L,A,p,{spin,heading,fit,drop,dip,ground:q,hole:cup&&[cup[0],cup[1],R]})
 }
-window.Green={surface,address,follow,roll,radius,cup,setMode,getMode:()=>mode,rise};
+window.Green={distance,surface,address,follow,roll,radius,cup,setMode,getMode:()=>mode,rise};
 })();

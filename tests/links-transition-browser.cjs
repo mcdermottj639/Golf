@@ -9,8 +9,8 @@ async function draw(frame, session, fraction) {
   const field = frame.locator('#field');
   const {x, y, back, finish} = await field.evaluate(async (canvas, fraction) => {
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    const {ballX, ballY, pull} = canvas.dataset;
-    return {x: Number(ballX), y: Number(ballY), back: Number(pull) * fraction, finish: -0.58 * Number(pull)};
+    const {ballX, ballY, pull, rise} = canvas.dataset;
+    return {x: Number(ballX), y: Number(ballY), back: Number(pull) * fraction, finish: -0.6 * Number(rise)};
   }, fraction);
   const box = await field.boundingBox();
   assert.ok(x > 0 && x < box.width && back >= 14 && y + back < box.height);

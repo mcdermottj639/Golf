@@ -16,15 +16,15 @@ async function checkDraw(frame) {
 // Scale each gesture to the rendered guide. The practice and playing surfaces
 // have different amounts of room above and below the ball.
 async function touchFromBall(surface, session) {
-  const {x, y, pull} = await surface.evaluate(async canvas => {
+  const {x, y, pull, rise} = await surface.evaluate(async canvas => {
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    const {ballX, ballY, pull} = canvas.dataset;
-    return {x: Number(ballX), y: Number(ballY), pull: Number(pull)};
+    const {ballX, ballY, pull, rise} = canvas.dataset;
+    return {x: Number(ballX), y: Number(ballY), pull: Number(pull), rise: Number(rise)};
   });
   const box = await surface.boundingBox();
   assert.ok(x > 0 && x < box.width && y > 0 && y < box.height && pull > 14,
     'Draw starts on a visible ball with enough room to pull');
-  return (type, dx, dy) => {
+  function send(type, dx, dy) {
     const touchPoints = [];
     if (dx != null) {
       const u = x + dx * pull, v = y + dy * pull;
@@ -33,7 +33,16 @@ async function touchFromBall(surface, session) {
       touchPoints.push({x: box.x + u, y: box.y + v, id: 1});
     }
     return session.send('Input.dispatchTouchEvent', {type, touchPoints});
-  };
+  }
+  // Aim by physical angle from the bottom of the backswing. Only loft
+  // uses the space above the ball. Pull, flick and putt stay in pull units.
+  function finish(back, height, slope = 0, flick) {
+    const up = height * rise / pull;
+    const dx = (back + up) * slope;
+    // Keep the reversal above the 14 px dead zone on short practice pads.
+    return send('touchMove', dx + (flick ?? 0), -up + (flick == null ? 0 : 0.30));
+  }
+  return {send, finish, pull, rise};
 }
 
 async function checkPractice(frame, session, putting) {
@@ -43,28 +52,30 @@ async function checkPractice(frame, session, putting) {
   const pad = frame.locator('#drawPractice');
   assert.ok(await pad.isVisible(), 'opening the guide must not tap through to Back to play');
   await pad.scrollIntoViewIfNeeded();
-  async function tryLine(side, height, spin) {
-    const send = await touchFromBall(pad, session);
+  async function tryLine(slope, height, spin) {
+    const {send, finish} = await touchFromBall(pad, session);
     await send('touchStart', 0, 0);
     for (const dy of [0.42, 0.84, 0.42, 0]) await send('touchMove', 0, dy);
-    await send('touchMove', side, -height);
-    if (spin != null) await send('touchMove', side + spin, -height + 0.24);
+    if (putting) await send('touchMove', 0, -height);
+    else await finish(0.84, height, slope);
+    if (spin != null) await finish(0.84, height, slope, spin);
     await send('touchEnd');
     return frame.locator('#drawFeedback').textContent();
   }
   assert.match(await tryLine(0, 0.6), putting ? /\d+% · Square/ : /\d+% · Stock straight · Square/);
   if (!putting) {
-    // Both of these gestures used to launch one band too high.
-    assert.match(await tryLine(0, 0.35), /Low straight/);
-    assert.match(await tryLine(0, 0.87), /Stock straight/);
-    assert.match(await tryLine(0, 1.04, 0), /High straight · Spin ↓/);
-    assert.match(await tryLine(0.16, 0.65, -0.18), /Stock draw · Spin ↙/);
-    assert.match(await tryLine(-0.16, 0.65, 0.18), /Stock fade · Spin ↘/);
+    // Check both sides of each boundary on the practice canvas too.
+    assert.match(await tryLine(0, 0.41), /Low straight/);
+    assert.match(await tryLine(0, 0.47), /Stock straight/);
+    assert.match(await tryLine(0, 0.81), /Stock straight/);
+    assert.match(await tryLine(0, 0.87, 0), /High straight · Spin ↓/);
+    assert.match(await tryLine(0.11, 0.65, -0.18), /Stock draw · Spin ↙/);
+    assert.match(await tryLine(-0.11, 0.65, 0.18), /Stock fade · Spin ↘/);
     const low = await tryLine(0, 0.3, -0.18);
     assert.match(low, /Low straight/);
     assert.doesNotMatch(low, /Spin/);
-    assert.match(await tryLine(0.48, 0.3), /Low hook/);
-    assert.match(await tryLine(-0.72, 1.04), /High slice/);
+    assert.match(await tryLine(0.38, 0.3), /Low hook/);
+    assert.match(await tryLine(-0.38, 0.92), /High slice/);
   }
   await frame.locator('#goPlay').click();
   await frame.locator('#sheet').waitFor({state: 'hidden'});
@@ -75,22 +86,44 @@ async function checkPractice(frame, session, putting) {
   assert.ok(await frame.locator('#undo').isDisabled());
 }
 
+async function checkLoft(frame, session) {
+  const field = frame.locator('#field');
+  const {send, finish, pull, rise} = await touchFromBall(field, session);
+  const {width, height} = await field.boundingBox();
+  console.log('Draw field', {width, height, pull, rise});
+  assert.ok(rise > pull, 'field loft uses the longer sweep above the ball');
+  await send('touchStart', 0, 0);
+  await send('touchMove', 0, 0.85);
+  await send('touchMove', 0, 0);
+  const peaks = [];
+  for (const [height, label] of [[0.4, 'Low'], [0.65, 'Stock'], [0.92, 'High']]) {
+    await finish(0.85, height);
+    const hint = await frame.locator('#hint').textContent();
+    assert.ok(hint.startsWith('85% · ' + label + ' straight'), hint);
+    peaks.push(parseInt(await frame.locator('#drawPeak').textContent(), 10));
+  }
+  assert.ok(peaks[0] < peaks[1] && peaks[1] < peaks[2], 'loft changes apex at fixed power');
+  await finish(0.85, 0.92, 0, 0.18);
+  assert.match(await frame.locator('#hint').textContent(), /85% · High straight · Spin ↘/);
+  await send('touchCancel');
+}
+
 async function checkShaping(frame, session) {
   const field = frame.locator('#field');
   const carry = frame.locator('#carry');
   const before = await carry.textContent();
-  async function preview(back, finish, label) {
-    const send = await touchFromBall(field, session);
+  async function preview(back, slope, label) {
+    const {send, finish} = await touchFromBall(field, session);
     await send('touchStart', 0, 0);
     await send('touchMove', back / 2, 0.39);
     await send('touchMove', back, 0.78);
     await send('touchMove', back / 2, 0.39);
     await send('touchMove', 0, 0);
-    await send('touchMove', finish, -0.62);
+    await finish(0.78, 0.62, slope);
     assert.match(await frame.locator('#hint').textContent(), label);
     assert.notEqual(await carry.textContent(), before, 'the live preview follows the pull');
     assert.ok(await frame.locator('#swingReadout').isVisible());
-    const launch = finish > 0 ? /° R/ : /° L/;
+    const launch = slope > 0 ? /° R/ : /° L/;
     assert.match(await frame.locator('#drawPath').textContent(), launch);
     assert.match(await frame.locator('#drawStart').textContent(), launch);
     assert.match(await frame.locator('#drawPeak').textContent(), /\d+ ft/);
@@ -103,9 +136,9 @@ async function checkShaping(frame, session) {
   }
   // Keep the crossing point and finish fixed. Only the takeaway changes.
   for (const side of [1, -1]) {
-    const finish = side * 0.16;
-    const direct = await preview(0, finish, side === 1 ? /Stock draw/ : /Stock fade/);
-    const full = await preview(-side * 0.24, finish, side === 1 ? /Stock (draw|hook)/ : /Stock (fade|slice)/);
+    const slope = side * 0.11;
+    const direct = await preview(0, slope, side === 1 ? /Stock draw/ : /Stock fade/);
+    const full = await preview(-side * 0.24, slope, side === 1 ? /Stock (draw|hook)/ : /Stock (fade|slice)/);
     assert.ok(side * direct.path > 0 && side * full.path > side * direct.path,
       'opposite-side takeaway strengthens the swing path');
     assert.ok(side * direct.bend < 0 && side * full.bend < side * direct.bend,
@@ -114,7 +147,7 @@ async function checkShaping(frame, session) {
 }
 
 async function stroke(frame, session, kind) {
-  const send = await touchFromBall(frame.locator('#field'), session);
+  const {send, finish} = await touchFromBall(frame.locator('#field'), session);
   const putting = await frame.locator('#readMode').isVisible();
   // Carry the tee hazard on Granite 27. Shorten the putt to verify the leave.
   const back = putting ? 0.68 : 0.95;
@@ -130,13 +163,14 @@ async function stroke(frame, session, kind) {
   } else if (kind === 'through') {
     await send('touchMove', 0, back / 2);
     await send('touchMove', 0, 0);
-    await send('touchMove', 0, putting ? -0.4 : -0.48);
+    if (putting) await send('touchMove', 0, -0.4);
+    else await finish(back, 0.48);
     assert.match(await frame.locator('#hint').textContent(), putting ? /Square/ : /Stock straight/);
     if (!putting) {
       // Cross the ball, sweep right and flick back left. The flick must
       // leave the selected loft and curve intact through release.
-      await send('touchMove', 0.16, -0.65);
-      await send('touchMove', -0.02, -0.41);
+      await finish(back, 0.65, 0.1);
+      await finish(back, 0.65, 0.1, -0.18);
       assert.match(await frame.locator('#hint').textContent(), /Stock draw · Spin ↙/);
     }
   }
@@ -149,7 +183,10 @@ async function checkStroke(frame, session, putting) {
   const distance = await frame.locator('#toPin').textContent();
   assert.match(score, putting ? /Putting practice/ : /Shot 1/);
   await checkPractice(frame, session, putting);
-  if (!putting) await checkShaping(frame, session);
+  if (!putting) {
+    await checkLoft(frame, session);
+    await checkShaping(frame, session);
+  }
   for (const kind of ['cancel', 'back only', 'sideways']) {
     await stroke(frame, session, kind);
     await checkDraw(frame);
