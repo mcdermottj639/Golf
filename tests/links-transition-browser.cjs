@@ -95,7 +95,12 @@ async function exercise(page, origin) {
   // after that transform and allow the hole to finish with or without a tap-in.
   await el('#stage').evaluate(stage => Promise.all(stage.getAnimations().map(a => a.finished)));
   for (let i = 0; i < 8 && await el('#swing').textContent() !== 'Next hole'; i++) {
-    await draw(frame, session, 1);
+    // The approach may land in rough or run through the green. Follow
+    // the club's suggested power on a recovery rather than hitting full
+    // wedges back and forth over the cup. Putts retain their normal pace.
+    const target = await el('#target').textContent();
+    const percent = target.match(/(\d+)%/);
+    await draw(frame, session, percent ? Number(percent[1])/100 : 1);
   }
   const score = await el('#score').textContent();
   assert.match(score, /\d+ shots$/);

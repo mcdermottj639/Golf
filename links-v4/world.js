@@ -486,7 +486,13 @@ function fly(A,k){
    const t=2*u-1;
    return [mid(A.kick,A.end,t*t*(3-2*t)),0]
   }
-  return [mid(A.land,A.end,u*(2-u)),(1-u)*abs(sin(PI*u*2))*min(1.5,A.roll/6)]
+  // A firm landing skips forward twice. Thick grass and soft turf absorb
+  // most of the bounce. Both contacts stay on the shared replay clock.
+  const soft=['Soft','Damp','Wet'].includes(A.ground);
+  const energy=A.lieLand==='rough'?.26:A.runOut?1.48:soft?.54:1;
+  const bounce=min(1.5,A.roll/6*energy);
+  const rise=(1-u)*abs(sin(PI*u*2))*bounce;
+  return [mid(A.land,A.end,u*(2-u)),rise]
  }
  let p=mid(A.b,A.land,k),cu=A.curve*k*(k-1);
  let y=A.apex*4*k*(1-k);

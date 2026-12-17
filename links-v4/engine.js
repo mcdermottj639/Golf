@@ -129,6 +129,18 @@
   }
   const LIE={tee:{name:'Tee',carry:1,spread:1},fairway:{name:'Fairway',carry:1,spread:1},rough:{name:'Rough',carry:.92,spread:1.3},
     bunker:{name:'Bunker',carry:.8,spread:1.5},trees:{name:'Trees',carry:.55,spread:1.8},green:{name:'Green',carry:1,spread:1}};
+  const isWedge=id=>/°$|^[PGSAL]W$/.test(id);
+  // Gameplay coefficients, independent of the player's measured bag.
+  // Long clubs lose more speed in long grass and in an explosion shot.
+  function recovery(s,c){
+    const lie=s.lie;
+    if(lie!=='rough'&&lie!=='bunker')return LIE[lie];
+    const turf=s.weather?.ground,wet=turf==='Wet'?1:turf==='Damp'?.5:0;
+    const long=isWedge(c.id)?0:/^[789]i$/.test(c.id)?.32:/i$|H$/.test(c.id)?.65:1;
+    return lie==='bunker'
+      ?{carry:.74-.32*long+.025*wet,spread:1.55+.65*long}
+      :{carry:.89-.11*long-.06*wet,spread:1.32+.38*long+.16*wet}
+  }
   /* downhill gradient (dimensionless) at p, in world yards */
   function slopeAt(h,p){const dx=(p[0]-h.gc[0])/h.gr,dy=(p[1]-h.gc[1])/h.gr;return[h.slope.bx+h.slope.dome*dx,h.slope.by+h.slope.dome*dy]}
 
@@ -154,9 +166,9 @@
   const carryOf = c => c.carry;
   const partialTight = frac => frac; // original optional tightening defaults off
   const copy = obj => JSON.parse(JSON.stringify(obj));
-  function traceRead(P,maxPull){
+  function traceRead(P,maxPull,minPull=14){
     if(!P?.length||!(maxPull>0))return null;const st=P[0];let bi=0;for(let i=1;i<P.length;i++)if(P[i].y>P[bi].y)bi=i;
-    const back=P[bi],backLen=back.y-st.y;if(backLen<14)return null;
+    const back=P[bi],backLen=back.y-st.y;if(backLen<minPull)return null;
     const power=Math.max(0.2,Math.min(1.1,backLen/maxPull));
     const e=P[P.length-1];const thr=[e.x-back.x,e.y-back.y],thrLen=Math.hypot(thr[0],thr[1]);
     if(bi===P.length-1||thrLen<backLen*0.25)return{power,phase:'back',read:''};
@@ -189,21 +201,22 @@
     if(!points?.length||!Number.isFinite(full)||full<=0||
        !points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)))return null;
     const first=points[0],last=points[points.length-1];
+    const minPull=putting?14:clamp(full*.145,7,14);
     let bottom=0;
     for(let i=1;i<points.length;i++){
       // Once through the stock gate, even a long spin flick on a chip
       // cannot replace the original backswing.
-      if(!putting&&points[bottom].y-first.y>=14&&first.y-points[i].y>=full*drawZones.stock)break;
+      if(!putting&&points[bottom].y-first.y>=minPull&&first.y-points[i].y>=full*drawZones.stock)break;
       if(points[i].y>points[bottom].y)bottom=i;
     }
     const back=points[bottom],pull=back.y-first.y;
-    if(pull<14)return null;
-    const power=clamp(pull/full,.2,1.1);
+    if(pull<minPull)return null;
+    const power=clamp(pull/full,putting?.2:.15,1.1);
     let peak=points.length-1;
     if(!putting)for(let i=bottom;i<points.length;i++)if(points[i].y<=points[peak].y)peak=i;
     const finish=points[peak],up=back.y-finish.y;
     if(up<pull*(putting?.6:.25)||Math.abs(finish.x-back.x)>up)return {phase:'back',power};
-    const r=traceRead(points.slice(0,peak+1),full);
+    const r=traceRead(points.slice(0,peak+1),full,minPull);
     if(!r||r.phase!=='through'||putting)return r;
     const height=(first.y-finish.y)/full;
     const traj=height<drawZones.stock?-1:height>=drawZones.high?1:0;
@@ -237,7 +250,7 @@
       }
     }
     const g=height<0?r.g:error<.065*full?'PURED':error<.15*full?'SOLID':'STRUCK';
-    return {phase:'through',power:r.power,punch:r.punch,g,shape,curve:shape/3,bottom,peak,
+    return {phase:'through',power:r.punch?power*.8:power,punch:r.punch,g,shape,curve:shape/3,bottom,peak,
       spin,spinSide,spinStrength,start,traj,height,pathDeg}
   }
 
@@ -263,7 +276,7 @@
     lie(p) {return lieAt(this.course,p)}
     left() {return dist(this.s.ball,this.hole.pin)}
     slope(p) {return slopeAt(this.hole,p)}
-    fullCarry(c=this.s.club) {return carryOf(c)*LIE[this.s.lie].carry}
+    fullCarry(c=this.s.club) {return carryOf(c)*recovery(this.s,c).carry}
     club(id) {
       const c=this.bag.find(row=>row.id===id);
       if(!c||this.s.done||this.s.lie==='green') return false;
@@ -318,10 +331,12 @@
       this.s.dir=dir;this.s.vPerfect=perfectSpeed(h,b,dir);this.s.preview=simPutt(h,b,dir,this.s.vPerfect);
     }
     _forecast(power,start=0){
-      const b=this.s.ball,a=this.s.aim,c=this.s.club,L=LIE[this.s.lie==='tee'?'tee':this.s.lie];
+      const b=this.s.ball,a=this.s.aim,c=this.s.club,L=recovery(this.s,c);
       const want=dist(b,a),fc=this.fullCarry(c);const cv0=this.s.shape/3,tj=this.s.traj||0;
       const shapeMult=(1-0.05*Math.abs(cv0))*(tj<0?0.94:tj>0?0.985:1);
-      let carry=(fc*power)*shapeMult;
+      const sand=this.s.lie==='bunker',rough=this.s.lie==='rough';
+      const exit=tj<0?(sand?.71:rough?.93:1):1;
+      let carry=(fc*power)*shapeMult*exit;
       const frac=Math.max(.25,carry/carryOf(c));
       const az=Math.atan2(a[1]-b[1],a[0]-b[0])-start*Math.PI/180;
       const u=[Math.cos(az),Math.sin(az)],rgt=[u[1],-u[0]];
@@ -329,20 +344,24 @@
       const along=wv[0]*u[0]+wv[1]*u[1],cross=wv[0]*rgt[0]+wv[1]*rgt[1];
       const wf=tj<0?0.5:tj>0?1.4:1;
       const carryW=carry*(1+(along>0?0.005:0.01)*along*wf)*(this.s.weather?.carry??1);
-      const curve=cv0*carry*0.12;
+      const curve=cv0*carry*0.12*(sand?.53:rough?.79:1);
       const lat=c.side*frac+cross*0.5*carry/100*wf+curve;
       const over=power>1?1+(power-1)*6:1;
       const rollMult=(this.s.weather?.roll??1)*(cv0<0?1+0.15*-cv0:1-0.1*cv0)*(tj<0?1.6:tj>0?0.5:1);
-      return{u,rgt,carry,carryW,lat,curve,sc:c.cons/2*partialTight(frac)*L.spread*over,sl:c.sideSD*partialTight(frac)*L.spread*over,frac,fc,want,rollMult,tj};
+      const spread=partialTight(sand||rough?power:frac)*L.spread*over;
+      return{u,rgt,carry,carryW,lat,curve,sc:c.cons/2*spread,sl:c.sideSD*spread,frac,fc,want,rollMult,tj};
     }
 
     // Share the landing, surface and rollout computation across planned and played shots.
     _flight(power,start,contact,t,random=Math.random,spin=false,touch={}) {
       const cur=this.course,h=this.hole,c=this.s.club,b=this.s.ball.slice();
       const F=this._forecast(power,start);
-      const g=contact||'PURED';
+      const g=contact||touch.g||'PURED';
+      const from=this.s.lie,sand=from==='bunker',rough=from==='rough';
+      const ground=this.s.weather?.green||this.s.weather?.ground||'Normal';
       const kq=g==='PURED'?.45:g==='SOLID'?1:1.7;
-      let carry=F.carryW, lat=F.lat;
+      const loss=(sand?.26:rough?.14:0)*(g==='STRUCK'?1:g==='SOLID'?.36:0);
+      let carry=F.carryW*(1-loss), lat=F.lat*(1-loss);
       if(contact) {
         carry+=gauss(random)*F.sc*kq-(g==='STRUCK'?F.carry*0.06*random():0);
         lat+=gauss(random)*F.sl*kq+t*14*(F.carry/150);
@@ -362,8 +381,17 @@
       const land=landing(carry);
       const dir=[land[0]-b[0],land[1]-b[1]],dl=Math.hypot(...dir)||1;const ud=[dir[0]/dl,dir[1]/dl];
       const lieLand=lieAt(cur,land);
-      const rollF={fairway:.85,rough:.3,green:.5,bunker:0,water:0,trees:.05,ob:0}[lieLand];
+      const firm=lieLand==='green'&&ground==='Firm';
+      const soft=lieLand==='green'&&['Soft','Damp','Wet'].includes(ground);
+      const rollF={fairway:.85,rough:.19,green:.5,bunker:0,water:0,trees:.05,ob:0}[lieLand];
       let roll=c.roll*F.frac*F.frac*rollF*F.rollMult;
+      // Firmness governs the first bounce independently of the weather's
+      // fairway rollout factor. Low runners skid, high wedges hold better.
+      if(lieLand==='green'){
+        const surface=firm?1.78:soft?(ground==='Wet'?.5:.66):1;
+        roll*=surface/(this.s.weather?.roll||1);
+        if(rough)roll*=1.3;
+      }
       const advance=d=>[land[0]+ud[0]*d,land[1]+ud[1]*d];
       if(this.height&&roll>.01){
         const slope=(this.height(advance(roll))-this.height(land))/roll;
@@ -376,14 +404,15 @@
       const strength=spin&&Number.isFinite(touch.spinStrength)?clamp(touch.spinStrength,0,1):1;
       let kick=null,checked=null;
       if(spin&&(lieLand==='green'||lieLand==='fairway')){
-        const wedge=/°|PW|GW|SW|LW/.test(c.id),iron=/[5-9]i/i.test(c.id);
+        const wedge=isWedge(c.id),iron=/[5-9]i/i.test(c.id);
         const grip=wedge?1:iron?.46:0;
-        const quality=contact||touch.g||g;
-        const strike=quality==='PURED'?1:quality==='SOLID'?.68:.24;
-        const clean=this.s.lie==='fairway'||this.s.lie==='tee';
-        roll*=1-(lieLand==='green'?.86:.45)*strike*strength;
-        if(lieLand==='green'&&grip&&clean&&quality!=='STRUCK'&&F.tj>=0){
-          const bite=grip*strike*strength*Math.min(1,power)*(F.tj>0?3.6:2.2);
+        const strike=g==='PURED'?1:g==='SOLID'?.68:.24;
+        const clean=from==='fairway'||from==='tee';
+        const friction=firm?.51:soft?.88:1;
+        const traction=clean?1:sand&&wedge?.72:rough?.32:.22;
+        roll*=1-(lieLand==='green'?.86:.45)*strike*strength*friction*traction;
+        if(lieLand==='green'&&grip&&clean&&g!=='STRUCK'&&F.tj>=0){
+          const bite=grip*strike*strength*Math.min(1,power)*(F.tj>0?3.6:2.2)*friction;
           const delta=clamp(bite-roll,0,3.6);
           roll=Math.max(0,roll-bite);
           if(delta>.05){
@@ -416,24 +445,28 @@
       // Trap a rolling ball on entry. Do not let it jump clear of a
       // narrow hazard on a long, firm fairway.
       let end=checked||advance(roll);
-      for(let d=.5;d<roll;d+=.5){
+      for(let d=.25;d<roll;d+=.25){
         const p=advance(d),lie=lieAt(cur,p);
         if(lie==='bunker'||lie==='water'||lie==='ob'){end=p;break}
+        if(lie==='rough'&&lieLand!=='rough'){
+          roll=Math.max(d,roll-.58);end=advance(roll)
+        }
       }
       if((lieLand==='green'||lieLand==='fairway')&&g!=='STRUCK'){
         if(kick&&segDist(h.pin,land,kick)<.25){end=h.pin.slice();kick=checked=null}
         else if(segDist(h.pin,kick||land,end)<.25)end=h.pin.slice()
       }
       let endLie=lieAt(cur,end);if(lieLand==='water'||lieLand==='ob'){end=land;endLie=lieLand}
-      const loft=/°|PW/.test(c.id)?.265:c.id==='Dr'?.132:c.id.includes('i')?.196:.157;
-      const apex=Math.min(36,carry*loft)*(F.tj<0?.55:F.tj>0?1.29:1);
+      const loft=isWedge(c.id)?.265:c.id==='Dr'?.132:c.id.includes('i')?.196:.157;
+      const apex=Math.min(36,carry*loft)*(F.tj<0?.55:F.tj>0?1.29:1)*(sand&&isWedge(c.id)?1.13:rough?.88:1);
       const profile=this.height?Array.from({length:17},(_,i)=>{
         const u=i/16,p=lerp(b,land,u),bend=F.curve*u*(u-1);
         return this.height([p[0]+bend*F.rgt[0],p[1]+bend*F.rgt[1]]);
       }):null;
       const rise=profile?profile[16]-profile[0]:0;
 
-      return {...F,b,land,target:land,end,apex,rise,profile,flatCarry,spin,spinSide,kick,checkBack:checked?dist(land,end):0,carryW:carry,carry,lat,roll:dist(land,end),
+      const runOut=firm&&!checked&&dist(land,end)>.25;
+      return {...F,b,land,target:land,end,from,ground,runOut,apex,rise,profile,flatCarry,spin,spinSide,kick,checkBack:checked?dist(land,end):0,carryW:carry,carry,lat,roll:dist(land,end),
               lieLand,lie:endLie,club:c.id,putt:false,grade:contact,penalty:0};
     }
     _putt(power,contact,start=0) {

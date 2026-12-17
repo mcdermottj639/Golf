@@ -203,6 +203,15 @@ async function testSize(browser, origin, width, height) {
     await playGranite(frame, true);
     await frame.locator('#swing').waitFor();
     assert.equal(await frame.locator('#book').getAttribute('aria-pressed'), 'false');
+    const wind = frame.locator('#wind');
+    const forecast = await wind.getAttribute('title');
+    await tap('#wind');
+    await tap('[data-firmness="Firm"]');
+    assert.match(await wind.getAttribute('title'), /Firm green/);
+    await tap('#wind');
+    assert.equal(await frame.locator('[data-firmness="Firm"]').getAttribute('aria-pressed'), 'true');
+    await tap('[data-firmness="Auto"]');
+    assert.equal(await wind.getAttribute('title'), forecast);
     await checkStroke(frame, session, false);
     await switchStyle(frame, 'dial', 'Start dial');
     await switchStyle(frame, 'strike', 'Hold & steer');

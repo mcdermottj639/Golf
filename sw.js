@@ -13,7 +13,7 @@ const entry = new Set(['./','./index.html','./app.js','./today/index.html',
   './links-v4/review.js','./links-v4/twin.js','./links-v4/twin.css','./links-v4/overlay.js','./links-v4/cinema.js',
   './links-game.js','./links-v4/home.js','./links-v4/home.css',
   './links-v4/index.html','./links-v4/main.js','./links-v4/engine.js',
-  './links-v4/world.js','./links-v4/style.css','./links-v4/trainer.js',
+  './links-v4/sound.js','./links-v4/weather.js','./links-v4/world.js','./links-v4/style.css','./links-v4/trainer.js',
   './today/today.js','./today/compare.css','./today/tools.js',
   './today/today.css','./today/course-stats.js','./overview.js','./overview.css','./practice-lab.js'].map(urlFor));
 async function installShell(){

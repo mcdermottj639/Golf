@@ -10,7 +10,13 @@ function ease(a,b,v){
 }
 const flightMs=A=>min(3670,1450+128*sqrt(A.carry));
 // Give the first skip, the grab and the reverse roll room to read separately.
-const rollMs=A=>A.checkBack?min(1670,1070+275*sqrt(A.roll)):min(1540,435+165*sqrt(A.roll));
+function rollMs(A){
+ const distance=sqrt(A.roll);
+ if(A.checkBack)return min(1670,1070+275*distance);
+ if(A.runOut)return min(2110,1210+219*distance);
+ const minimum=A.lieLand==='bunker'||A.lieLand==='rough'?880:435;
+ return min(1540,max(minimum,435+165*distance))
+}
 const duration=A=>A.putt?cl(A.carry*160,900,2400):Math.round(flightMs(A)+rollMs(A));
 
 function progress(A,ms,total){
@@ -57,7 +63,9 @@ function frame(A,base,ms,total=duration(A),mode='director',mat){
  const lift=ease(258,min(960,total*.34),ms);
  const follow=mode==='chase'||mode==='director';
  const check=A.checkBack&&follow;
- const finish=check?max(10,A.roll*5.7):cl(8+d*.061+min(7,A.roll*.24),9,32);
+ const skip=A.runOut&&follow;
+ const sweep=skip?bank*.42*ease(.98,1.135,f):0;
+ const finish=check?max(10,A.roll*5.7):skip?cl(9+A.roll*.39,10,23):cl(8+d*.061+min(7,A.roll*.24),9,32);
  let yaw,pitch,span;
  let yScreen=.44+.048*ease(.07,.38,f)+.078*descent;
  let xScreen=0;
@@ -92,6 +100,13 @@ function frame(A,base,ms,total=duration(A),mode='director',mat){
    const top=ease(.71,1.05,f);
    pitch=mix(pitch,.92,top);
    yScreen=mix(yScreen,.478,top)
+  }else if(skip){
+   // Rise above the green just enough to see both the first forward hop
+   // and the remaining skid, without obscuring the shadow below the ball.
+   const top=ease(.68,1.16,f);
+   yaw-=sweep;
+   pitch=mix(pitch,.52,top);
+   yScreen=mix(yScreen,.625,top)
   }
  }
 
@@ -100,11 +115,12 @@ function frame(A,base,ms,total=duration(A),mode='director',mat){
  const z=cl((1+radius-f)/(2*radius),0,1)**2*radius;
  let altitude=level+(f<1?y:0),focusPoint=p;
  if(f>=1-radius)altitude+=4*A.apex*(z*(1-z)-(f<1?f*(1-f):0));
- if(check&&f>=1-radius){
+ if((check||skip)&&f>=1-radius){
   // Bring the camera to rest over the pitch mark. Following the ball here
   // would hide the direction and length of the check, especially on a slope.
-  focusPoint=fly(A,1-z)[0];
-  if(f>=1)altitude+=(mat?.height?.(A.land)??0)-level
+  const hold=skip?min(1,.34*finish/max(.1,A.roll)):1;
+  focusPoint=mid(p,fly(A,1-z)[0],hold);
+  if(f>=1)altitude+=(mat?.height?.(focusPoint)??0)-level
  }
  // Unwrap yaw relative to the original aim. A selected side or receiving
  // angle gets a longer move than the initial rise away from the tee.
@@ -130,6 +146,7 @@ function frame(A,base,ms,total=duration(A),mode='director',mat){
    const side=(A.end[0]-A.land[0])*cos(axis)-(A.end[1]-A.land[1])*sin(axis);
    offset+=max(0,-side)/(finish-A.roll)*ease(.78,1.04,f)
   }
+  if(sweep<0)offset-=sin(sweep)*min(.34,A.roll/finish);
   xScreen=mix(xScreen,offset+xScreen*.25,ease(258,570,ms))
  }
  // Shifting the ball around a physical hinge also shifts the vanishing
