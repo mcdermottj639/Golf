@@ -208,7 +208,7 @@
   }
 
   // ---------- rendering ----------
-  var ui={club:null,tab:'carry',exp:null,mode:'auto',pose:''};
+  var ui={club:null,tab:'carry',exp:null,mode:'off',pose:''};
   var data={list:null,loading:null,error:null};
   var ctx=null,host=null,listeners=[];
   function intents(){var S=ctx&&ctx.state();return (S&&S.practiceLab&&S.practiceLab.intent)||{};}
@@ -407,7 +407,7 @@
   }
   function layoutBar(){
     var big=Math.min(window.innerWidth,window.innerHeight)>=600;
-    var opts=[['auto','Automatic'],['book','Book'],['seated','Top · bottom'],['off','Off']];
+    var opts=[['auto','Automatic'],['book','Book'],['seated','Top · bottom'],['off','Full']];
     return '<details class="pl-more pl-layout"><summary>Fold layout · '+esc((opts.find(function(o){return o[0]===ui.mode;})||opts[0])[1])+'</summary>'+
       '<div class="pl-seg" role="group" aria-label="Fold layout">'+opts.map(function(o){return '<button type="button" class="pl-segb'+(ui.mode===o[0]?' on':'')+'" data-pl-mode="'+o[0]+'" aria-pressed="'+(ui.mode===o[0])+'">'+o[1]+'</button>';}).join('')+
       '</div><p class="pl-sm" data-pl-diag>'+esc(diagText())+'</p>'+(big?'':'<p class="pl-sm">Book and Top · bottom need the big inner screen.</p>')+'</details>';

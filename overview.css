@@ -210,3 +210,11 @@ html body .hq-hero .gp-open { margin:8px 0 0; }
 html body .gp-brand {color:#cefa59;font-weight:850;letter-spacing:-.04em;flex:none;font-style:italic}
 html body .gp-title {flex:1;letter-spacing:-.015em}
 html body .gp-open:focus-visible {outline:3px solid #80a124;outline-offset:2px}
+
+/* Keep the chart and records surfaces aligned on an open screen in Classic. */
+@media(min-width:680px){
+  html:not(.ov-book) #view .ov-glance {gap:14px}
+  html:not(.ov-book) #view .ov-table :is(th,td){font-size:14px;padding:10px 12px}
+  html:not(.ov-book) #view .ov-table tbody tr:nth-child(even){background:color-mix(in srgb,var(--line) 22%,transparent)}
+  html:not(.ov-book) #view .ov-table thead th{font-size:12px;letter-spacing:.04em}
+}

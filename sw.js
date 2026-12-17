@@ -1,5 +1,5 @@
 // Caddie HQ service worker — offline-first cache of the app shell.
-const CACHE = 'caddiehq-v313';  // bump `BUILD` in app.js to match
+const CACHE = 'caddiehq-v314';  // bump `BUILD` in app.js to match
 const ASSETS = ['./', './index.html', './styles.css', './revamp.css', './practice-lab.js', './practice-lab.css', './overview.js', './overview.css', './golfplus/index.html','./golfplus/night.html','./golfplus/weekly.html','./golfplus/stroke.html','./golfplus/dashboard.js', './data/practice-lab/lower-hands-2026-11-17.json', './explorer.js', './app.js', './lessons.js', './courses-db.js',
   './course-cards.js', './manifest.webmanifest', './icon.svg', './futurefit33-rh.jpg', './coach-feed.json', './front9-feed.json', './path-feed.json', './corrections-20260922.json', './range-20260922-feed.json', './futurefit-feed.json', './range-20260925-feed.json', './bag-20261001-feed.json', './bag-20261024-feed.json', './range-20261001-feed.json', './round-20261001-feed.json', './range-20261104-feed.json', './range-20261111-feed.json', './range-20261114-feed.json', './range-20261117-feed.json', './round-takeaways.js', './bay-takeaways.js', './round-review.js', './round-review.css', './hole-guide.js', './course-prep.js', './course-prep.css', './ux-journey.css', './course-prep-data.js', './course-packs.js', './course-prep-feed.json', './links-game.js', './links-game.css', './links-scene.js', './vendor/three-r186.js', './assets/links/oak.webp',
   './links-v4/bag.js', './links-v4/career.css', './links-v4/career.js', './links-v4/cinema.js', './links-v4/club.js', './links-v4/courses.js', './links-v4/engine.js', './links-v4/fonts/BarlowCondensed_700Bold.woff', './links-v4/fonts/DMSans_400Regular.woff', './links-v4/fonts/DMSans_700Bold.woff', './links-v4/fonts/barlow-condensed-license.txt', './links-v4/fonts/dm-sans-license.txt', './links-v4/green.js', './links-v4/host.js', './links-v4/index.html', './links-v4/main.js', './links-v4/notebook.css', './links-v4/notebook.js', './links-v4/overlay.js', './links-v4/scout.js', './links-v4/sky.js', './links-v4/sound.js', './links-v4/strategy.css', './links-v4/strategy.js', './links-v4/style.css', './links-v4/tour.css', './links-v4/tour.js', './links-v4/trainer.css', './links-v4/trainer.js', './links-v4/trees.js', './links-v4/weather.js', './links-v4/world.js',
@@ -10,7 +10,8 @@ const urlFor = path => new URL(path, self.location.href).href;
 // Fetch changed entry files with a fresh CDN key, then store them under
 // their normal URLs. Do not let a stale HTTP response replace them on resume.
 const entry = new Set(['./','./index.html','./app.js','./today/index.html',
-  './today/today.js','./today/compare.css','./today/tools.js'].map(urlFor));
+  './today/today.js','./today/compare.css','./today/tools.js',
+  './today/today.css','./today/course-stats.js','./overview.js','./overview.css','./practice-lab.js'].map(urlFor));
 async function installShell(){
   const cache = await caches.open(CACHE);
   const files = ASSETS.filter(path => !entry.has(urlFor(path)));

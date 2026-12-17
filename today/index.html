@@ -17,7 +17,23 @@
 <div id="shell"><header id="mast"></header><main id="view" tabindex="-1"></main><nav id="dock" aria-label="Caddie HQ"></nav></div>
 <div role="status" id="toast" hidden></div>
 <script src="maps.js"></script><script src="model.js"></script><script>
-const D=window.CADDIE,views={},$=s=>document.querySelector(s),view=$('#view'),book=matchMedia('(min-width:680px)')
+const D=window.CADDIE,views={},$=s=>document.querySelector(s),view=$('#view'),wide=matchMedia('(min-width:680px)')
+const book={get matches(){return wide.matches && document.documentElement.classList.contains('td-book')}}
+function setLayout(split){
+ const rect=view.getBoundingClientRect()
+ const anchor=document.elementFromPoint(rect.left+Math.min(48,rect.width/3),rect.top+35)?.closest('#view .pane > *')
+ const offset=anchor?.getBoundingClientRect().top,wasTop=view.scrollTop===0&&![...view.children].some(el=>el.scrollTop)
+ document.documentElement.classList.toggle('td-book',wide.matches && split)
+ document.querySelectorAll('.layoutSwitch button').forEach((el,i)=>el.setAttribute('aria-pressed',String(!!i===book.matches)))
+ if(anchor&&!wasTop){
+   const scroll=book.matches?anchor.closest('.pane'):view
+   scroll.scrollTop+=anchor.getBoundingClientRect().top-offset
+ }
+}
+function layoutSwitch(){
+ return '<span class="layoutSwitch" role="group" aria-label="Display layout">'+['Full','Book'].map((mode,i)=>
+  '<button type="button" onclick="setLayout('+i+')" aria-pressed="'+(!!i===book.matches)+'">'+mode+'</button>').join('')+'</span>'
+}
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;'),fmt=(num,n=0)=>num==null||!Number.isFinite(+num)?'—':(num>0?'+':'')+Number(num).toFixed(n).replace('-','−')
 const iconpaths={flag:'M5 21V3l14 5-14 5m-3 8h8',pin:'M19 10Q19 15 12 22Q5 15 5 10A7 7 0 1 1 19 10M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',chart:'M3 20h18M4 15l6-7 5 5 6-9m-6 0h6v6',target:'M21 12a9 9 0 1 1-9-9m5 9a5 5 0 1 1-5-5m0 5 8-8m-3-2v5h5',plus:'M4 12h16M12 4v16',minus:'M4 12h16',next:'M9 6l6 6-6 6',chevron:'M9 6l6 6-6 6',back:'M20 12H4m7-7-7 7 7 7',down:'M6 9l6 6 6-6',check:'M4 12l5 5 11-11',arrow:'M4 12h16m-7-7 7 7-7 7',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-1.5 5.5L21 21',close:'M5 5l14 14M5 19 19 5',book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',ball:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M10 15h.1M6 12h.1M14 17h.1M6 16h.1M9 18h.1',bag:'M5 21h11l2-13H4zM7 8V3H3m9 5V2h4m1 6V5h4M6 14h10',play:'M7 4v16l13-8z',edit:'M5 15 17 3l4 4-12 12-6 2zM15 5l4 4',sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',moon:'M21 14.5A9.3 9.3 0 0 1 9.5 3 9.4 9.4 0 1 0 21 14.5Z',card:'M4 3h16v18H4zM8 8h8m-8 4h8m-8 4h4',golf:'M3 6q0-2 2-2h14q2 0 2 2v10q0 4-4 3l-5-3-5 3q-4 1-4-3zM7 10h2m6 0h2',swap:'M3 7h18l-4-4M21 17H3l4 4'}
 function ico(name,size=20){return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(iconpaths[name]||iconpaths.arrow)+'"/></svg>'}
@@ -31,7 +47,7 @@ function mast(){
  document.querySelector('meta[name="theme-color"]').content=dark?'#071511':'#faf7ed'
  let rec=active==='records'
  const build=D.build || parent.document.querySelector('#buildTag')?.textContent.trim() || ''
- $('#mast').innerHTML='<button class="mastbtn" aria-label="'+(rec?'Close records':'Search all records')+'" onclick="'+(rec?'goBack()':"go('records')")+'">'+ico(rec?'back':'search')+'</button><button class="stampbrand" onclick="go(\'home\')" aria-label="Caddie HQ Today"><strong>Caddie <i>HQ</i></strong><small>Today'+(/^v[0-9]+$/.test(build)?' · '+esc(build):'')+'</small></button><span class="mastmode"><b>'+(tabs.find(x=>x[0]===active)?.[1]||(active==='compare'?'Bag':'Records'))+'</b><button onclick="go(\'rounds\',{stats:true})">'+D.profile.handicap+' HCP</button></span><button class="mastbtn" onclick="toggleTheme()" aria-label="Use '+(dark?'light':'dark')+' mode">'+ico(dark?'sun':'moon')+'</button>'
+ $('#mast').innerHTML='<button class="mastbtn" aria-label="'+(rec?'Close records':'Search all records')+'" onclick="'+(rec?'goBack()':"go('records')")+'">'+ico(rec?'back':'search')+'</button><button class="stampbrand" onclick="go(\'home\')" aria-label="Caddie HQ Today"><strong>Caddie <i>HQ</i></strong><small>Today'+(/^v[0-9]+$/.test(build)?' · '+esc(build):'')+'</small></button>'+layoutSwitch()+'<span class="mastmode"><b>'+(tabs.find(x=>x[0]===active)?.[1]||(active==='compare'?'Bag':'Records'))+'</b><button onclick="go(\'rounds\',{stats:true})">'+D.profile.handicap+' HCP</button></span><button class="mastbtn" onclick="toggleTheme()" aria-label="Use '+(dark?'light':'dark')+' mode">'+ico(dark?'sun':'moon')+'</button>'
 }
 function toggleTheme(){dark=!dark;save('dark',dark);mast();document.querySelector('#recordsFrame')?.contentDocument?.documentElement?.classList.toggle('night',dark)}
 function render(keep=false){
@@ -40,19 +56,22 @@ function render(keep=false){
  $('#dock').innerHTML=tabs.map(([k,t,ic])=>'<button onclick="go(\''+k+'\')" class="'+(k===active||(active==='compare'&&k==='bag')?'on':'')+'" '+(k===active||(active==='compare'&&k==='bag')?'aria-current="page"':'')+'><span class="'+(k==='play'?'goicon':'')+'">'+ico(ic,21)+'</span>'+t+'</button>').join('')
  const frag=(views[active]||(()=>''))(currentArg);currentArg=undefined
  view.innerHTML=frag;view.dataset.route=active
+ if(active==='rounds' && CourseStats.hasReturn()){
+   view.querySelector('.rdPane:nth-child(2)')?.insertAdjacentHTML('afterbegin','<button class="csReturn" onclick="CourseStats.back()">← Back to shot breakdown</button>')
+ }
  view.scrollTop=keep?old[0]:0
  if(keep)[...view.children].forEach((x,i)=>x.scrollTop=old[i+1]||0)
  if(active==='records')window.openRecordsFrame?.()
 }
-function jumpRight(){let el=view.children[1];if(!el)return;if(book.matches)el.scrollTop=0;else view.scrollTo(0,el.offsetTop)}
+function jumpRight(){let el=view.children[1];if(!el)return;if(book.matches)el.scrollTop=0;else el.scrollIntoView({block:'start'})}
 function go(k,arg){
  if(k==='home'&&typeof Today!=='undefined')Today.reset();
  if(k==='putt'&&!D.golf.rounds.length)return tourOpen();
  if(k==='play'&&D.hasLive&&!arg)return parent.todayExit('live');
- if(!views[k])return;if(active!==k&&k==='records')stack.push({k:active,y:view.scrollTop,panes:[...view.children].map(x=>x.scrollTop)});else if(k!=='records')stack=[];active=k;currentArg=arg;render()}
+ if(!views[k])return;if(k!=='records' && !arg?.fromBreakdown)CourseStats.clearReturn();if(active!==k&&k==='records')stack.push({k:active,y:view.scrollTop,panes:[...view.children].map(x=>x.scrollTop)});else if(k!=='records')stack=[];active=k;currentArg=arg;render()}
 function goBack(){let a=stack.pop();if(!a)return go('home');active=a.k;render();view.scrollTop=a.y;[...view.children].forEach((x,i)=>x.scrollTop=a.panes[i]||0)}
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&active==='records')goBack()})
-book.addEventListener('change',e=>{const a=view.children[0],b=view.children[1];if(!a||!b)return;requestAnimationFrame(()=>{if(e.matches)view.scrollTop=0})})
+wide.addEventListener('change',()=>setLayout(false))
 </script>
 <script src="home.js"></script>
 <script src="train.js"></script>
@@ -64,6 +83,7 @@ book.addEventListener('change',e=>{const a=view.children[0],b=view.children[1];i
 <dialog id="tdmodal"><div class="cc-studio-nav"><button onclick="document.querySelector('#tdmodal').close()">← Back to Today</button><button onclick="document.querySelector('#tdmodal').close();CC.open()">Compare clubs ↗</button></div><iframe title="Studio" id="tdframe"></iframe></dialog><script src="today.js"></script><script src="tools.js"></script><script>function routeToBookmark(){
  const id=location.hash.slice(1)
  if(id==='portrush'){go('putt',{event:'weekly'});Putt.pivot(1);Putt.replay(2,7);return}
+ if(id==='putting'){go('home');if($('.csCard'))Today.putting();return}
  if(id==='lab'){go('putt',{lab:true});return}
  if(id==='test'){go('train',{drill:'grip'});return}
  if(views[id]){go(id);return}

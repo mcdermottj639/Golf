@@ -99,13 +99,14 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v313';
+const BUILD = 'v314';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v314', d:'2026-12-16', items:['Today opens in Full with a single scroll across the open screen. Choose Book in the header for two independent pages.','On course, tap Putting to compare finish distance bands and see one mark per tracked hole. Select a band or a mark to find the original scorecard. Concessions and missing lengths stay separate.'] },
   { b:'v313', d:'2026-12-16', items:['Flyover keeps distance labels clear of Back. Play Links positions controls around folded status indicators and the Book hinge.','Tempo shows its swing icon. In Classic Links, a compact plan and scorecard keep the ball, map and controls usable on either side.'] },
   { b:'v312', d:'2026-12-16', items:['MOWN FAIRWAY STRIPES IN LINKS: fairways and tee boxes in the 3D view now have light and dark bands running tee to green, like a freshly mowed course. It is only shading, so where the ball lies, how it rolls and your score are exactly as before.'] },
   { b:'v311', d:'2026-12-16', items:['Play Links opens directly from Today. Tools and Classic stay clear of the phone status panel.','Today shows the running app version. The update check now distinguishes an installation in progress from a completed update.'] },
@@ -12295,7 +12296,9 @@ window.openCaddieToday=function(){
  if(document.getElementById('todayShell'))return;
  const panel=document.createElement('dialog');panel.id='todayShell';panel.setAttribute('aria-label','Caddie HQ Today');
  panel.style.cssText='margin:0;padding:0;border:0;max-width:none;max-height:none;width:100%;height:100%;background:#faf7ed;overflow:hidden';
- panel.innerHTML='<iframe src="./today/index.html'+(new URL(location.href).searchParams.get('today')==='compare'?'#compare':'')+'" title="Caddie HQ Today" style="border:0;display:block;width:100%;height:100%"></iframe>';
+ const target=new URL(location.href).searchParams.get('today');
+ const hash=target==='compare'?'#compare':target==='putting'?'#putting':'';
+ panel.innerHTML='<iframe src="./today/index.html'+hash+'" title="Caddie HQ Today" style="border:0;display:block;width:100%;height:100%"></iframe>';
  panel.addEventListener('cancel',e=>{e.preventDefault();window.todayExit('home')});
  document.body.append(panel);panel.showModal();
  try{localStorage.setItem('caddie.today.mode','today')}catch{}
