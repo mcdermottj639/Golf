@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const {chromium} = require('./course-prep-browser.cjs');
+const {playGranite} = require('./links-home.cjs');
 const root = path.resolve(__dirname,'..');
 const build = fs.readFileSync(path.join(root,'app.js'),'utf8').match(/const BUILD = '(v\d+)'/)[1];
 const future = 'v' + (Number(build.slice(1))+1);
@@ -26,6 +27,27 @@ const server = http.createServer((req,res) => {
   });
 });
 
+// Some Playwright builds accept the Promise returned by an async predicate
+// before its boolean settles. Wait for a matching worker reply, then compare
+// the value synchronously with the same page timeout as the other checks.
+// Repeated messages to an outgoing worker can delay its replacement.
+async function waitForWorker(page, expected) {
+  await page.evaluate(target => {
+    window.testWorkerBuild = null;
+    async function probe() {
+      const version = await window.caddieWorkerBuild?.();
+      if (version === target) {
+        window.testWorkerBuild = version;
+        navigator.serviceWorker.removeEventListener('controllerchange', probe);
+      }
+    }
+    navigator.serviceWorker.addEventListener('controllerchange', probe);
+    probe();
+  }, expected);
+  await page.waitForFunction(target => window.testWorkerBuild === target, expected);
+  assert.equal(await page.evaluate(() => window.caddieWorkerBuild()), expected);
+}
+
 (async()=>{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const browser=await chromium.launch({executablePath:process.env.CADDIE_CHROMIUM||'/tmp/chromium',args:['--no-sandbox']});
@@ -39,7 +61,7 @@ const server = http.createServer((req,res) => {
       let loads=0;
       p.on('request',r=>{if(r.isNavigationRequest() && r.frame()===p.mainFrame()) loads++});
       await p.goto('http://127.0.0.1:'+server.address().port+'/?today');
-      await p.waitForFunction(async expected=>await window.caddieWorkerBuild?.()===expected,build);
+      await waitForWorker(p,build);
       await badge.waitFor();
       assert.equal(await badge.textContent(),'Today · '+build);
       assert.equal(loads,1,'first control should not reload');
@@ -47,12 +69,13 @@ const server = http.createServer((req,res) => {
       const before=await rounds();
       if(inGame){
         await today.getByRole('button',{name:'Play Links',exact:true}).tap();
+        await playGranite(game,true);
         await swing.waitFor();
       }
       updated=true;
       await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
       if(inGame){
-        await p.waitForFunction(async expected=>await window.caddieWorkerBuild?.()===expected,future);
+        await waitForWorker(p,future);
         assert.equal(loads,1,'must leave the game running');
         assert.ok(await swing.isVisible());
         // Detect even a short-lived Today navigation in the old document.

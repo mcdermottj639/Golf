@@ -2,6 +2,7 @@
 // Run against the local app in a disposable touch profile, without an installed worker.
 const assert = require('node:assert/strict');
 const {server, chromium, state, ready} = require('./course-prep-browser.cjs');
+const {playGranite, noLocation} = require('./links-home.cjs');
 
 async function checkToolbar(today, build, label) {
   const toolbar = today.locator('.tdtools');
@@ -59,6 +60,8 @@ async function checkToolbar(today, build, label) {
         await today.locator('#all-tools').getByRole('button', {name: /Play Links/}).waitFor();
         await today.getByRole('button', {name: 'Close tools'}).tap();
         await shortcut('Play Links').tap();
+        await noLocation(game);
+        await playGranite(game, true);
         await game.locator('#swing').waitFor();
         assert.equal(await game.locator('#book').getAttribute('aria-pressed'), 'false', label);
         await game.locator('#exitHQ').tap();
@@ -67,7 +70,7 @@ async function checkToolbar(today, build, label) {
         assert.equal(await today.locator('html.dark').count(), Number(dark), label + ' retained theme');
         assert.deepEqual(await state(page), before, label + ' saved golf data');
         assert.deepEqual(errors, [], label);
-        console.log('PASS', label, build, 'Today → full-screen Links → Today');
+        console.log('PASS', label, build, 'Today → Links home → full-screen hole → Today');
       }
     }
   } finally {

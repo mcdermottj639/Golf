@@ -2,6 +2,7 @@
 // Exercise the normal Caddie entry points in disposable, isolated profiles.
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const {server,chromium,state,ready}=require('./course-prep-browser.cjs');
+const {playGranite,noLocation,checkEmptyPicker,resumeAfterShot,checkNearest}=require('./links-home.cjs');
 const out=process.env.LINKS_QA;
 
 async function checkFlyoverLabels(frame,width,height,gap){
@@ -56,6 +57,55 @@ async function checkLayout(frame,view,gap){
  }
 }
 
+async function checkSwap(frame,gap){
+ const swap=frame.locator('#swapSides'),book=frame.locator('#book');
+ const card=()=>frame.locator('#app').evaluate(app=>
+   ['holeNo','score','club','target','toPin','swingMode'].map(id=>app.querySelector('#'+id).textContent));
+ const before=await card();
+ assert.equal(await swap.getAttribute('aria-pressed'),'false');
+ await swap.click();
+ assert.equal(await swap.getAttribute('aria-pressed'),'true');
+ const layout=await frame.locator('#app').evaluate(async (app,gap)=>{
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   const rect=id=>app.querySelector('#'+id).getBoundingClientRect();
+   const stage=rect('stage'),panel=rect('panel'),map=rect('plan'),field=rect('field');
+   const blocked=[];
+   for(const button of app.querySelectorAll('button')){
+     const r=button.getBoundingClientRect();
+     if(!r.width||!r.height)continue;
+     const overHinge=gap&&r.right>gap.left&&r.left<gap.right;
+     const status=r.top<160&&r.right>innerWidth-(stage.width<420?84:98)+.5;
+     if(overHinge||status||r.left<0||r.top<0||r.right>innerWidth+.5||r.bottom>innerHeight+.5||
+       !button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))blocked.push(button.id);
+   }
+   return {blocked,left:panel.right,right:stage.left,field:field.width,map:map.width,
+     ordered:map.right<=field.left,swappable:rect('swapSides').height>=44};
+ },gap);
+ assert.deepEqual(layout.blocked,[],'reversed Book controls avoid hinge and status');
+ assert.ok(layout.field>0&&layout.map>0&&layout.ordered&&layout.swappable);
+ if(gap)assert.deepEqual([layout.left,layout.right],[gap.left,gap.right],'swapped hinge edges');
+ await book.click();
+ assert.ok(await swap.isHidden(),'Full hides the side swap');
+ if(gap)await checkLayout(frame,'tee',gap);
+ else{
+   // The short landscape test has the top-right indicator, not the tall
+   // folded phone's side rail. Check the actual 84 × 98 clearance here.
+   const full=await frame.locator('#app').evaluate(app=>{
+     const stage=app.querySelector('#stage').getBoundingClientRect();
+     return stage.left===0&&stage.right===innerWidth&&[...app.querySelectorAll('button')].every(b=>{
+       const r=b.getBoundingClientRect();
+       return !r.width||!r.height||r.top>=98||r.right<=innerWidth-84;
+     });
+   });
+   assert.ok(full,'Full width and top-right clearance survive the swap');
+ }
+ await book.click();
+ assert.equal(await swap.getAttribute('aria-pressed'),'true','Book remembers the selected side');
+ await swap.click();
+ assert.equal(await swap.getAttribute('aria-pressed'),'false');
+ assert.deepEqual(await card(),before,'switching sides keeps the live hole and shot setup');
+}
+
 async function checkTempo(page,frame){
  await frame.locator('#swingMode').click();
  await frame.locator('[data-style="tempo"]').click();
@@ -68,6 +118,7 @@ async function checkTempo(page,frame){
  await frame.getByRole('button',{name:'Skip flight'}).click();
  await frame.locator('#score').filter({hasText:/Shot 2/i}).waitFor();
  await frame.locator('#replay').waitFor();
+ await resumeAfterShot(frame);
  await frame.locator('#undo').click();
  assert.match(await frame.locator('#score').textContent(),/Shot 1/i);
 }
@@ -85,8 +136,11 @@ async function checkTempo(page,frame){
   await p.goto(origin+'?links');await ready(p);
   const frame=p.frameLocator('#lk-window iframe');
   const click=s=>frame.locator(s).click(),see=s=>frame.locator(s).waitFor({state:'visible'});
-  await see('#swing');
+  await noLocation(frame);
   const before=await state(p);
+  await checkEmptyPicker(frame);
+  await playGranite(frame);
+  await see('#swing');
   assert.equal(await frame.locator('#book').getAttribute('aria-pressed'),'false');
   for(const [width,height] of [[320,568],[390,825],[466,677],[657,393],[726,512],[960,676],[1366,768]]){
    await p.setViewportSize({width,height});
@@ -104,7 +158,10 @@ async function checkTempo(page,frame){
    if(out)await p.screenshot({path:out+'/tee-'+width+'.jpg',quality:78});
    console.log(width,height,Object.keys(hit).filter(k=>!hit[k]));
    assert.ok(Object.values(hit).every(Boolean),JSON.stringify(hit));
-   await click('#book');assert.equal(await frame.locator('#book').getAttribute('aria-pressed'),'true');await click('#book');
+   await click('#book');assert.equal(await frame.locator('#book').getAttribute('aria-pressed'),'true');
+   if(width<595)assert.ok(await frame.locator('#swapSides').isHidden(),'a stacked map has no side swap');
+   if(width===726)await checkSwap(frame,null);
+   await click('#book');
   }
   await click('#flyover');await see('#aerial');
   for(const [width,height] of [[390,844],[320,620]]){
@@ -124,7 +181,9 @@ async function checkTempo(page,frame){
     });
    }
    await checkLayout(frame,'tee',gap);
-   await click('#book');await checkLayout(frame,'book',gap);await click('#book');
+   await click('#book');await checkLayout(frame,'book',gap);
+   if(gap)await checkSwap(frame,gap);
+   await click('#book');
    await click('#flyover');await see('#aerial');await checkLayout(frame,'tour',gap);
    await checkFlyoverLabels(frame,width,height,gap);
    await click('#tourExit');
@@ -156,20 +215,26 @@ async function checkTempo(page,frame){
   const today=p.frameLocator('#todayShell iframe');
   await today.getByRole('button',{name:'Tools',exact:true}).first().click();
   await today.locator('#all-tools').getByRole('button',{name:/Play Links/}).click();
+  await noLocation(frame);await playGranite(frame);
   await see('#exitHQ');await click('#exitHQ');await p.locator('#todayShell iframe').waitFor({state:'visible'});
+  await today.getByRole('button',{name:'Play Links',exact:true}).first().click();
+  await noLocation(frame);await click('#lhExit');await p.locator('#todayShell iframe').waitFor({state:'visible'});
   assert.deepEqual(errors,[]);await ctx.close();
-  console.log('PASS live bag, full view, folded and spanned Book, flyover yardages, Tempo shot, comparison, course change, ladder, Today and state isolation');
+  console.log('PASS Links home, live bag, full view, folded and spanned Book, flyover yardages, Tempo shot and resume, comparison, course change, ladder, Today and state isolation');
+  await checkNearest(browser,origin);
   const offline=await browser.newContext({viewport:{width:390,height:825}}),q=await offline.newPage();
   q.setDefaultTimeout(25000);
   await q.goto(origin);await ready(q);
   await q.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await q.locator('[data-action="open-links"]').first().click();
   const game=q.frameLocator('#lk-window iframe');
+  await playGranite(game);
   await game.locator('#exitHQ').click();
   await offline.setOffline(true);await q.reload();
-  await q.locator('[data-action="open-links"]').first().click();await game.locator('#flyover').click();await game.locator('#tourExit').click();
+  await q.locator('[data-action="open-links"]').first().click();await playGranite(game);
+  await game.locator('#flyover').click();await game.locator('#tourExit').click();
   await game.locator('#exitHQ').click();
-  await q.goto(origin+'?links');await game.locator('#swing').waitFor({state:'visible'});
+  await q.goto(origin+'?links');await playGranite(game);await game.locator('#swing').waitFor({state:'visible'});
   await game.locator('#exitHQ').click();await offline.close();
   console.log('PASS offline re-entry and cached map');
  }finally{await browser.close();server.close()}

@@ -3,6 +3,14 @@
 Personal golf command center for **Jack McDermott** — bag, stroke diagnosis, coaching,
 and courses in one installable web app. This file is the guide for keeping it current.
 
+## Play Links · Home, shot shaping and replay (v316)
+
+- A normal Links launch opens the course and game picker. Use saved location distances if available, otherwise wait for a choice. Keep raw coordinates out of the iframe. Lab → Links home can resume the active hole. Preserve explicit deep links and the separate Classic game.
+- Full is the default. In Book, Swap sides moves the existing canvas and controls without losing the active stroke or changing scores. Keep the clock area and any reported hinge clear.
+- Draw reads geometry on a normalized guide. Pull for power, cross the ball for direction and finish for loft and curvature. Reverse down briefly after a stock or high finish to request spin. Putts use line and pace. Elapsed time does not set power. The Draw guide and shot review never count as shots.
+- Keep the live ball and replay on the same clock and terrain profile. Never run the engine again for a replay. A missed click or canceled gesture must leave Next hole usable. Test the six-stroke finish on Granite 2, replay and resume, then advance again.
+- Keep home, twin, review, cinema, overlay and the Links entry assets versioned together in sw.js. Defer worker handoff while the game is open. Run node tests/links-gesture.cjs, node tests/links-draw-browser.cjs, node tests/links-transition-browser.cjs, node tests/links-live-browser.cjs and the Today and worker tests below.
+
 ## Play Links · Draw to Hit (v315)
 
 - New Play Links sessions default to Draw (internal style `trace`) on the tee, fairway and green. Keep swing and putting choices independent. Preserve other styles, explicit URL selections and the opt-in Book layout. Classic Links has its own controls.
