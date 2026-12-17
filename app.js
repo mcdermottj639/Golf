@@ -2225,11 +2225,16 @@ function render(view, arg, keepScroll){
   if(view === 'courseprep') window.CaddieCoursePrep?.mount(document.getElementById('course-prep'));
   if(view === 'practicelab') window.CaddiePracticeLab?.mount(document.getElementById('practice-lab'), { state:()=>S, save, toast, playingCarry:practicePlayingCarry });
   if(view === 'links') window.CaddieLinks?.mount(document.getElementById('lk-root'), {
-    state:()=>S, clubCanon, toast, onExit:()=>{render('home');if(arg==='today')window.openCaddieToday()}
+    state:()=>S, clubCanon, toast, onExit:()=>{
+      // A pending update reloads Home. Avoid starting a competing iframe
+      // navigation in the departing document. launchToday restores the view.
+      const updating=render('home');
+      if(arg==='today'&&!updating)window.openCaddieToday();
+    }
   });
   if(!keepScroll) window.scrollTo(0,0);
   window.CaddieOverview?.after(view);  // v302: Overview glance block + Duo Book (display only)
-  if(view==='home') window.caddieApplyUpdate?.();
+  if(view==='home') return window.caddieApplyUpdate?.();
 }
 
 // Fold existing sections in place so desktop grids and existing details keep their layout.

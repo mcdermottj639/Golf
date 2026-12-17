@@ -87,7 +87,8 @@ if ('serviceWorker' in navigator && window.top === window) {
     applyUpdate();
   });
   function applyUpdate() {
-    if (!pending || reloading || document.visibilityState === 'hidden') return;
+    if (reloading) return true;
+    if (!pending || document.visibilityState === 'hidden') return;
     // Do not discard an ongoing game, score entry, or form during a background update.
     const view = document.getElementById('view').dataset.page;
     const today = document.querySelector('#todayShell iframe')?.contentDocument;
@@ -95,6 +96,7 @@ if ('serviceWorker' in navigator && window.top === window) {
     if (today && (today.getElementById('view')?.dataset.route !== 'home' || today.querySelector('dialog[open], input:focus, textarea:focus, select:focus'))) return;
     reloading = true;
     location.reload();
+    return true;
   }
   window.caddieApplyUpdate = applyUpdate;
   document.addEventListener('visibilitychange', applyUpdate);
