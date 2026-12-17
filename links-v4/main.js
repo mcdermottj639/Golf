@@ -318,6 +318,11 @@ function cancel(msg){
  if(demonstrating){stopDemo();return}
  if(phase==='flight'||phase==='strikeDown'||game.s.done)return;
  if(phase==='travel')cam=targetCam();
+ // An aim preview is provisional until pointerup. Restore the exact
+ // original target (including putt distance) on interruption.
+ if(drag?.line&&drag.source===game){
+   game.aim(drag.line);game.s.power=drag.originalPower
+ }
  cancelFrames();phase='idle';drag=null;steering=null;nowPower=null;tracePoints=[];ui();draw();if(msg)toast(msg)
 }
 function retry(){
@@ -925,15 +930,25 @@ for(let cv of [$('field'),$('plan')]){
   tracePoints=[drag.p];drag.pending=false;drag.max=pullLength(drag.lens.h,drag.p.y);phase='trace';ui();
   drawStats(cv,null);$('hint').textContent=drawCall(null);draw({hide:true})
  }
- // Outside the ball area wait for intent. A downward pull anywhere
- // on the field captures the stroke before any camera movement.
- function resolveStart(p){
-  const dx=M.abs(p.x-drag.p.x),dy=p.y-drag.p.y;
-  if(dy>=7&&dy*2>=dx)beginDraw();
-  else if(dx>=22&&dx>2*M.abs(dy))drag.pending=false
+ // Process the pull before a batched return can hide it. Reserve a
+ // little horizontal travel for thumb drift. Short aim swipes still
+ // commit on release, while deliberate pans get continuous feedback.
+ function resolveStart(e,releasing=false){
+  const points=[];
+  samples(cv,e,points);
+  for(const p of points){
+   const dx=M.abs(p.x-drag.p.x),dy=p.y-drag.p.y;
+   if(dy>=7&&dy*2>=dx){beginDraw();return}
+   if(dx>2*M.abs(dy)&&(dx>=36||(releasing&&dx>=22))){
+    drag.pending=false;return
+   }
+  }
  }
  function aimAt(p){
   let {lens,a,p:start}=drag,b=game.s.ball;
+  if(!drag.line){
+   drag.line=game.s.lineAim.slice();drag.source=game;drag.originalPower=game.s.power
+  }
   if(main&&view==='ball'&&!put()){
    let x=M.abs(start.x-p.x)>4?p.x-start.x:p.x-lens.w/2;
    game.aim(point(b,a+x/lens.w*.6,0,M.max(10,game.left())))
@@ -944,7 +959,7 @@ for(let cv of [$('field'),$('plan')]){
  cv.onpointermove=e=>{
   if(!drag||drag.id!==e.pointerId||drag.cv!==cv)return;
   let p=local(cv,e);
-  if(drag.pending){resolveStart(p);if(drag.pending)return}
+  if(drag.pending){resolveStart(e);if(drag.pending)return}
   if(phase==='trace'){
    samples(cv,e,tracePoints);
    const t=drag.reading=drawReading(tracePoints,drag.max);
@@ -961,7 +976,7 @@ for(let cv of [$('field'),$('plan')]){
   if(!drag||drag.id!==e.pointerId||drag.cv!==cv)return;
   let p=local(cv,e);
   if(drag.pending){
-   resolveStart(p);
+   resolveStart(e,true);
    if(drag.pending&&M.hypot(p.x-drag.p.x,p.y-drag.p.y)>6){drag=null;return}
   }
   if(phase==='trace'){
@@ -983,7 +998,7 @@ for(let cv of [$('field'),$('plan')]){
 document.addEventListener('keydown',e=>{
  if(onHome||changingHole||$('sheet').open||!game||phase==='tour')return;
  if(e.code==='KeyF'&&!busy()&&!e.repeat){tour();return}
- if(e.code==='Escape'){if(look&&!busy())setLook(false);else if(demonstrating)stopDemo();else if(phase==='flight')auto?.();else if(busy())cancel();else if(view!=='ball')go('ball');return}
+ if(e.code==='Escape'){if(drag)cancel();else if(look&&!busy())setLook(false);else if(demonstrating)stopDemo();else if(phase==='flight')auto?.();else if(busy())cancel();else if(view!=='ball')go('ball');return}
  if(e.code==='KeyR'&&!busy()&&clip&&!look){e.preventDefault();replay();return}
  if(e.code==='Space'&&film?.replay){e.preventDefault();if(!e.repeat)$('pauseReplay').onclick();return}
  if(phase==='face'&&steering&&e.code.startsWith('Arrow')){
@@ -994,7 +1009,7 @@ document.addEventListener('keydown',e=>{
  e.preventDefault();if(e.repeat)return;keyHeld=true;doSwing()
 });
 document.addEventListener('keyup',e=>{if(['Space','Enter'].includes(e.code)&&keyHeld){e.preventDefault();keyHeld=false;release()}});
-window.addEventListener('blur',()=>{actionPress=null;nativeClick=false;mainPointer=null;keyHeld=false;if(game&&!onHome&&busy()&&phase!=='tour'&&(demonstrating||phase!=='flight'))cancel()});
+window.addEventListener('blur',()=>{actionPress=null;nativeClick=false;mainPointer=null;keyHeld=false;if(game&&!onHome&&(drag||busy())&&phase!=='tour'&&(demonstrating||phase!=='flight'))cancel()});
 const modal=$('sheet');
 function show(title,markup){
  stopAdvance();
