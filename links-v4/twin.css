@@ -1,0 +1,79 @@
+/* Book stacks on a phone. Its two-column version can put the playable
+   surface on either side without moving or rebuilding any DOM nodes. */
+#swapSides{display:none}
+#swapState{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:595px){
+  #app.book:not(.look) .branding{
+    display:flex;gap:9px;flex:none;height:64px;
+    padding:6px 1px;
+  }
+  #app.book:not(.look):not(.twin-flipped) .branding{padding-right:84px}
+  #app.book .branding>span{display:none}
+  #app.book .branding #info{margin-left:0}
+  #app.book:not(.look) #swapSides{
+    display:flex;gap:7px;flex:none;margin-left:auto;padding:0 13px;min-height:44px;
+    color:#ffdc94;background:#ffe3a70d;border:1px solid #ffda915e;
+    border-radius:24px;white-space:nowrap;font-size:13px;
+  }
+  #swapSides svg{width:19px;height:19px}
+  #app.book:not(.look) #swapSides[aria-pressed=true]{background:#ffdb91;color:#102f24}
+  #app.book:not(.look) #swapSides:focus-visible{outline:3px solid white;outline-offset:2px}
+  #app.book:not(.look) #navigator{border-color:#d9f4d063;box-shadow:0 5px 14px #03130f3b}
+  #app.book:not(.look) .maptext,#app.book:not(.look) #maplabel{
+    background:#092820eb;border-color:#f4ffe03d;box-shadow:0 2px 8px #0b281c2b;
+  }
+  #app.book:not(.look) .maptext span{color:#ffdf9f}
+  @container dock (max-width:380px){
+    #app.book:not(.twin-flipped) .branding>b{display:none}
+  }
+  @media(min-width:1040px){
+    @container dock (max-width:344px){
+      #app.book .branding>i{display:none}
+    }
+  }
+  /* Reverse the unequal ordinary columns, never the measured screen widths. */
+  :root:not(.spanned) #app.book.twin-flipped:not(.look){
+    grid-template-columns:clamp(298px,44vw,410px) minmax(0,1fr);
+  }
+  #app.book.twin-flipped:not(.look) #panel{
+    grid-column:1;grid-row:1;padding:0 0 0 env(safe-area-inset-left);
+  }
+  #app.book.twin-flipped:not(.look) #stage{
+    grid-column:2;grid-row:1;border-right:0;border-left:1px solid #ffffff30;
+    --left:var(--gutter);--right:max(var(--gutter),env(safe-area-inset-right));
+  }
+  /* The upper right system indicators are now over the game. */
+  #app.book.twin-flipped:not(.look) header{right:max(98px,var(--right))}
+  @container scene (max-width:594px){
+    #app.book.twin-flipped .holeHeader{max-width:100%}
+  }
+  @container scene (max-width:419px){
+    #app.book.twin-flipped:not(.look) header{left:8px;right:max(84px,var(--right))}
+    #app.book.twin-flipped .tools{gap:3px}
+    #app.book.twin-flipped :is(#wind span,#elev i,#scout i,#book i,#lab span){display:none}
+    #app.book.twin-flipped .tools button{padding-inline:4px;gap:2px}
+  }
+  @container scene (max-width:348px){
+    #app.book.twin-flipped #lab{position:absolute;top:0;right:0}
+    #app.book.twin-flipped .holeHeader{max-width:calc(100% - 48px)}
+  }
+}
+@media(min-width:595px) and (max-height:535px){
+  #app.book:not(.look) .branding{height:53px;padding-block:3px}
+  #app.book:not(.look) .wide{padding-top:0}
+}
+/* A wide, short game pane needs the camera row below the ball. Keep the
+   same camera clearance on both sides, including equal-width swaps. */
+@media(min-width:595px) and (max-height:460px){
+  #app.book:not(.look) #stage{--camera-clear:64px}
+  @container scene (min-width:595px){
+    #app.book:not(.look) #cameras{
+      width:420px;left:50%;bottom:6px;right:auto;transform:translateX(-50%);
+      flex-direction:row;border-radius:28px;
+    }
+    #app.book:not(.look) #cameras button{min-height:44px;flex-direction:row}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #swapSides{transition:none}
+}

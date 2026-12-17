@@ -19,6 +19,87 @@ function golfBall(ctx,x,y,r,tee,air=false){
  }
  c.restore()
 }
+// Build one tapered strip from the head backwards. Clip at the near plane
+// rather than connecting unrelated samples on opposite sides of the lens.
+function tracer(c,L,t,head,project,size,putt,quiet){
+ const tail=max(0,t-(putt?.32:.42)),budget=min(L.h*.83,L.w*.72+46);
+ const pts=[{x:head[0],y:head[1],d:0}];
+ let length=0;
+ for(let f=t;f>tail;){
+  // Include each actual contact, even when it falls between samples.
+  const contact=!putt&&f>1?(f>7/6?7/6:1):0;
+  f=max(tail,contact,f-1/156);
+  const [x,y,k]=project(f),p=pts[pts.length-1];
+  if(k>=L.h*.8)break;
+  const step=Math.hypot(x-p.x,y-p.y);
+  if(step<.32)continue;
+  const u=min(1,(budget-length)/step);
+  length+=step*u;
+  pts.push({x:mix(p.x,x,u),y:mix(p.y,y,u),d:length});
+  if(u<1||length>=budget||x< -24||x>L.w+24||y< -24||y>L.h+24)break
+ }
+ if(length<3)return;
+ const last=pts.length-1,end=pts[last];
+ for(let i=0;i<=last;i++){
+  const p=pts[i],a=pts[max(0,i-1)],b=pts[min(last,i+1)];
+  const dx=b.x-a.x,dy=b.y-a.y;
+  const amp=(1-p.d/length)**.76/max(.3,Math.hypot(dx,dy));
+  p.nx=-dy*amp;p.ny=dx*amp
+ }
+ c.save();
+ const fade=putt?1:cl((4/3-t)*3.3,0,1);
+ c.globalAlpha=fade*cl(length/26,0,1);
+ function band(radius,tip,body,tail){
+  const ink=c.createLinearGradient(head[0],head[1],end.x,end.y);
+  ink.addColorStop(0,tip);ink.addColorStop(.56,body);ink.addColorStop(1,tail);
+  c.fillStyle=ink;c.beginPath();
+  for(let i=0;i<=last;i++){let p=pts[i];c.lineTo(p.x+radius*p.nx,p.y+radius*p.ny)}
+  for(let i=last;i>=0;i--){let p=pts[i];c.lineTo(p.x-radius*p.nx,p.y-radius*p.ny)}
+  c.fill()
+ }
+ // A fine dark keyline keeps the hot core legible against sand and sky.
+ // Translucent outer bands avoid a full canvas blur on mobile.
+ const r=size*(putt?.31:.54);
+ if(!quiet&&!putt){
+  band(r*3.85,'#ffde852b','#ff983d17','#ff932a00');
+  band(r*2.45,'#ffdb7659','#ff9a322c','#ff882300')
+ }
+ band(r+1.35,'#482207b3','#48220780','#74380a00');
+ band(r,'#fff5ac','#ffb034','#ff891920');
+ band(r*.48,'#ffffff','#fff5bd','#ffdc6310');
+ c.restore()
+}
+
+function landing(c,L,A,t){
+ const u=(t-1)/.25,[x,y,k]=L.proj(A.land);
+ if(k>=L.h*.8||x< -80||x>L.w+80||y< -80||y>L.h+80)return;
+ const water=A.lieLand==='water',sand=A.lieLand==='bunker';
+ const color=water?'#d6fbff':sand?'#ffedbc':'#f8f3a2';
+ const burst=cl(k*.93,15,34),spread=burst*(water?1.9:sand?1.25:1);
+ const tilt=cl(sin(L.pitch),.24,.9);
+ c.save();c.translate(x,y);
+ // A surface-bound expanding glint marks the first pitch. Water carries
+ // a second ripple, while grass and sand throw a shorter, warmer spray.
+ for(let i=0;i<(water?2:1);i++){
+  const v=cl((u-i*.17)/(1-i*.17),0,1);
+  const r=spread*(1-(1-v)**2);
+  c.globalAlpha=(1-v)**1.38;
+  c.beginPath();c.ellipse(0,0,r,r*tilt,0,0,PI*2);
+  c.strokeStyle=water?'#13526885':'#18280872';c.lineWidth=3;c.stroke();
+  c.strokeStyle=color;c.lineWidth=1.7;c.stroke()
+ }
+ const count=water?24:sand?18:10;
+ for(let i=0;i<count;i++){
+  const power=.35+.65*abs(sin(i*17+3)),angle=i*2.4;
+  const v=cl(u/(.52+power*.48),0,1);
+  const drift=v*power*spread,dx=cos(angle)*drift;
+  const dy=sin(angle)*drift*tilt-v*(1-v)*burst*power*(water?5:sand?3:1.9);
+  c.globalAlpha=1-v*v;
+  c.strokeStyle=i%3===0?'#fffef4':color;c.lineWidth=.8+power*1.07;
+  c.beginPath();c.moveTo(dx,dy);c.lineTo(dx+cos(angle)*power,dy+power*(water?3:1.7));c.stroke()
+ }
+ c.restore()
+}
 function overlay(c,L,g,F,view,state,mat){
  const {proj,w,h}=L, {shot:A,load=0,moving,hide,progress:t}=state,put=A?A.putt:g.s.club.putter;
  const pin=g.hole.pin,b=A?A.b:g.s.ball,ball=proj(b),[px,py,ps]=proj(pin),isBall=view==='ball';
@@ -136,58 +217,42 @@ function overlay(c,L,g,F,view,state,mat){
    Green.follow(c,L,A,state);Green.roll(c,L,A,state)
  }else if(A){
    const ms=state.elapsed??1000,near=isBall&&!put&&!state.reduced;
-   // The first point of the tracer and launch share the address ball's exact centre.
+   const size=cl(min(w,h)*.0124,4.4,7.5),launch=near?cl((400-ms)/240,0,1):0;
    function onScreen(f){
-    let [p,up]=fly(A,f),q=proj(p,up);
-    if(near)q[1]-=lift*(1-cl(f/.075,0,1))*cl(1-(ms-160)/240,0,1);
+    const q=proj(...Cinema.flightPoint(A,f,L.ground));
+    // Start at the address centre, then keep the bottom of the rendered
+    // ball exactly on the ground at each bounce and at rest.
+    if(isBall)q[1]-=mix(size,lift,launch*(1-cl(f/.075,0,1)));
     return q
    }
-   let pts=[],[pos]=fly(A,t);
-   for(let i=0;i<=44;i++){
-    let f=max(0,t-(A.putt?.32:.39)*(1-i/44)),q=onScreen(f);
-    if(q[2]<h*.8&&q[1]<h*1.2)pts.push(q)
-   }
-   if(t>0&&pts.length>1){
-    // Taper the tracer in screen space. Short glints keep the contact point
-    // visible against a bright cloud or against a bunker on the way down.
-    c.save();
-    for(let i=1;i<pts.length;i++){
-     const u=i/(pts.length-1),v=pts[i-1],p=pts[i];
-     if(abs(v[0]-p[0])>w*.65||abs(v[1]-p[1])>h*.8)continue;
-     c.globalAlpha=cl(u*1.65,0,1)*(t<=1?1:cl(1-(t-1)*2.9,0,1));
-     const width=(.25+u*u)*cl(h/143,1.8,5);
-     stroke([v,p],'#92440052',width+2.5);
-     stroke([v,p],u<.74?'#ffa32e':'#ffe273',width+1.2);
-     stroke([v,p],'#fffef1',max(.6,width*.52))
-    }
-    c.restore()
-   }
-   let [x,y]=onScreen(t),q=proj(pos),k=cl(ms/190,0,1);
+   const [pos,up]=fly(A,t),head=onScreen(t),[x,y]=head,k=cl(ms/190,0,1);
+   const radius=near?mix(r,size,1-(1-k)**2):size;
+   const water=A.lieLand==='water'&&t>=1;
    if(near&&tee&&ms<220){
     c.save();c.globalAlpha=1-cl((ms-100)/120,0,1);
     stroke([[ball[0],ball[1]],[ball[0]+r*.5*cl(ms/100,0,1),ball[1]-r*.48]],'#ff7636',r*.22);c.restore()
    }
-   const up=fly(A,t)[1],shadowSize=mix(r*.71,5,k)+min(4,up*.17);
-   c.save();c.translate(q[0]+min(23,up*1.17),q[1]);c.scale(1.28,.47);
-   c.globalAlpha=cl(1-up/39,.18,.94);dot(0,0,shadowSize,'#1420089e');c.restore();
-   if(t>=1&&t<1.25){
-    const u=(t-1)*4,[a,b,s]=proj(A.land);
-    const water=A.lieLand==='water',sand=A.lieLand==='bunker',burst=cl(s*.68,10,28);
-    c.save();c.translate(a,b);c.globalAlpha=1-u;
-    if(water){
-     c.strokeStyle='#cffbff';c.lineWidth=1.6;
-     for(const r of [.55,1]){c.beginPath();c.ellipse(0,0,burst*u*r*2,burst*u*r*.55,0,0,2*PI);c.stroke()}
-    }
-    for(let i=0;i<(sand||water?26:9);i++){
-      let f=.25+.74*abs(sin(i*17)),dx=cos(i*12.1)*u*burst*f,dy=u*u*3-u*(1-u)*burst*f*(water?5:sand?3:1.5);
-      dot(dx,dy,1.1*f+.54,water?'#edfdff':sand?'#ffe6b0':'#dce28f')
-    }
-    c.restore()
+   if(isBall&&!water&&!(A.holed&&t>1.31)){
+    const q=proj(pos),sun=g.s.weather?.sun;
+    const offset=(sun==null?.8:-sin(sun-L.a))*min(28,up*1.7);
+    c.save();c.translate(q[0]+offset,q[1]);c.scale(1.45,.4+.5*sin(L.pitch));
+    const spread=radius*1.65+min(9,up*.42);
+    const shadow=c.createRadialGradient(0,0,0,0,0,spread);
+    shadow.addColorStop(0,'#0b1806ed');shadow.addColorStop(.48,'#10210995');shadow.addColorStop(1,'#15280700');
+    c.globalAlpha=cl(1-up/35,.13,.97);dot(0,0,spread,shadow);c.restore()
    }
-   if(near&&k<1)golfBall(c,x,y,mix(r,4.8,1-(1-k)**2),false,true);
-   else if(!(A.holed&&t>1.31)){
-    const size=cl(min(w,h)*.011,4,7);
-    dot(x,y,size+1.4,'#16261d73');golfBall(c,x,y,size,false,true)
+   if(t>0)tracer(c,L,t,head,onScreen,size,put,!near);
+   if(near&&t>=1&&t<1.25)landing(c,L,A,t);
+   if(!(A.holed&&t>1.31)&&(!water||t<1.1)){
+    c.save();
+    if(water)c.globalAlpha=cl(1-(t-1)*10,0,1);
+    if(near&&t<1){
+     const glow=c.createRadialGradient(x,y,radius,x,y,radius*3.6);
+     glow.addColorStop(0,'#fff7b794');glow.addColorStop(.35,'#ffcf6430');glow.addColorStop(1,'#ffc34600');
+     c.save();c.globalAlpha=k*cl((1-t)*14,0,1);dot(x,y,radius*3.6,glow);c.restore()
+    }
+    if(k>0)dot(x,y,radius+1.35*k,'#11231daf');
+    golfBall(c,x,y,radius,false,true);c.restore()
    }
    if(near&&ms<258)Club.draw(c,ball[0],y0,r,A.club,Club.after(ms,state.power),tee,1-cl((ms-156)/102,0,1));
  }else if(isBall&&!moving){

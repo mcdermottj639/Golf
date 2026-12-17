@@ -77,7 +77,13 @@ if ('serviceWorker' in navigator && window.top === window) {
     try { worker.postMessage('caddie-build', [channel.port2]); }
     catch { finish(null); }
   });
-  sw.addEventListener('controllerchange', async () => {
+  let checking;
+  sw.addEventListener('controllerchange', () => {
+    const check=checkController();
+    checking=check;
+    check.finally(()=>{if(checking===check)checking=null});
+  });
+  async function checkController(){
     if (reloading || !sw.controller) return;
     const first = !controlled;
     controlled = true;
@@ -85,7 +91,16 @@ if ('serviceWorker' in navigator && window.top === window) {
     if (reloading || (first && !installed) || installed === document.getElementById('buildTag').textContent) return;
     pending = true;
     applyUpdate();
-  });
+  }
+  // A controller can be active while its version reply is in flight.
+  // Finish that check before mounting a second Today iframe on game exit.
+  window.caddieAfterGame = async () => {
+    if(!sw.controller)return applyUpdate();
+    const installed=await window.caddieWorkerBuild();
+    if(installed&&installed!==document.getElementById('buildTag').textContent)pending=true;
+    while(checking)await checking;
+    return applyUpdate()
+  };
   function applyUpdate() {
     if (reloading) return true;
     if (!pending || document.visibilityState === 'hidden') return;

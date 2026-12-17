@@ -24,7 +24,7 @@ function launchLinks(getBag) {
   };
   const leave=()=>{if(active()){close();bridge.onExit?.()}};
   const classic=()=>{if(active()){close();owner.querySelector('#lk-upgrade')?.focus();window.scrollTo(0,0)}};
-  host.innerHTML='<div class="lk-wait"><strong>LINKS</strong><p role="status">Preparing the course…</p><button type="button" id="lk-return">Back to Caddie HQ</button><button type="button" id="lk-old">Play Classic</button></div>';
+  host.innerHTML='<div class="lk-wait"><strong>LINKS</strong><p role="status">Opening Links…</p><button type="button" id="lk-return">Back to Caddie HQ</button><button type="button" id="lk-old">Play Classic</button></div>';
   host.querySelector('#lk-return').onclick=leave;
   host.querySelector('#lk-old').onclick=classic;
   host.oncancel=e=>{e.preventDefault();leave()};
@@ -41,6 +41,15 @@ function launchLinks(getBag) {
   }
   const api=Object.freeze({
     courses:window.CADDIE_PREP_COURSES,
+    distances(){
+      const here=bridge.state?.()?.here,distance=window.CaddieCoursePrep?.geo?.distance;
+      if(!distance||!Number.isFinite(here?.lat)||!Number.isFinite(here?.lon)||Math.abs(here.lat)>90||Math.abs(here.lon)>180)return {};
+      const miles={};
+      for(const c of window.CADDIE_PREP_COURSES){
+        if(c.center?.length===2&&c.center.every(Number.isFinite))miles[c.id]=distance([here.lat,here.lon],c.center)/1760
+      }
+      return miles
+    },
     ensure:id=>window.CaddieCoursePacks.ensure(id),
     available:async id=>window.CaddieCoursePacks.ready(id)||(await window.CaddieCoursePacks.status(id)).available,
     bag:getBag,
@@ -49,7 +58,7 @@ function launchLinks(getBag) {
   });
   document.body.append(host);host.showModal();
   frame.title='Play Links';frame.linksHost=api;frame.style.visibility='hidden';
-  frame.src='./links-v4/index.html';
+  frame.src='./links-v4/index.html?release=v316';
   timer=setTimeout(fail,30000);
   host.append(frame);
   return close;
