@@ -1,5 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
+const {playGranite}=require('./links-home.cjs');
 const {server,chromium,state,ready}=require('./course-prep-browser.cjs');
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -12,8 +13,16 @@ const {server,chromium,state,ready}=require('./course-prep-browser.cjs');
  // Chromium reports env(safe-area-inset-top) as zero. Substitute the inset in
  // the actual stylesheet expression to test layout, not native iOS rendering.
  if(inset)await p.evaluate(inset=>{for(const sheet of document.styleSheets)for(const rule of sheet.cssRules){if(rule.selectorText==='body.lk-ingame')rule.style.paddingTop=`calc(${inset}px + 8px)`;}},inset);
- await p.locator('[data-action="open-links"]').first().click();
- await p.frameLocator('#lk-window iframe').locator('#lab').click();await p.frameLocator('#lk-window iframe').locator('#classic').click();await p.locator('#lk-start').click();await p.locator('#lk-game').waitFor({state:'visible'});
+ async function classic(){
+   await p.locator('[data-action="open-links"]').first().click();
+   const frame=p.frameLocator('#lk-window iframe');
+   if(await frame.locator('#lhResume').isVisible())await frame.locator('#lhResume').click();
+   else await playGranite(frame);
+   await frame.locator('#lab').click();
+   await frame.locator('#classic').click();
+   await p.locator('#lk-modeseg [data-mode="dial"]').click();
+ }
+ await classic();await p.locator('#lk-start').click();await p.locator('#lk-game').waitFor({state:'visible'});
  const before=await state(p);
  const b=await p.locator('#lk-quit').boundingBox();assert.ok(b.y>=inset+8,JSON.stringify(b));assert.ok(b.height>=44);assert.ok(b.x>=0&&b.x+b.width<=width);
  assert.equal(await p.locator('#lk-quit').getAttribute('aria-label'),'Back to Caddie HQ');
@@ -22,7 +31,7 @@ const {server,chromium,state,ready}=require('./course-prep-browser.cjs');
  await p.locator('#lk-quit').click();assert.equal(await p.locator('#view').getAttribute('data-page'),'home');
  assert.equal(await p.evaluate(()=>document.body.classList.contains('lk-ingame')),false);
  assert.ok(await p.locator('#nav').isVisible());assert.deepEqual(await state(p),before,'golf state preserved');
- await p.locator('[data-action="open-links"]').first().click();await p.frameLocator('#lk-window iframe').locator('#lab').click();await p.frameLocator('#lk-window iframe').locator('#classic').click();await p.locator('#lk-start').click();await p.locator('#lk-quit').click();
+ await classic();await p.locator('#lk-start').click();await p.locator('#lk-quit').click();
  assert.deepEqual(await state(p),before);assert.deepEqual(errors,[]);
  console.log('PASS Links exit',JSON.stringify({width,height,inset,button:b}));await ctx.close();
  }
