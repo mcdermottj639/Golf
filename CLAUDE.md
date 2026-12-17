@@ -4480,7 +4480,9 @@ anyone reads the 12.9-yard 3H–4H gap as settled.
 
 ## Caddie HQ Links — Play Links (v308, December 16 2026)
 
-**Default entry.** Overview → Play Links, Today → Tools → Play Links, Round prep, search and the one-time `?links` shortcut all open the full-width game. Book is opt-in. The top-left arrow returns to Caddie HQ. Today returns to Today. Lab → Classic Links retains the existing daily game, historical records and shareable cards. The old Slingshot selection is retired. Legacy players default to Trace if necessary. The open stripe proposal for the Classic renderer is separate.
+**Phone and Book controls (v313 draft).** In Play Links v4, Flyover places distance labels around the Back button using its measured bounds. Keep the existing shot path and yardages. `tests/links-live-browser.cjs` checks the bunker label at Granite Links 27 at 390 × 844 and 320 × 620. The plan and hole map changes apply only inside Lab → Classic Links.
+
+**Default entry.** Today → Play Links, Overview → Play Links, Today → Tools → Play Links, Round prep, search and the one-time `?links` shortcut all open the full-width game. Book is opt-in. The top-left arrow returns to Caddie HQ. Today returns to Today. Lab → Classic Links retains the existing daily game, historical records and shareable cards. The old Slingshot selection is retired. Legacy players default to Trace if necessary. The open stripe proposal for the Classic renderer is separate.
 
 **Boundaries.** Load links-game.js before app.js so the very first Overview and history restoration can launch it. The same-origin document links-v4/index.html runs in a modal, with outer safe insets. It accepts course directory entries and the existing course-pack loader plus a copy of carry rows. The game uses stock playing carry by default and can switch to measured carry. Generic examples fill a missing bag. Game edits, saved lines, putting sessions and tournament records are stored only under chqlinks:v4:*. No Caddie HQ round, bag row, course plan, handicap or Classic score is written. Dismount the document when leaving. Avoid remounting on background feeds. An unavailable initial map tries saved maps, then offers retry, Classic or return.
 
@@ -4654,10 +4656,16 @@ Landing inspection hides swing input, works in all three styles and the map fall
 on a new hole, replay or full-hole map selection. It is transient, not persisted with camera preference.
 The close-up uses existing game geometry, not a new Google map or surveyed terrain.
 
-**Phone controls (v258).** Header contains the accessible Caddie HQ exit, current hole and a scorecard
-toggle. Club and shape controls are collapsed drawers; Slingshot/putting use a vertical side rail whose
-pull sets power without changing the selected aim. Switch side mirrors rail, map and plan placement.
-Direct ball slingshots are retired; Trace and Shape dial remain optional menu choices.
+**Classic phone controls (v313).** The header contains the Caddie HQ exit, current hole and scorecard
+toggle. Club and shape controls open in drawers. Trace and Shape dial are the current swing choices.
+The putting rail sets power without changing aim. Switch side mirrors the rail, map and plan.
+At widths up to 450 CSS pixels, stack Caddie plan below the hole map on the same edge. Side by
+side, the plan could cover the ball and club even without any horizontal overflow. Check both hands
+against the projected ball position with `node tests/links-classic-dial-browser.cjs`. When an open
+scorecard shortens the stage, hide the map thumbnail first, then move Landing spot to the opposite
+edge as needed. The test checks map taps with an open scorecard at 320×524, opens and closes the
+hole plan and follows a touch swing from aim through flight to the next shot. The launcher's initial
+Tempo icon uses the same `tempo` key as the swing selector. Browser console errors fail the test.
 Native buttons/summary controls retain keyboard operation. Flight hides the dock and adds distance
 so far plus Skip flight (Finish putt on the green); skipping resolves the existing shot exactly once. Caddie plan opens the existing
 read-only standing-plan dialog. The stage, dock and safe areas share the visible viewport at 320/390 px.

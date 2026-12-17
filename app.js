@@ -99,13 +99,14 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v312';
+const BUILD = 'v313';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v313', d:'2026-12-16', items:['Flyover keeps distance labels clear of Back. Play Links positions controls around folded status indicators and the Book hinge.','Tempo shows its swing icon. In Classic Links, a compact plan and scorecard keep the ball, map and controls usable on either side.'] },
   { b:'v312', d:'2026-12-16', items:['MOWN FAIRWAY STRIPES IN LINKS: fairways and tee boxes in the 3D view now have light and dark bands running tee to green, like a freshly mowed course. It is only shading, so where the ball lies, how it rolls and your score are exactly as before.'] },
   { b:'v311', d:'2026-12-16', items:['Play Links opens directly from Today. Tools and Classic stay clear of the phone status panel.','Today shows the running app version. The update check now distinguishes an installation in progress from a completed update.'] },
   { b:'v308', d:'2026-12-16', items:['Open Play Links for full-screen golf with your bag. Fly a hole, compare clubs and save a shot plan.','Try four swings, three putting styles and a nine-putt challenge. Find the daily challenge and older scores under Lab → Classic Links.'] },
@@ -2224,11 +2225,16 @@ function render(view, arg, keepScroll){
   if(view === 'courseprep') window.CaddieCoursePrep?.mount(document.getElementById('course-prep'));
   if(view === 'practicelab') window.CaddiePracticeLab?.mount(document.getElementById('practice-lab'), { state:()=>S, save, toast, playingCarry:practicePlayingCarry });
   if(view === 'links') window.CaddieLinks?.mount(document.getElementById('lk-root'), {
-    state:()=>S, clubCanon, toast, onExit:()=>{render('home');if(arg==='today')window.openCaddieToday()}
+    state:()=>S, clubCanon, toast, onExit:()=>{
+      // A pending update reloads Home. Avoid starting a competing iframe
+      // navigation in the departing document. launchToday restores the view.
+      const updating=render('home');
+      if(arg==='today'&&!updating)window.openCaddieToday();
+    }
   });
   if(!keepScroll) window.scrollTo(0,0);
   window.CaddieOverview?.after(view);  // v302: Overview glance block + Duo Book (display only)
-  if(view==='home') window.caddieApplyUpdate?.();
+  if(view==='home') return window.caddieApplyUpdate?.();
 }
 
 // Fold existing sections in place so desktop grids and existing details keep their layout.

@@ -55,12 +55,23 @@ const server = http.createServer((req,res) => {
         await p.waitForFunction(async expected=>await window.caddieWorkerBuild?.()===expected,future);
         assert.equal(loads,1,'must leave the game running');
         assert.ok(await swing.isVisible());
+        // Detect even a short-lived Today navigation in the old document.
+        // Starting that second frame during reload can leave the shell blank.
+        await p.evaluate(()=>{
+          const open=window.openCaddieToday;
+          window.openCaddieToday=function(){
+            sessionStorage.setItem('test:today-before-update','1');
+            return open();
+          };
+        });
         await game.locator('#exitHQ').tap();
       }
       await p.waitForFunction(expected=>document.getElementById('buildTag')?.textContent===expected,future);
       await badge.waitFor();
       assert.equal(await badge.textContent(),'Today · '+future);
       assert.equal(loads,2,'one reload for the new worker');
+      if(inGame) assert.equal(await p.evaluate(()=>sessionStorage.getItem('test:today-before-update')),null,
+        'only the updated shell should reopen Today');
       await ctx.setOffline(true);
       await p.reload();
       await badge.waitFor();

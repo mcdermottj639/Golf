@@ -3,6 +3,73 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const {server,chromium,state,ready}=require('./course-prep-browser.cjs');
 const out=process.env.LINKS_QA;
+
+async function checkFlyoverLabels(frame,width,height,gap){
+ const result=await frame.locator('#aerial').evaluate((canvas,gap)=>{
+  // Record the actual badge rectangles on a synchronous Carry redraw.
+  const c=canvas.getContext('2d'),{roundRect,fillText}=c,labels=[];
+  let badge;
+  c.roundRect=function(x,y,w,h,...rest){
+   badge={left:x,top:y,right:x+w,bottom:y+h};
+   return roundRect.call(this,x,y,w,h,...rest);
+  };
+  c.fillText=function(text,...args){
+   if(badge && / · \d+ yd$/.test(text))labels.push({...badge,text});
+   return fillText.call(this,text,...args);
+  };
+  try{document.getElementById('tourCarry').click()}
+  finally{c.roundRect=roundRect;c.fillText=fillText}
+  const back=document.getElementById('tourExit').getBoundingClientRect();
+  return {
+   labels:labels.map(b=>b.text),
+   blocked:labels.filter(b=>(b.right>back.left&&b.left<back.right&&b.bottom>back.top&&b.top<back.bottom)||
+     (gap&&b.right>gap.left&&b.left<gap.right))
+  };
+ },gap);
+ assert.ok(result.labels.includes('Sand edge · 319 yd'), 'Granite Links 27 still shows the exact bunker distance');
+ assert.deepEqual(result.blocked,[], 'Back or hinge covers a yardage at '+width+'×'+height);
+}
+
+async function checkLayout(frame,view,gap){
+ const result=await frame.locator('body').evaluate(async (_, {view,gap})=>{
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const rect=id=>document.getElementById(id).getBoundingClientRect();
+  const buttons=document.querySelectorAll(view==='tour'?'#tour button,#tourPosition':'#app button');
+  const blocked=[];
+  for(const button of buttons){
+   const r=button.getBoundingClientRect();
+   if(!r.width||!r.height)continue;
+   const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+   // The system overlay and the physical hinge are outside the browser DOM.
+   if(r.left<0||r.right>innerWidth+.5||r.top<0||r.bottom>innerHeight+.5||!button.contains(hit)||
+     (gap?r.right>gap.left&&r.left<gap.right:r.top<160&&r.right>innerWidth*.81)){
+    blocked.push(button.id||button.textContent);
+   }
+  }
+  return {blocked,stage:rect('stage').right,panel:rect('panel').left,map:rect('plan').width,width:innerWidth};
+ },{view,gap});
+ assert.deepEqual(result.blocked,[],view+' at '+result.width);
+ if(view==='tee')assert.equal(result.stage,result.width,'Full remains full width');
+ if(view==='book'){
+  assert.ok(result.map>0,'Book opens a visible map');
+  if(gap)assert.deepEqual([result.stage,result.panel],[gap.left,gap.right],'Book respects both hinge edges');
+ }
+}
+
+async function checkTempo(page,frame){
+ const swing=frame.locator('#swing');
+ assert.match(await frame.locator('#swingMode svg path').first().getAttribute('d'),/^M/);
+ await swing.click({delay:825});
+ assert.equal(await swing.textContent(),'Tap at impact');
+ await page.waitForTimeout(265);
+ await swing.click();
+ await frame.getByRole('button',{name:'Skip flight'}).click();
+ await frame.locator('#score').filter({hasText:/Shot 2/i}).waitFor();
+ await frame.locator('#replay').waitFor();
+ await frame.locator('#undo').click();
+ assert.match(await frame.locator('#score').textContent(),/Shot 1/i);
+}
+
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port+'/';
@@ -12,6 +79,7 @@ const out=process.env.LINKS_QA;
   const p=await ctx.newPage(),errors=[];
   p.setDefaultTimeout(16000);
   p.on('pageerror',e=>{errors.push(e.message);console.error('Page error',e.message)});
+  p.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
   await p.goto(origin+'?links');await ready(p);
   const frame=p.frameLocator('#lk-window iframe');
   const click=s=>frame.locator(s).click(),see=s=>frame.locator(s).waitFor({state:'visible'});
@@ -36,6 +104,31 @@ const out=process.env.LINKS_QA;
    assert.ok(Object.values(hit).every(Boolean),JSON.stringify(hit));
    await click('#book');assert.equal(await frame.locator('#book').getAttribute('aria-pressed'),'true');await click('#book');
   }
+  await click('#flyover');await see('#aerial');
+  for(const [width,height] of [[390,844],[320,620]]){
+   await p.setViewportSize({width,height});
+   await checkFlyoverLabels(frame,width,height);
+  }
+  await click('#tourExit');
+  const display=await ctx.newCDPSession(p);
+  for(const [width,height,gap] of [[960,676,{left:468,right:492}],[1114,720,{left:511,right:545}],[464,683,null]]){
+   // Exercise the browser's real segment API, including an off-center hinge.
+   await p.setViewportSize({width,height});
+   if(gap){
+    await display.send('Emulation.setDeviceMetricsOverride',{
+     width,height,screenWidth:width,screenHeight:height,deviceScaleFactor:1,mobile:true,
+     displayFeature:{orientation:'vertical',offset:gap.left,maskLength:gap.right-gap.left},
+     devicePosture:{type:'folded'}
+    });
+   }
+   await checkLayout(frame,'tee',gap);
+   await click('#book');await checkLayout(frame,'book',gap);await click('#book');
+   await click('#flyover');await see('#aerial');await checkLayout(frame,'tour',gap);
+   await checkFlyoverLabels(frame,width,height,gap);
+   await click('#tourExit');
+  }
+  await display.detach();
+  await checkTempo(p,frame);
   await p.setViewportSize({width:390,height:825});
   await click('#bag');await see('#bagPlay');
   assert.ok(await frame.locator('[data-pick]').count()>=4);
@@ -63,7 +156,7 @@ const out=process.env.LINKS_QA;
   await today.locator('#all-tools').getByRole('button',{name:/Play Links/}).click();
   await see('#exitHQ');await click('#exitHQ');await p.locator('#todayShell iframe').waitFor({state:'visible'});
   assert.deepEqual(errors,[]);await ctx.close();
-  console.log('PASS live bag, full view, Book, flyover, comparison, course change, ladder, Today and state isolation');
+  console.log('PASS live bag, full view, folded and spanned Book, flyover yardages, Tempo shot, comparison, course change, ladder, Today and state isolation');
   const offline=await browser.newContext({viewport:{width:390,height:825}}),q=await offline.newPage();
   q.setDefaultTimeout(25000);
   await q.goto(origin);await ready(q);

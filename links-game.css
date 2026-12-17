@@ -190,6 +190,14 @@ body.lk-ingame #view{padding-bottom:0}
 .lk.lk-left-handed .lk-powerrail{left:8px;right:auto}
 .lk.lk-left-handed .camrow{left:auto;right:10px}
 .lk.lk-left-handed .lk-plan{left:auto;right:86px}
+/* Stack map and plan along the same edge, clear of the ball and club. */
+@media(max-width:450px){
+  .lk .stage{container:classic-stage / size}
+  .lk .camrow{bottom:98px}
+  .lk .lk-camtog{min-height:44px}
+  .lk .lk-plan{left:10px;bottom:46px;width:66px;min-height:44px;padding:5px}
+  .lk.lk-left-handed .lk-plan{left:auto;right:10px}
+}
 .lk .instr{min-height:28px;padding:5px 8px;background:transparent;color:var(--ink62);box-shadow:none;font-size:11px}
 .lk .lk-tools{display:flex;gap:4px;align-items:center}
 .lk .lk-tools>button,.lk .lk-tools summary{font:11px var(--sans);min-height:36px;padding:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;cursor:pointer;text-align:center;display:flex;align-items:center;justify-content:center}
@@ -202,7 +210,25 @@ body.lk-ingame #view{padding-bottom:0}
 .lk .lk-target{font-size:11px;padding:5px 8px;background:#fffcecdd}
 .lk .lk-pin{position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-100%);font:600 11px var(--sans);color:#fff;background:#912c24e8;border:1px solid #fff7;border-radius:7px;padding:4px 7px;white-space:nowrap}
 .lk .lk-landing{position:absolute;z-index:3;left:10px;top:60px;min-height:44px;max-width:calc(100% - 106px);padding:9px 11px;border:1px solid #fff8;border-radius:12px;background:#214d39ed;color:#fffbea;font:600 11px var(--sans);touch-action:manipulation;cursor:pointer;box-shadow:0 3px 10px #0002}
+/* Keep the button lettering in the app font even where it lacks the arrows. */
+@font-face{
+  font-family:"Links arrows";
+  src:local("Apple Symbols"),local("Segoe UI Symbol"),local("DejaVu Sans"),local("Noto Sans Symbols");
+  font-weight:600;
+  unicode-range:U+2190,U+2197;
+}
+.lk .lk-plan,.lk .lk-landing{font-family:"Links arrows",var(--sans)}
 .lk.lk-left-handed .lk-landing{left:auto;right:10px}
+/* A scorecard or safe areas can shorten the stage without resizing the screen.
+   Drop the thumbnail first, then move Landing spot clear of the map button. */
+@container classic-stage (max-height:320px){
+  .lk #lk-mini{display:none}
+  .lk .lk-camtog{width:auto;padding:3px 8px}
+}
+@container classic-stage (max-height:254px){
+  .lk .lk-landing{left:auto;right:10px}
+  .lk.lk-left-handed .lk-landing{left:10px;right:auto}
+}
 .lk.lk-landing-view .lk-landing{background:#fff8dc;color:#173b2d}
 .lk .lk-landing:focus-visible{outline:3px solid #d8c16c;outline-offset:2px}
 .lk .lk-pin,.lk .lk-target{transform:none}

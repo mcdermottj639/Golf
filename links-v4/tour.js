@@ -100,7 +100,7 @@ function fit(g,p){
 }
 function paint(c,L,g,R,t,opts={}){
  const {proj,w,h}=L,placed=[],top=opts.top??54,bottom=h-(opts.bottom??104),time=opts.time??0;
- const plan=opts.pick,F=plan?.F||R.F;
+ const plan=opts.pick,F=plan?.F||R.F,back=opts.back;
  c.save();c.lineCap='round';c.lineJoin='round';
  function dot(x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,2*PI);c.fill()}
  function line(list,color,width=1,dash=[]){
@@ -121,11 +121,16 @@ function paint(c,L,g,R,t,opts={}){
     c.beginPath();c.moveTo(x,y-stroke);c.lineTo(x+stroke*.63,y-stroke*.86+wave);c.lineTo(x,y-stroke*.62);c.fillStyle='#ff5522';c.fill()
    }
    c.font='bold '+(main?'13':'12')+'px DM,sans-serif';
-   const wide=c.measureText(label).width+18,tx=cl(x,wide/2+6,w-wide/2-6);
+   const wide=c.measureText(label).width+18,pad=wide/2+6,gap=opts.hinge;
+   // Move the badge to the nearest pane, leaving its leader at the real hazard.
+   const tx=cl(x,gap&&x>=gap.mid?gap.right+pad:pad,gap&&x<gap.mid?gap.left-pad:w-pad);
    let ty=null;
    for(const dy of [-stroke-16,-stroke-47,stroke+14,stroke+45]){
      const z=y+dy;
      if(z<top+12||z>bottom-11||placed.some(box=>abs(z-box.y)<31&&abs(tx-box.x)<(box.w+wide)/2+4))continue;
+     // Back sits below the heading on phones. Leave 4px around the 26px badge.
+     if(back && tx+wide/2+4>back.left && tx-wide/2-4<back.right &&
+        z+17>back.top && z-17<back.bottom)continue;
      ty=z;break
    }
    if(ty===null)return;
@@ -193,7 +198,8 @@ function open({game:g,world,shot:F,mode,reduced,icon,onExit}){
    L=world.paint(c,w,h,cam,quick,g.s.weather);
    const time=performance.now();
    Weather.draw(c,L,g,{moving:quick,time,reduced});
-   paint(c,L,g,R,t,{pick,time:reduced?0:time,top:$('tourTitle').getBoundingClientRect().bottom+2,bottom:h-$('tourBar').getBoundingClientRect().top+3});
+   paint(c,L,g,R,t,{pick,time:reduced?0:time,back:$('tourExit').getBoundingClientRect(),hinge:window.LinksHinge,
+     top:$('tourTitle').getBoundingClientRect().bottom+2,bottom:h-$('tourBar').getBoundingClientRect().top+3});
    $('tourPosition').value=round(t*1000);
    $('tourPosition').style.setProperty('--done',(t*100).toFixed(1)+'%');
    const p0=R.center(t),a=D(p0,R.b),b=D(p0,R.pin);
@@ -236,7 +242,7 @@ function open({game:g,world,shot:F,mode,reduced,icon,onExit}){
  function finish(action){
    if(closed)return;
    closed=true;cancelAnimationFrame(raf);cancelAnimationFrame(task);
-   window.removeEventListener('resize',resize);el.onkeydown=null;
+   window.removeEventListener('resize',resize);window.removeEventListener('linksgeometrychange',resize);el.onkeydown=null;
    el.hidden=true;$('app').inert=false;
    const saved=pick;
    for(const id of ['tourExit','tourPlay','tourCarry','tourPin','tourTee','tourCompare','tourApply','tourZoom'])$(id).onclick=null;
@@ -279,7 +285,7 @@ function open({game:g,world,shot:F,mode,reduced,icon,onExit}){
    drag=null;controls();draw()
  };
  canvas.onpointercancel=canvas.onlostpointercapture=()=>{if(drag){drag=null;draw()}};
- window.addEventListener('resize',resize);el.onkeydown=key;
+ window.addEventListener('resize',resize);window.addEventListener('linksgeometrychange',resize);el.onkeydown=key;
  controls();draw(play);
  if(play)raf=requestAnimationFrame(tick)
 }
