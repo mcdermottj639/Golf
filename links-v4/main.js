@@ -21,7 +21,7 @@ const svg=id=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="'+(id==='wind'?
 $$('[data-i]').forEach(e=>e.innerHTML=svg(e.dataset.i));
 const styles={
  tempo:['Tempo','Hold for power, lift in gold and tap in gold on the return. Early starts left, late starts right.'],
- trace:['Draw','Pull for power. Sweep up for height. Finish left for a draw, right for a cut. Flick back down for spin.'],
+ trace:['Draw','Pull for power. Swing up-right to draw, up-left to fade. Take it back the opposite way for more bend. Flick down for spin.'],
  dial:['Shape dial','Pick your shape and power. Start the dial, then tap at center.'],
  strike:['Strike','Hold the button. Slide your thumb to steer the white dot into the gold circle until the ring closes. Release early to cancel.']
 };
@@ -194,7 +194,9 @@ function paint(canvas,wd,camera,viewName,F,flags={}){
  overlay(c,lens,g,F,viewName,flags,wd.mat);return lens
 }
 function draw(opt={}){
- let F=opt.shot||shot();
+ const prediction=opt.prediction||(phase==='trace'&&drag?.prediction);
+ opt.drawing=!!prediction;
+ let F=opt.shot||prediction||shot();
  if(!opt.shot&&!opt.moving){
    lastLoad=opt.load??0;lastAngle=opt.angle??Club.back(lastLoad);
    opt.angle=reduced?Club.addr:lastAngle;opt.load=reduced?0:lastLoad
@@ -252,6 +254,7 @@ function ui(){
  $('app').classList.toggle('doneHole',summary);
  $('holeStats').hidden=$('holeReview').hidden=!summary;
  $('airProfile').hidden=!shooting||film?.replay||demonstrating||reduced;
+ $('swingReadout').hidden=phase!=='trace'||isP;
  if(summary)LinksReview.summary(game,greenDrill);
  $('flyover').hidden=isP||!playing;
  $('replay').hidden=!clip||busy();$('wind').disabled=busy();$('readMode').disabled=busy();
@@ -340,6 +343,11 @@ function frameAt(v){
  v.progress=f;
  $('take').textContent=v.replay?'REPLAY':'LIVE';
  const dist=D(a.b,p);
+ const checking=f>=1&&a.checkBack>0;
+ const skip=checking&&a.kick&&f<=7/6;
+ const groundLabel=checking?(skip?'Skip':'Check'):'Roll';
+ const groundValue=checking?(D(a.land,p)*3).toFixed(1):R(D(a.land,p));
+ const groundUnit=checking?'ft':'yd';
  if(!v.replay&&!reduced&&!demonstrating){
    const height=a.putt?0:fly(a,f)[1];
    LinksReview.meter(v,f,height);
@@ -347,11 +355,11 @@ function frameAt(v){
    $('club').textContent=a.club;
    $('d2').textContent=a.putt?'Pace':'Carry';
    $('carry').innerHTML=a.putt?R(v.force*100)+'%':nfmt(a.carry);
-   $('d3').textContent=a.putt?'Rolled':f<1?'Height':a.checkBack?'Back':'Roll';
-   $('roll').innerHTML=a.putt?(dist*3).toFixed(1)+'<small>ft</small>':f<1?nfmt(height*3,'ft'):a.checkBack?(D(a.land,p)*3).toFixed(1)+'<small>ft</small>':nfmt(D(a.land,p));
+   $('d3').textContent=a.putt?'Rolled':f<1?'Height':groundLabel;
+   $('roll').innerHTML=a.putt?(dist*3).toFixed(1)+'<small>ft</small>':f<1?nfmt(height*3,'ft'):groundValue+'<small>'+groundUnit+'</small>';
  }
  $('flightInfo').textContent=a.putt?(D(p,game.hole.pin)*3).toFixed(1)+' ft to cup':a.club+'   ·   '+R(dist)+' yd   ·   '+(f<1?R(fly(a,f)[1]*3)+' ft high':cap(a.lieLand));
- $('hint').textContent=a.putt?(v.replay?'Putt replay':'Rolling')+' · '+(dist*3).toFixed(1)+' ft':f<1?'To pin  '+R(D(p,game.hole.pin))+' yd':'Carry '+R(a.carry)+' yd   ·   Roll '+R(D(a.land,p))+' yd';
+ $('hint').textContent=a.putt?(v.replay?'Putt replay':'Rolling')+' · '+(dist*3).toFixed(1)+' ft':f<1?'To pin  '+R(D(p,game.hole.pin))+' yd':'Carry '+R(a.carry)+' yd · '+groundLabel+' '+groundValue+' '+groundUnit;
  if(v.replay)$('seek').value=R(ms/duration*1000)
 }
 function flight(v,replay,finish){
@@ -362,7 +370,7 @@ function flight(v,replay,finish){
    const a=t.a;
    $('club').textContent=a.club;$('toPin').innerHTML=a.putt?nfmt(D(a.b,game.hole.pin)*3,'ft'):nfmt(D(a.b,game.hole.pin));
    $('d2').textContent=a.putt?'Pace':'Carry';$('carry').innerHTML=a.putt?R(t.force*100)+'%':nfmt(a.carry);
-   $('d3').textContent='Roll';$('roll').innerHTML=a.putt?nfmt(a.carry*3,'ft'):nfmt(a.roll||0)
+   $('d3').textContent=a.checkBack?'Check':'Roll';$('roll').innerHTML=a.putt?nfmt(a.carry*3,'ft'):a.checkBack?(a.checkBack*3).toFixed(1)+'<small>ft</small>':nfmt(a.roll||0)
  }
  auto=()=>{if(key!==token)return;film=auto=null;cancelFrames();finish()};
  t.tick=ts=>{
@@ -397,7 +405,7 @@ function miss(a,pin){
  const component=(v,low,high)=>M.abs(v)<1?'':(M.abs(v)<24?R(M.abs(v))+' in':(M.abs(v)/12).toFixed(1)+' ft')+' '+(v<0?low:high);
  return [component(across,'left','right'),component(depth,'short','long')].filter(Boolean).join(' · ')
 }
-function hit(input,detail){
+function hit(input,detail,prediction){
  cancelFrames();clear();drag=null;steering=null;tracePoints=[];
  let key=token,s=game.s,isP=put(),m=control(),tee=s.lie==='tee',base=cam;
  const force=input.power??1,practiceShot=practice&&m==='tempo'&&!isP;
@@ -411,10 +419,10 @@ function hit(input,detail){
    if(k<1){
     const q=returning?1-k:1-k*k;
     const drawLoad=isP&&load<=.08&&!returning?M.sin(pi*k)*force:load*q;
-    draw({angle:angle*q,load:drawLoad,hide:true});
+    draw({angle:angle*q,load:drawLoad,hide:true,prediction});
     frameId=requestAnimationFrame(downswing);return
    }
-   if(!reduced)draw({angle:0,load:0,hide:true});
+   if(!reduced)draw({angle:0,load:0,hide:true,prediction});
    nowPower=null;
    if(practiceShot){
      const demoShot=game.preview(force);tone(1310,.065,.12,'triangle');
@@ -426,6 +434,7 @@ function hit(input,detail){
    }
    trial=freeze||{power,pace,shape:s.shape,traj:s.traj,line:s.lineAim.slice()};freeze=null;
    let a=game.hit(input);if(!a){phase='idle';ui();draw();return}
+   if(m==='trace'&&!isP)game.s.shape=0;
    if(a.checkBack)detail+=' · Back '+(a.checkBack*3).toFixed(1)+' ft';
    LinksReview.keep(game,a,force,detail);
    const leave=miss(a,game.hole.pin);
@@ -611,6 +620,14 @@ function doSwing(e){
  if(m==='tempo')back();else if(m==='dial')dial();else if(m==='strike')faceSwing(e);else if(m==='pace')hit({power:pace,t:0,grade:'PURED'},R(100*pace)+'% pace');else guide()
 }
 let mainPointer=null,keyHeld=false,nativeClick=false,actionPress=null,handledTap=false;
+// A synthesized click can hit a new dialog button under the old touch.
+// Consume only the click from that release, never a new tap or keyboard action.
+document.addEventListener('pointerdown',()=>{handledTap=false},true);
+document.addEventListener('click',e=>{
+ if(handledTap&&e.detail>0){
+   handledTap=false;e.preventDefault();e.stopImmediatePropagation()
+ }
+},true);
 $('swing').onpointerdown=e=>{if(e.button!==0||!e.isPrimary)return;
  nativeClick=clickControl();handledTap=false;actionPress=null;
  if(nativeClick){
@@ -636,7 +653,6 @@ $('swing').onpointerup=e=>{
 };
 $('swing').onpointercancel=$('swing').onlostpointercapture=e=>{if(e.pointerId===actionPress?.id){actionPress=null;nativeClick=false}if(e.pointerId===mainPointer){mainPointer=null;if(['back','face'].includes(phase))cancel('Swing canceled')}};
 $('swing').onclick=e=>{
- if(handledTap&&e.detail>0){handledTap=false;return}
  if(keyHeld||changingHole)return;
  const direct=nativeClick;nativeClick=false;
  if(direct&&clickControl()){doSwing();return}
@@ -662,9 +678,30 @@ function direction(t){
  return M.abs(a)<.3?'Square':M.abs(a).toFixed(1)+'° '+(a>0?'right':'left')
 }
 function drawReading(points,full){return LinksEngine.gesture(points,full,drawPutt())}
+function shortAngle(n){
+ return M.abs(n)<.3?'Square':M.abs(n).toFixed(1)+'° '+(n>0?'R':'L')
+}
+function curveName(t){
+ const extreme=M.abs(t.shape)>=2.6;
+ return t.shape<0?(extreme?'hook':'draw'):t.shape>0?(extreme?'slice':'fade'):'straight'
+}
 function shotLabel(t){
  const arc=t.traj===-1?'Low':t.traj===1?'High':'Stock';
- return arc+' '+(t.shape<0?'draw':t.shape>0?'cut':'straight')+(t.punch?' · Punch':'')+(t.spin?' · Spin':'')
+ const arrow=t.spinSide<0?'↙':t.spinSide>0?'↘':'↓';
+ return arc+' '+curveName(t)+(t.punch?' · Punch':'')+(t.spin?' · Spin '+arrow:'')
+}
+function drawStats(cv,t,F){
+ const ready=t?.phase==='through';
+ cv.dataset.path=ready?t.pathDeg:'';
+ cv.dataset.shape=ready?t.shape??'':'';
+ if(cv!==$('field')||drawPutt())return;
+ $('drawPath').textContent=ready?shortAngle(t.pathDeg):'—';
+ $('drawStart').textContent=ready?shortAngle(t.start):'—';
+ $('drawPeak').textContent=F?R(LinksReview.peakHeight(F)*3)+' ft':'—';
+ if(!F)return;
+ $('carry').innerHTML=nfmt(F.carryW);
+ $('d3').textContent=F.checkBack?'Check':'Roll';
+ $('roll').innerHTML=F.checkBack?(F.checkBack*3).toFixed(1)+'<small>ft</small>':nfmt(F.roll||0)
 }
 function drawCall(t){
  if(!t)return 'Pull down to the gold mark';
@@ -716,22 +753,37 @@ function drawGuide(c,lens,origin,points=[],reading=null){
    line([[tx-9,targetY],[tx+9,targetY]],gold,3);
    chip(tx+side*42,targetY,R(target*100)+'%',gold,dark);
    chip(tx+side*38,y-20,reading?R(reading.power*100)+'%':'Pull',dark,ink);
+   let top=y-62;
    if(!drawPutt()){
-     const guideX=x-side*53;
-     for(const [height,label,tj] of [[.7,'High',1],[.2,'Stock',0],[0,'Low',-1]]){
-       const yy=y-height*full;
-       if(yy<18||!tj&&full<70||tj===-1&&full<125)continue;
-       line([[guideX,yy],[x-side*12,yy]],'#fff9',1.4,[3,5]);
+     const {stock,high}=LinksEngine.drawZones;
+     const guideX=shifted?window.LinksHinge.left-26:x-side*53;
+     // A line marks the start of each zone. Space only the text on
+     // short screens, so each threshold stays true to finger travel.
+     top=y-high*full;
+     let last=Infinity;
+     for(const [height,label,tj] of [[0,'Low',-1],[stock,'Stock',0],[high,'High',1]]){
+       const yy=y-height*full,cy=M.min(last-27,yy);
+       last=cy;
+       line([[guideX,cy],[x-side*18,yy],[x-side*8,yy]],'#fff9',1.4,[3,4]);
        const selected=reading?.traj===tj;
-       chip(guideX-side*20,yy,label,selected?mint:dark,selected?dark:'#fff')
+       chip(guideX-side*20,cy,label,selected?mint:dark,selected?dark:'#fff')
      }
    }
    const tip=points[points.length-1];
-   line([[x,y+full*1.1],[x,y-62]],'#fff9',1.8,[4,6]);
-   line([[x-6,y-55],[x,y-62],[x+6,y-55]],'#fff',2);
+   line([[x,y+full*1.1],[x,top]],'#fff9',1.8,[4,6]);
+   line([[x-6,top+7],[x,top],[x+6,top+7]],'#fff',2);
    const coords=points.map(p=>[p.x,p.y]);
-   line(coords,'#08231f90',7);line(coords,ink,3.5);
-   c.fillStyle=ink;c.beginPath();c.arc(tip.x,tip.y,5,0,2*pi);c.fill()
+   const turn=reading?.bottom??coords.reduce((j,p,i)=>p[1]>coords[j][1]?i:j,0);
+   const finish=reading?.peak??coords.length-1;
+   line(coords,'#08231f90',7);line(coords.slice(0,turn+1),gold,3.5);
+   line(coords.slice(turn,finish+1),ink,3.5);
+   const endInk=reading?.spin?'#9de5ff':ink;
+   line(coords.slice(finish),endInk,3.5);
+   c.fillStyle=endInk;c.beginPath();c.arc(tip.x,tip.y,5,0,2*pi);c.fill()
+   if(reading?.spin){
+     const [xx,yy]=coords[finish],angle=M.atan2(tip.y-yy,tip.x-xx);
+     for(const sign of [-1,1])line([[tip.x,tip.y],[tip.x-11*M.cos(angle+.58*sign),tip.y-11*M.sin(angle+.58*sign)]],endInk,3)
+   }
  }
  c.restore()
 }
@@ -767,7 +819,7 @@ for(let cv of [$('field'),$('plan')]){
    const origin=drawOrigin(lens);
    if(M.hypot(p.x-origin.x,p.y-origin.y)<54||M.hypot(p.x-origin.gripX,p.y-origin.y-3)<25){
      tracePoints=[p];drag.max=pullLength(lens.h,p.y);phase='trace';ui();
-     $('hint').textContent=drawCall(null);draw({hide:true})
+     drawStats(cv,null);$('hint').textContent=drawCall(null);draw({hide:true})
    }
   }
  };
@@ -787,10 +839,9 @@ for(let cv of [$('field'),$('plan')]){
    samples(cv,e,tracePoints);
    const t=drag.reading=drawReading(tracePoints,drag.max);
    nowPower=t?.power??null;$('hint').textContent=drawCall(t);
-   if(nowPower!=null){
-    if(put())$('carry').textContent=R(nowPower*100)+'%';
-    else{const estimate=game.drawPreview(t);$('carry').innerHTML=nfmt(estimate.carryW);$('roll').innerHTML=nfmt(estimate.roll||0)}
-   }
+   drag.prediction=t?game.drawPreview(t):null;
+   drawStats(cv,t,drag.prediction);
+   if(put()&&nowPower!=null)$('carry').textContent=R(nowPower*100)+'%';
    let returned=cl((p.y-drag.p.y)/(drag.max*M.max(t?.power||0,.2)),.18,1);
    draw({load:(nowPower||0)*(t?.phase==='through'?returned:1),hide:true});return
   }
@@ -803,12 +854,14 @@ for(let cv of [$('field'),$('plan')]){
    samples(cv,e,tracePoints);const t=drawReading(tracePoints,drag.max);
    if(!t||t.phase!=='through'){cancel('No stroke · Pull down, then sweep up');return}
    freeze={line:game.s.lineAim.slice(),power,pace,shape:game.s.shape,traj:game.s.traj};
+   const prediction=game.drawPreview(t);
    if(put()){
     const start=startLine(t);
-    hit({power:t.power,grade:t.g,start},R(t.power*100)+'% pace · '+(M.abs(start)<.3?'Square':M.abs(start).toFixed(1)+'° '+(start>0?'right':'left')));return
+    hit({power:t.power,grade:t.g,start},R(t.power*100)+'% pace · '+direction(t),prediction);return
    }
    game.s.shape=t.shape;game.s.traj=t.traj;
-   hit({power:t.power,grade:t.g,start:t.start,spin:t.spin},R(t.power*100)+'% · '+shotLabel(t)+' · '+direction(t)+' · Path '+R(t.pathDeg)+'°')
+   hit({power:t.power,grade:t.g,start:t.start,spin:t.spin,spinSide:t.spinSide,spinStrength:t.spinStrength},
+     R(t.power*100)+'% · '+shotLabel(t)+' · Start '+direction(t)+' · Path '+shortAngle(t.pathDeg),prediction)
   }else{aimAt(p);drag=null;refresh()}
  };
  cv.onpointercancel=cv.onlostpointercapture=e=>{if(drag&&drag.id===e.pointerId&&drag.cv===cv)cancel()}
@@ -888,7 +941,10 @@ function guide(pad=false){
    '<canvas id="drawPractice" aria-label="Try drawing a stroke here without taking a shot"></canvas>'+
    '<output id="drawFeedback" aria-live="polite">Try a stroke here</output>'+
    '<button id="goPlay" class="gold">'+(onHome?'Back to Links':'Back to play')+'</button>'+
-   '<p>'+(putting?'A straight return holds your aim. Finish left or right to shift your start line.':'Finish left for a draw or right for a cut. Stop near the ball for low flight or sweep past High for more loft. For extra backspin, finish at Stock or higher and flick back down a finger width before lifting. Clean irons and wedges can check back on a green.')+'</p>');
+   (putting?'<p>A straight return holds your aim. Finish left or right to shift your start line.</p>':
+   '<p><b>Draw ↗</b> Swing through to the right. Take it back left for more draw. <b>Fade ↖</b> Reverse both moves. A big angle can hook or slice.</p>'+
+   '<p><b>Low, stock or high</b> Cross the ball to set the start line. Release before Stock for a low shot. Reach High for extra loft. A short return below the ball punches out.</p>'+
+   '<p><b>Backspin ↙ ↓ ↘</b> Reach Stock or High, then flick down. A longer flick adds bite. Angle it toward the side you want the ball to check. Clean irons and wedges can spin back on the green.</p>'));
  if(onHome){
    $('padShot').onclick=()=>guide(false);
    $('padPutting').onclick=()=>guide(true)
@@ -899,7 +955,9 @@ function guide(pad=false){
    const w=cv.clientWidth,h=cv.clientHeight,ratio=M.min(2,window.devicePixelRatio||1);
    cv.width=R(w*ratio);cv.height=R(h*ratio);
    const c=cv.getContext('2d');c.scale(cv.width/w,cv.height/h);
-   const x=w*.45,y=h*.4;
+   const x=w*.5,y=h*.5;
+   cv.dataset.ballX=x;cv.dataset.ballY=y;cv.dataset.pull=full||pullLength(h,y);
+   drawStats(cv,t);
    c.fillStyle='#fff';c.beginPath();c.arc(x,y,12,0,pi*2);c.fill();
    drawGuide(c,{w,h},{x,y,r:12,...points[0],full:full||pullLength(h,y)},points,t)
  }
@@ -919,8 +977,9 @@ function guide(pad=false){
    active=null;
    samples(cv,e,points);
    const t=e.type==='pointerup'?drawReading(points,full):null;
-   out.textContent=t?.phase==='through'?R(t.power*100)+'% · '+(putting?'':shotLabel(t)+' · ')+direction(t)+' · '+formatGrade(t.g):'Canceled · Try again';
-   full=0;points=[];render()
+   out.textContent=t?.phase==='through'?R(t.power*100)+'% · '+(putting?'':shotLabel(t)+' · ')+direction(t)+(putting?'':' · Path '+shortAngle(t.pathDeg))+' · '+formatGrade(t.g):'Canceled · Try again';
+   if(t?.phase!=='through')points=[];
+   render(t);full=0;points=[]
  }
  cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=finish;
  $('goPlay').onclick=()=>modal.close();
@@ -1066,7 +1125,7 @@ function home(){
  LinksHome.open({courses,current,hole:oldHole,resume:!!game,launch:chooseGame,leave,classic})
 }
 async function init(){
- document.documentElement.dataset.linksVersion='v316';
+ document.documentElement.dataset.linksVersion='v317';
  if(!PACKS.length)throw Error('No playable maps');
  setBook(book);
  const direct=['putt','swing','fly','strategy','trainer','notes','career','bag','conditions','compare','demo','watch','view'].some(k=>params.has(k));

@@ -474,7 +474,20 @@ function scape(ctx,L,mat,quick,weather){
 }
 function fly(A,k){
  if(A.putt){let i=cl(k,0,1)*(A.path.length-1);return [mid(A.path[floor(i)],A.path[min(floor(i)+1,A.path.length-1)],i%1),0]}
- if(k>=1){let u=cl((k-1)*3,0,1);return [mid(A.land,A.end,u*(2-u)),(1-u)*abs(sin(PI*u*2))*min(1.5,A.roll/6)]}
+ if(k>=1){
+  const u=cl((k-1)*3,0,1);
+  if(A.kick){
+   // A small forward skip, then the spin takes hold. The second half
+   // follows the recorded return to the same spot in play and replay.
+   if(u<.5){
+    const t=2*u;
+    return [mid(A.land,A.kick,t*(2-t)),4*t*(1-t)*min(.21,D(A.land,A.kick)*.32)]
+   }
+   const t=2*u-1;
+   return [mid(A.kick,A.end,t*t*(3-2*t)),0]
+  }
+  return [mid(A.land,A.end,u*(2-u)),(1-u)*abs(sin(PI*u*2))*min(1.5,A.roll/6)]
+ }
  let p=mid(A.b,A.land,k),cu=A.curve*k*(k-1);
  let y=A.apex*4*k*(1-k);
  if(A.profile?.length===17){

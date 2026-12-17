@@ -99,13 +99,14 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v316';
+const BUILD = 'v317';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v317', d:'2026-12-16', items:['Play Links · Swing up-right for a draw and up-left for a fade. Taking it back the other way adds bend. Low shots have twice the room, with a higher threshold for High.','The live guide shows path, start line and peak. Follow the flight from behind in Director or Chase.','For backspin, finish at Stock or High and flick down. Angle the flick left or right to steer the check on the green. Try it in Draw guide without counting a stroke.'] },
   { b:'v316', d:'2026-12-16', items:['Links now opens on a course and mode picker. Your nearest playable course comes first when a saved location is available.','Draw controls carry, height, curve and spin. Try the practice pad, then use the same gesture on the course. Putts keep pace and line separate.','Follow the new flight tracer and height chart. Open Shot review after the hole or tap Next hole to play on.','Choose Book and Swap sides to move the course to the other screen.'] },
   { b:'v315', d:'2026-12-16', items:['Play Links now starts with Draw to Hit for shots and putts. Start on the ball, pull back along the guide and sweep through.','Watch the feedback as you draw. A canceled stroke leaves the ball in place. You can still choose a different swing or putting style.'] },
   { b:'v314', d:'2026-12-16', items:['Today opens in Full with a single scroll across the open screen. Choose Book in the header for two independent pages.','On course, tap Putting to compare finish distance bands and see one mark per tracked hole. Select a band or a mark to find the original scorecard. Concessions and missing lengths stay separate.'] },

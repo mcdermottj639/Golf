@@ -171,49 +171,79 @@
     return{power:punch?power*0.8:power,phase:'through',g:gq,curve,start,punch,read,faceDeg,pathDeg};
   }
 
-  // Draw's vertical pull controls speed independently of elapsed time.
-  // Use the top of the finish for loft and bend. Reversing after the peak
-  // requests spin without reinterpreting the selected shot or strike quality.
+  const drawZones=Object.freeze({stock:.4,high:.95});
+  // Interpolate by travel, so a finger, a high-rate pen and a sparse touch
+  // stream describing the same line all get the same turn and impact.
+  function crossing(points,from,to,y){
+    for(let i=from+1;i<=to;i++){
+      const a=points[i-1],b=points[i];
+      if(a.y!==b.y&&(a.y-y)*(b.y-y)<=0)
+        return a.x+(b.x-a.x)*(y-a.y)/(b.y-a.y);
+    }
+    return points[from].x
+  }
+  // The pull sets power. An inside takeaway (left on screen) sweeping
+  // through to the right creates a right-handed draw. A reversal after
+  // the highest point is an independent spin input, never a second swing.
   function gesture(points,full,putting=false){
     if(!points?.length||!Number.isFinite(full)||full<=0||
        !points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)))return null;
     const first=points[0],last=points[points.length-1];
     let bottom=0;
-    for(let i=1;i<points.length;i++)if(points[i].y>points[bottom].y)bottom=i;
+    for(let i=1;i<points.length;i++){
+      // Once through the stock gate, even a long spin flick on a chip
+      // cannot replace the original backswing.
+      if(!putting&&points[bottom].y-first.y>=14&&first.y-points[i].y>=full*drawZones.stock)break;
+      if(points[i].y>points[bottom].y)bottom=i;
+    }
     const back=points[bottom],pull=back.y-first.y;
     if(pull<14)return null;
     const power=clamp(pull/full,.2,1.1);
     let peak=points.length-1;
-    if(!putting)for(let i=bottom;i<points.length;i++)if(points[i].y<points[peak].y)peak=i;
+    if(!putting)for(let i=bottom;i<points.length;i++)if(points[i].y<=points[peak].y)peak=i;
     const finish=points[peak],up=back.y-finish.y;
     if(up<pull*(putting?.6:.25)||Math.abs(finish.x-back.x)>up)return {phase:'back',power};
     const r=traceRead(points.slice(0,peak+1),full);
     if(!r||r.phase!=='through'||putting)return r;
     const height=(first.y-finish.y)/full;
-    const traj=height<.2?-1:height>=.7?1:0;
-    const spin=height>=.2 && last.y-finish.y>=Math.max(14,full*.15) &&
-      Math.abs(last.x-finish.x)<Math.max(24,full*.28);
-    // Measure the exit angle from the address line in screen space. Keep
-    // a forgiving neutral region, including very short chip gestures.
-    const dx=finish.x-first.x;
-    const angle=Math.atan2(dx,Math.max(.5*full,up-.5*pull))*180/Math.PI;
-    const amount=Math.abs(dx)<6||Math.abs(angle)<5?0:Math.abs(angle)<11?1:Math.abs(angle)<18?2:3;
-    const shape=amount?Math.sign(angle)*amount:0;
-    let impactX=first.x;
-    for(let i=bottom+1;i<=peak;i++){
-      const a=points[i-1],b=points[i];
-      if(a.y>first.y&&b.y<=first.y){
-        impactX=a.x+(b.x-a.x)*(a.y-first.y)/(a.y-b.y);break
+    const traj=height<drawZones.stock?-1:height>=drawZones.high?1:0;
+    const sx=last.x-finish.x,sy=last.y-finish.y;
+    const threshold=Math.max(14,full*.15);
+    const spin=traj>=0&&sy>=threshold&&Math.abs(sx)<=sy*1.6;
+    const spinSide=spin&&Math.abs(sx)>Math.max(3,sy*.16)?sx/Math.hypot(sx,sy):0;
+    const spinStrength=spin ? .6+.4*clamp((sy-threshold)/(.20*full),0,1) : 0;
+    // Blend the bottom with the two half-pull crossings. A rounded or
+    // slightly wobbly turn should not override the path into the ball.
+    const half=first.y+pull*.5;
+    const impactX=height>=0?crossing(points,bottom,peak,first.y):first.x;
+    const takeaway=crossing(points,0,bottom,half)-first.x;
+    const returning=crossing(points,bottom,peak,half)-(first.x+impactX)/2;
+    const inside=height<0?back.x-first.x:.7*(back.x-first.x)+.3*(takeaway+returning);
+    const dx=finish.x-first.x-inside;
+    const pathDeg=Math.atan2(dx,Math.max(.65*full,up))*180/Math.PI;
+    const amount=Math.abs(dx)<4?0:clamp((Math.abs(pathDeg)-2.5)/17,0,1);
+    const shape=amount?-Math.sign(pathDeg)*3*amount:0;
+    // Crossing away from the address point steers launch separately from
+    // curvature. The swing angle describes the gesture, not launch-monitor data.
+    const start=clamp((impactX-first.x)/full*10,-2.5,2.5)-shape*.9;
+    // Grade contact against the two legs on either side of impact. An
+    // intentional change of direction at the ball is not a mishit.
+    let error=0;
+    if(height>=0){
+      for(let i=bottom+1;i<peak;i++){
+        const p=points[i],a=p.y>first.y?back:finish;
+        const expected=impactX+(a.x-impactX)*(p.y-first.y)/(a.y-first.y||1);
+        error=Math.max(error,Math.abs(p.x-expected));
       }
     }
-    // Draw starts slightly right, cut slightly left. Crossing the ball off
-    // centre steers the start. The final bend also depends on wind and lie.
-    const start=clamp((impactX-first.x)/full*10,-2.5,2.5)-shape*.9;
-    return {...r,shape,curve:shape/3,spin,start,traj,height,angle}
+    const g=height<0?r.g:error<.065*full?'PURED':error<.15*full?'SOLID':'STRUCK';
+    return {phase:'through',power:r.power,punch:r.punch,g,shape,curve:shape/3,bottom,peak,
+      spin,spinSide,spinStrength,start,traj,height,pathDeg}
   }
 
 
   class LinksEngine {
+    static get drawZones(){return drawZones}
     static gesture(points,full,putting=false){return gesture(points,full,putting)}
     constructor(pack, holeNumber=1) {
       if (!prepared.has(pack)) prepared.set(pack, prepCourse(convertPack(pack)));
@@ -307,7 +337,7 @@
     }
 
     // Share the landing, surface and rollout computation across planned and played shots.
-    _flight(power,start,contact,t,random=Math.random,spin=false) {
+    _flight(power,start,contact,t,random=Math.random,spin=false,touch={}) {
       const cur=this.course,h=this.hole,c=this.s.club,b=this.s.ball.slice();
       const F=this._forecast(power,start);
       const g=contact||'PURED';
@@ -342,31 +372,58 @@
       // Extra backspin is a game input, not a measured RPM. It takes
       // some roll off a fairway landing. A clean iron or wedge on the
       // green may check back, stopping at the edge of the putting surface.
-      let checkBack=0;
+      const spinSide=spin&&Number.isFinite(touch.spinSide)?clamp(touch.spinSide,-.85,.85):0;
+      const strength=spin&&Number.isFinite(touch.spinStrength)?clamp(touch.spinStrength,0,1):1;
+      let kick=null,checked=null;
       if(spin&&(lieLand==='green'||lieLand==='fairway')){
         const wedge=/°|PW|GW|SW|LW/.test(c.id),iron=/[5-9]i/i.test(c.id);
         const grip=wedge?1:iron?.46:0;
-        const strike=g==='PURED'?1:g==='SOLID'?.68:.24;
+        const quality=contact||touch.g||g;
+        const strike=quality==='PURED'?1:quality==='SOLID'?.68:.24;
         const clean=this.s.lie==='fairway'||this.s.lie==='tee';
-        roll*=1-(lieLand==='green'?.86:.45)*strike;
-        if(lieLand==='green'&&grip&&clean&&g!=='STRUCK'&&F.tj>=0){
-          const bite=grip*strike*Math.min(1,power)*(F.tj>0?3.6:2.2);
-          const delta=Math.min(3.6,Math.max(0,bite-roll));
-          for(let d=.1;d<=delta;d+=.1){
-            if(lieAt(cur,advance(-d))!=='green')break;
-            checkBack=d
+        roll*=1-(lieLand==='green'?.86:.45)*strike*strength;
+        if(lieLand==='green'&&grip&&clean&&quality!=='STRUCK'&&F.tj>=0){
+          const bite=grip*strike*strength*Math.min(1,power)*(F.tj>0?3.6:2.2);
+          const delta=clamp(bite-roll,0,3.6);
+          roll=Math.max(0,roll-bite);
+          if(delta>.05){
+            // Resolve the flick in the incoming ball's frame. The initial
+            // hop continues forward, then friction takes the ball back.
+            const back=Math.sqrt(1-spinSide*spinSide);
+            const vector=[-ud[0]*back+ud[1]*spinSide,-ud[1]*back-ud[0]*spinSide];
+            const check=d=>[land[0]+d*vector[0],land[1]+d*vector[1]];
+            for(let d=.05;d<=delta;d+=.05){
+              const q=check(d);
+              if(lieAt(cur,q)!=='green')break;
+              checked=q
+            }
+            if(checked){
+              const step=Math.min(.56,.15+.38*power);
+              for(let d=.05;d<=step;d+=.05){
+                const q=advance(d);
+                if(lieAt(cur,q)!=='green')break;
+                kick=q
+              }
+              // Keep a diagonal return inside an irregular green as well.
+              if(kick){
+                const n=Math.ceil(dist(kick,checked)/.05);
+                for(let i=1;i<n;i++)if(lieAt(cur,lerp(kick,checked,i/n))!=='green'){kick=null;break}
+              }
+            }
           }
-          roll=checkBack?-checkBack:Math.max(0,roll-bite)
         }
       }
       // Trap a rolling ball on entry. Do not let it jump clear of a
       // narrow hazard on a long, firm fairway.
-      let end=advance(roll);
+      let end=checked||advance(roll);
       for(let d=.5;d<roll;d+=.5){
         const p=advance(d),lie=lieAt(cur,p);
         if(lie==='bunker'||lie==='water'||lie==='ob'){end=p;break}
       }
-      if(lieLand==='green'||lieLand==='fairway'){const dp=segDist(h.pin,land,end);if(dp<0.25&&g!=='STRUCK')end=h.pin.slice()}
+      if((lieLand==='green'||lieLand==='fairway')&&g!=='STRUCK'){
+        if(kick&&segDist(h.pin,land,kick)<.25){end=h.pin.slice();kick=checked=null}
+        else if(segDist(h.pin,kick||land,end)<.25)end=h.pin.slice()
+      }
       let endLie=lieAt(cur,end);if(lieLand==='water'||lieLand==='ob'){end=land;endLie=lieLand}
       const loft=/°|PW/.test(c.id)?.265:c.id==='Dr'?.132:c.id.includes('i')?.196:.157;
       const apex=Math.min(36,carry*loft)*(F.tj<0?.55:F.tj>0?1.29:1);
@@ -376,7 +433,7 @@
       }):null;
       const rise=profile?profile[16]-profile[0]:0;
 
-      return {...F,b,land,target:land,end,apex,rise,profile,flatCarry,spin,checkBack:checkBack?dist(land,end):0,carryW:carry,carry,lat,roll:dist(land,end),
+      return {...F,b,land,target:land,end,apex,rise,profile,flatCarry,spin,spinSide,kick,checkBack:checked?dist(land,end):0,carryW:carry,carry,lat,roll:dist(land,end),
               lieLand,lie:endLie,club:c.id,putt:false,grade:contact,penalty:0};
     }
     _putt(power,contact,start=0) {
@@ -400,19 +457,20 @@
       return this.s.club.putter?this._putt(power,null):this._flight(power,0,null,0);
     }
     drawPreview(reading){
-      if(this.s.done||this.s.club.putter||reading?.phase!=='through')return this.preview(reading?.power);
+      if(this.s.done||reading?.phase!=='through')return this.preview(reading?.power);
+      if(this.s.club.putter)return this._putt(reading.power,null,clamp(reading.start*.42,-6,6));
       const copy=Object.create(this);
       copy.s={...this.s,shape:reading.shape,traj:reading.traj};
-      return copy._flight(reading.power,reading.start,null,0,Math.random,reading.spin)
+      return copy._flight(reading.power,reading.start,null,0,Math.random,reading.spin,reading)
     }
-    hit({power=1,grade:contact,t=0,start=0,spin=false}={}) {
+    hit({power=1,grade:contact,t=0,start=0,spin=false,spinSide,spinStrength}={}) {
       const s=this.s;
       if(s.done||!Number.isFinite(power)||power<=0||!Number.isFinite(t)||!Number.isFinite(start))return null;
       power=clamp(power,0,1.1);
       t=clamp(t,-1,1);
       if(!['PURED','SOLID','STRUCK'].includes(contact))contact=grade(t);
       this.lastShot=copy(s);
-      const A=s.club.putter?this._putt(power,contact,start):this._flight(power,start,contact,t,Math.random,spin===true);
+      const A=s.club.putter?this._putt(power,contact,start):this._flight(power,start,contact,t,Math.random,spin===true,{spinSide,spinStrength});
       s.strokes++;
       if(A.putt)this._finishPutt(A);
       else this._finishShot(A);

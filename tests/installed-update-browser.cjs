@@ -20,7 +20,8 @@ const server = http.createServer((req,res) => {
   if(!file.startsWith(root+path.sep)) return res.writeHead(403).end();
   fs.readFile(file,(err,data) => {
     if(err) return res.writeHead(404).end();
-    if(updated && (name==='app.js' || name==='sw.js')) data=data.toString().replaceAll(build,future);
+    if(updated && ['app.js','sw.js','links-game.js','links-v4/index.html','links-v4/main.js'].includes(name))
+      data=data.toString().replaceAll(build,future);
     res.writeHead(200,{'content-type':mime[path.extname(file)]||'application/octet-stream',
       'cache-control':'public, max-age=600'});
     res.end(data);
@@ -99,6 +100,15 @@ async function waitForWorker(page, expected) {
       await p.reload();
       await badge.waitFor();
       assert.equal(await badge.textContent(),'Today · '+future);
+      await today.getByRole('button',{name:'Play Links',exact:true}).tap();
+      await game.locator('#lhVersion').waitFor();
+      assert.equal(await game.locator('#lhVersion').textContent(),future);
+      await game.locator('[data-action="guide"]').tap();
+      await game.locator('#drawPractice').waitFor();
+      assert.deepEqual(await game.locator('body').evaluate(() => {
+        const zones = window.LinksEngine.drawZones;
+        return [zones.stock,zones.high,typeof window.fly,typeof window.LinksReview.peakHeight];
+      }),[.4,.95,'function','function'],'offline Draw guide uses the updated engine and renderer');
       assert.deepEqual(await rounds(),before);
       await ctx.close();
       console.log('PASS first-install upgrade',inGame?'after game exit':'on foreground', 'and offline reopen');

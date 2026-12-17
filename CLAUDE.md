@@ -3,6 +3,13 @@
 Personal golf command center for **Jack McDermott** — bag, stroke diagnosis, coaching,
 and courses in one installable web app. This file is the guide for keeping it current.
 
+## Play Links · Right-handed Draw and directional spin (v317)
+
+- This supersedes v316's finish-only curve. Treat the gesture as a right-handed swing. A down-left takeaway and up-right return produce a stronger draw than a straight pull with the same finish. Mirror for a fade. Keep the hook and slice limits, the crossing offset for launch, time-independent power, and the separate putting read.
+- Use LinksEngine.drawZones for both the practice pad and the active field. Low runs up to 40% of the guide above address. Stock starts at 40%, High at 95%. After Stock or High, a downward reversal sets the direction and strength of the check independently of the flight. Only eligible strikes on the green spin back. Keep the first skip and return in the same recorded result for preview, live play and replay.
+- Director and Chase stay behind the start line. Check the tracer and the hinge at the same time. Keep the final forecast through contact. The camera, world, overlay and guide must upgrade together, including an offline launch after installing over v316.
+- In addition to the checks below run node tests/links-cinema.cjs. The touch suite exercises the 726 × 512 tap that previously dismissed Draw guide. Preserve the interrupted tap and Next hole tests. No real-round, course feed or putting record changes.
+
 ## Play Links · Home, shot shaping and replay (v316)
 
 - A normal Links launch opens the course and game picker. Use saved location distances if available, otherwise wait for a choice. Keep raw coordinates out of the iframe. Lab → Links home can resume the active hole. Preserve explicit deep links and the separate Classic game.

@@ -21,8 +21,9 @@ function golfBall(ctx,x,y,r,tee,air=false){
 }
 // Build one tapered strip from the head backwards. Clip at the near plane
 // rather than connecting unrelated samples on opposite sides of the lens.
-function tracer(c,L,t,head,project,size,putt,quiet){
- const tail=max(0,t-(putt?.32:.42)),budget=min(L.h*.83,L.w*.72+46);
+function tracer(c,L,t,head,project,size,putt,quiet,checkAt){
+ const checking=t>checkAt;
+ const tail=checking?checkAt:max(0,t-(putt?.32:.42)),budget=min(L.h*.83,L.w*.72+46);
  const pts=[{x:head[0],y:head[1],d:0}];
  let length=0;
  for(let f=t;f>tail;){
@@ -47,7 +48,7 @@ function tracer(c,L,t,head,project,size,putt,quiet){
   p.nx=-dy*amp;p.ny=dx*amp
  }
  c.save();
- const fade=putt?1:cl((4/3-t)*3.3,0,1);
+ const fade=putt?1:checking?.88:cl((4/3-t)*3.3,0,1);
  c.globalAlpha=fade*cl(length/26,0,1);
  function band(radius,tip,body,tail){
   const ink=c.createLinearGradient(head[0],head[1],end.x,end.y);
@@ -60,6 +61,14 @@ function tracer(c,L,t,head,project,size,putt,quiet){
  // A fine dark keyline keeps the hot core legible against sand and sky.
  // Translucent outer bands avoid a full canvas blur on mobile.
  const r=size*(putt?.31:.54);
+ if(checking){
+  // Discard the incoming trail once the ball grips. A cool line from
+  // the first skip shows both the direction and the size of the check.
+  band(r*2.5,'#5fffffb3','#60fff749','#8affff00');
+  band(r+1.1,'#002727ca','#00272791','#00272718');
+  band(r,'#ecfffe','#4afff5','#82fff970');
+  c.restore();return
+ }
  if(!quiet&&!putt){
   band(r*3.85,'#ffde852b','#ff983d17','#ff932a00');
   band(r*2.45,'#ffdb7659','#ff9a322c','#ff882300')
@@ -74,7 +83,7 @@ function landing(c,L,A,t){
  const u=(t-1)/.25,[x,y,k]=L.proj(A.land);
  if(k>=L.h*.8||x< -80||x>L.w+80||y< -80||y>L.h+80)return;
  const water=A.lieLand==='water',sand=A.lieLand==='bunker';
- const color=water?'#d6fbff':sand?'#ffedbc':'#f8f3a2';
+ const color=water?'#d6fbff':sand?'#ffedbc':A.checkBack?'#a2fff3':'#f8f3a2';
  const burst=cl(k*.93,15,34),spread=burst*(water?1.9:sand?1.25:1);
  const tilt=cl(sin(L.pitch),.24,.9);
  c.save();c.translate(x,y);
@@ -168,13 +177,56 @@ function overlay(c,L,g,F,view,state,mat){
      let p=point(F.target,Math.atan2(...F.u),cos(j*PI/36)*max(2,F.sl*1.48),sin(j*PI/36)*max(3,F.sc*1.48));let q=proj(p);if(q[2]<h)ring.push(q)
     }
     if(ring.length){stroke(ring,'#fcffc8dd',1.5,[4,4]);c.fillStyle='#f6ff7f39';c.fill()}
-    let pts=[];
+    const drawing=state.drawing&&isBall;
+    const air=[],pts=[];
     for(let i=0;i<=50;i++){
-     let k=(i/50)**2,[p]=fly(F,k),q=proj(p);if(q[2]<h&&q[1]<h+50)pts.push(q)
+     const k=(i/50)**2;
+     if(drawing){
+      const sample=Cinema.flightPoint(F,k,L.ground),q=proj(...sample);
+      if(q[2]<h)air.push(q);
+      pts.push(proj(sample[0]))
+     }else{
+      const [p]=fly(F,k),q=proj(p);
+      if(q[2]<h&&q[1]<h+50)pts.push(q)
+     }
     }
-    stroke(pts,'#203c2d48',3);stroke(pts,'#fffff5ee',1.55,[4,5]);
+    if(drawing){
+     // The faint ground track is the same projected route as Book's map.
+     // The gold arc uses the same terrain profile as live and replay.
+     stroke(pts,'#14352a65',2.75);stroke(pts,'#ffffffad',1.4,[3,5]);
+     stroke(air,'#142a27ad',4);stroke(air,'#ffdc85',2.4,[7,5]);
+     // An upright wedge can leave the frame. Indicate the rising edge
+     // without flattening the shot to fit or moving the grip mid-swing.
+     if(air.some(p=>p[1]<0)){
+      const top=min(h*.28,w<595?102:67);
+      const i=air.findIndex(p=>p[1]<top);
+      if(i>0){
+       const a=air[i-1],b=air[i],x=mix(a[0],b[0],(a[1]-top)/(a[1]-b[1]));
+       const head=[[x-5,top+7],[x,top],[x+5,top+7]];
+       stroke(head,'#142a27ed',5);stroke(head,'#ffdc85',2.6)
+      }
+     }
+    }else{
+     stroke(pts,'#203c2d48',3);stroke(pts,'#fffff5ee',1.55,[4,5]);
+    }
     if(tx>-20&&tx<w+20&&ty>-20&&ty<h+20){
-     stroke([q,e],'#ffed90',2,[2,4]);dot(e[0],e[1],3.6,'#ffef8a');dot(tx,ty,8,'#082e2777');dot(tx,ty,6,'#fff');dot(tx,ty,4,'#ffa12f');
+     const roll=F.kick?[q,proj(F.kick),e]:[q,e];
+     stroke(roll,'#ffed90',2,[2,4]);dot(e[0],e[1],3.6,'#ffef8a');dot(tx,ty,8,'#082e2777');dot(tx,ty,6,'#fff');dot(tx,ty,4,'#ffa12f');
+     if(F.checkBack){
+      const kick=roll[roll.length-2];
+      const dx=e[0]-kick[0],dy=e[1]-kick[1],length=Math.hypot(dx,dy);
+      if(length>1){
+       // Keep the endpoint at its projected position. Add a separate
+       // direction chevron when the roll is too small to read from the tee.
+       const u=dx/length,v=dy/length;
+       const tip=[kick[0]+u*max(19,length),kick[1]+v*max(19,length)];
+       const head=[-1,1].map(s=>[tip[0]-u*6-s*v*4,tip[1]-v*6+s*u*4]);
+       for(const [ink,width] of [['#072f30ed',5],['#97fff4',2.5]]){
+        if(length>9)stroke([kick,e],ink,width);
+        stroke([head[0],tip,head[1]],ink,width)
+       }
+      }
+     }
      if(!hide&&view!=='green'&&ty>85){
       let labelY=max(w<595?124:77,ty-(isBall?56:50));
       const flagTop=py-cl(ps*2.6,24,46);
@@ -241,7 +293,8 @@ function overlay(c,L,g,F,view,state,mat){
     shadow.addColorStop(0,'#0b1806ed');shadow.addColorStop(.48,'#10210995');shadow.addColorStop(1,'#15280700');
     c.globalAlpha=cl(1-up/35,.13,.97);dot(0,0,spread,shadow);c.restore()
    }
-   if(t>0)tracer(c,L,t,head,onScreen,size,put,!near);
+   const checkAt=near&&A.checkBack?(A.kick?7/6:1):Infinity;
+   if(t>0)tracer(c,L,t,head,onScreen,size,put,!near,checkAt);
    if(near&&t>=1&&t<1.25)landing(c,L,A,t);
    if(!(A.holed&&t>1.31)&&(!water||t<1.1)){
     c.save();
