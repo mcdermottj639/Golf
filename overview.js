@@ -283,7 +283,7 @@
 
   /* ---------- Overview Book: the Practice Lab's fold rules (practice-lab.js), on Overview ---------- */
   var MODE_KEY = 'caddiehq:duo-mode', FOLD_GAP = 24, root = document.documentElement;
-  var mode = 'auto', pose = '', onHome = false, moved = [], MQ = null;
+  var mode = 'off', pose = '', onHome = false, moved = [], MQ = null;
   function readMode() {
     try {
       var m = localStorage.getItem(MODE_KEY);

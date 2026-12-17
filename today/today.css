@@ -10,3 +10,173 @@
 @media(min-width:680px){#view .td:first-child{padding-right:0}#view .td:nth-child(2){padding-left:0}.tdchart{margin-top:14px}.tdhero{min-height:143px}}
 @media(max-width:360px),(min-width:680px) and (max-width:779px){.tdseg button{padding-inline:6px}.tdhero{padding:11px}.tdhero strong{font-size:43px}.tdplay{font-size:12px;padding:0 8px}.tdcard{padding:10px}.tdtrio>div,.tdlegend>div,.tdfilm span,.tdmeta button{font-size:11px}.tdfilm strong{font-size:16px}.tdfilm small{font-size:9px}.tdhead h2{font-size:21px}}
 .tdseg button{white-space:nowrap;flex-basis:auto}.tdhead .tdseg button{min-width:47px}.tdmeta{margin-bottom:5px}.tdtiles{margin-top:2px}.tdtiles button{padding-block:8px}.tdtools button{font-size:11px}.tdhero span{display:block;max-width:175px}.tdtrio>div{font-size:11px}.tdcard:after{display:block;content:'';clear:both}
+
+/* Full uses one scroll container. Book is a session choice on a wide screen.
+   There is a single copy of every tool, card and input in either layout. */
+.layoutSwitch{display:none}
+:root:not(.dark){--bg:#f6f6ed;--paper:#fffef8;--ink:#123c31;--muted:#536357;--line:#dce1d6;--sub:#ecede2;--good:#187556}
+#mast .stampbrand small,#view .td small,#view .eyebrow{font-size:11px}
+.tdShortcuts{display:grid;gap:8px;margin-top:12px}
+.tdShortcuts button{margin:0}
+.tdShortcuts .tdPutting{background:var(--solid);color:var(--on);padding-inline:16px}
+.tdPutting :is(small,strong,span){color:inherit}
+.tdPutting span,.tdPutting small{opacity:.89}
+#view .tdcard,.tdShortcuts button{box-shadow:0 2px 5px #122e1906}
+#view .tdLower{padding-top:0}
+.csCard{container-type:inline-size;scroll-margin-block-start:8px}
+.csSection,.csCaption,.csKey,.csCounts{display:flex;align-items:center;gap:6px 13px;flex-wrap:wrap}
+.csSection,.csCaption{justify-content:space-between}
+.csSection{margin:20px 0 10px}
+.csSection h2,.csSection h3{font-weight:700}
+.csSection h2{font-size:29px}
+.csSection h3{font-size:21px}
+.csSection span,.csCaption span{font-size:13px;color:var(--muted)}
+.csCard .csSection:first-of-type{margin-top:8px}
+.csGreen{isolation:isolate;position:relative;color:#f8ffec;overflow:hidden;border-radius:15px;background:linear-gradient(125deg,#0d3c32,#0e503b 60%,#236c4e);padding:17px 20px}
+.csGreen svg{position:absolute;width:39%;top:50%;right:0;transform:translateY(-50%);z-index:-1}
+#csBody .csGreen small{color:#cfebd0}
+.csGreen strong{display:block;font:700 56px/1.13 var(--serif);letter-spacing:-.04em;margin-bottom:7px}
+.csCounts{font-weight:700;max-width:77%}
+.csCounts b{font-size:20px;margin-right:3px}
+.csCounts em{margin-left:3px;color:#bae4c0;font:700 12px var(--sans)}
+.csKey{font-weight:bold}
+.csKey span:first-child{color:var(--good)}
+.csKey span:last-child{color:var(--bad)}
+.csRounds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,246px),1fr));gap:16px}
+.csRound{min-width:0}
+@container(min-width:815px){.csRound:only-child .csMarkGrid{grid-template-columns:repeat(18,minmax(0,1fr))}}
+@container(min-width:420px){.csMarkGrid .csMark{height:44px}}
+.csCaption{gap:2px 6px;margin-top:5px}
+.csMarkGrid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px 4px}
+.csMark{height:40px;background:var(--sub);border-radius:6px;text-align:center;font-weight:bold;position:relative}
+.csP1{background:#187556;color:#fff}
+.csP2{background:#c2d7bf;color:#174536}
+.csP3{background:#ac461d;color:#fff}
+.csMark[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+.csMark:focus-visible{box-shadow:inset 0 0 0 3px #e8ae36}
+.csMore summary,.csReturn{font-size:14px;font-weight:bold;color:var(--accent);padding-block:12px;min-height:44px}
+.csBand{display:grid;grid-template-columns:105px minmax(0,1fr) 80px 64px 64px;align-items:center;text-align:right;gap:8px;width:100%;min-height:46px;padding:3px 10px;border-top:1px solid var(--line);font-size:15px;font-variant-numeric:tabular-nums}
+.csBand span:first-child{text-align:left}
+.csBand.csLabels span:nth-child(2){text-align:right}
+.csBand.csLabels{min-height:36px;color:var(--muted);font-size:13px;border:0}
+.csBand[aria-pressed=true]{background:var(--wash);border-radius:8px;box-shadow:inset 3px 0 var(--tint);font-weight:700}
+.csRate{display:grid;grid-template-columns:minmax(0,1fr) 58px;align-items:center;gap:9px;font-weight:700}
+.csRate i{display:block;height:10px;background:var(--sub);border-radius:0 8px 8px 0}
+.csRate i i{background:var(--bar)}
+#csSelection{margin-top:12px;background:var(--wash);border-radius:12px;padding:12px;scroll-margin-block:12px}
+.csHoles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:8px;margin-top:10px}
+.csHoles button{padding:10px;background:var(--paper);border-radius:9px;min-height:48px}
+.csHoles span{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+@container(max-width:655px){
+ .csBand{grid-template-columns:84px 1fr 46px 32px 43px;padding-inline:6px;font-size:14px;gap:6px}
+ .csRate{grid-template-columns:1fr 48px;gap:5px}
+ .csGreen svg{width:52%;right:-5%}
+ .csCounts{max-width:61%;gap:4px 12px}
+ .csCounts b{font-size:17px}
+ .csHoles{grid-template-columns:1fr 1fr}
+ .csHoles button{font-size:13px;padding:9px}
+}
+@container(max-width:435px){
+ .csBand,.csBand.csLabels{grid-template-columns:71px minmax(0,1fr) 39px 23px 34px;gap:3px;font-size:13px;padding-inline:5px}
+ .csBand.csLabels{font-size:12px}
+ .csGreen{padding:13px}
+ .csGreen svg{width:75%;right:-18%;top:41%}
+ .csGreen strong{font-size:44px}
+ .csCounts{display:grid;max-width:none;font-size:13px}
+ .csSection h3{font-size:20px}
+ .csMarkGrid{gap:5px 4px}
+ .csSection{margin:15px 0 9px}
+}
+@container(max-width:300px){
+ .csBand{font-size:12px}
+ .csRate{display:block}
+ .csRate>i{display:none}
+ .csHoles{grid-template-columns:1fr}
+}
+@media(min-width:680px){
+ #mast{padding-right:max(76px,14%);gap:12px}
+ #mast .stampbrand{width:auto;flex:0 1 auto;margin:0 12px 0 0}
+ #mast .stampbrand strong{font-size:32px}
+ .layoutSwitch{display:flex;background:var(--sub);border-radius:14px;padding:3px}
+ .layoutSwitch button{min-height:44px;padding-inline:18px;border-radius:11px;text-align:center;font:700 14px var(--sans)}
+ .layoutSwitch [aria-pressed=true]{background:var(--button);color:var(--btnink)}
+ .mastmode{margin-left:auto}
+ /* Avoid spanning the hinge when using separate pages. */
+ .td-book .layoutSwitch{margin-left:auto}
+ .td-book .mastmode{margin-left:0}
+ :root:not(.td-book){--head:69px;--foot:63px}
+ :root:not(.td-book) #view{display:block;overflow:auto;scroll-padding-block:6px}
+ :root:not(.td-book) #view:after{display:none}
+ :root:not(.td-book) #view>.pane{height:auto;overflow:visible;padding-inline:clamp(16px,2.6vw,28px)}
+ :root:not(.td-book) #view>.td:first-child{padding-bottom:0}
+ :root:not(.td-book) #view>.tdLower{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+ :root:not(.td-book) .tdLower .tdcard{margin:0}
+ :root:not(.td-book) .tdLower>.tdlink:last-child{grid-column:1/-1;justify-self:start}
+ :root:not(.td-book) #view .tdtools{grid-template-columns:1.2fr repeat(5,1fr);width:80%;padding-block:8px;gap:3px}
+ :root:not(.td-book) #view .tdtools button{font-size:12px;min-width:0;padding-inline:2px}
+ :root:not(.td-book) #view .tdhero{min-height:151px;padding:17px 24px;background-position:center 48%}
+ :root:not(.td-book) .tdmeta{justify-content:flex-start;gap:30px}
+ :root:not(.td-book) .tdtiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+ :root:not(.td-book) .tdtiles button{padding:12px 15px}
+ :root:not(.td-book) .tdtiles strong{font-size:35px}
+ :root:not(.td-book) .tdShortcuts{grid-template-columns:2fr 3fr;gap:12px}
+ :root:not(.td-book) .tdShortcuts button{padding-inline:18px}
+ :root:not(.td-book) .tdcard{padding:17px 19px}
+ :root:not(.td-book) .csCard .tdseg{max-width:480px}
+ :root:not(.td-book) .csCard .csItem summary{grid-template-columns:24% 1fr 110px 18px;font-size:15px;min-height:51px}
+ :root:not(.td-book) .tdcard p,:root:not(.td-book) .tdnote{font-size:13px}
+ :root:not(.td-book) .tdpar{grid-template-columns:64px 1fr 60px 76px;font-size:15px}
+ :root:not(.td-book) #dock button{margin-inline:0}
+ :root:not(.td-book) #view>.pane:not(.td,.edFeed,.edCover,.plyFirst):nth-child(2){border-top:1px solid var(--line);background:var(--paper)}
+ /* Keep the live hole map aligned with its plan on a single scrolling surface. */
+ :root:not(.td-book) #view[data-route=play]{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);align-content:start;gap:0}
+ :root:not(.td-book) #view[data-route=play]>.pane{padding-inline:14px}
+ :root:not(.td-book) .plyHero{margin-inline:-14px;height:clamp(325px,45vw,545px)}
+ :root:not(.td-book) #view .rdBack{display:flex}
+ :root:not(.td-book) #view .rdLine{padding-inline:12px;min-height:58px}
+ :root:not(.td-book) #view .rdLine:nth-child(even){background:var(--paper)}
+ :root:not(.td-book) .rdFocus{padding:20px}
+ :root:not(.td-book) .rdHead,:root:not(.td-book) .bg-heading{max-width:none}
+ :root:not(.td-book) #view .rdChart{max-height:201px}
+ :root:not(.td-book) #view .bg-data{grid-template-columns:repeat(4,minmax(0,1fr))}
+ :root:not(.td-book) #view .bg-pane .bg-list button{min-height:53px}
+ :root:not(.td-book) .bg-pane .bg-heading{min-height:60px}
+ :root:not(.td-book) .bg-pane .bg-target{padding-inline:24px}
+ :root:not(.td-book) #view .cc-over{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:24px;align-content:start}
+ :root:not(.td-book) #view .cc-over>*{grid-column:1;min-width:0}
+ :root:not(.td-book) #view .cc-over>.cc-hero{grid-column:2;grid-row:1/span 8;align-self:start}
+ :root:not(.td-book) .gpPane .gpFilters{grid-template-columns:repeat(4,minmax(0,1fr))}
+ :root:not(.td-book) .gpPane .gpScatter svg{max-height:310px}
+ :root:not(.td-book) .gpPane .gpStats{padding:21px}
+ :root:not(.td-book) .gpPane .gpBar{min-height:52px}
+ :root:not(.td-book) #view .trPane .trJump{display:flex}
+ :root:not(.td-book) #view .trPad button{min-height:75px}
+ :root:not(.td-book) #view .trRow{min-height:52px}
+}
+@media(min-width:680px) and (max-width:824px){
+ #mast .mastmode b{display:none}
+ #mast .stampbrand strong{font-size:27px}
+ #mast .layoutSwitch button{padding-inline:13px}
+ #mast{gap:7px}
+ :root:not(.td-book) #view .tdtools button{font-size:11px}
+ :root:not(.td-book) #view .tdtools{width:82%}
+ :root:not(.td-book) .tdLower .tdcard{padding:12px 13px}
+ :root:not(.td-book) .tdShortcuts button{padding-inline:12px}
+}
+@media(min-width:860px){
+ :root:not(.td-book) .tdLower .tdchart{grid-row:span 2}
+ :root:not(.td-book) .tdchart .tdgraph{height:clamp(175px,29vw,326px)}
+ :root:not(.td-book) .csCard .tdhead{width:41%}
+ :root:not(.td-book) .csCard .tdseg{margin:-52px 0 14px auto;width:57%}
+}
+@media(max-width:679px){
+ #view .csCard{scroll-margin-top:62px}
+ #view .rdHead,#view .bg-heading,#view .gpTop,#view .cc-top,#view .trPane:first-child>.trTop{padding-right:max(38px,12vw)}
+}
+#view .gpTable td,#view .cc-scroll td{height:45px}
+#view .gpTable th,#view .cc-scroll thead th{background:var(--sub);font-weight:bold;padding-block:12px}
+#view .gpTable tbody tr:nth-child(even),#view .cc-scroll tr:not(.cc-active):nth-child(even) td{background:color-mix(in srgb,var(--sub) 50%,transparent)}
+#view .gpTable tbody tr:focus-within,#view .cc-scroll tr:focus-within{outline:2px solid var(--accent);outline-offset:-2px}
+#view .bg-pane .bg-list button:nth-child(even),#view .trPane .trRow:nth-child(even){background:var(--sub)}
+#view .gpPane .gpGroup{padding:14px 9px;border-bottom:1px solid var(--line)}
+#view .gpPane .gpGroup:nth-child(odd){background:var(--sub)}

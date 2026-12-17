@@ -3,6 +3,12 @@
 Personal golf command center for **Jack McDermott** — bag, stroke diagnosis, coaching,
 and courses in one installable web app. This file is the guide for keeping it current.
 
+## Full layout and putting finishes (v314)
+
+- Today uses one scroll surface by default. At 680px or wider, Full / Book switches the existing DOM without rerendering in-progress controls. Returning from a folded width starts in Full. Classic Overview and Practice Lab start in single-page mode and still honor explicit options.
+- Open `?today=putting` or Today → Explore holes. In `today/course-stats.js` count zero-putt holes in the putting average, then use positive putt counts for the finish distribution. Count a known final length only from `pm`, or `pd` on a one-putt. Conceded is a separate category. Do not infer make rates. No recorded finish lengths means a by-par summary. Preserve the exact card reference and hole number on drill-through.
+- Run `node tests/today-full-browser.cjs` (real app plus isolated display fixtures), `node tests/today-links-entry-browser.cjs` and `node tests/installed-update-browser.cjs`. Use `CADDIE_CHROMIUM` for the browser path. Keep changed Today files in the release entry cache.
+
 ## Home Screen widget summary (Dec 16 2026, draft PR)
 
 `scripts/build-widget-summary.cjs` writes `data/widget-summary.json`, served at
