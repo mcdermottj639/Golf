@@ -9,7 +9,14 @@ function ease(a,b,v){
  return t*t*(3-2*t)
 }
 const flightMs=A=>min(3670,1450+128*sqrt(A.carry));
-const rollMs=A=>min(1540,435+165*sqrt(A.roll));
+// Give the first skip, the grab and the reverse roll room to read separately.
+function rollMs(A){
+ const distance=sqrt(A.roll);
+ if(A.checkBack)return min(1670,1070+275*distance);
+ if(A.runOut)return min(2110,1210+219*distance);
+ const minimum=A.lieLand==='bunker'||A.lieLand==='rough'?880:435;
+ return min(1540,max(minimum,435+165*distance))
+}
 const duration=A=>A.putt?cl(A.carry*160,900,2400):Math.round(flightMs(A)+rollMs(A));
 
 function progress(A,ms,total){
@@ -54,7 +61,11 @@ function frame(A,base,ms,total=duration(A),mode='director',mat){
  const bank=A.curve>0?1:-1;
  const descent=ease(.56,1,f),settle=ease(.82,1.32,f);
  const lift=ease(258,min(960,total*.34),ms);
- const finish=cl(8+d*.061+min(7,A.roll*.24),9,32);
+ const follow=mode==='chase'||mode==='director';
+ const check=A.checkBack&&follow;
+ const skip=A.runOut&&follow;
+ const sweep=skip?bank*.42*ease(.98,1.135,f):0;
+ const finish=check?max(10,A.roll*5.7):skip?cl(9+A.roll*.39,10,23):cl(8+d*.061+min(7,A.roll*.24),9,32);
  let yaw,pitch,span;
  let yScreen=.44+.048*ease(.07,.38,f)+.078*descent;
  let xScreen=0;
@@ -74,40 +85,84 @@ function frame(A,base,ms,total=duration(A),mode='director',mat){
   xScreen=.049*(ease(.13,.90,f)*2-1);
   yScreen-=.05*ease(.10,.40,f)*(1-descent)
  }else{
-  // Director starts behind the club and sweeps alongside a long flight.
-  // One continuous orbit keeps the same direction of travel on screen.
-  const arc=mode==='director'?ease(35,126,d)*ease(.25,.93,f):0;
-  yaw=axis+bank*(.045+.19*ease(.13,.8,f)+.28*settle+arc*(1.06-.22*settle));
-  span=finish+cl(d*.112,3,32)*(1-descent)+arc*(1-descent)*finish*.48;
-  pitch=.095+long*.135+(.07+.22*long)*ease(.18,.67,f)-(.075+.28*long)*settle-arc*(.234-.19*settle);
-  xScreen=-bank*.055*arc*(1-ease(1,1.32,f))
+  // Stay behind the initial flight vector. Orbiting across that line used
+  // to make a draw look like a cut. Ease onto the landing line at contact.
+  const wide=mode==='director';
+  const bend=cl(A.curve/max(1,d),-.17,.17);
+  const arc=ease(.10,.53,f)*(1-ease(.72,1.04,f));
+  yaw=axis-bend*(wide?1.76:1)*arc;
+  span=finish+cl(d*(wide?.164:.096),3,wide?46:28)*(1-descent);
+  pitch=.11+long*.118+(.09+(wide?.23:.15)*long)*ease(.16,.66,f)-(.055+.19*long)*settle;
+  // Give the ball space initially on the start side, then let it move
+  // across the frame as the curve develops, mirrored for a fade.
+  xScreen=bend*(wide?.54:.34)*(2*ease(.29,.86,f)-1)*(1-ease(.89,1.23,f));
+  if(check){
+   const top=ease(.71,1.05,f);
+   pitch=mix(pitch,.92,top);
+   yScreen=mix(yScreen,.478,top)
+  }else if(skip){
+   // Rise above the green just enough to see both the first forward hop
+   // and the remaining skid, without obscuring the shadow below the ball.
+   const top=ease(.68,1.16,f);
+   yaw-=sweep;
+   pitch=mix(pitch,.52,top);
+   yScreen=mix(yScreen,.625,top)
+  }
  }
 
  // Follow the arc into the ground, then glide over the little hops.
  const radius=min(.09,.058*finish/max(A.apex,.1));
  const z=cl((1+radius-f)/(2*radius),0,1)**2*radius;
- let altitude=level+(f<1?y:0);
+ let altitude=level+(f<1?y:0),focusPoint=p;
  if(f>=1-radius)altitude+=4*A.apex*(z*(1-z)-(f<1?f*(1-f):0));
+ if((check||skip)&&f>=1-radius){
+  // Bring the camera to rest over the pitch mark. Following the ball here
+  // would hide the direction and length of the check, especially on a slope.
+  const hold=skip?min(1,.34*finish/max(.1,A.roll)):1;
+  focusPoint=mid(p,fly(A,1-z)[0],hold);
+  if(f>=1)altitude+=(mat?.height?.(focusPoint)??0)-level
+ }
  // Unwrap yaw relative to the original aim. A selected side or receiving
  // angle gets a longer move than the initial rise away from the tee.
  const turn=mode==='landing'||mode==='side'?ease(258,min(1860,total*.57),ms):lift;
  yaw=mix(base.a,yaw,turn);
  if(lift<1){
   const q=lens(1,1,base,mat).proj(p,y,level);
+  // A high wedge can already be above the safe area on a short screen.
+  // Begin at its exact address projection, then ease inside the bounds.
+  const reframe=ease(258,425,ms);
   span=mix(1/q[2],span,lift);
   pitch=mix(base.pitch,pitch,lift);
-  xScreen=mix(cl(q[0]-.5,-.11,.11),xScreen,lift);
-  yScreen=mix(cl(q[1],.295,.76),yScreen,lift)
+  xScreen=mix(mix(q[0]-.5,cl(q[0]-.5,-.11,.11),reframe),xScreen,lift);
+  yScreen=mix(mix(q[1],cl(q[1],.295,.76),reframe),yScreen,lift)
  }
  // On a physically split Full canvas the centre line lies under the hinge.
  // Ease onto the same visible side as the Draw grip after the follow-through.
  // Book has a separate, single-screen field and needs no compensation.
  const gap=window.LinksHinge,field=gap&&document.getElementById('field');
  if(field&&field.clientWidth>gap.right&&field.clientHeight){
-  const offset=(gap.right+44-field.clientWidth*.5)/field.clientHeight;
+  let offset=(gap.right+44-field.clientWidth*.5)/field.clientHeight;
+  if(check){
+   const side=(A.end[0]-A.land[0])*cos(axis)-(A.end[1]-A.land[1])*sin(axis);
+   offset+=max(0,-side)/(finish-A.roll)*ease(.78,1.04,f)
+  }
+  if(sweep<0)offset-=sin(sweep)*min(.34,A.roll/finish);
   xScreen=mix(xScreen,offset+xScreen*.25,ease(258,570,ms))
  }
- let cam=frameBall(p,altitude,yaw,pitch,span,xScreen,yScreen,mat);
+ // Shifting the ball around a physical hinge also shifts the vanishing
+ // point. Toe the lens back toward its flight line, accounting for the
+ // climb or descent, so the perspective shift never mimics a draw.
+ function compose(){
+  let heading=yaw;
+  if(follow&&xScreen){
+   const x=xScreen/.95,plane=x*cos(pitch);
+   const slope=(4*A.apex*(1-2*f)+(A.rise||0))/max(1,d)*(1-ease(.96,1.12,f));
+   const climb=x*sin(pitch)*slope/sqrt(1+plane*plane);
+   heading-=lift*(Math.atan(plane)-Math.asin(cl(climb,-.6,.6)))
+  }
+  return frameBall(focusPoint,altitude,heading,pitch,span,xScreen,yScreen,mat)
+ }
+ let cam=compose();
  if(mat?.height){
   // On steep slopes or below a bunker lip, crane over the intervening
   // hillside while holding the ball in its screen position. The soft knee
@@ -116,13 +171,13 @@ function frame(A,base,ms,total=duration(A),mode='director',mat){
   const level=eye.base+eye.up,target=altitude;
   let deficit=-2;
   for(const t of [0,.16,.35,.55,.72]){
-   const hill=mat.height(mid(eye.pos,p,t));
+   const hill=mat.height(mid(eye.pos,focusPoint,t));
    deficit=max(deficit,(hill-mix(level,target,t))/(1-t))
   }
   if(deficit> -2){
    const rise=deficit<0?(deficit+2)**2/4:deficit+1;
    pitch+=min(.57,rise/span*1.21)*ease(258,620,ms);
-   cam=frameBall(p,altitude,yaw,pitch,span,xScreen,yScreen,mat)
+   cam=compose()
   }
  }
  return {cam,p,f,fixed:false}

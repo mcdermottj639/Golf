@@ -17,7 +17,7 @@ const front=['golden','golden','golden','breeze','breeze','rain','rain','rain','
 const skyFor=(mode,hole,i)=>mode==='dynamic'?front[((hole-1)*4+i)%front.length]:mode;
 const check=m=>Object.hasOwn(skies,m);
 const query=new URLSearchParams(window.location?.search||'').get('weather');
-let selected=check(query)?query:'dynamic';
+let selected=check(query)?query:'dynamic',greenMode='Auto';
 function forecast(game,mode,offset=0){
  const {s,hole,course}=game;
  const step=s.shots.length+offset, sky=skyFor(mode,hole.n,step),set=skies[sky];
@@ -29,7 +29,8 @@ function forecast(game,mode,offset=0){
  const from=(phase+.33*sin(step*1.29+phase)+.18*sin(step*.51)+tau)%tau;
  const [a,b]=hole.path;
  const sun=atan2(b[0]-a[0],b[1]-a[1])-.54;
- return {mode,sky,label:set.title,ground:set.ground,carry:set.carry,roll:set.roll,sun,mph,from};
+ const green=greenMode==='Auto'?set.ground:greenMode;
+ return {mode,sky,label:set.title,ground:set.ground,green,greenMode,carry:set.carry,roll:set.roll,sun,mph,from};
 }
 function apply(game,choice){
  const s=game.s;
@@ -56,7 +57,7 @@ function open(game,show,onApply){
  const row=(label,value)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><small>'+label+'</small><b style="font-size:14px;text-align:right">'+value+'</b></div>';
  show('Course conditions',
  '<div class="eyebrow">Simulation · '+W.label+' · '+W.ground+' turf</div>'+
- (s.club?.putter||s.done?row('Wind',W.mph+' mph'):row('On your line',wind))+row('Before wind','Carry '+roundPct(W.carry)+' · Roll '+roundPct(W.roll))+
+ (s.club?.putter||s.done?row('Wind',W.mph+' mph'):row('On your line',wind))+row('Before wind','Carry '+roundPct(W.carry)+' · Fairway roll '+roundPct(W.roll))+
  (s.club?.putter||s.done||W.mode!=='dynamic'?'':row('Next shot',next.label+' · '+next.mph+' mph'))+
  '<div class="grid choices" style="margin:14px 0">'+
  Object.entries(skies).map(([id,m])=>{
@@ -65,7 +66,14 @@ function open(game,show,onApply){
   '<svg viewBox="0 0 24 24" aria-hidden="true" stroke="'+m.tint+'" stroke-width="1.9" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[id]+'"/></svg>'+
   '<b>'+m.title+'</b><small style="font-weight:400;font-size:12px">'+m.note+'</small></button>'
  }).join('')+'</div>'+
- '<small>Wind shifts between shots and holds steady while you aim. Choose Changing for passing showers or Calm to practice in still air. Retry restores the original weather. Putting speed stays constant.</small>');
+ '<h3>Green firmness · '+W.green+'</h3><div class="grid firmness" role="group" aria-label="Green firmness">'+
+ ['Auto','Soft','Normal','Firm'].map(value=>'<button data-firmness="'+value+'" aria-pressed="'+(value===greenMode)+'" class="'+(value===greenMode?'selected':'')+'">'+value+'</button>').join('')+'</div>'+
+ '<p>Auto follows the weather. Soft greens absorb the first hop. On firm greens the ball can skip forward even with spin. Putting speed stays constant.</p>'+
+ '<small>Wind shifts between shots and holds steady while you aim. Choose Changing for passing showers or Calm to practice in still air. Retry restores the original weather.</small>');
+ document.querySelectorAll('[data-firmness]').forEach(b=>b.onclick=()=>{
+   greenMode=b.dataset.firmness;
+   apply(game,W.mode);document.getElementById('sheet').close();onApply()
+ });
  document.querySelectorAll('[data-weather]').forEach(b=>b.onclick=()=>{
   apply(game,b.dataset.weather);document.getElementById('sheet').close();onApply()
  });

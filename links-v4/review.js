@@ -43,6 +43,7 @@
        const t=k/24,c=a.curve*t*(t-1);
        return a.land.map((v,n)=>a.b[n]+(v-a.b[n])*t+c*a.rgt[n])
      });
+     if(a.kick)pts.push(a.kick);
      return [...pts,a.end]
    });
    if(!routes.length)return '';
@@ -116,5 +117,5 @@
    dot.setAttribute('cx',4+Math.min(1,f)*142);
    dot.setAttribute('cy',31-25*Math.min(1,height/Math.max(1,+$('airProfile').dataset.peak)))
  }
- window.LinksReview={keep,summary,review,meter}
+ window.LinksReview={keep,summary,review,meter,peakHeight}
 })();

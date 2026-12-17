@@ -19,10 +19,109 @@ function golfBall(ctx,x,y,r,tee,air=false){
  }
  c.restore()
 }
+// Reuse one scatter field in every frame. Nothing here consumes the
+// engine's random stream, and seeking a replay restores each grain.
+const scatter=Array.from({length:360},(_,i)=>{
+ const unit=k=>{const n=sin(37.43*(i+1)+k*6.73)*7142.197;return n-floor(n)};
+ return {x:unit(1)*2-1,y:unit(2),size:unit(3),tilt:unit(4)*2-1,delay:unit(5)}
+});
+const blades=['#23451c','#3e691d','#789331','#567c27','#a4b748','#bacc5f'];
+const grit=['#ad7239','#fff5d4','#eac67c','#744128','#fff1ba','#dca858'];
+function haze(c,x,y,w,h,color){
+ c.save();c.translate(x,y);c.scale(w,h);
+ const shade=c.createRadialGradient(0,0,0,0,0,1);
+ shade.addColorStop(0,color);shade.addColorStop(1,color.slice(0,7)+'00');
+ c.fillStyle=shade;c.fillRect(-1,-1,2,2);c.restore()
+}
+// Foreground in ball radii, like the club. Some short blades sit in front
+// of the ball. The lens keeps the patch anchored during the follow-through.
+function lieDetail(c,lie,x,y,r,front=false,alpha=1){
+ if(alpha<=0||lie!=='rough'&&lie!=='bunker')return;
+ c.save();c.translate(x,y);c.scale(r,r);c.globalAlpha*=alpha;
+ if(lie==='bunker'){
+  haze(c,0,.05,2.25,.73,'#7a4827cc');
+  for(let lane=-4;lane<=4;lane++){
+   const at=lane*.72;
+   for(let i=0;i<2;i++){
+    c.beginPath();c.moveTo(-7,at+1.25+i*.09);
+    c.quadraticCurveTo(0,at-.15+i*.09,7,at-.7+i*.09);
+    c.strokeStyle=i?'#fff8d836':'#87451f28';c.lineWidth=.09;c.stroke()
+   }
+  }
+  c.globalAlpha*=.58;
+  for(let i=0;i<scatter.length;i++){
+   const p=scatter[i],s=.06+.14*p.size*p.size;
+   c.fillStyle=grit[i%6];c.fillRect(p.x*9,(p.y-.5)*(7-4*p.x*p.x),s,s*.74)
+  }
+ }else{
+  if(!front)haze(c,0,.15,12,3.8,'#1f330fe5');
+  for(let pass=0;pass<6;pass++){
+   c.beginPath();
+   for(let i=pass;i<scatter.length;i+=6){
+    const p=scatter[i];
+    if((p.y>.59)!==front)continue;
+    const x=p.x*(10+7*p.x*p.x),z=(p.y-.44)*(5+4*p.delay);
+    const density=max(.02,1-.96*(p.x*p.x+2.75*(p.y-.46)**2));
+    const h=(.87+1.52*p.size)*density;
+    const len=front&&abs(x)<1.2?min(z+.45,p.size*1.3+.66):h;
+    const lean=(p.tilt*.68+.17)*len;
+    const edge=.12*density;
+    c.moveTo(x-edge,z);c.quadraticCurveTo(x+lean*.18-edge,z-len*.6,x+lean,z-len);
+    c.quadraticCurveTo(x+lean*.18+edge,z-len*.6,x+edge,z)
+   }
+   c.fillStyle=blades[pass];c.fill()
+  }
+ }
+ c.restore()
+}
+// Ballistic lobes of sand or torn grass. The heavier grains fall close to
+// the divot while the fine veil hangs for a fraction of a second longer.
+function spray(c,A,lie,x,y,r,t,angle,launch,ground){
+ if(t<=0||t>=1||lie!=='rough'&&lie!=='bunker')return;
+ const sand=lie==='bunker',wet=ground==='Wet'?.7:ground==='Damp'?.86:1;
+ const strength=launch?cl(.77+Math.sqrt(A.carry)*.028,.8,1.22):.74;
+ const height=(sand?11.2:8.8)*strength*wet,spread=(sand?14:11)*strength;
+ const drift=cl(sin(angle),-.8,.8)*spread;
+ c.save();c.translate(x,y);c.scale(r,r);
+ const fade=cl((1-t)*3,0,1);
+ if(sand){
+  const wind=t*(2-t);
+  c.globalAlpha=fade*cl(t*10,0,1)*(1-t)*wet;
+  for(let i=0;i<12;i++){
+   const p=scatter[i],v=wind*(.35+.65*p.y);
+   haze(c,v*(p.x*spread*.7+drift),-v*height*.86+t*t*1.42,
+     .69+v*5.1,.64+v*4.2,i%3?'#ffebbfcf':'#b87736d5')
+  }
+ }
+ const n=sand?246:74;
+ for(let i=0;i<n;i++){
+  const p=scatter[i],time=t-p.delay*.084,life=.44+.48*p.y;
+  if(time<0||time>=life)continue;
+  const u=time/life,side=(p.x*spread+drift)*time+1.37*p.tilt;
+  const rise=4*time*(life-time)*height+time*(1.5+3*p.size);
+  const size=(sand?.08:.18)+(sand?.20:.25)*p.size**3;
+  c.globalAlpha=fade*(1-u**5);
+  if(sand){
+   c.fillStyle=grit[i%6];
+   c.fillRect(side,-rise,size,size*(1+.52*abs(1-2*u)));
+   if(size>.18){c.fillStyle='#ffe8b7';c.fillRect(side,-rise,size*.75,size*.39)}
+  }else{
+   const angle=p.tilt*(2+u*8),dx=cos(angle)*size*4,dy=sin(angle)*size*4;
+   c.fillStyle=i%5?blades[i%6]:'#674125';
+   c.beginPath();c.moveTo(side,-rise);
+   c.quadraticCurveTo(side+dx*.46+dy*.32,-rise+dy*.46-dx*.32,side+dx,dy-rise);
+   c.lineTo(side+dx*.24,-rise+dy*.24);c.fill()
+  }
+ }
+ c.restore()
+}
 // Build one tapered strip from the head backwards. Clip at the near plane
 // rather than connecting unrelated samples on opposite sides of the lens.
-function tracer(c,L,t,head,project,size,putt,quiet){
- const tail=max(0,t-(putt?.32:.42)),budget=min(L.h*.83,L.w*.72+46);
+function tracer(c,L,t,head,project,size,putt,quiet,checkAt,runOut){
+ const checking=t>checkAt;
+ const skid=runOut&&t>1;
+ const tail=checking?checkAt:runOut?max(0,min(1,t-.42+.388*cl((t-.85)/.15,0,1))):max(0,t-(putt?.32:.42));
+ const budget=min(L.h*.83,L.w*.72+46);
  const pts=[{x:head[0],y:head[1],d:0}];
  let length=0;
  for(let f=t;f>tail;){
@@ -47,7 +146,7 @@ function tracer(c,L,t,head,project,size,putt,quiet){
   p.nx=-dy*amp;p.ny=dx*amp
  }
  c.save();
- const fade=putt?1:cl((4/3-t)*3.3,0,1);
+ const fade=putt?1:checking?.88:skid?.86:cl((4/3-t)*3.3,0,1);
  c.globalAlpha=fade*cl(length/26,0,1);
  function band(radius,tip,body,tail){
   const ink=c.createLinearGradient(head[0],head[1],end.x,end.y);
@@ -60,6 +159,14 @@ function tracer(c,L,t,head,project,size,putt,quiet){
  // A fine dark keyline keeps the hot core legible against sand and sky.
  // Translucent outer bands avoid a full canvas blur on mobile.
  const r=size*(putt?.31:.54);
+ if(checking){
+  // Discard the incoming trail once the ball grips. A cool line from
+  // the first skip shows both the direction and the size of the check.
+  band(r*2.5,'#5fffffb3','#60fff749','#8affff00');
+  band(r+1.1,'#002727ca','#00272791','#00272718');
+  band(r,'#ecfffe','#4afff5','#82fff970');
+  c.restore();return
+ }
  if(!quiet&&!putt){
   band(r*3.85,'#ffde852b','#ff983d17','#ff932a00');
   band(r*2.45,'#ffdb7659','#ff9a322c','#ff882300')
@@ -70,16 +177,20 @@ function tracer(c,L,t,head,project,size,putt,quiet){
  c.restore()
 }
 
-function landing(c,L,A,t){
- const u=(t-1)/.25,[x,y,k]=L.proj(A.land);
+function landing(c,L,A,t,ground,second=false){
+ const u=second?(t-7/6)/.13:(t-1)/.25,[x,y,k]=L.proj(second?fly(A,7/6)[0]:A.land);
  if(k>=L.h*.8||x< -80||x>L.w+80||y< -80||y>L.h+80)return;
- const water=A.lieLand==='water',sand=A.lieLand==='bunker';
- const color=water?'#d6fbff':sand?'#ffedbc':'#f8f3a2';
- const burst=cl(k*.93,15,34),spread=burst*(water?1.9:sand?1.25:1);
+ if(A.lieLand==='bunker'||A.lieLand==='rough'){
+  spray(c,A,A.lieLand,x,y,cl(k*.31,7,10),u,ang(A.b,A.land)-L.a,false,ground);
+  return
+ }
+ const water=A.lieLand==='water';
+ const color=water?'#d6fbff':A.checkBack?'#a2fff3':A.runOut?'#ffcd62':'#f8f3a2';
+ const burst=cl(k*.93,15,34)*(second?.6:1),spread=burst*(water?1.9:1);
  const tilt=cl(sin(L.pitch),.24,.9);
  c.save();c.translate(x,y);
  // A surface-bound expanding glint marks the first pitch. Water carries
- // a second ripple, while grass and sand throw a shorter, warmer spray.
+ // a second ripple, while short grass throws a smaller burst.
  for(let i=0;i<(water?2:1);i++){
   const v=cl((u-i*.17)/(1-i*.17),0,1);
   const r=spread*(1-(1-v)**2);
@@ -88,12 +199,12 @@ function landing(c,L,A,t){
   c.strokeStyle=water?'#13526885':'#18280872';c.lineWidth=3;c.stroke();
   c.strokeStyle=color;c.lineWidth=1.7;c.stroke()
  }
- const count=water?24:sand?18:10;
+ const count=water?24:10;
  for(let i=0;i<count;i++){
   const power=.35+.65*abs(sin(i*17+3)),angle=i*2.4;
   const v=cl(u/(.52+power*.48),0,1);
   const drift=v*power*spread,dx=cos(angle)*drift;
-  const dy=sin(angle)*drift*tilt-v*(1-v)*burst*power*(water?5:sand?3:1.9);
+  const dy=sin(angle)*drift*tilt-v*(1-v)*burst*power*(water?5:1.9);
   c.globalAlpha=1-v*v;
   c.strokeStyle=i%3===0?'#fffef4':color;c.lineWidth=.8+power*1.07;
   c.beginPath();c.moveTo(dx,dy);c.lineTo(dx+cos(angle)*power,dy+power*(water?3:1.7));c.stroke()
@@ -168,13 +279,56 @@ function overlay(c,L,g,F,view,state,mat){
      let p=point(F.target,Math.atan2(...F.u),cos(j*PI/36)*max(2,F.sl*1.48),sin(j*PI/36)*max(3,F.sc*1.48));let q=proj(p);if(q[2]<h)ring.push(q)
     }
     if(ring.length){stroke(ring,'#fcffc8dd',1.5,[4,4]);c.fillStyle='#f6ff7f39';c.fill()}
-    let pts=[];
+    const drawing=state.drawing&&isBall;
+    const air=[],pts=[];
     for(let i=0;i<=50;i++){
-     let k=(i/50)**2,[p]=fly(F,k),q=proj(p);if(q[2]<h&&q[1]<h+50)pts.push(q)
+     const k=(i/50)**2;
+     if(drawing){
+      const sample=Cinema.flightPoint(F,k,L.ground),q=proj(...sample);
+      if(q[2]<h)air.push(q);
+      pts.push(proj(sample[0]))
+     }else{
+      const [p]=fly(F,k),q=proj(p);
+      if(q[2]<h&&q[1]<h+50)pts.push(q)
+     }
     }
-    stroke(pts,'#203c2d48',3);stroke(pts,'#fffff5ee',1.55,[4,5]);
+    if(drawing){
+     // The faint ground track is the same projected route as Book's map.
+     // The gold arc uses the same terrain profile as live and replay.
+     stroke(pts,'#14352a65',2.75);stroke(pts,'#ffffffad',1.4,[3,5]);
+     stroke(air,'#142a27ad',4);stroke(air,'#ffdc85',2.4,[7,5]);
+     // An upright wedge can leave the frame. Indicate the rising edge
+     // without flattening the shot to fit or moving the grip mid-swing.
+     if(air.some(p=>p[1]<0)){
+      const top=min(h*.28,w<595?102:67);
+      const i=air.findIndex(p=>p[1]<top);
+      if(i>0){
+       const a=air[i-1],b=air[i],x=mix(a[0],b[0],(a[1]-top)/(a[1]-b[1]));
+       const head=[[x-5,top+7],[x,top],[x+5,top+7]];
+       stroke(head,'#142a27ed',5);stroke(head,'#ffdc85',2.6)
+      }
+     }
+    }else{
+     stroke(pts,'#203c2d48',3);stroke(pts,'#fffff5ee',1.55,[4,5]);
+    }
     if(tx>-20&&tx<w+20&&ty>-20&&ty<h+20){
-     stroke([q,e],'#ffed90',2,[2,4]);dot(e[0],e[1],3.6,'#ffef8a');dot(tx,ty,8,'#082e2777');dot(tx,ty,6,'#fff');dot(tx,ty,4,'#ffa12f');
+     const roll=F.kick?[q,proj(F.kick),e]:[q,e];
+     stroke(roll,'#ffed90',2,[2,4]);dot(e[0],e[1],3.6,'#ffef8a');dot(tx,ty,8,'#082e2777');dot(tx,ty,6,'#fff');dot(tx,ty,4,'#ffa12f');
+     if(F.checkBack){
+      const kick=roll[roll.length-2];
+      const dx=e[0]-kick[0],dy=e[1]-kick[1],length=Math.hypot(dx,dy);
+      if(length>1){
+       // Keep the endpoint at its projected position. Add a separate
+       // direction chevron when the roll is too small to read from the tee.
+       const u=dx/length,v=dy/length;
+       const tip=[kick[0]+u*max(19,length),kick[1]+v*max(19,length)];
+       const head=[-1,1].map(s=>[tip[0]-u*6-s*v*4,tip[1]-v*6+s*u*4]);
+       for(const [ink,width] of [['#072f30ed',5],['#97fff4',2.5]]){
+        if(length>9)stroke([kick,e],ink,width);
+        stroke([head[0],tip,head[1]],ink,width)
+       }
+      }
+     }
      if(!hide&&view!=='green'&&ty>85){
       let labelY=max(w<595?124:77,ty-(isBall?56:50));
       const flagTop=py-cl(ps*2.6,24,46);
@@ -228,6 +382,16 @@ function overlay(c,L,g,F,view,state,mat){
    const [pos,up]=fly(A,t),head=onScreen(t),[x,y]=head,k=cl(ms/190,0,1);
    const radius=near?mix(r,size,1-(1-k)**2):size;
    const water=A.lieLand==='water'&&t>=1;
+   const ground=state.weather?.ground||g.s.weather?.ground||A.ground;
+   const settle=near&&t>.92&&(A.lie==='rough'||A.lie==='bunker')?proj(A.end):null;
+   const settled=cl((t-.92)/.18,0,1);
+   if(settle&&settle[2]<h*.6)lieDetail(c,A.lie,settle[0],settle[1],size,false,settled);
+   if(near&&ms<510&&(A.from==='rough'||A.from==='bunker')&&ball[2]<h*.6){
+    const alpha=cl((410-ms)/190,0,1);
+    lieDetail(c,A.from,ball[0],ball[1],r,false,alpha);
+    if(A.from==='rough')lieDetail(c,A.from,ball[0],ball[1],r,true,alpha);
+    spray(c,A,A.from,ball[0],ball[1],r,ms/510,ang(A.b,A.land)-L.a,true,ground)
+   }
    if(near&&tee&&ms<220){
     c.save();c.globalAlpha=1-cl((ms-100)/120,0,1);
     stroke([[ball[0],ball[1]],[ball[0]+r*.5*cl(ms/100,0,1),ball[1]-r*.48]],'#ff7636',r*.22);c.restore()
@@ -241,8 +405,10 @@ function overlay(c,L,g,F,view,state,mat){
     shadow.addColorStop(0,'#0b1806ed');shadow.addColorStop(.48,'#10210995');shadow.addColorStop(1,'#15280700');
     c.globalAlpha=cl(1-up/35,.13,.97);dot(0,0,spread,shadow);c.restore()
    }
-   if(t>0)tracer(c,L,t,head,onScreen,size,put,!near);
-   if(near&&t>=1&&t<1.25)landing(c,L,A,t);
+   const checkAt=near&&A.checkBack?(A.kick?7/6:1):Infinity;
+   if(t>0)tracer(c,L,t,head,onScreen,size,put,!near,checkAt,near&&A.runOut);
+   if(near&&t>=1&&t<1.25)landing(c,L,A,t,ground);
+   if(near&&A.runOut&&t>=7/6&&t<7/6+.13)landing(c,L,A,t,ground,true);
    if(!(A.holed&&t>1.31)&&(!water||t<1.1)){
     c.save();
     if(water)c.globalAlpha=cl(1-(t-1)*10,0,1);
@@ -254,13 +420,16 @@ function overlay(c,L,g,F,view,state,mat){
     if(k>0)dot(x,y,radius+1.35*k,'#11231daf');
     golfBall(c,x,y,radius,false,true);c.restore()
    }
+   if(settle&&settle[2]<h*.6&&A.lie==='rough')lieDetail(c,A.lie,settle[0],settle[1],size,true,settled);
    if(near&&ms<258)Club.draw(c,ball[0],y0,r,A.club,Club.after(ms,state.power),tee,1-cl((ms-156)/102,0,1));
  }else if(isBall&&!moving){
    if(put&&g.s.done&&!g.s.holed)golfBall(c,ball[0],ball[1],Green.radius(L),false);
    else if(put&&!g.s.done)Green.address(c,L,g,F,state);
    else if(!g.s.done){
+     lieDetail(c,g.s.lie,ball[0],ball[1],r);
      golfBall(c,ball[0],y0,r,tee);
      if(!g.s.done)Club.draw(c,ball[0],y0,r,g.s.club.id,state.angle??Club.addr,tee);
+     if(g.s.lie==='rough')lieDetail(c,g.s.lie,ball[0],ball[1],r,true);
    }
  }else if(ball[2]<h){dot(ball[0],ball[1],7,'#0c3027');dot(ball[0],ball[1],4.5,'white')}
  if(isBall&&state.face)drawStrike(c,L,state.face);

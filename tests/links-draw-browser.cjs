@@ -10,6 +10,30 @@ async function checkDraw(frame) {
   assert.equal(await frame.locator('#swing').textContent(), 'Draw guide');
   assert.ok(await frame.locator('#swingMode').isEnabled());
   assert.ok(await frame.locator('#meter').isHidden());
+  assert.ok(await frame.locator('#swingReadout').isHidden());
+}
+
+// Scale each gesture to the rendered guide. The practice and playing surfaces
+// have different amounts of room above and below the ball.
+async function touchFromBall(surface, session) {
+  const {x, y, pull} = await surface.evaluate(async canvas => {
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const {ballX, ballY, pull} = canvas.dataset;
+    return {x: Number(ballX), y: Number(ballY), pull: Number(pull)};
+  });
+  const box = await surface.boundingBox();
+  assert.ok(x > 0 && x < box.width && y > 0 && y < box.height && pull > 14,
+    'Draw starts on a visible ball with enough room to pull');
+  return (type, dx, dy) => {
+    const touchPoints = [];
+    if (dx != null) {
+      const u = x + dx * pull, v = y + dy * pull;
+      assert.ok(u > 0 && u < box.width && v > 0 && v < box.height,
+        'the full stroke fits on the canvas, including the high finish');
+      touchPoints.push({x: box.x + u, y: box.y + v, id: 1});
+    }
+    return session.send('Input.dispatchTouchEvent', {type, touchPoints});
+  };
 }
 
 async function checkPractice(frame, session, putting) {
@@ -17,28 +41,30 @@ async function checkPractice(frame, session, putting) {
   const distance = await frame.locator('#toPin').textContent();
   await frame.locator('#swing').tap();
   const pad = frame.locator('#drawPractice');
+  assert.ok(await pad.isVisible(), 'opening the guide must not tap through to Back to play');
   await pad.scrollIntoViewIfNeeded();
-  const box = await pad.boundingBox();
-  const x = box.x + box.width * 0.45;
-  const y = box.y + box.height * 0.4;
-  async function tryLine(dx, dy, spin = false) {
-    const points = [[0, 0], [0, 35], [0, 70], [0, 35], [0, 0], [dx, dy]];
-    if (spin) points.push([dx, dy + 28]);
-    for (const [i, [offset, height]] of points.entries()) {
-      await session.send('Input.dispatchTouchEvent', {
-        type: i === 0 ? 'touchStart' : 'touchMove',
-        touchPoints: [{x: x + offset, y: y + height, id: 1}]
-      });
-    }
-    await session.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+  async function tryLine(side, height, spin) {
+    const send = await touchFromBall(pad, session);
+    await send('touchStart', 0, 0);
+    for (const dy of [0.42, 0.84, 0.42, 0]) await send('touchMove', 0, dy);
+    await send('touchMove', side, -height);
+    if (spin != null) await send('touchMove', side + spin, -height + 0.24);
+    await send('touchEnd');
     return frame.locator('#drawFeedback').textContent();
   }
-  assert.match(await tryLine(0, -35), putting ? /\d+% · Square/ : /\d+% · Stock straight · Square/);
+  assert.match(await tryLine(0, 0.6), putting ? /\d+% · Square/ : /\d+% · Stock straight · Square/);
   if (!putting) {
-    assert.match(await tryLine(-24, -35), /Stock draw/);
-    assert.match(await tryLine(24, -35), /Stock cut/);
-    assert.match(await tryLine(0, -4), /Low straight/);
-    assert.match(await tryLine(0, -90, true), /High straight · Spin · Square/);
+    // Both of these gestures used to launch one band too high.
+    assert.match(await tryLine(0, 0.35), /Low straight/);
+    assert.match(await tryLine(0, 0.87), /Stock straight/);
+    assert.match(await tryLine(0, 1.04, 0), /High straight · Spin ↓/);
+    assert.match(await tryLine(0.16, 0.65, -0.18), /Stock draw · Spin ↙/);
+    assert.match(await tryLine(-0.16, 0.65, 0.18), /Stock fade · Spin ↘/);
+    const low = await tryLine(0, 0.3, -0.18);
+    assert.match(low, /Low straight/);
+    assert.doesNotMatch(low, /Spin/);
+    assert.match(await tryLine(0.48, 0.3), /Low hook/);
+    assert.match(await tryLine(-0.72, 1.04), /High slice/);
   }
   await frame.locator('#goPlay').click();
   await frame.locator('#sheet').waitFor({state: 'hidden'});
@@ -49,36 +75,70 @@ async function checkPractice(frame, session, putting) {
   assert.ok(await frame.locator('#undo').isDisabled());
 }
 
-async function stroke(frame, session, kind) {
+async function checkShaping(frame, session) {
   const field = frame.locator('#field');
-  const {x, y, pull} = await field.evaluate(async canvas => {
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    const {ballX, ballY, pull} = canvas.dataset;
-    return {x: Number(ballX), y: Number(ballY), pull: Number(pull)};
-  });
-  const box = await field.boundingBox();
-  assert.ok(x > 0 && x < box.width && y > 0 && y < box.height && pull > 14,
-    'Draw starts on a visible ball with enough room to pull');
+  const carry = frame.locator('#carry');
+  const before = await carry.textContent();
+  async function preview(back, finish, label) {
+    const send = await touchFromBall(field, session);
+    await send('touchStart', 0, 0);
+    await send('touchMove', back / 2, 0.39);
+    await send('touchMove', back, 0.78);
+    await send('touchMove', back / 2, 0.39);
+    await send('touchMove', 0, 0);
+    await send('touchMove', finish, -0.62);
+    assert.match(await frame.locator('#hint').textContent(), label);
+    assert.notEqual(await carry.textContent(), before, 'the live preview follows the pull');
+    assert.ok(await frame.locator('#swingReadout').isVisible());
+    const launch = finish > 0 ? /° R/ : /° L/;
+    assert.match(await frame.locator('#drawPath').textContent(), launch);
+    assert.match(await frame.locator('#drawStart').textContent(), launch);
+    assert.match(await frame.locator('#drawPeak').textContent(), /\d+ ft/);
+    const reading = await field.evaluate(({dataset}) => ({
+      path: Number(dataset.path), bend: Number(dataset.shape)
+    }));
+    await send('touchCancel');
+    assert.equal(await carry.textContent(), before, 'cancel restores the planned carry');
+    return reading;
+  }
+  // Keep the crossing point and finish fixed. Only the takeaway changes.
+  for (const side of [1, -1]) {
+    const finish = side * 0.16;
+    const direct = await preview(0, finish, side === 1 ? /Stock draw/ : /Stock fade/);
+    const full = await preview(-side * 0.24, finish, side === 1 ? /Stock (draw|hook)/ : /Stock (fade|slice)/);
+    assert.ok(side * direct.path > 0 && side * full.path > side * direct.path,
+      'opposite-side takeaway strengthens the swing path');
+    assert.ok(side * direct.bend < 0 && side * full.bend < side * direct.bend,
+      'the ball curves more in the opposite direction from the swing path');
+  }
+}
+
+async function stroke(frame, session, kind) {
+  const send = await touchFromBall(frame.locator('#field'), session);
   const putting = await frame.locator('#readMode').isVisible();
   // Carry the tee hazard on Granite 27. Shorten the putt to verify the leave.
-  const back = Math.round(pull * (putting ? 0.68 : 0.95));
-  assert.ok(y + back < box.height, 'the backswing stays in the play area');
-  const send = (type, dx, dy) => session.send('Input.dispatchTouchEvent', {
-    type, touchPoints: dx == null ? [] : [{x: box.x + x + dx, y: box.y + y + dy, id: 1}]
-  });
+  const back = putting ? 0.68 : 0.95;
   await send('touchStart', 0, 0);
   await send('touchMove', 0, back / 2);
   await send('touchMove', 0, back);
   assert.ok(await frame.locator('#swingMode').isDisabled(), 'draw was captured');
   assert.match(await frame.locator('#hint').textContent(), /\d+% (power|pace)/);
+  assert.equal(await frame.locator('#swingReadout').isVisible(), !putting);
   if (kind === 'cancel') return send('touchCancel');
   if (kind === 'sideways') {
-    await send('touchMove', 55, back);
+    await send('touchMove', 0.5, back);
   } else if (kind === 'through') {
     await send('touchMove', 0, back / 2);
     await send('touchMove', 0, 0);
-    await send('touchMove', 0, -pull * 0.4);
+    await send('touchMove', 0, putting ? -0.4 : -0.48);
     assert.match(await frame.locator('#hint').textContent(), putting ? /Square/ : /Stock straight/);
+    if (!putting) {
+      // Cross the ball, sweep right and flick back left. The flick must
+      // leave the selected loft and curve intact through release.
+      await send('touchMove', 0.16, -0.65);
+      await send('touchMove', -0.02, -0.41);
+      assert.match(await frame.locator('#hint').textContent(), /Stock draw · Spin ↙/);
+    }
   }
   await send('touchEnd');
 }
@@ -89,6 +149,7 @@ async function checkStroke(frame, session, putting) {
   const distance = await frame.locator('#toPin').textContent();
   assert.match(score, putting ? /Putting practice/ : /Shot 1/);
   await checkPractice(frame, session, putting);
+  if (!putting) await checkShaping(frame, session);
   for (const kind of ['cancel', 'back only', 'sideways']) {
     await stroke(frame, session, kind);
     await checkDraw(frame);
@@ -104,6 +165,7 @@ async function checkStroke(frame, session, putting) {
   await frame.locator('#lab').tap();
   const history = await frame.locator('#inside').textContent();
   assert.match(history, putting ? /Putt · Draw · / : /Draw · /);
+  if (!putting) assert.match(history, /Stock draw · Spin ↙/);
   await frame.locator('#close').tap();
   await frame.locator('#undo').tap();
   assert.equal(await frame.locator('#toPin').textContent(), distance, 'retry returned to the same lie');
@@ -141,6 +203,15 @@ async function testSize(browser, origin, width, height) {
     await playGranite(frame, true);
     await frame.locator('#swing').waitFor();
     assert.equal(await frame.locator('#book').getAttribute('aria-pressed'), 'false');
+    const wind = frame.locator('#wind');
+    const forecast = await wind.getAttribute('title');
+    await tap('#wind');
+    await tap('[data-firmness="Firm"]');
+    assert.match(await wind.getAttribute('title'), /Firm green/);
+    await tap('#wind');
+    assert.equal(await frame.locator('[data-firmness="Firm"]').getAttribute('aria-pressed'), 'true');
+    await tap('[data-firmness="Auto"]');
+    assert.equal(await wind.getAttribute('title'), forecast);
     await checkStroke(frame, session, false);
     await switchStyle(frame, 'dial', 'Start dial');
     await switchStyle(frame, 'strike', 'Hold & steer');
@@ -183,7 +254,7 @@ async function testSize(browser, origin, width, height) {
     await page.locator('#lk-window').waitFor({state: 'detached'});
     assert.deepEqual(await state(page), before, 'Play Links left saved golf data untouched');
     assert.deepEqual(errors, []);
-    console.log('PASS', width, height, 'Draw tee and putt, cancellation, retry, ladder, other styles, URL overrides and state isolation');
+    console.log('PASS', width, height, 'Draw tee and putt, backswing shaping, loft, spin direction, cancellation, retry, ladder, other styles, URL overrides and state isolation');
   } finally {
     await context.close();
   }
@@ -196,7 +267,9 @@ async function testSize(browser, origin, width, height) {
   });
   try {
     const origin = 'http://127.0.0.1:' + server.address().port;
-    for (const [width, height] of [[390, 844], [960, 676]]) {
+    // At the compact landscape size Back to play can open directly under
+    // the thumb that tapped Draw guide.
+    for (const [width, height] of [[390, 844], [726, 512], [960, 676]]) {
       await testSize(browser, origin, width, height);
     }
   } finally {
