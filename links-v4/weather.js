@@ -1,5 +1,5 @@
 /* Simulated weather. Wind is "from" in radians clockwise from local north.
-   The shot number is the clock. Aiming, rehearsing and replay never roll weather. */
+   Weather advances between holes. Only the breeze varies between strokes. */
 (()=>{
 'use strict';
 const {sin,cos,atan2,PI,min,max,round,abs}=Math,tau=2*PI;
@@ -11,22 +11,24 @@ const skies={
  mist:{title:'Morning mist',note:'Light wind · damp',tint:'#ccdcdf',ground:'Damp',carry:.99,roll:.84,min:2,max:7},
  rain:{title:'Showers',note:'Gusts · wet turf',tint:'#8ac3ff',ground:'Wet',carry:.97,roll:.58,min:9,max:20}
 };
-// A front spans several shots. Warm low light, clearing skies and passing
-// showers have repeatable tee times so a practice hole can be revisited.
-const front=['golden','golden','golden','breeze','breeze','rain','rain','rain','breeze','breeze','mist','mist','mist'];
-const skyFor=(mode,hole,i)=>mode==='dynamic'?front[((hole-1)*4+i)%front.length]:mode;
+// Keep the same light, moisture and green for the whole hole. A round
+// moves through fronts instead of changing time of day on a mishit.
+const front=['golden','breeze','breeze','breeze','rain','rain','mist','mist','breeze',
+             'breeze','breeze','rain','rain','breeze','breeze','golden','golden','golden'];
+const skyFor=(mode,hole)=>mode==='dynamic'?front[(hole-1)%front.length]:mode;
 const check=m=>Object.hasOwn(skies,m);
 const query=new URLSearchParams(window.location?.search||'').get('weather');
 let selected=check(query)?query:'dynamic',greenMode='Auto';
 function forecast(game,mode,offset=0){
  const {s,hole,course}=game;
- const step=s.shots.length+offset, sky=skyFor(mode,hole.n,step),set=skies[sky];
+ const step=s.shots.length+offset, sky=skyFor(mode,hole.n),set=skies[sky];
  let hash=2166136261;
- for(const ch of course.id+'#'+hole.n)hash=Math.imul(hash^ch.charCodeAt(0),16777619);
+ for(const ch of course.id)hash=Math.imul(hash^ch.charCodeAt(0),16777619);
  const phase=(hash>>>0)/4294967296*tau;
- const gust=.5+.32*sin(phase+step*1.52)+.18*sin(phase*.72+step*2.7);
+ const clock=phase+.54*hole.n;
+ const gust=.5+.32*sin(clock)+.18*sin(clock+.74*step);
  const mph=round(set.min+(set.max-set.min)*gust);
- const from=(phase+.33*sin(step*1.29+phase)+.18*sin(step*.51)+tau)%tau;
+ const from=(phase+.25*sin(clock)+.095*sin(clock+.71*step)+tau)%tau;
  const [a,b]=hole.path;
  const sun=atan2(b[0]-a[0],b[1]-a[1])-.54;
  const green=greenMode==='Auto'?set.ground:greenMode;
@@ -69,7 +71,7 @@ function open(game,show,onApply){
  '<h3>Green firmness · '+W.green+'</h3><div class="grid firmness" role="group" aria-label="Green firmness">'+
  ['Auto','Soft','Normal','Firm'].map(value=>'<button data-firmness="'+value+'" aria-pressed="'+(value===greenMode)+'" class="'+(value===greenMode?'selected':'')+'">'+value+'</button>').join('')+'</div>'+
  '<p>Auto follows the weather. Soft greens absorb the first hop. On firm greens the ball can skip forward even with spin. Putting speed stays constant.</p>'+
- '<small>Wind shifts between shots and holds steady while you aim. Choose Changing for passing showers or Calm to practice in still air. Retry restores the original weather.</small>');
+ '<small>Changing keeps the sky and turf steady through each hole. Wind shifts gently between shots. Choose Calm for still air. Retry restores the original wind.</small>');
  document.querySelectorAll('[data-firmness]').forEach(b=>b.onclick=()=>{
    greenMode=b.dataset.firmness;
    apply(game,W.mode);document.getElementById('sheet').close();onApply()
@@ -136,8 +138,8 @@ function draw(c,L,game,flags={}){
   if(fog){
    const color=gold?'#ffd587':mist?'#e6efeb':rain?'#a9c7d6':'#d5eaff';
    fog.addColorStop(0,color+'00');
-   fog.addColorStop(mist?.3:.37,color+(mist?'ca':rain?'7e':gold?'39':'24'));
-   fog.addColorStop(.62,color+(mist?'44':'0b'));
+   fog.addColorStop(mist?.3:.37,color+(mist?'75':rain?'7e':gold?'39':'24'));
+   fog.addColorStop(.62,color+(mist?'30':'0b'));
    fog.addColorStop(1,color+'00');c.fillStyle=fog;c.fillRect(0,0,w,h)
   }
   if((gold||mist)&&horizon>0&&window.skySun){

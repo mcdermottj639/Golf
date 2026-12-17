@@ -50,7 +50,7 @@ async function exercise(page, origin) {
   }
   async function sixOnTwo() {
     await choose(2);
-    for (const power of [1, 0.85, 0.4, 0.4, 1]) await draw(power);
+    for (const power of [1, 0.97, 0.3, 0.4, 1]) await draw(power);
     assert.match(await el('#score').textContent(), /6 shots$/);
     assert.equal(await el('#swing').textContent(), 'Next hole');
   }
@@ -84,7 +84,7 @@ async function exercise(page, origin) {
   assert.equal(await el('#swing').textContent(), 'New putt');
   assert.ok(await stay.isHidden(), 'practice stays on the same green');
   await choose(27);
-  // Two drives and a short wedge on the closing par five.
+  // Play down the closing par five with the suggested clubs.
   for (const power of [1, 0.96, 0.2]) await draw(power);
   await finish();
   assert.ok(await stay.isHidden(), 'course end must not wrap automatically');

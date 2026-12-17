@@ -144,7 +144,7 @@ function start(idx,h,initial=false,drill=false,ladder=false){
  const terrain=game&&world?.mat&&idx===packIndex&&h===hole?world.mat:null;
  cancelFrames();clear();drag=null;phase='idle';practice=false;trial=null;hist=[];auto=null;nowPower=null;freeze=null;
  clip=film=null;
- game=new LinksEngine(PACKS[idx],h);Bag.apply(game);game._setup();Weather.apply(game);CourseSound.scene(game);greenDrill=drill;
+ game=new LinksEngine(PACKS[idx],h);Bag.apply(game);Weather.apply(game);game._setup();CourseSound.scene(game);greenDrill=drill;
  if(drill){
    // Begin on actual playable green geometry, aiming back at the cup.
    const pin=game.hole.pin,dir=ang(pin,game.hole.tee)+drillSide*pi/4;
@@ -163,7 +163,13 @@ function start(idx,h,initial=false,drill=false,ladder=false){
  newBall();if(initial&&['map','carry','green'].includes(params.get('view')))view=params.get('view');
  cam=targetCam();ui();draw();$('loading').hidden=true
 }
-function newBall(){mainPointer=null;keyHeld=false;nativeClick=false;drag=null;pace=1;lastAngle=Club.addr;lastLoad=0;steering=null;view='ball';phase=game.s.done?'finished':'idle';firstLine=game.s.lineAim.slice();power=put()||game.s.done?1:cl(game.left()/game.preview().fc,.15,1);tracePoints=[];freeze=null}
+function newBall(retry=false){mainPointer=null;keyHeld=false;nativeClick=false;drag=null;pace=1;lastAngle=Club.addr;lastLoad=0;steering=null;view='ball';phase=game.s.done?'finished':'idle';power=retry?1:game.approachPower();firstLine=game.s.lineAim.slice();tracePoints=[];freeze=null}
+function groundRead(yards,check=false){
+ const feet=check||yards>0&&yards<3;
+ const value=feet?(yards*3).toFixed(1):R(yards);
+ const unit=feet?'ft':'yd';
+ return {value,unit,html:value+'<small>'+unit+'</small>'}
+}
 function targetCam(){
  if(game.s.done&&clip&&(clip.a.putt||Trainer.active()))return clip.base;
  const F=shot(),cam=viewCamera(game,view,F,ang(game.s.ball,game.s.lineAim),high);
@@ -178,7 +184,9 @@ function targetCam(){
        cam.size=M.max(1.65,d*cl(1/M.max(.12,goal-M.max(.215,(w<595?123:76)/h-.017)),1.8,7));cam.pitch=1.32
      }else{
        const r=cl(M.min(w*.027,h*.024),7,21);
-       cam.focus=cl(1-(safe+3.55*r+9)/h,.555,.757);
+       const focus=cl(1-(safe+3.55*r+9)/h,.555,.757);
+       if(game.s.lie==='bunker')return viewCamera(game,view,F,cam.a,high,focus);
+       cam.focus=focus;
      }
    }
  }
@@ -230,7 +238,7 @@ function numbers(){
  else $('maplabel').textContent='Tap map to aim';
  $('holeNo').textContent=hole;$('place').textContent=game.course.name;
  $('score').textContent=greenDrill?'Putting practice · '+(game.left()*3).toFixed(1)+' ft':'Par '+game.hole.par+' · '+(game.hole.yds?'Card '+game.hole.yds:R(game.hole.len)+' yd')+' · '+(s.done?s.strokes+(s.strokes===1?' shot':' shots'):'Shot '+(s.strokes+1));
- $('planHole').textContent=game.course.name+'  /  '+hole;$('planPar').textContent=s.done?(Trainer.active()&&!s.holed?'Attempt complete':'Holed'):cap(s.lie)+' · Par '+game.hole.par;
+ $('planHole').textContent=game.course.name+'  /  '+hole;$('planPar').textContent=s.done?(Trainer.active()&&!s.holed?'Attempt complete':'Holed'):game.lieName(s.ball,s.lie)+' · Par '+game.hole.par;
  if(game.retried&&!greenDrill)$('score').textContent='Practice · Shot '+(s.strokes+Number(!s.done));
  if(Trainer.active())$('score').textContent=Trainer.badge();
  const badge=Career.badge(game);if(badge)$('score').textContent=badge+' · '+(s.done?'Holed':'Shot '+(s.strokes+1));
@@ -243,7 +251,7 @@ function numbers(){
  $('toPin').innerHTML=isP?(game.left()<1/3&&showLeave?nfmt(M.max(1,game.left()*36),'in'):game.left()*3<10&&showLeave?(game.left()*3).toFixed(1)+'<small>ft</small>':nfmt(game.left()*3,'ft')):nfmt(game.left());$('club').textContent=s.club.id==='Dr'?'DR':s.club.id;
  $('d2').innerHTML=isP?'Pace':'Carry '+icon('chev');$('d3').textContent=isP?'Slope':'Roll';
  $('carry').innerHTML=isP?R((nowPower??pace)*100)+'%':nfmt(F.carryW);
- $('roll').innerHTML=isP?(M.hypot(...game.slope(s.ball))*100).toFixed(1)+'%':nfmt(F.roll||0);
+ $('roll').innerHTML=isP?(M.hypot(...game.slope(s.ball))*100).toFixed(1)+'%':groundRead(F.roll||0).html;
  $('target').innerHTML=icon('scope')+(isP?'Reset line · '+R(pace*100)+'%':shape()+' · '+['Low','Stock','High'][s.traj+1]+' · '+R(power*100)+'%')+(isP?'':icon('chev'));
 }
 function reviewHole(){LinksReview.review(game,show)}
@@ -284,7 +292,9 @@ function ui(){
    const recovery=s.lie==='rough'||s.lie==='bunker';
    if(recovery){
      const factor=R(100*game.fullCarry()/s.club.carry);
-     $('hint').textContent=cap(s.lie)+' · '+factor+'% carry · '+(s.lie==='rough'?'Less spin':'Use loft');
+     const kind=game.lieDetail().kind;
+     const advice=({fringe:'Clean lie',light:'Light grass',deep:'Less bite',bunker:'Use loft'})[kind]||'Less spin';
+     $('hint').textContent=game.lieName(s.ball,s.lie)+' · '+factor+'% carry · '+advice;
    }else if(m==='trace'&&s.weather.green==='Firm'){
      $('hint').textContent='Firm green · Allow for a forward skip'
    }
@@ -312,7 +322,7 @@ function cancel(msg){
 }
 function retry(){
  if(!busy()&&trial&&!Trainer.active()&&!Career.active(game)&&(!game.s.done||greenDrill)&&game.retry()){
- let p=trial;trial=null;clear();newBall();power=p.power;pace=p.pace??1;game.s.shape=p.shape;game.s.traj=p.traj;game.aim(p.line);
+ let p=trial;trial=null;clear();newBall(true);power=p.power;pace=p.pace??1;game.s.shape=p.shape;game.s.traj=p.traj;game.aim(p.line);
  Weather.apply(game);CourseSound.scene(game);cam=targetCam();ui();draw();toast(greenDrill?'Same lie, aim and wind':'Practice · excluded from records')
  }}
 $('undo').onclick=retry;
@@ -356,8 +366,10 @@ function frameAt(v){
  const checking=f>=1&&a.checkBack>0;
  const skip=checking&&a.kick&&f<=7/6;
  const groundLabel=checking?(skip?'Skip':'Check'):a.runOut?'Runout':'Roll';
- const groundValue=checking?(D(a.land,p)*3).toFixed(1):R(D(a.land,p));
- const groundUnit=checking?'ft':'yd';
+ const groundDist=D(a.land,p);
+ const feet=checking||a.roll>0&&a.roll<3;
+ const groundValue=feet?(groundDist*3).toFixed(1):R(groundDist);
+ const groundUnit=feet?'ft':'yd';
  if(!v.replay&&!reduced&&!demonstrating){
    const height=a.putt?0:fly(a,f)[1];
    LinksReview.meter(v,f,height);
@@ -368,7 +380,7 @@ function frameAt(v){
    $('d3').textContent=a.putt?'Rolled':f<1?'Height':groundLabel;
    $('roll').innerHTML=a.putt?(dist*3).toFixed(1)+'<small>ft</small>':f<1?nfmt(height*3,'ft'):groundValue+'<small>'+groundUnit+'</small>';
  }
- const surface=a.putt?'Green':a.lieLand==='green'?a.ground+' green':cap(a.lieLand);
+ const surface=a.putt?'Green':a.lieLand==='green'?a.ground+' green':game.lieName(a.land,a.lieLand);
  $('flightInfo').textContent=a.putt?(D(p,game.hole.pin)*3).toFixed(1)+' ft to cup':a.club+'   ·   '+R(dist)+' yd   ·   '+(f<1?R(fly(a,f)[1]*3)+' ft high':surface);
  $('hint').textContent=a.putt?(v.replay?'Putt replay':'Rolling')+' · '+(dist*3).toFixed(1)+' ft':f<1?'To pin  '+R(D(p,game.hole.pin))+' yd':'Carry '+R(a.carry)+' yd · '+groundLabel+' '+groundValue+' '+groundUnit;
  if(v.replay)$('seek').value=R(ms/duration*1000)
@@ -381,7 +393,7 @@ function flight(v,replay,finish){
    const a=t.a;
    $('club').textContent=a.club;$('toPin').innerHTML=a.putt?nfmt(D(a.b,game.hole.pin)*3,'ft'):nfmt(D(a.b,game.hole.pin));
    $('d2').textContent=a.putt?'Pace':'Carry';$('carry').innerHTML=a.putt?R(t.force*100)+'%':nfmt(a.carry);
-   $('d3').textContent=a.checkBack?'Check':'Roll';$('roll').innerHTML=a.putt?nfmt(a.carry*3,'ft'):a.checkBack?(a.checkBack*3).toFixed(1)+'<small>ft</small>':nfmt(a.roll||0)
+   $('d3').textContent=a.checkBack?'Check':'Roll';$('roll').innerHTML=a.putt?nfmt(a.carry*3,'ft'):groundRead(a.roll||0,!!a.checkBack).html
  }
  auto=()=>{if(key!==token)return;film=auto=null;cancelFrames();finish()};
  t.tick=ts=>{
@@ -450,10 +462,10 @@ function hit(input,detail,prediction){
    if(m==='trace'&&!isP)game.s.shape=0;
    if(a.checkBack)detail+=' · Back '+(a.checkBack*3).toFixed(1)+' ft';
    if(a.runOut)detail+=' · Firm green · '+(a.roll*3).toFixed(1)+' ft forward';
-   if(a.from==='bunker'||a.from==='rough')detail+=' · From '+a.from;
+   if(a.from==='bunker'||a.from==='rough')detail+=' · From '+game.lieName(a.b,a.from).toLowerCase();
    LinksReview.keep(game,a,force,detail);
    const leave=miss(a,game.hole.pin);
-   hist.unshift({style:(isP?'Putt · ':'')+(isP?puttStyles:styles)[m][0],club:a.club,grade:formatGrade(a.grade),carry:isP?a.carry:R(a.carry),lie:a.lie,detail:leave?leave+' · '+detail:detail});hist=hist.slice(0,20);
+   hist.unshift({style:(isP?'Putt · ':'')+(isP?puttStyles:styles)[m][0],club:a.club,grade:formatGrade(a.grade),carry:isP?a.carry:R(a.carry),lie:game.lieName(a.end,a.lie),detail:leave?leave+' · '+detail:detail});hist=hist.slice(0,20);
    const source=Object.assign(Object.create(game),{s:JSON.parse(JSON.stringify(game.lastShot))});
    clip={a,base,tee,force,source,duration:a.putt?cl(a.carry*210,1180,2640):Cinema.duration(a)};
    CourseSound.hit(a,force,game.lastShot.lie);
@@ -464,7 +476,7 @@ function hit(input,detail,prediction){
      const blend=a.putt&&game.s.done?()=>{}:landingBlend();
      if(!game.s.done){Weather.apply(game);CourseSound.scene(game)}
      newBall();cam=targetCam();ui();draw();blend();
-     let label=game.s.done?(greenDrill?'Holed':scoreName()):a.penalty?cap(a.lie)+' · +1 penalty':a.lip?'Lip out':formatGrade(a.grade)+' · '+cap(a.lie);
+     let label=game.s.done?(greenDrill?'Holed':scoreName()):a.penalty?cap(a.lie)+' · +1 penalty':a.lip?'Lip out':formatGrade(a.grade)+' · '+game.lieName(a.end,a.lie);
      let result=game.s.done?game.s.strokes+(game.s.strokes===1?' stroke':' strokes')+(a.gimme?' · Tap-in counted':''):a.putt?(game.left()*3).toFixed(1)+' ft left':R(a.carry)+' yd carry · '+(put()?R(game.left()*3)+' ft':R(game.left())+' yd')+' left';
      if(leave&&(!game.s.done||Trainer.active())){
        label=a.lip?'Lip out':(game.left()*3).toFixed(1)+' ft to cup';
@@ -764,7 +776,7 @@ function drawStats(cv,t,F){
  if(!F)return;
  $('carry').innerHTML=nfmt(F.carryW);
  $('d3').textContent=F.checkBack?'Check':F.runOut?'Runout':'Roll';
- $('roll').innerHTML=F.checkBack?(F.checkBack*3).toFixed(1)+'<small>ft</small>':nfmt(F.roll||0)
+ $('roll').innerHTML=groundRead(F.roll||0,!!F.checkBack).html
 }
 function drawCall(t){
  if(!t)return 'Pull down to the gold mark';
@@ -976,7 +988,7 @@ function setup(){
  let s=game.s;
  if(put()){game.aim(game.hole.pin);refresh();return}
  show('Shot setup','<div class="row"><b>Power</b><b id="powerText"></b></div><input id="range" type="range" min="15" max="110" value="'+R(power*100)+'" aria-label="Target power"><div class="grid">'+options(['Half','¾ power','Full'],[.5,.75,1].indexOf(power),'preset')+'</div><h3>Shape</h3><div class="grid">'+options(['Draw','Straight','Fade'],M.sign(s.shape)+1,'shape')+'</div><h3>Flight</h3><div class="grid">'+options(['Low','Stock','High'],s.traj+1,'height')+'</div><p id="estimated"></p><button id="resetLine" style="width:100%">Restore original aim</button><button id="done" class="gold">Done</button><p>Tempo, Strike and Shape dial use selected power. Draw reads power and shape from your stroke.</p>');
- function sync(){let F=shot();$('powerText').textContent=R(power*100)+'%';$('range').value=R(power*100);$('estimated').textContent=R(F.carryW)+' yd carry · '+cap(F.lieLand)+' · '+R(D(F.end,game.hole.pin))+' yd left after roll';refresh()}
+ function sync(){let F=shot();$('powerText').textContent=R(power*100)+'%';$('range').value=R(power*100);$('estimated').textContent=R(F.carryW)+' yd carry · '+game.lieName(F.land,F.lieLand)+' · '+R(D(F.end,game.hole.pin))+' yd left after roll';refresh()}
  function list(group,act){let items=$$('[data-'+group+']');items.forEach((b,i)=>b.onclick=()=>{act(i);items.forEach(v=>v.classList.toggle('selected',v===b));sync()})}
  $('range').oninput=e=>{power=e.target.value/100;$$('[data-preset]').forEach(b=>b.classList.remove('selected'));sync()};
  list('preset',i=>power=[.5,.75,1][i]);list('shape',i=>s.shape=(i-1)*2);list('height',i=>s.traj=i-1);
@@ -1076,7 +1088,7 @@ function lab(){
  '<label><input id="practice" type="checkbox"'+checked(practice)+'>Rehearse a full Tempo swing without a stroke</label><label><input id="slow" type="checkbox"'+checked(light)+'>Slower Tempo cues</label><label><input id="sound" type="checkbox"'+checked(sound)+'>Club sounds and timing cues</label><label><input id="ambientToggle" type="checkbox"'+checked(ambience)+'>Course sounds · Wind, birds, surf and rain</label>'+
  (game.s.shots.length?'<button id="reviewShots" class="option">'+icon('chart')+'<span><b>Shot review</b><small>Trace each shot and see its finish.</small></span></button>':'')+
  '<h3>Shots on this hole</h3>'+(hist.length?hist.map(v=>'<p><b>'+v.style+' · '+v.club+' · '+v.grade+'</b><br>'+(v.style.startsWith('Putt')?(v.carry*3).toFixed(1)+' ft roll':v.carry+' yd carry')+' · '+cap(v.lie)+'<br>'+v.detail+'</p>').join(''):'<p>Take a swing to see contact, distance and lie. Retries stay here for comparison.</p>')+
- '<hr><small>Use Carry or Green to look ahead. The dotted oval estimates spread and the small gold dot marks the finish. Elevation, weather, green breaks and scenery are simulations. Check real distances on the course. Career results, plans and game bag edits stay in this browser, separate from your real rounds and bag. Course geometry © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</small>');
+ '<hr><small>Use Carry or Green to look ahead. The dotted oval estimates spread and the small gold dot marks the finish. The grass depth is estimated from mapped fairway and green edges. Elevation, weather, green breaks and scenery are simulations. Check real distances on the course. Career results, plans and game bag edits stay in this browser, separate from your real rounds and bag. Course geometry © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</small>');
  $('linksMenu').onclick=home;
  $('autoHoles').onchange=e=>{
    autoHoles=e.target.checked;
@@ -1196,7 +1208,7 @@ function home(){
  LinksHome.open({courses,current,hole:oldHole,resume:!!game,launch:chooseGame,leave,classic})
 }
 async function init(){
- document.documentElement.dataset.linksVersion='v317';
+ document.documentElement.dataset.linksVersion='v318';
  if(!PACKS.length)throw Error('No playable maps');
  setBook(book);
  const direct=['putt','swing','fly','strategy','trainer','notes','career','bag','conditions','compare','demo','watch','view'].some(k=>params.has(k));

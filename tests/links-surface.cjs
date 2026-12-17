@@ -67,3 +67,65 @@ const entry=range('bunker',.000705);
 assert.equal(entry.lieLand,'rough');assert.equal(entry.lie,'bunker');
 assert.ok(entry.roll<rough.roll);
 console.log('PASS simulated carry, contact, dispersion, directional check, firm skid, damp rough and mapped bunker entry');
+
+// Reconstructed approaches from the course map. These are sample positions,
+// not recorded shots. Test the mowing distances against actual green edges.
+const sterling=require('../data/course-prep/packs/sterling-farms.json');
+function approach(n,bearing,yards){
+  const game=new LinksEngine(sterling,n);
+  const {pin,tee}=game.hole;
+  const p=point(pin,ang(tee,pin)+bearing,0,-yards);
+  game.bag.push({...game.bag.at(-1),id:'60°',carry:60,roll:5,cons:0,sideSD:0});
+  game.s.ball=p;
+  game.s.lie=game.lie(p);
+  Weather.apply(game,'dynamic');
+  game._setup();
+  return game;
+}
+const lies=[approach(1,0,14),approach(3,-.14,101),approach(4,1.19,26)];
+const [fringe,light,deep]=lies;
+assert.deepEqual(lies.map(g=>g.lieName()),['Fringe','First cut','Deep rough']);
+const capacity=lies.map(g=>g.fullCarry(g.bag.at(-1)));
+assert.ok(capacity[0]>capacity[1]&&capacity[1]>capacity[2]);
+for(const game of lies){
+  const start=game.s.ball.slice(),lie=game.lieDetail();
+  const power=game.approachPower(),preview=game.preview(power);
+  assert.equal(preview.lieDepth,lie.depth);
+  assert.equal(preview.lie,'green');
+  assert.deepEqual(game.s.ball,start);
+  assert.equal(game.s.strokes,0);
+  assert.deepEqual(game.lieDetail(),lie);
+  const original=game.s.weather;
+  for(let i=0;i<10;i++){
+    game.s.shots.push({});
+    const current=Weather.apply(game);
+    for(const field of ['green','sky','ground','sun'])assert.equal(current[field],original[field]);
+    assert.ok(Math.abs(current.mph-original.mph)<=4);
+  }
+  game.s.shots.length=0;
+  Weather.apply(game);
+  assert.deepEqual(game.s.weather,original);
+}
+assert.ok(fringe.approachPower()<.23,'allow for the firm forward roll');
+const running=fringe.preview(.22);
+assert.ok(running.roll>2&&D(running.end,fringe.hole.pin)>1,'a forecast travels past the pin');
+const played=fringe.hit({power:.22,grade:'PURED'});
+assert.equal(played.holed,false);
+assert.deepEqual(played.end,running.end);
+assert.equal(played.lieDepth,.04);
+assert.equal(fringe.retry(),true);
+assert.equal(fringe.lieName(),'Fringe');
+assert.deepEqual(fringe.preview(.22).end,running.end);
+const clean=fringe.preview(.24);
+fringe.s.weather.green='Soft';
+assert.ok(fringe.preview(.24).roll<clean.roll);
+assert.ok(deep.preview(.52).roll>0);
+const short=approach(3,-.14,101);
+short.s.wind={from:ang(short.s.ball,short.hole.pin),mph:15};
+short.club('50°');
+const unadjusted=short.preview().carry;
+assert.ok(unadjusted<short.left()-5);
+const advised=short.approachPower();
+assert.ok(short.preview(advised).carry>unadjusted);
+assert.equal(short.s.shots.length,0);
+console.log('PASS Sterling fringe, first cut, deep rough, weather continuity, approach suggestions and chip rollout');

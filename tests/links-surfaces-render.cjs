@@ -27,14 +27,18 @@ const {chromium} = require('./course-prep-browser.cjs');
       const cv = document.getElementById('field'), c = cv.getContext('2d', {willReadFrequently: true});
       const w = cv.width, h = cv.height, total = Cinema.duration(shot);
       Math.random = () => { throw Error('Drawing an effect consumed randomness'); };
-      function render(lie, when, reduced = false) {
+      const detail = g.lieDetail?.bind(g);
+      function render(lie, when, reduced = false, depth, carry, currentDepth = depth) {
         c.clearRect(0, 0, w, h);
         const ms = when === 'land' ? total - 520 : when === 'launch' ? 178 : 0;
         // A stationary landing removes the physical bounce difference
         // between rough and sand, isolating the particle and lie layers.
-        const a = {...shot, from: lie, lieLand: lie, lie, runOut: false, roll: 0, end: shot.land};
+        const a = {...shot, from: lie, lieLand: lie, lie, runOut: false, roll: 0, end: shot.land, lieDepth: depth};
         g.s.lie = lie;
+        g.lieDetail = currentDepth == null ? detail : () => ({depth: currentDepth});
         const v = Cinema.frame(a, base, ms, total, 'director');
+        // Keep the lens and flight clock fixed when comparing strike energy.
+        if (carry != null) a.carry = carry;
         const flags = {reduced, hide: true, time: ms, power: 1};
         if (ms) Object.assign(flags, {shot: a, elapsed: ms, progress: v.f});
         overlay(c, lens(w, h, v.cam), g, a, 'ball', flags, {});
@@ -50,6 +54,28 @@ const {chromium} = require('./course-prep-browser.cjs');
           reduced: diff(render('bunker', when, true), render('rough', when, true))
         });
       }
+      const fairway = render('fairway', 'address');
+      const address = [.04, .21, .46, .96].map(depth => {
+        const rough = render('rough', 'address', false, depth);
+        // Turf can overlap the lower edge, but must never cover the centre
+        // of the ball or form a conspicuous ring far out on the course.
+        const [x, y] = lens(w, h, base).proj(shot.b), r = h * .024;
+        rough.forEach((pixel, i) => {
+          if (pixel === fairway[i]) return;
+          const dx = (i % w - x) / r, dy = (Math.floor(i / w) - y) / r;
+          if (Math.abs(dx) > 8 || Math.abs(dy) > 3 || Math.hypot(dx, dy + 1) < .32)
+            throw Error('Turf exceeds the contact area at ' + depth);
+        });
+        return diff(rough, fairway);
+      });
+      const strikes = ['rough', 'bunker'].map(lie => [6, 100].map(carry =>
+        diff(render(lie, 'launch', false, .9, carry), render('fairway', 'launch', false, .9, carry))
+      ));
+      const replay = (then, now) => render('rough', 'launch', false, then, 95, now);
+      for (const depth of [undefined, .91]) {
+        if (diff(replay(depth, .04), replay(depth, .91))) throw Error('Current lie changed the replay');
+      }
+      if (!diff(replay(.04, .4), replay(.91, .4))) throw Error('Recorded depth missing from the strike');
       window.LinksHinge = {left: 368, right: 390};
       const forward = [];
       for (const mode of ['director', 'chase']) {
@@ -63,13 +89,16 @@ const {chromium} = require('./course-prep-browser.cjs');
           if (i === 100) forward.push(start - y);
         }
       }
-      return {effects, forward, runOut: shot.runOut};
+      return {effects, address, strikes, forward, runOut: shot.runOut};
     });
     for (const {when, changed, reduced, replay} of results.effects) {
       assert.ok(changed > 100, when + ' must distinguish grass and sand');
       assert.equal(replay, 0, when + ' must be deterministic');
       if (when !== 'address') assert.equal(reduced, 0, 'reduced motion disables ' + when + ' particles');
     }
+    assert.ok(results.address.every((n, i, a) => !i || n > a[i - 1]), 'turf detail should increase with depth');
+    for (const [chip, full] of results.strikes)
+      assert.ok(full > chip, 'a full strike should displace more material than a chip');
     assert.equal(results.runOut, true);
     assert.ok(results.forward.length === 2 && results.forward.every(v => v > 10));
     console.log('PASS surface textures, strike, landing, replay, reduced motion and firm roll on a split field');

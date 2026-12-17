@@ -75,7 +75,7 @@
      const putt=row.kind!=='shot',shot=notes?.get(row.number)?.a;
      const label=row.kind==='gimme'?'Tap-in':putt?'Putt':esc(row.club);
      const value=putt?feet(row.distance):R(row.carry)+' yd carry';
-     const result=row.penalty?'Penalty +'+row.penalty:row.holed?'Holed':row.lip?'Lip out':esc(row.lie||shot?.lie||'');
+     const result=row.penalty?'Penalty +'+row.penalty:row.holed?'Holed':row.lip?'Lip out':esc(shot?game.lieName(shot.end,shot.lie):row.lie||'');
      return '<button data-review-shot="'+i+'"><b>'+row.number+'</b><span>'+label+'</span><span>'+value+'</span><small>'+result+'</small></button>'
    }).join('');
    show('Hole '+game.hole.n+' · Shot review',
@@ -88,7 +88,7 @@
      let msg='Tap-in from '+feet(row.distance);
      if(a){
        const left=dist(a.end,game.hole.pin);
-       msg=(a.putt?'Started '+feet(row.toPin)+' away':R(peakHeight(a)*3)+' ft peak · '+(a.checkBack?feet(a.checkBack)+' back':R(a.roll)+' yd roll'))+
+       msg=(a.putt?'Started '+feet(row.toPin)+' away':R(peakHeight(a)*3)+' ft peak · '+(a.checkBack?feet(a.checkBack)+' back':a.roll>0&&a.roll<3?feet(a.roll)+' roll':R(a.roll)+' yd roll'))+
          (a.penalty?' · '+esc(a.lie):a.holed?' · Holed':' · '+(left<12?feet(left):R(left)+' yd')+' left');
        msg+='<br>'+esc(item.detail)
      }

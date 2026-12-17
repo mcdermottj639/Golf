@@ -8,13 +8,16 @@ function ease(a,b,v){
  const t=cl((v-a)/(b-a),0,1);
  return t*t*(3-2*t)
 }
-const flightMs=A=>min(3670,1450+128*sqrt(A.carry));
+// Use the arc as well as distance for the live clock. The square root of
+// the apex gives a high lob more hang time than a low pitch to the same
+// mark. Compress big drives, keeping the shortest chips readable.
+const flightMs=A=>cl(320+76*sqrt(A.carry)+385*sqrt(A.apex),930,4070);
 // Give the first skip, the grab and the reverse roll room to read separately.
 function rollMs(A){
  const distance=sqrt(A.roll);
  if(A.checkBack)return min(1670,1070+275*distance);
- if(A.runOut)return min(2110,1210+219*distance);
- const minimum=A.lieLand==='bunker'||A.lieLand==='rough'?880:435;
+ if(A.runOut)return min(2030,575+358*distance);
+ const minimum=A.lieLand==='bunker'||A.lieLand==='rough'?690:435;
  return min(1540,max(minimum,435+165*distance))
 }
 const duration=A=>A.putt?cl(A.carry*160,900,2400):Math.round(flightMs(A)+rollMs(A));
@@ -27,10 +30,10 @@ function progress(A,ms,total){
   // Leave a little time to see the ball come to rest.
   return 1+cl((t-air)/((1-air)*.90),0,1)/3
  }
- // Hold the moment of contact, release the camera into the flight and
- // decelerate toward the first bounce without pausing at the apex.
- const u=t/air;
- return u+u*(1-u)*(u-.62)
+ // Low shots get off the face quicker. Ease a steep wedge through the
+ // fixed follow-through to keep its launch in frame on a short screen.
+ const u=t/air,hold=.45+.17*ease(.14,.32,A.apex/max(1,A.carry));
+ return u+u*(1-u)*((hold+.38)*u-hold)
 }
 
 // fly() gives height over the shot's sampled ground profile. Restore that
@@ -60,11 +63,14 @@ function frame(A,base,ms,total=duration(A),mode='director',mat){
  const axis=base.a+atan2(sin(aim),cos(aim)),d=D(A.b,A.land),long=ease(18,115,d);
  const bank=A.curve>0?1:-1;
  const descent=ease(.56,1,f),settle=ease(.82,1.32,f);
- const lift=ease(258,min(960,total*.34),ms);
+ const lift=ease(258,cl(total*.34,660,960),ms);
  const follow=mode==='chase'||mode==='director';
  const check=A.checkBack&&follow;
  const skip=A.runOut&&follow;
- const sweep=skip?bank*.42*ease(.98,1.135,f):0;
+ const chip=1-ease(32,92,d),bend=cl(A.curve/max(1,d),-.17,.17);
+ // Reveal the skip while approaching the green. Let the view settle as
+ // the ball lands so the green does not slide around under the bounce.
+ const sweep=skip?cl(24*bend,-1,1)*(.24-.10*chip)*ease(.97-.33*chip,1.09-.10*chip,f):0;
  const finish=check?max(10,A.roll*5.7):skip?cl(9+A.roll*.39,10,23):cl(8+d*.061+min(7,A.roll*.24),9,32);
  let yaw,pitch,span;
  let yScreen=.44+.048*ease(.07,.38,f)+.078*descent;
@@ -88,14 +94,19 @@ function frame(A,base,ms,total=duration(A),mode='director',mat){
   // Stay behind the initial flight vector. Orbiting across that line used
   // to make a draw look like a cut. Ease onto the landing line at contact.
   const wide=mode==='director';
-  const bend=cl(A.curve/max(1,d),-.17,.17);
-  const arc=ease(.10,.53,f)*(1-ease(.72,1.04,f));
+  const arc=ease(.10,.53,f)*(1-ease(.72,1.04-.04*chip,f));
   yaw=axis-bend*(wide?1.76:1)*arc;
   span=finish+cl(d*(wide?.164:.096),3,wide?46:28)*(1-descent);
   pitch=.11+long*.118+(.09+(wide?.23:.15)*long)*ease(.16,.66,f)-(.055+.19*long)*settle;
   // Give the ball space initially on the start side, then let it move
   // across the frame as the curve develops, mirrored for a fade.
-  xScreen=bend*(wide?.54:.34)*(2*ease(.29,.86,f)-1)*(1-ease(.89,1.23,f));
+  xScreen=bend*(wide?.54:.34)*(2*ease(.29,.86,f)-1)*(1-ease(.89-.18*chip,1.23-.23*chip,f));
+  // For a pitch keep the skyline in view and let the ball rise clear
+  // of the flag. Following the ball too closely hid its actual arc.
+  const height=cl(A.apex/5,0,1);
+  const peak=.41-.104*height;
+  yScreen=mix(yScreen,peak+(.565-peak)*ease(.48,.99,f),chip);
+  pitch=mix(pitch,.125+.094*ease(.54,1,f),chip);
   if(check){
    const top=ease(.71,1.05,f);
    pitch=mix(pitch,.92,top);
@@ -103,7 +114,7 @@ function frame(A,base,ms,total=duration(A),mode='director',mat){
   }else if(skip){
    // Rise above the green just enough to see both the first forward hop
    // and the remaining skid, without obscuring the shadow below the ball.
-   const top=ease(.68,1.16,f);
+   const top=ease(.68,1.12-.12*chip,f);
    yaw-=sweep;
    pitch=mix(pitch,.52,top);
    yScreen=mix(yScreen,.625,top)
@@ -115,16 +126,16 @@ function frame(A,base,ms,total=duration(A),mode='director',mat){
  const z=cl((1+radius-f)/(2*radius),0,1)**2*radius;
  let altitude=level+(f<1?y:0),focusPoint=p;
  if(f>=1-radius)altitude+=4*A.apex*(z*(1-z)-(f<1?f*(1-f):0));
- if((check||skip)&&f>=1-radius){
+ if(follow&&f>=1-radius){
   // Bring the camera to rest over the pitch mark. Following the ball here
-  // would hide the direction and length of the check, especially on a slope.
-  const hold=skip?min(1,.34*finish/max(.1,A.roll)):1;
+  // would hide the direction and length of the roll, especially on a slope.
+  const hold=check?1:min(1,(skip?.34:.22)*finish/max(.1,A.roll));
   focusPoint=mid(p,fly(A,1-z)[0],hold);
   if(f>=1)altitude+=(mat?.height?.(focusPoint)??0)-level
  }
  // Unwrap yaw relative to the original aim. A selected side or receiving
  // angle gets a longer move than the initial rise away from the tee.
- const turn=mode==='landing'||mode==='side'?ease(258,min(1860,total*.57),ms):lift;
+ const turn=mode==='landing'||mode==='side'?ease(258,cl(total*.57,1200,1860),ms):lift;
  yaw=mix(base.a,yaw,turn);
  if(lift<1){
   const q=lens(1,1,base,mat).proj(p,y,level);
