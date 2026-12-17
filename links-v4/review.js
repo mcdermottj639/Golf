@@ -44,6 +44,7 @@
        return a.land.map((v,n)=>a.b[n]+(v-a.b[n])*t+c*a.rgt[n])
      });
      if(a.kick)pts.push(a.kick);
+     else if(a.rollBend)for(let j=1;j<10;j++)pts.push(fly(a,1+j/30)[0]);
      return [...pts,a.end]
    });
    if(!routes.length)return '';

@@ -320,7 +320,8 @@ function overlay(c,L,g,F,view,state,mat){
      stroke(pts,'#203c2d48',3);stroke(pts,'#fffff5ee',1.55,[4,5]);
     }
     if(tx>-20&&tx<w+20&&ty>-20&&ty<h+20){
-     const roll=F.kick?[q,proj(F.kick),e]:[q,e];
+     const roll=F.kick?[q,proj(F.kick),e]:F.rollBend?
+       Array.from({length:11},(_,i)=>proj(fly(F,1+i/30)[0])):[q,e];
      stroke(roll,'#ffed90',2,[2,4]);dot(e[0],e[1],3.6,'#ffef8a');dot(tx,ty,8,'#082e2777');dot(tx,ty,6,'#fff');dot(tx,ty,4,'#ffa12f');
      if(F.checkBack){
       const kick=roll[roll.length-2];

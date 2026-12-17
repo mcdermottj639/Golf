@@ -12,7 +12,7 @@ const game = new LinksEngine({id:'surfaces',center:[0,0],holes:[
 const s = game.s;
 Weather.apply(game,'calm');
 game.club('56°');
-const normal = LinksEngine.gesture([[0,0],[0,100],[0,0],[0,-60],[0,-29]]
+const normal = LinksEngine.gesture([[0,0],[0,100],[0,0],[0,-150],[0,-119]]
   .map(([x,y])=>({x,y})),100);
 const shot = (green,options={})=>{
   s.weather.green=green;

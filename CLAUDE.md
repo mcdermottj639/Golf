@@ -3,6 +3,12 @@
 Personal golf command center for **Jack McDermott** — bag, stroke diagnosis, coaching,
 and courses in one installable web app. This file is the guide for keeping it current.
 
+## Play Links · Longer Draw strokes and ground contact (v319)
+
+- This replaces the v317 loft thresholds. Use 44% and 84% of the usable canvas ABOVE the starting finger for Stock and High. Keep power, pace and the spin reversal in backswing units. The guide and engine must use identical distances on the field and practice pad. Protect starts near the ball and Pull label. Elsewhere on the ball view, identify a downward pull before allowing a sideways drag to aim.
+- Preserve the continuous rim test, speed and offset at contact, and one recorded path for putting, lip-outs, replay and sound. Counted tap-ins have no simulated cup drop. Use the incoming flight direction, surface and slope for rollout. Follow the same curve through the forecast, landing and shot history.
+- Keep Draw and Full as defaults, Book and other styles selectable, and game data separate from golf records. In addition to existing checks, run node tests/links-intent-browser.cjs, node tests/links-draw-browser.cjs, node tests/links-contact.cjs, node tests/links-green-render.cjs and node tests/links-sound.cjs. Exercise installed upgrades and the offline guide.
+
 ## Play Links · Sterling Farms realism (v318)
 
 - Use the mapped fairway and green edges to estimate the lie. Fringe, first cut, rough and deep rough still score as rough. Keep the grade consistent across the shot suggestion, address, actual carry, contact effects and replay. These are gameplay estimates. Grass heights and bunker depths were not surveyed.

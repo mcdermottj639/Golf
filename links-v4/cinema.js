@@ -20,7 +20,7 @@ function rollMs(A){
  const minimum=A.lieLand==='bunker'||A.lieLand==='rough'?690:435;
  return min(1540,max(minimum,435+165*distance))
 }
-const duration=A=>A.putt?cl(A.carry*160,900,2400):Math.round(flightMs(A)+rollMs(A));
+const duration=A=>A.putt?cl(Math.round(420+675*(A.t??A.carry*.4)),875,3650):Math.round(flightMs(A)+rollMs(A));
 
 function progress(A,ms,total){
  const t=cl(ms/total,0,1);

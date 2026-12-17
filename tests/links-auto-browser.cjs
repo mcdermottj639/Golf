@@ -24,12 +24,12 @@ async function exercise(page, origin) {
   }
   async function draw(power) {
     const field = el('#field');
-    const [x, y, pull] = await field.evaluate(async c => {
+    const [x, y, pull, rise] = await field.evaluate(async c => {
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-      return [c.dataset.ballX, c.dataset.ballY, c.dataset.pull].map(Number);
+      return [c.dataset.ballX, c.dataset.ballY, c.dataset.pull, c.dataset.rise].map(Number);
     });
     const box = await field.boundingBox();
-    for (const [i, d] of [0, power / 2, power, power / 2, 0, -0.58].entries()) {
+    for (const [i, d] of [0, power / 2, power, power / 2, 0, -0.6 * rise / pull].entries()) {
       await session.send('Input.dispatchTouchEvent', {
         type: i ? 'touchMove' : 'touchStart',
         touchPoints: [{x: box.x + x, y: box.y + y + pull * d, id: 1}]

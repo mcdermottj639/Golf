@@ -4,6 +4,7 @@
  'use strict';
  const {sin,PI,exp,min,max,sqrt,imul}=Math,rate=24000,tau=2*PI;
  let ctx=null,enabled=true,ambient=false,away=false,seed=0xb916,callTimer=null,chirp=null;
+ let rolling=null,lastCup=null;
  let scene={coast:false,wind:0,rain:false,wet:false};
  const cache=new Map(),fx=new Set(),beds=new Map();
  const clamp=(n,a=0,b=1)=>min(b,max(a,n));
@@ -12,7 +13,7 @@
  const visible=()=>!away&&!window.document?.hidden;
  const audible=()=>enabled&&visible()&&ctx?.state==='running';
  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)');
- const soft=a=>a.ground?['Damp','Wet'].includes(a.ground):scene.wet;
+ const soft=a=>a.lieLand==='green'&&a.ground?['Soft','Damp','Wet'].includes(a.ground):scene.wet;
  // Frequencies and envelopes are rendered at a common rate. AudioBufferSource
  // handles device resampling. Short one-shots stay out of the animation loop.
  function buffer(key,seconds,render,stereo=false,loop=false){
@@ -58,7 +59,11 @@
    source.stop(t+fade)
   }catch{source.disconnect()}
  }
+ function endRoll(){
+  if(rolling){release(rolling,.036);rolling=null}
+ }
  function stop(){
+  endRoll();
   chirp=null;for(const voice of fx)release(voice);
   fx.clear()
  }
@@ -88,20 +93,25 @@
  }
  function hit(a,force=1,lie=a.from){
   if(!audible())return;
-  const putt=a.putt||a.club==='PT',wood=/^(Dr|Mini|[35]W)$/.test(a.club),wedge=/°|PW/.test(a.club);
+  const putt=a.putt||a.club==='PT',wood=/^(Dr|Mini|[35]W)$/.test(a.club),wedge=/°$|^[PGSAL]W$/.test(a.club);
   const sand=!putt&&lie==='bunker',tangled=!putt&&(lie==='rough'||lie==='trees');
-  const type=putt?'putter':wood?'wood':wedge?'wedge':'iron';
-  const weight=clamp(force,.08,1.1),clean=a.grade!=='STRUCK';
+  const chip=wedge&&!sand&&a.carry<36;
+  const type=putt?'putter':wood?'wood':chip?'chip':wedge?'wedge':'iron';
+  // Putt power is relative to the target. A 100% tap-in has much less
+  // energy than a 100% cross-green putt. Use the actual travel in yards.
+  const weight=putt?clamp(.16+.84*sqrt((a.carry??6)/7),.12,1):clamp(force,.08,1.1);
+  const depth=tangled?clamp(a.lieDepth??.55):0,clean=a.grade!=='STRUCK';
   const b=buffer(type,.33,p=>{
    const partials=putt?[[425,.22,.008],[1240,.24,.011],[2085,.12,.016],[3690,.079,.009]]:
     wood?[[182,.26,.024],[597,.17,.008],[1468,.18,.016],[2512,.18,.035],[3340,.11,.044],[4552,.085,.019]]:
+    chip?[[312,.21,.009],[995,.14,.007],[2250,.12,.006],[4200,.043,.01]]:
     wedge?[[270,.28,.014],[855,.17,.009],[2040,.12,.01],[4465,.055,.022]]:
     [[256,.26,.017],[1195,.19,.011],[2368,.14,.021],[3840,.125,.027],[5421,.07,.012]];
    for(let [f,x,t] of partials)ring(p,0,f,x,t,f<650?.49:.026);
-   dust(p,0,putt?.22:.66,.0045,.96);
-   if(!putt)dust(p,.003,wedge?.45:.26,wedge?.042:.021,.38)
+   dust(p,0,putt?.22:chip?.39:.66,.0045,.96);
+   if(!putt)dust(p,.003,chip?.21:wedge?.45:.26,chip?.015:wedge?.042:.021,.38)
   });
-  play(b,(putt?.22:sand?.29:tangled?.41:.53)*sqrt(weight)*(clean?1:.83),
+  play(b,(putt?.22:sand?.29:.53-.22*depth)*sqrt(weight)*(clean?1:.83),
     (clean?1:.86)*(.94+.06*weight)*(wood&&a.club!=='Dr'?1.1:1));
   if(sand||tangled){
    const texture=buffer(sand?'sand':'grass',.29,p=>{
@@ -116,8 +126,8 @@
      for(const t of [.006,.025,.047,.079])dust(p,t,.32,.009,.52)
     }
    });
-   const level=(sand ? .31 : .22)*sqrt(weight)*(reduced?.matches ? .6 : 1);
-   play(texture,level,soft(a) ? .89 : 1)
+   const level=(sand?.31:.02+.27*depth)*weight**.75*(reduced?.matches ? .6 : 1);
+   play(texture,level,(scene.wet?.89:1)*(1.08-.16*depth))
   }
  }
  // Trigger at the recorded reversal. A skipped shot leaves no delayed sounds.
@@ -142,18 +152,67 @@
    }else if(firm){
     ring(p,0,207,.37,.014,.82);ring(p,0,830,.14,.009,.27);
     dust(p,0,.76,.014,.37);
-    ring(p,.145,236,.19,.012,.46);dust(p,.145,.38,.011,.29)
    }else{
     ring(p,0,hard?154:103,.35,.016,1.1);
     dust(p,0,.82,.022,.17);dust(p,.003,sand?.5:.34,sand?.071:.033,sand?.74:.34);
-    if(hard&&!check){ring(p,.125,182,.11,.011,.6);dust(p,.124,.27,.014,.19)}
    }
   });
-  play(b,(water?.47:.34)*(.47+.53*clamp((a.carry??75)/145)),soft(a)?.89:1);
+  const energy=clamp(.65*sqrt((a.carry??75)/150)+.35*sqrt((a.apex??13)/24));
+  play(b,(water?.47:.34)*(.22+.78*energy),soft(a)?.89:1);
   if(check&&!a.kick)grab(a)
  }
- function cup(){
-  if(!audible())return;
+ // The moving ball excites one reusable, softly filtered grass texture.
+ // Its pitch and amplitude follow the recorded speed, including slow motion.
+ function roll(speed){
+  if(speed<.025){endRoll();return}
+  if(!rolling){
+   const b=buffer('roll',.94,p=>{
+    let low=0,bass=0;
+    for(let i=0;i<p.length;i++){
+     low+=(noise()-low)*.17;bass+=(low-bass)*.057;
+     p[i]=(low-bass)*min(1,i/72,(p.length-i-1)/72)
+    }
+   },false,true);
+   rolling=play(b,0,1,true)
+  }
+  rolling.source.playbackRate.setTargetAtTime(.52+.63*speed,ctx.currentTime,.035);
+  rolling.gain.setTargetAtTime(.04*speed,ctx.currentTime,.023)
+ }
+ // Never queue bounces on a wall clock. Seek, skip and replay should not
+ // emit a late effect. Crossing a contact frame fires exactly once.
+ function motion(a,before,f){
+  if(!audible()||reduced?.matches){endRoll();return}
+  if(f<=before)return;
+  if(a.putt){
+   const n=a.path.length-1,i=f*n,j=Math.floor(i);
+   if(a.holed&&a.cupIndex>=0&&i>=a.cupIndex){endRoll();cup(a);return}
+   if(a.lipIndex>0&&before*n<a.lipIndex&&i>=a.lipIndex){
+    play(buffer('lip',.115,p=>{
+     ring(p,0,493,.23,.011,.08);dust(p,.003,.38,.013,.34)
+    }),.2)
+   }
+   if(j>=n){endRoll();return}
+   const [x,y]=a.path[j],[X,Y]=a.path[j+1];
+   roll(clamp(Math.hypot(X-x,Y-y)*2.8));return
+  }
+  if(before<1&&f>=1)land(a);
+  if(f<1)return;
+  if(before<7/6&&f>=7/6){
+   if(a.kick&&a.checkBack)grab(a);
+   else if(a.roll>.3&&(a.lieLand==='green'||a.lieLand==='fairway')){
+    play(buffer('hop',.13,p=>{
+     ring(p,0,203,.19,.011,.46);dust(p,0,.38,.011,.29)
+    }),(a.runOut?.28:.16)*clamp(sqrt(a.roll/4)),soft(a)?.84:1)
+   }
+  }
+  if(!a.roll||a.lieLand==='water'||a.lieLand==='bunker'||a.lieLand==='ob')return;
+  const u=clamp((f-1)*3);
+  const speed=a.kick?4*max(0,2*u-1)*(2-2*u):1-u;
+  roll(speed*clamp(sqrt(a.roll/4))*(a.lieLand==='rough'?.55:1))
+ }
+ function cup(a){
+  if(!audible()||a&&a===lastCup)return;
+  lastCup=a;
   play(buffer('cup',.42,p=>{
    // The ball glances off the liner, drops and rattles twice at the base.
    for(const [t,level] of [[0,.72],[.093,1],[.154,.68],[.193,.38]]){
@@ -259,5 +318,5 @@
  window.document?.addEventListener?.('visibilitychange',mix);
  window.addEventListener?.('pagehide',()=>{away=true;mix()});
  window.addEventListener?.('pageshow',()=>{away=false;mix()});
- window.CourseSound={unlock,scene:setScene,enable,swing,hit,land,grab,cup,stop};
+ window.CourseSound={unlock,scene:setScene,enable,swing,hit,land,grab,cup,motion,endRoll,stop};
 })();
