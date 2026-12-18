@@ -46,6 +46,7 @@ const LIVE = { date:'2026-12-18', course:'Sterling Farms Golf Course', cur:0, st
       assert.match(await card.locator('.elev-ends').innerText(), new RegExp('Tee ' + Math.round(e1.tee) + ' ft[\\s\\S]*Green ' + Math.round(e1.pin) + ' ft'));
       assert.equal(await card.locator('svg path').count(), 2, `${tag}: profile drawn`);
       assert.match(await card.locator('.elev-src').innerText(), /USGS 3DEP/);
+      await card.locator('svg').waitFor({ timeout: 15000 });
       const box = await card.boundingBox(), svg = await card.locator('svg').boundingBox();
       assert.ok(box.x >= 0 && box.x + box.width <= width + 1 && svg.width > 120 && svg.height >= 40, `${tag}: card fits`);
       assert.ok(await card.evaluate(el => [...el.querySelectorAll('*')].every(n => n.tagName === 'svg' || n.closest('svg') || parseFloat(getComputedStyle(n).fontSize) >= 11)), `${tag}: 11px floor`);

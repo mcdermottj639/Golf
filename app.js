@@ -7005,6 +7005,117 @@ function gameAreas(rounds){
   return { areas:out, st, sg };
 }
 
+// ----- LAB (Dec 18 2026): the stroke book — where the strokes over par were spent -----
+// Not strokes gained: there is no outside baseline on file, so PAR is the yardstick and the
+// useful comparison is one of his rounds against his others (Jack's own rule for bringing a
+// comparison back). It reads fields the card already carries and counts nothing new.
+// Two halves are exact arithmetic: par allows two putts and (par - 2) strokes to reach the
+// green, so `putt` = putts - 2 and the rest of the hole's over-par was spent getting there.
+// The split of that rest between tee, approach and short game is a RULE, stated on the card:
+// OB off the tee 2, a tee shot that left no play 1, OB at the green 2, a green missed from a
+// playable spot 1 to the approach, anything further to the short game. The four always add
+// up to score minus par. A hole with no putt count is left out, never treated as zero.
+function holeBook(h){
+  if(!h || h.s == null || h.par == null || h.putts == null) return null;
+  const s = +h.s, par = +h.par, pu = +h.putts;
+  if(![s, par, pu].every(Number.isFinite)) return null;
+  const b = { tee:0, app:0, short:0, putt:pu - 2 };
+  let rem = (s - par) - b.putt;
+  if(rem <= 0){ b.app = rem; return b; }
+  const take = (k, n) => { const x = Math.min(n, rem); b[k] += x; rem -= x; };
+  const dead = par > 3 && !!h.noshot;
+  if(par > 3 && h.fmiss === 'OB') take('tee', 2);
+  if(dead) take('tee', 1);
+  if(h.gmiss === 'OB') take('app', 2);
+  if(rem > 0 && !dead) take('app', 1);
+  if(rem > 0) take('short', rem);
+  return b;
+}
+function strokeBook(rounds){
+  const zero = () => ({ tee:0, app:0, short:0, putt:0 });
+  const per = (rounds || []).map(r => {
+    const t = zero(); let holes = 0;
+    (Array.isArray(r.holes) ? r.holes : []).forEach(h => { const b = holeBook(h); if(!b) return;
+      holes++; AREAS.forEach(k => { t[k] += b[k]; }); });
+    return { r, holes, t };
+  }).filter(x => x.holes);
+  const tot = zero(); let holes = 0;
+  per.forEach(x => { holes += x.holes; AREAS.forEach(k => { tot[k] += x.t[k]; }); });
+  const per18 = zero(); if(holes) AREAS.forEach(k => { per18[k] = tot[k] / holes * 18; });
+  const max = Math.max(...AREAS.map(k => tot[k]));
+  const tops = AREAS.filter(k => tot[k] === max);
+  return { per, holes, tot, per18, over:AREAS.reduce((a, k) => a + tot[k], 0),
+    top: holes && max > 0 && tops.length === 1 ? tops[0] : null };
+}
+// One round against the others, per 18 holes. Needs two other rounds and 18 other holes.
+function bookVsUsual(x, per){
+  const o = per.filter(y => y !== x);
+  const oh = o.reduce((a, y) => a + y.holes, 0);
+  if(!x || o.length < 2 || oh < 18 || x.holes < 9) return null;
+  const d = {}; AREAS.forEach(k => { d[k] = x.t[k] / x.holes * 18 - o.reduce((a, y) => a + y.t[k], 0) / oh * 18; });
+  const srt = AREAS.slice().sort((a, b) => d[b] - d[a]);
+  return { d, n:o.length, worse: d[srt[0]] >= 1 ? srt[0] : null, better: d[srt[3]] <= -1 ? srt[3] : null };
+}
+const BOOK_LAB = { tee:'Off the tee', app:'Into the green', short:'Short game', putt:'On the green' };
+// The drill that trains each area. Strokes lost on the green are three-putts by arithmetic.
+const BOOK_TAG = { tee:'off-tee', app:'approach', short:'up-and-down', putt:'three-putts' };
+const bookNum = v => { const a = Math.abs(v), t = a >= 9.95 ? a.toFixed(0) : a.toFixed(1);
+  return (+t === 0 ? '' : v > 0 ? '+' : '\u2212') + t; };
+function bookRows(vals, top){
+  const max = Math.max(1, ...AREAS.map(k => Math.abs(vals[k])));
+  return `<div class="sbk">${AREAS.map(k => { const v = vals[k];
+    return `<div class="sbr${k === top ? ' top' : ''}${v < 0 ? ' gain' : ''}" data-area="${k}">
+      <span class="sbl">${esc(BOOK_LAB[k])}</span>
+      <span class="sbb"><i style="width:${Math.round(Math.abs(v) / max * 100)}%"></i></span>
+      <b class="sbv">${bookNum(v)}</b></div>`; }).join('')}</div>`;
+}
+function bookUsualLine(u, who){
+  if(!u) return '';
+  const say = (k, more) => `<b>${esc(BOOK_LAB[k].toLowerCase())}</b> cost ${Math.abs(u.d[k]).toFixed(1)} ${more ? 'more' : 'fewer'}`;
+  const bits = [u.worse ? say(u.worse, true) : '', u.better ? say(u.better, false) : ''].filter(Boolean);
+  return `<p class="sm sbu">${esc(who)} against your other ${u.n} rounds, per 18 holes: ${
+    bits.length ? bits.join(', ') + ' than usual.' : 'within a stroke of usual in all four.'}</p>`;
+}
+const BOOK_HOW = `<details class="more" id="sb-how"><summary>How this is counted</summary>
+  <p class="sm">Against <b>par</b>, not against other golfers, so it is not a strokes-gained number.
+  Par allows two putts a hole: <b>On the green</b> is your putts minus two, and it is exact. The rest of each
+  hole's score over par was spent reaching the green, and is split by rule: out of bounds off the tee 2 and a tee
+  shot that left no play 1 (<b>Off the tee</b>); out of bounds at the green 2 and a green missed from a playable
+  spot 1 (<b>Into the green</b>); anything more before the ball was on (<b>Short game</b>). A chip that leaves a
+  one-putt shows up as a stroke saved on the green, because a card does not record how close the chip finished.
+  Holes with no putt count are left out.</p></details>`;
+function strokeBookCard(sig){
+  const C = areaCards(), B = strokeBook(C.cards);
+  if(B.holes < 9) return '';
+  const last = B.per.filter(x => x.r.date && x.holes >= 9).sort((a, b) => a.r.date.localeCompare(b.r.date)).pop();
+  const u = bookVsUsual(last, B.per);
+  const fArea = areaOf(coachFocus(sig));
+  return `<div class="card" id="strokebook">
+    ${fold('coach-strokes', 'Where the strokes go', `${B.holes} HOLES \u00b7 ${C.ev === 'live' ? 'LIVE' : 'ALL CARDS'}`, `
+      <p class="sm"><b>${bookNum(B.over / B.holes * 18)}</b> over par a round, split by where it was spent.</p>
+      ${bookRows(B.per18, B.top)}
+      ${B.top ? `<p class="sm sbt">Most strokes: <b>${esc(BOOK_LAB[B.top].toLowerCase())}</b>, ${bookNum(B.per18[B.top])} a round${
+        fArea === B.top ? '. Same area as the focus above' : ''}.</p>${faultDrillRow(BOOK_TAG[B.top])}` : ''}
+      ${last ? bookUsualLine(u, `Last round (${fmtDate(last.r.date)})`) : ''}
+      ${BOOK_HOW}`)}
+  </div>`;
+}
+function strokeBookRound(r){
+  if(!r || r.sim) return '';
+  const all = strokeBook(withHoles());
+  const x = all.per.find(y => y.r === r);
+  if(!x || x.holes < 6) return '';
+  const max = Math.max(...AREAS.map(k => x.t[k]));
+  const tops = AREAS.filter(k => x.t[k] === max);
+  const over = AREAS.reduce((a, k) => a + x.t[k], 0);
+  return `<div class="card" id="roundbook">
+    <p class="sm"><b>Where this round's strokes went</b> \u00b7 ${bookNum(over)} to par over ${x.holes} holes</p>
+    ${bookRows(x.t, max > 0 && tops.length === 1 ? tops[0] : null)}
+    ${bookUsualLine(bookVsUsual(x, all.per), 'This round')}
+    ${BOOK_HOW.replace('id="sb-how"', 'id="sb-how-r"')}
+  </div>`;
+}
+
 // ----- The top of Coach: where the game is, and the one thing to work on -----
 // Jack's instruction (Aug 24 2026): the only thing above the drills and the library is a
 // high-level read of where he is and what to focus on right now. So this is deliberately
@@ -7284,6 +7395,7 @@ function coach(){
   // Scores: the two pages Coach exists to reach were the two furthest from the top.
   return `
   ${coachHero(sig, dr)}
+  ${strokeBookCard(sig)}
   ${simPracticePlanCard()}
 
   <div class="card">
@@ -9786,6 +9898,7 @@ function roundView(i){
   ${a.gir.n || a.fw.n || a.putts.distN ? `
   <h2>Miss map &amp; putting</h2>
   <div class="rdsplit">${missMap(a)}${madeFrom(a.putts)}</div>
+  ${strokeBookRound(r)}
   ${approachDistTable(Array.isArray(r.holes) ? r.holes : [], 'This round only: the yardage you tapped before the shot into each green. <b>Hole vs par</b> is the whole hole\'s score, so the tee shot is in it.')}
   ${puttDistTable(a.putts, 'How long the putt you holed was, tapped in on each hole as you played. On a hole that took two putts that length is where your lag finished, which is the proximity reading a scorecard can otherwise never give you.')}
   ${(a.gir.n && a.gir.hit < a.gir.n) || (a.fw.n && a.fw.hit < a.fw.n) ? `<div class="card">

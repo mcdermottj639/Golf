@@ -2071,3 +2071,17 @@ body.night .wx-panel{border:1px solid var(--line)}
 .elev-green{margin:8px 0 0;font-size:13px;line-height:1.4}
 .elev-src{margin:6px 0 0;font-size:11px;line-height:1.4;opacity:.7}
 .elev-chip{white-space:nowrap;font-size:11px;letter-spacing:.3px}
+
+/* LAB (Dec 18 2026): the stroke book — four rows, label · bar · strokes. Bars are neutral;
+   only the largest is burgundy (a fact about the four numbers), a stroke saved is green. */
+.sbk{display:grid;gap:6px;margin:10px 0 8px}
+.sbr{display:grid;grid-template-columns:minmax(0,104px) minmax(0,1fr) 46px;gap:8px;align-items:center;min-width:0}
+.sbl{font-size:12px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbb{height:10px;border-radius:5px;background:var(--line);overflow:hidden;display:block}
+.sbb i{display:block;height:100%;border-radius:5px;background:var(--faint)}
+.sbr.top .sbb i{background:var(--burg)}
+.sbr.top .sbl,.sbr.top .sbv{color:var(--btext);font-weight:700}
+.sbr.gain .sbb i{background:var(--green)}
+.sbr.gain .sbv{color:var(--gtext)}
+.sbv{font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.sbt,.sbu{margin-top:6px}
