@@ -334,7 +334,7 @@ $('undo').onclick=retry;
 // The live flight and replay both sample the same immutable result. Neither
 // path reruns dispersion, scoring, conditions or the user's swing input.
 function launch(a,base,ms,duration,tee,force,source=null){
- const {cam:next,p,f,fixed}=Cinema.frame(a,base,ms,duration,track,world.mat);
+ const {cam:next,p,f,fixed}=Cinema.frame(a,base,ms,duration,track,world.mat,(source||game).hole.pin);
  cam=next;
  draw({shot:a,elapsed:ms,progress:f,tee,power:force,fixed,weather:source?.s.weather,renderGame:source,time:ms});
  return {p,f}
@@ -778,7 +778,53 @@ function direction(t){
 }
 // Keep the top band below the course toolbar and within the pad.
 function drawRise(y,pad){return M.max(y*.6,y-(pad?18:52))}
-function drawReading(points,full,pad=false){return LinksEngine.gesture(points,full,drawPutt(),drawRise(points[0].y,pad))}
+// Optional Draw input experiment. Only the start line is sampled at
+// impact. The normal release still decides validity, pace and contact grade.
+const flagKey='chqlinks:flags';
+function drawFlags(){
+ try{
+  const flags=JSON.parse(localStorage.getItem(flagKey)||'{}');
+  if(flags&&typeof flags==='object'&&!Array.isArray(flags))return flags
+ }catch{}
+}
+let impactLine=drawFlags()?.impactLine===true;
+function impactChoice(){
+ return '<label><input type="checkbox" id="impactLine"'+(impactLine?' checked':'')+'>Draw putts · Set line at the ball</label>'+
+  '<p id="impactHelp"></p>'
+}
+function bindImpact(){
+ const box=$('impactLine'),help=$('impactHelp');
+ function explain(){
+  help.textContent=impactLine?'Cross the ball to lock your line. If you lift short, direction follows your finger.':'Direction follows your finger until you lift. Pull length sets pace either way.'
+ }
+ explain();
+ box.onchange=()=>{
+  impactLine=box.checked;explain();
+  const flags=drawFlags();
+  if(flags)try{
+   if(impactLine)flags.impactLine=true;else delete flags.impactLine;
+   localStorage.setItem(flagKey,JSON.stringify(flags));return
+  }catch{}
+  help.textContent+=' This session only.'
+ }
+}
+function drawReading(points,full,pad=false){
+ const putting=drawPutt(),y=points[0].y,rise=drawRise(y,pad);
+ const read=LinksEngine.gesture(points,full,putting,rise);
+ if(!putting||!impactLine||read?.phase!=='through')return read;
+ let back=0;
+ for(let i=1;i<points.length;i++)if(points[i].y>points[back].y)back=i;
+ for(let i=back+1;i<points.length;i++){
+  const a=points[i-1],b=points[i];
+  if(b.y>y)continue;
+  // Interpolate sparse touch samples, including coalesced pointer events.
+  const x=a.x+(b.x-a.x)*(a.y-y)/(a.y-b.y);
+  const contact=LinksEngine.gesture([points[0],points[back],{x,y}],full,true,rise);
+  if(contact?.phase==='through'){read.start=contact.start;read.contactX=x}
+  break
+ }
+ return read
+}
 function shortAngle(n){
  return M.abs(n)<.3?'Square':M.abs(n).toFixed(1)+'° '+(n>0?'R':'L')
 }
@@ -808,7 +854,7 @@ function drawCall(t){
  if(!t)return 'Pull down to the gold mark';
  const pct=R(t.power*100)+'%';
  if(t.phase==='back')return pct+(drawPutt()?' pace':' power')+' · Sweep up';
- return pct+' · '+(drawPutt()?direction(t):shotLabel(t))+' · Release'
+ return pct+' · '+(drawPutt()?direction(t):shotLabel(t))+(t.contactX!=null?' · Locked':'')+' · Release'
 }
 function drawGuide(c,lens,origin,points=[],reading=null){
  const {x,y,r,full,shifted}=origin,armed=points.length>0;
@@ -881,6 +927,13 @@ function drawGuide(c,lens,origin,points=[],reading=null){
    const endInk=reading?.spin?'#9de5ff':ink;
    line(coords.slice(finish),endInk,3.5);
    c.fillStyle=endInk;c.beginPath();c.arc(tip.x,tip.y,5,0,2*pi);c.fill()
+   if(reading?.contactX!=null){
+     // Keep the sampled crossing visible after the finger moves away.
+     const cx=reading.contactX;
+     c.beginPath();c.arc(cx,y,7,0,2*pi);c.fillStyle=dark;c.fill();
+     c.strokeStyle=mint;c.lineWidth=2;c.stroke();
+     line([[cx-3,y],[cx-1,y+2],[cx+3,y-2]],mint,2)
+   }
    if(reading?.spin){
      const [xx,yy]=coords[finish],angle=M.atan2(tip.y-yy,tip.x-xx);
      for(const sign of [-1,1])line([[tip.x,tip.y],[tip.x-11*M.cos(angle+.58*sign),tip.y-11*M.sin(angle+.58*sign)]],endInk,3)
@@ -1058,7 +1111,8 @@ function puttPace(){
 }
 function choose(){
  const p=put(),options=choices();
- show(p?'Putting style':'Swing style',Object.entries(options).map(([id,[label,desc]])=>'<button data-style="'+id+'" class="option '+(id===control()?'selected':'')+'">'+icon(id)+'<span><b>'+label+'</b><small>'+desc+'</small></span></button>').join('')+'<p>'+(p?'All three use the same simulated green.':'Your putting choice is separate from your full swing.')+'</p>');
+ show(p?'Putting style':'Swing style',Object.entries(options).map(([id,[label,desc]])=>'<button data-style="'+id+'" class="option '+(id===control()?'selected':'')+'">'+icon(id)+'<span><b>'+label+'</b><small>'+desc+'</small></span></button>').join('')+(p?impactChoice():'<p>Your putting choice is separate from your full swing.</p>'));
+ if(p)bindImpact();
  $$('[data-style]').forEach(b=>b.onclick=()=>{if(p){puttMode=b.dataset.style;pace=1}else{mode=b.dataset.style;practice=false}modal.close();ui();draw()})
 }
 $('swingMode').onclick=choose;
@@ -1071,11 +1125,12 @@ function guide(pad=false){
    '<canvas id="drawPractice" aria-label="Try drawing a stroke here without taking a shot"></canvas>'+
    '<output id="drawFeedback" aria-live="polite">Try a stroke here</output>'+
    '<button id="goPlay" class="gold">'+(onHome?'Back to Links':'Back to play')+'</button>'+
-   (putting?'<p>A straight return holds your aim. Finish left or right to shift your start line.</p>':
+   (putting?impactChoice():
    '<p><b>Aim</b> Swipe sideways above the ball or use the arrows. Pull down to lock your aim and swing.</p>'+
    '<p><b>Draw ↗</b> Swing through to the right. Take it back left for more draw. <b>Fade ↖</b> Reverse both moves. A big angle can hook or slice.</p>'+
    '<p><b>Low, stock or high</b> Cross the ball for Low, sweep nearly halfway up for Stock or reach the top band for High. Your highest point sets the flight. A short return below the ball punches out.</p>'+
    '<p><b>Backspin ↙ ↓ ↘</b> Reach Stock or High, then flick down. A longer flick adds bite. Angle it toward the side you want the ball to check. Clean irons and wedges can spin back on the green.</p>'));
+ if(putting)bindImpact();
  if(onHome){
    $('padShot').onclick=()=>guide(false);
    $('padPutting').onclick=()=>guide(true)
