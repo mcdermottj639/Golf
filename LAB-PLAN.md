@@ -48,7 +48,7 @@
 ## Nights without a kept change: 0
 
 ## Log (newest first)
-### Dec 18 2026, about 12:35 to 1:20 AM ET, manual run, APP (day 352)
+### Dec 18 2026, about 12:33 to 12:42 AM ET, manual run, APP (day 352)
 - **Setup:** main still 8358d2e (v319), same as the last verified lab SHA 7954ff5's base. Merge was a no-op. No new direction or PRs read. This is the first run on ET day 352, not a rerun.
 - **Scope:** A1 step 1 in the actual app files: `app.js` (ladder, reader, logger chips, handler, saved card, two table mounts) and `styles.css` (appended). No feed, seed, lessons or course data touched. No BUILD/CACHE change.
 - **Built:** eight yardage chips (<50 to 200+, 25-yd steps) above the club chips in the logger's Club in row (tee row on a par 3). One tap, optional, never advances the row, second tap clears. Saved as `h.ay`. `approachDist()` reads only holes that carry it; `noshot` holes are counted aside. Table on Rounds and on the round card.
