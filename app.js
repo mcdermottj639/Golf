@@ -34,6 +34,81 @@ const PUTT_DIST = [
   { k:'xxl',lab:'30+',   name:'over 30 ft' },
 ];
 const PD = Object.fromEntries(PUTT_DIST.map(d => [d.k, d]));
+// LAB (Dec 18 2026): how far the shot INTO THE GREEN was struck from, as one optional tap
+// in the live logger — `h.ay`, a key from this ladder. A fixed vocabulary like PUTT_DIST
+// and for the same reason: it can be counted. Changing a `k` orphans every hole logged
+// with it, so add a bucket rather than resplitting. `lo`/`hi` are yards; `hi:null` is open.
+const APP_DIST = [
+  { k:'a', lab:'<50',     lo:0,   hi:50 },
+  { k:'b', lab:'50–75',   lo:50,  hi:75 },
+  { k:'c', lab:'75–100',  lo:75,  hi:100 },
+  { k:'d', lab:'100–125', lo:100, hi:125 },
+  { k:'e', lab:'125–150', lo:125, hi:150 },
+  { k:'f', lab:'150–175', lo:150, hi:175 },
+  { k:'g', lab:'175–200', lo:175, hi:200 },
+  { k:'h', lab:'200+',    lo:200, hi:null },
+];
+const AD = Object.fromEntries(APP_DIST.map(d => [d.k, d]));
+// A READER over hole arrays, never a second tally of anything the page already counts:
+// it only looks at holes that carry a tapped yardage. A hole reaches a row by carrying
+// evidence, never by failing to. Greens the drive took away (`noshot`) stay out of the
+// hit rate — they ask a driving question, not a distance one — and are counted aside.
+// The club is the approach club on a par 4/5 and the tee club on a par 3, where the tee
+// shot IS the approach. `carryOf(key)` is optional: with it, a shot is also filed as
+// short of / inside / past the tapped range by the club's CURRENT ladder carry.
+function approachDist(holes, carryOf){
+  const rows = new Map(APP_DIST.map(d => [d.k, { k:d.k, n:0, hit:0, girN:0, short:0, over:0, sN:0 }]));
+  const fit = { under:{ n:0, short:0 }, inr:{ n:0, short:0 }, past:{ n:0, long:0 }, n:0 };
+  let n = 0, noshot = 0;
+  (holes || []).forEach(h => {
+    const d = h && AD[h.ay]; if(!d) return;
+    if(h.noshot){ noshot++; return; }
+    const e = rows.get(d.k); n++; e.n++;
+    if(h.gir === true || h.gir === false){
+      e.girN++; if(h.gir) e.hit++; else if(h.gmiss === 'S') e.short++;
+    }
+    if(Number.isFinite(h.s) && Number.isFinite(h.par)){ e.sN++; e.over += h.s - h.par; }
+    const key = h.par === 3 ? h.tee : h.app;
+    const c = carryOf && key ? Number(carryOf(key)) : NaN;
+    if(Number.isFinite(c) && c > 0 && (h.gir === true || h.gir === false)){
+      fit.n++;
+      if(c < d.lo){ fit.under.n++; if(h.gir === false && h.gmiss === 'S') fit.under.short++; }
+      else if(d.hi != null && c > d.hi){ fit.past.n++; if(h.gir === false && h.gmiss === 'Lg') fit.past.long++; }
+      else { fit.inr.n++; if(h.gir === false && h.gmiss === 'S') fit.inr.short++; }
+    }
+  });
+  return { n, noshot, fit, rows: APP_DIST.map(d => rows.get(d.k)).filter(e => e.n) };
+}
+function ladderCarry(key){
+  const row = (S.carries || []).find(c => clubKey(c.club) === key);
+  const v = row && row.carry != null && row.carry !== '' ? Number(row.carry) : NaN;
+  return Number.isFinite(v) ? v : null;
+}
+function approachDistTable(holes, note){
+  const A = approachDist(holes, ladderCarry);
+  if(!A.n) return '';
+  const pct = (a, b) => b ? `${Math.round(a / b * 100)}%` : '—';
+  const dash = '<span class="faint">—</span>';
+  const f = A.fit, bits = [];
+  if(f.under.n) bits.push(`<b>${f.under.n}</b> struck with a club whose carry is short of the range you tapped${f.under.short ? ` (<b>${f.under.short}</b> finished short)` : ''}`);
+  if(f.inr.n) bits.push(`<b>${f.inr.n}</b> with a club that fits the range${f.inr.short ? ` (${f.inr.short} still short)` : ''}`);
+  if(f.past.n) bits.push(`<b>${f.past.n}</b> with more club than the range${f.past.long ? ` (${f.past.long} long)` : ''}`);
+  return `
+  <h2>Into the green · by distance</h2>
+  <div class="card" id="appdist">
+    <table><tr><th>From</th><th>Shots</th><th>Green hit</th><th>Short</th><th>Hole vs par</th></tr>
+      ${A.rows.map(e => `<tr>
+        <td class="sm"><b>${esc(AD[e.k].lab)}</b><span class="sm faint"> yd</span></td>
+        <td>${e.n}</td>
+        <td>${e.girN ? `<b>${e.hit}/${e.girN}</b><span class="sm faint"> ${pct(e.hit, e.girN)}</span>` : dash}</td>
+        <td class="sm">${e.short || dash}</td>
+        <td class="sm">${e.sN ? `${e.over > 0 ? '+' : ''}${(e.over / e.sN).toFixed(2)}` : dash}</td></tr>`).join('')}
+    </table>
+    ${bits.length ? `<p class="sm" style="margin-top:8px"><b>Club against yardage</b> — of ${f.n} with a club and a green result: ${bits.join(' · ')}. Carries are today's bag numbers, not the day's.</p>` : ''}
+    ${A.noshot ? `<p class="sm" style="margin-top:8px">${A.noshot} more had no play at the green and ${A.noshot === 1 ? 'is' : 'are'} left out.</p>` : ''}
+    <p class="sm faint" style="margin-top:8px">${note || `Only holes where you tapped the yardage count. <b>Hole vs par</b> is the whole hole's score, so the tee shot is in it. No strokes-gained number yet: that needs a baseline table, which is waiting on your call.`}</p>
+  </div>`;
+}
 // A conceded putt: the last one on the hole was given rather than holed. It still COUNTS
 // — he scores it, everybody does — but it was never struck, and the difference matters in
 // two opposite directions:
@@ -8913,6 +8988,8 @@ function scores(){
     <p class="sm faint" style="margin-top:8px">Counted hole by hole from your own cards — not an average computed somewhere else.</p>
   </div>` : ''}
 
+  ${approachDistTable(withHoles().flatMap(r => r.holes))}
+
   ${puttDistTable(st.putts)}
 
   ${st.worst.length ? `<h2>Holes that cost you most</h2>
@@ -9708,6 +9785,7 @@ function roundView(i){
   ${a.gir.n || a.fw.n || a.putts.distN ? `
   <h2>Miss map &amp; putting</h2>
   <div class="rdsplit">${missMap(a)}${madeFrom(a.putts)}</div>
+  ${approachDistTable(Array.isArray(r.holes) ? r.holes : [], 'This round only: the yardage you tapped before the shot into each green. <b>Hole vs par</b> is the whole hole\'s score, so the tee shot is in it.')}
   ${puttDistTable(a.putts, 'How long the putt you holed was, tapped in on each hole as you played. On a hole that took two putts that length is where your lag finished, which is the proximity reading a scorecard can otherwise never give you.')}
   ${(a.gir.n && a.gir.hit < a.gir.n) || (a.fw.n && a.fw.hit < a.fw.n) ? `<div class="card">
     ${a.gir.n ? `<p class="sm"><b>Greens</b> — ${a.gir.hit} of ${a.gir.n} hit${
@@ -10132,6 +10210,7 @@ function liveRound(L){
       if(h.gimme) o.gimme = true;
     }
     if(h.tee) o.tee = h.tee;
+    if(h.ay && AD[h.ay]) o.ay = h.ay;
     if(h.gir != null){ o.gir = h.gir; if(h.gir === false && h.gmiss) o.gmiss = h.gmiss; }
     // A par 3 carries no fairway and no separate approach — the tee shot IS the approach.
     if(h.par !== 3){
@@ -10437,15 +10516,22 @@ function livePlay(L){
 
   // One body per row, shared verbatim by both layouts — same chips, same data-actions,
   // so the full card and quick view can never drift apart on what a tap records.
+  // Yards to the hole for the shot into the green: optional, one tap, and it sits ABOVE
+  // the club chips because the club tap is what answers the row and moves on. Skipping
+  // it costs nothing; it adds no row of its own, so the finished-hole fold is unchanged.
+  const ayRow = `<div class="lvay"><div class="qhint">${par3 ? 'Yards to the hole · optional' : 'Yards to the hole'}</div>
+    <div class="lvgrid g4">${APP_DIST.map(d =>
+      `<span class="chip big ay${h.ay === d.k ? ' on' : ''}" data-action="live-set" data-k="ay" data-v="${d.k}">${d.lab}</span>`).join('')}</div>
+    <div class="qhint">Club</div></div>`;
   const bodies = {
-    tee: clubRow('tee', teeClubs, 4),
+    tee: (par3 ? ayRow : '') + clubRow('tee', teeClubs, 4),
     fw: `<div class="lvgrid g5">
       ${chip('fw', 'hit', 'Hit', h.fw === true)}
       ${chip('fw', 'L', 'Left', h.fw === false && h.fmiss === 'L', 'bad')}
       ${chip('fw', 'R', 'Right', h.fw === false && h.fmiss === 'R', 'bad')}
       ${chip('fw', 'X', 'Other', h.fw === false && !h.fmiss, 'bad')}
       ${chip('fw', 'OB', 'OB', h.fw === false && h.fmiss === 'OB', 'ob')}</div>`,
-    app: clubRow('app', clubs, 5),
+    app: ayRow + clubRow('app', clubs, 5),
     green: `<div class="lvgrid g3">
       ${chip('green', 'hit', 'Hit', h.gir === true)}
       ${chip('green', 'S', 'Short', h.gir === false && h.gmiss === 'S', 'bad')}
@@ -10481,10 +10567,12 @@ function livePlay(L){
     : (MISS_LAB[m] ? MISS_LAB[m][0].toUpperCase() + MISS_LAB[m].slice(1) : m);
   // The value column: what the row already says, so a shut row still reads. Null = blank.
   const qVal = r => {
-    if(r === 'tee') return h.tee ? { txt: esc(clubTag(h.tee)), carry: !!h.teeAuto } : null;
+    const ayTxt = h.ay && AD[h.ay] ? ' · ' + AD[h.ay].lab + ' yd' : '';
+    if(r === 'tee') return h.tee ? { txt: esc(clubTag(h.tee)) + (par3 ? ayTxt : ''), carry: !!h.teeAuto }
+      : (par3 && ayTxt ? { txt: ayTxt.slice(3) } : null);
     if(r === 'fw') return h.fw == null ? null
       : { txt: h.fw ? 'Hit' : (h.fmiss ? dirLab(h.fmiss) : 'Other') };
-    if(r === 'app') return h.app ? { txt: esc(clubTag(h.app)) } : null;
+    if(r === 'app') return h.app ? { txt: esc(clubTag(h.app)) + ayTxt } : (ayTxt ? { txt: ayTxt.slice(3) } : null);
     if(r === 'green') return h.gir == null ? null
       : { txt: (h.gir ? 'Hit' : (h.gmiss ? dirLab(h.gmiss) : 'Miss')) + (h.noshot ? ' · no shot' : '') };
     if(r === 'putts') return h.putts == null ? null : { txt: String(h.putts) };
@@ -11015,6 +11103,8 @@ const ACTIONS = {
       else h.tee = v;
     }
     else if(k === 'app'){ if(lit) delete h[k]; else h[k] = v; }
+    // Optional and never the row's answer, so it does not advance quick view.
+    else if(k === 'ay'){ if(lit) delete h.ay; else h.ay = v; }
     else if(k === 'fw'){
       if(lit){ delete h.fw; delete h.fmiss; }
       else if(v === 'hit'){ h.fw = true; delete h.fmiss; }

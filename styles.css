@@ -2049,3 +2049,12 @@ body.night .meanbtn{color:var(--green-ink)}
 .wx-panel>summary:focus-visible,.wx-actions button:focus-visible{outline:2px solid var(--green-ink)!important;outline-offset:2px}
 body.night .wx-panel{border:1px solid var(--line)}
 @media(max-width:350px){.wx-panel{padding-left:11px;padding-right:11px}.wx-playing b{font-size:12px}.wx-overview b{font-size:20px}}
+
+/* LAB Dec 18 2026: the optional yards-to-hole chips above the club chips in the live logger. */
+.lvay{margin-bottom:6px}
+.lvay .qhint{margin:0 0 4px}
+.lvay .lvgrid + .qhint{margin-top:8px}
+.lvwrap .chip.big.ay{font-size:12px;padding:0 2px;white-space:nowrap;min-width:0}
+/* LAB Dec 18 2026: at 350px and under the page gutter is 12px (revamp.css), so the logger's
+   full-bleed header at -16px pushed the page 4px sideways on a 320px phone. */
+@media (max-width:350px){ .lvhead{margin-left:-12px;margin-right:-12px} }

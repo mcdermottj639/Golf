@@ -17,9 +17,16 @@
 | Dec 17 2026 | Links | 8358d2e | Page errors, 5 screen sizes | 0 | 0 |
 | Dec 17 2026 | Links | 8358d2e | Draw time | not measured | INCOMPLETE: Play Links v4 has no debug timer; no draw-path code changed |
 | Dec 17 2026 | Links | 8358d2e | Short-shot card coverage | 0 | 0 (not started) |
+| Dec 18 2026 | App | 8358d2e | Approach shots that can carry a yards-to-hole tap | 0 | every hole in the live logger (optional) |
+| Dec 18 2026 | App | 8358d2e | Rounds/shots with strokes-gained values | 0 | 0 (no baseline table confirmed; waiting on Jack) |
+| Dec 18 2026 | App | 8358d2e | Coach picks tied to strokes lost | 0 | 0 (needs the baseline) |
+| Dec 18 2026 | App | 8358d2e | Extra rows on a finished hole (quick view) | 8 rows | 8 rows |
+| Dec 18 2026 | App | 8358d2e | Sideways scroll in the live logger at 320 px | 324 of 320 px | 320 of 320 px |
+| Dec 18 2026 | App | 8358d2e | Page errors, 5 screen sizes | 0 | 0 |
+| Dec 18 2026 | App | 8358d2e | Frame time | not measured | INCOMPLETE: no draw-path code changed |
 
 ## Best build so far
-`lab/nightly` at the Dec 17 commit: real USGS elevation data for every mapped course, a real rise/fall line in the Play Links header, and the beta flag `realGreens`.
+`lab/nightly` at the Dec 18 commit: the Dec 17 elevation work, plus an optional yards-to-hole tap in the live round logger and an *Into the green · by distance* table on Rounds and on each round card.
 
 ## Backlog
 ### LINKS
@@ -31,12 +38,28 @@
 - Use the real tee-to-green change in Course Prep hole plans (APP side, display only).
 - Waiting on Jack: real ball flight from TrackMan data.
 ### APP
-- A1 strokes gained from a yards-to-hole tap. Baseline table source and terms still unconfirmed: waiting on Jack if none can be confirmed.
-- A2 Coach picks practice from strokes lost (depends on A1).
+- **A1 step 1 done Dec 18:** the tap (`h.ay`, ladder `APP_DIST` in `app.js`) and a by-distance table (greens hit, short misses, hole score vs par, club carry against the tapped range).
+- **A1 step 2, waiting on Jack:** a strokes-gained number needs an amateur baseline table. One web search on Dec 18 found only commercial sources (Shot Scope, Arccos, Data Golf) and Broadie's published tables, none with terms that allow reuse. Jack's choice: name a table he has the right to use, or accept a self-baseline (his own average from each range once about 10 rounds carry the tap).
+- A2 Coach picks practice from strokes lost (depends on A1 step 2).
+- **A1 ship notes:** no new files to cache. `h.ay` is a new optional hole field, absent on every older card. A `round` feed entry may carry it later, but nothing in the feed changes now. Add an `APP_DIST` paragraph to CLAUDE.md at ship time.
+- **Open APP gap found Dec 18:** `tests/live-setup-browser.cjs` fails on main 8358d2e at 390x667: the card-check Play button ends at 591 px, 23 px under the tab bar (568). Same before and after tonight. Next APP night candidate.
+- Exact yards (not 25-yd ranges) would sharpen a later strokes-gained number. Ranges were chosen to keep the logger keyboard-free.
 
 ## Nights without a kept change: 0
 
 ## Log (newest first)
+### Dec 18 2026, about 12:35 to 1:20 AM ET, manual run, APP (day 352)
+- **Setup:** main still 8358d2e (v319), same as the last verified lab SHA 7954ff5's base. Merge was a no-op. No new direction or PRs read. This is the first run on ET day 352, not a rerun.
+- **Scope:** A1 step 1 in the actual app files: `app.js` (ladder, reader, logger chips, handler, saved card, two table mounts) and `styles.css` (appended). No feed, seed, lessons or course data touched. No BUILD/CACHE change.
+- **Built:** eight yardage chips (<50 to 200+, 25-yd steps) above the club chips in the logger's Club in row (tee row on a par 3). One tap, optional, never advances the row, second tap clears. Saved as `h.ay`. `approachDist()` reads only holes that carry it; `noshot` holes are counted aside. Table on Rounds and on the round card.
+- **Baseline / gain:** before, no approach distance could be recorded anywhere and no table existed (asserted on a clean install). After, the tap reaches the saved card and both tables. Finished-hole quick view keeps its eight rows, so the fold budget is unchanged.
+- **Also fixed (pre-existing on main):** at 320 px the logger's header overhung the 12 px gutter and the page scrolled 4 px sideways (324 of 320). Now 320 of 320.
+- **Evidence:** `node lab/approach-dist-browser.cjs` exit 0 at 390x844, 320x690, 466x677, 960x676, 1280x800: chips 44 px or taller, labels not clipped, no sideways scroll, tap/clear/advance behaviour, par-3 placement, full-card layout, save, table arithmetic on a known fixture (1/1 and 1/3, 2 short, +0.67), zero page errors.
+- **Rejected on the way:** 13 px chip labels overflowed their column at 320; now 12 px. A separate Yards row was not built because one quick-view row costs about 43 px of fold.
+- **Standing checks, all exit 0:** syntax (app, links-game, sw), feed JSON, round-review, round-review-import, findability, font-floor, lab/elevation.test, lab/elevation-browser, today-links-entry-browser, today-full-browser.
+- **Failing before and after, identical on main:** `tests/live-setup-browser.cjs` (390x667, see backlog). The three GPT-owned Links failures from Dec 17 were not rerun (no Links file changed).
+- **Not done:** strokes-gained values and Coach picks (no baseline), frame time (INCOMPLETE), Claudex lab-check helper (not fetched), physical iPhone, the wider Links browser suites.
+- **Decision:** kept. **Next test:** Jack's baseline choice; then A1 step 2 and A2. **Next owner:** APP lab.
 ### Dec 17 2026, about 4:50 to 5:10 AM ET, scheduled run, LINKS (day 351)
 - **Setup:** `lab/nightly` did not exist on the remote and no branch held a LAB-PLAN.md, so this run created both from main 8358d2e (v319). No open PRs. No earlier verified lab SHA.
 - **Scope:** L2 real elevation. New files only, plus three small hooks in `links-v4/main.js` (hole start, Lab checkbox, its handler) and one script tag in `links-v4/index.html`.

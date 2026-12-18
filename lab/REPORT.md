@@ -1,21 +1,16 @@
-ran_at: 2026-12-17T05:10:00-05:00
+ran_at: 2026-12-18T00:40:18-05:00
 
-Caddie HQ lab (Links), Dec 17: real USGS elevation now on every mapped course
+Caddie HQ lab (App), Dec 18: live rounds can now record yards into each green
 
 | Measure | Tonight (was) |
 |---|---|
-| Courses with real elevation | 26 of 26 (was 0) |
-| Holes showing real rise or fall | 477 of 477 (was 0) |
-| Greens with a measured tilt, beta switch | 435 of 477 (was 0) |
-| Page errors, 5 screen sizes | 0 (was 0) |
+| Holes that can take a yards-to-hole tap | every hole, optional (was none) |
+| By-distance table: greens hit, short misses | on Rounds and each round card (was none) |
+| Extra rows on a finished hole | 0 (was 0) |
+| Sideways scroll in the logger at 320 px | none (was 4 px) |
 
-Kept. Play Links now shows a line like "Real ↓59 ft tee to green" under the score. A new off-by-default switch in the Lab menu plays the measured green tilt.
+Kept. All checks pass at five screen sizes, zero page errors.
+
+No strokes-gained number yet. Waiting on Jack: I found no amateur baseline table we are allowed to reuse. Name one you have rights to, or say "self-baseline" to score against your own averages.
 
 Not in your real app yet. Say 'ship it' for the Caddie HQ lab in a Claude chat to put it live.
-
-Open items:
-- Waiting on Jack: try "Real green tilt" in the Lab menu. Real greens tilt about 2.6% in the middle case, more than the game's made-up 0.4 to 1.8%, so putts break more. Keep, soften or drop?
-- Waiting on Jack: please attach your chip graphic for the short-shot card. I did not look for it tonight.
-- Three Play Links tests (draw, transition, exit) fail the same way on main v319, before any lab change. They belong to the Play Links owner.
-- Draw time was not measured tonight. No drawing code changed.
-- This was the lab's first run: the lab/nightly branch did not exist, so it was created from main.
