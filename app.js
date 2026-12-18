@@ -2320,6 +2320,7 @@ function render(view, arg, keepScroll){
     }
   });
   if(!keepScroll) window.scrollTo(0,0);
+  window.CaddieElevation?.fill(document.getElementById('view'));  // LAB: real tee-to-green change, display only
   window.CaddieOverview?.after(view);  // v302: Overview glance block + Duo Book (display only)
   if(view==='home') return window.caddieApplyUpdate?.();
 }
@@ -10724,6 +10725,7 @@ function livePlay(L){
     </div>
     <div class="lvbars">${L.holes.map(bar).join('')}</div>
     <div class="lvhf"><span>${t.n ? `THRU ${t.n} · ${t.over > 0 ? '+' : ''}${t.over}` : 'NOT STARTED'}</span>
+      ${prepCourse ? (window.CaddieElevation?.slot(prepCourse.id, h.n, 'chip') || '') : ''}
       <span class="lvsaved">● SAVED</span></div>
   </div>
 

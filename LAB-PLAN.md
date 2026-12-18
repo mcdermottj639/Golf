@@ -24,9 +24,13 @@
 | Dec 18 2026 | App | 8358d2e | Sideways scroll in the live logger at 320 px | 324 of 320 px | 320 of 320 px |
 | Dec 18 2026 | App | 8358d2e | Page errors, 5 screen sizes | 0 | 0 |
 | Dec 18 2026 | App | 8358d2e | Frame time | not measured | INCOMPLETE: no draw-path code changed |
+| Dec 18 2026 (2nd run, same night) | App | 8358d2e | Course Prep holes showing real tee-to-green change | 0 of 477 | 477 of 477 mapped holes (26 courses) |
+| Dec 18 2026 (2nd run) | App | 8358d2e | Live hole header showing the real change | none | one chip, header row still 17 px |
+| Dec 18 2026 (2nd run) | App | 8358d2e | Wianno map at 960x676 (open fold) | 114 px tall, mirrored, 1 console error | 260 px, upright, 0 errors |
+| Dec 18 2026 (2nd run) | App | 8358d2e | Page errors, 5 screen sizes | 1 at 960x676 (Course Prep, pre-existing on main) | 0 |
 
 ## Best build so far
-`lab/nightly` at the Dec 18 commit: the Dec 17 elevation work, plus an optional yards-to-hole tap in the live round logger and an *Into the green · by distance* table on Rounds and on each round card.
+`lab/nightly` at the Dec 18 commit: the Dec 17 elevation work, plus an optional yards-to-hole tap in the live round logger and an *Into the green · by distance* table on Rounds and on each round card. The second Dec 18 run adds a *Real ground* card (headline, side-view profile, whole-green tilt) to every Course Prep hole and Hole plan dialog, a tee-to-green chip in the live hole header, and a fix for the short-screen Course Prep map.
 
 ## Backlog
 ### LINKS
@@ -35,19 +39,34 @@
 - **L2 ship notes:** add `links-v4/elevation.js` to `sw.js` ASSETS and `tests/live-shell.cjs`; the data files load on demand and are not shell assets. Offline without it the game runs as before (the hook is optional).
 - **L1 shot card inside 60 yd:** not started. The chip graphic was not looked for this run. v318/v319 changed short shots, so recheck overlap with GPT first.
 - **L3 play your round prep plan:** not started.
-- Use the real tee-to-green change in Course Prep hole plans (APP side, display only).
+- ~~Use the real tee-to-green change in Course Prep hole plans~~ done Dec 18 (2nd run), see APP.
 - Waiting on Jack: real ball flight from TrackMan data.
 ### APP
 - **A1 step 1 done Dec 18:** the tap (`h.ay`, ladder `APP_DIST` in `app.js`) and a by-distance table (greens hit, short misses, hole score vs par, club carry against the tapped range).
 - **A1 step 2, waiting on Jack:** a strokes-gained number needs an amateur baseline table. One web search on Dec 18 found only commercial sources (Shot Scope, Arccos, Data Golf) and Broadie's published tables, none with terms that allow reuse. Jack's choice: name a table he has the right to use, or accept a self-baseline (his own average from each range once about 10 rounds carry the tap).
 - A2 Coach picks practice from strokes lost (depends on A1 step 2).
 - **A1 ship notes:** no new files to cache. `h.ay` is a new optional hole field, absent on every older card. A `round` feed entry may carry it later, but nothing in the feed changes now. Add an `APP_DIST` paragraph to CLAUDE.md at ship time.
-- **Open APP gap found Dec 18:** `tests/live-setup-browser.cjs` fails on main 8358d2e at 390x667: the card-check Play button ends at 591 px, 23 px under the tab bar (568). Same before and after tonight. Next APP night candidate.
+- **Real ground ship notes (Dec 18, 2nd run):** new shell file `course-elevation.js` (add to `sw.js` ASSETS and `tests/live-shell.cjs`); `data/links-elevation/*.json` loads on demand, so offline shows no card and no error. Add a CLAUDE.md paragraph at ship time. It states no plays-like yardage on purpose: no sourced uphill/downhill rule is on file. Jack's call if he wants one.
+- **Course Prep map fix ship notes:** `fitPrepMap()` uses 260 px when fewer than 200 px are free (short, wide screens only: 960x676, 844x390, 320x568), so the page scrolls a little there instead of fitting. Phones at 390x844 and the folded 466x677 are unchanged (413 and 225 px). Remaining gap: at 960x676 the Wianno map still starts at y=478 because the header and toolbar above it are about 100 px taller than on a course with club art.
+- **Next APP candidates:** a worst-range finding from the yards tap in `holeTips()` with a `FOCUS_TAG` join (only once the tap has data); the 960-wide Course Prep header height.
+- **Open APP gap found Dec 18:** `tests/live-setup-browser.cjs` fails on main 8358d2e at 390x667: the card-check Play button ends at 591 px, 23 px under the tab bar (568). Same before and after tonight. Next APP night candidate. Reviewed in the 2nd run and left alone: the test pairs a 390x667 screen (no notch) with a 70 px notch inset, a device that does not exist, so the failure is the fixture's. Fixing the fixture belongs with whoever owns that test.
 - Exact yards (not 25-yd ranges) would sharpen a later strokes-gained number. Ranges were chosen to keep the logger keyboard-free.
 
 ## Nights without a kept change: 0
 
 ## Log (newest first)
+### Dec 18 2026, about 12:42 to 1:18 AM ET, manual run, APP (day 352, second run of the same night)
+- **Setup:** `lab/nightly` at 6b5871b, main still 8358d2e (v319); merge was a no-op. The earlier run tonight finished at 12:40 AM, so this resumes from its revision. It is the same night, not another one. No open-PR or claim changes read beyond the plan.
+- **Scope:** the backlog item "real tee-to-green change in Course Prep", widened to the live hole, plus one Course Prep map bug found by the new check. Files: new `course-elevation.js`; small hooks in `index.html` (script tag), `app.js` (fill after render; chip slot in the live header), `course-prep.js` (two slots, dialog fill, map height floor, positive scale); `styles.css` (appended). No feed, seed, lessons, course data, Links file, BUILD or CACHE change.
+- **Built:** a *Real ground* card on every Course Prep hole (shot-plan column) and in the Hole plan dialog: "59 ft downhill tee to green", a side-view profile from the 25-yd USGS samples, tee and green heights, and the measured whole-green tilt as a compass direction where the fit is good. In the live logger, a `↓59 FT TEE–GREEN` chip between THRU and SAVED. Display only; the slots stay empty (hidden) with no data, no network or a late answer for another hole.
+- **Baseline / gain:** before, the elevation data reached only Play Links. After, it reaches the two places Jack plans and plays a real hole. Sterling Farms 1 reads 59 ft downhill, matching the standing plan's "337 and downhill". The live header row is 17 px with and without the chip, so the fold budget is unchanged.
+- **Bug found and fixed (pre-existing on main):** at 960x676 the Wianno map stage was 114 px tall; the projection went negative, drew the hole mirrored and logged an invalid SVG radius. Now 260 px and upright, zero errors. Phone and folded sizes unchanged.
+- **Evidence:** `node lab/ground-browser.cjs` exit 0 at 390x844, 320x690, 466x677, 960x676, 1280x800: headline and heights against the data file, profile drawn, 11 px floor, card inside the screen, hole change updates the card, dialog card, aborted fetch shows nothing, map stage height and radii, chip position and row height, no sideways scroll, golf state bytes unchanged by browsing, zero page errors.
+- **Rejected on the way:** a flat 260 px minimum made the folded 466x677 map 35 px taller than its fit; the floor now applies only under 200 px free. No plays-like yardage was added (no sourced rule).
+- **Standing checks, all exit 0:** syntax (app, links-game, sw, course-elevation), feed JSON, round-review, round-review-import, findability, font-floor, course-prep, course-packs, lab/elevation.test, lab/elevation-browser, lab/approach-dist-browser, today-links-entry-browser, today-full-browser, course-prep-nearby-browser, course-prep-map-first-browser, course-prep-camera-settle-browser.
+- **Failing before and after, identical with tonight's changes stashed:** `tests/course-prep-flyover-browser.cjs` (expects 72 mapped holes flown, the catalog now flies 477; the suite is stale) and `tests/live-setup-browser.cjs` (390x667 fixture, see backlog).
+- **Not done:** strokes-gained values and Coach picks (still waiting on Jack's baseline choice), frame time (INCOMPLETE, no draw-path change), Claudex lab-check helper (not fetched), physical iPhone, Links suites (no Links file changed).
+- **Decision:** kept. **Next test:** Jack's baseline choice; then the worst-range Coach finding. **Next owner:** APP lab.
 ### Dec 18 2026, about 12:33 to 12:42 AM ET, manual run, APP (day 352)
 - **Setup:** main still 8358d2e (v319), same as the last verified lab SHA 7954ff5's base. Merge was a no-op. No new direction or PRs read. This is the first run on ET day 352, not a rerun.
 - **Scope:** A1 step 1 in the actual app files: `app.js` (ladder, reader, logger chips, handler, saved card, two table mounts) and `styles.css` (appended). No feed, seed, lessons or course data touched. No BUILD/CACHE change.
