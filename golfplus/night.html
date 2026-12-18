@@ -79,9 +79,38 @@ section,.poster,main>*{min-width:0}
 #plot .pin{font:11px D}
 @media(max-width:360px){.nudge{gap:3px}#result{font-size:15px}.detail{padding:11px}.hint{font-size:10px}h2{font-size:19px}.val{font-size:20px}.row,.row div span:only-child:not(.good,.bad),.row div>span:last-child:not(:first-child),.row div>span.good,.row div>span.bad{font-size:14px}}
 @media(min-width:680px){#rank{font-size:clamp(64px,10vw,86px)}#rank.long{font-size:clamp(46px,6vw,58px)}#rank.wide{font-size:clamp(51px,7vw,65px)}.history select{margin-top:15px;max-width:480px}}
+#season{margin:2px var(--pad) 12px;border:1px solid #344237;border-radius:16px;background:linear-gradient(112deg,#1d2a1c,#121a19 70%);font-variant-numeric:tabular-nums}
+#season summary{display:flex;list-style:none;align-items:center;gap:14px;padding:12px 15px;cursor:pointer}
+#season summary::-webkit-details-marker{display:none}
+#season summary:after{content:'';width:7px;height:7px;border:solid var(--lime);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 2px 4px 0;flex-shrink:0}
+#season[open] summary:after{transform:rotate(225deg);margin-bottom:-4px}
+#season small{display:block;color:#b8c8bd;font:12px/1.5 I,Arial,sans-serif}
+#season b{font:18px/1.35 M,Arial,sans-serif}
+#season .place{flex:1}
+#season .place b{font-size:24px;color:var(--lime)}
+#season .place span{font-size:13px;color:#d6e1d8}
+#season .points{text-align:right}
+#seasonInfo{padding:14px;border-top:1px solid #344237;color:#deebe0;font-size:13px}
+#seasonInfo .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}
+#seasonInfo svg{width:100%;height:92px;margin:10px 0}
+#seasonInfo p{margin:12px 0 0}
+#seasonInfo a{color:var(--lime);padding:12px 0 4px;display:inline-block}
+#seasonInfo summary{display:list-item;padding:12px 0 4px;color:#e4efde}
+#seasonInfo summary:after{display:none}
+#seasonInfo .record{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #324133}
+#seasonInfo .logs{max-height:215px;overflow:auto}
+#seasonInfo .logs span:last-child{white-space:nowrap}
+@media(max-width:360px){#season summary{gap:8px;padding:10px}#season .place b{font-size:21px}#season small{font-size:11px}}
 </style>
 <header><div class="brand"><svg width="27" height="27" viewBox="0 0 32 32" fill="none" stroke="#ccfa52" stroke-width="3"><path d="M27 17a11.5 11.5 0 1 1-15-12M16 21V3l11 5-11 4" stroke-linejoin="round"/><path d="M17 4v7l8-3z" fill="#ccfa52"/></svg><div>Caddie<em>HQ</em></div></div>
 <nav aria-label="Event type"><button onclick="setEvent(0)" id="daily">Daily</button><button onclick="setEvent(1)" id="weekly">Weekly</button></nav></header>
+<details id="season" hidden>
+  <summary>
+    <span class="place"><small id="seasonName"></small><b id="seasonRank"></b> <span id="seasonOutOf"></span></span>
+    <span class="points"><small id="seasonBand"></small><b id="seasonPoints"></b></span>
+  </summary>
+  <div id="seasonInfo"></div>
+</details>
 <div class="history"><select hidden id="picker" aria-label="Event history"></select><p id="empty" role="status">Waiting for event results…</p></div>
 <main id=panel hidden>
 <div>
@@ -177,7 +206,95 @@ const lastEvent={};
 const tone = x=>!valid(x)?'':x<0?'bad':'good';
 const tagged = x=>'<span class="'+tone(x)+'">'+signed(x)+'</span>';
 const feet = x=>valid(x)?x.toFixed(1)+' ft':'—';
+// Ranking snapshots are independent of the event currently selected.
+function renderSeason(events) {
+  const card=$('season'), info=$('seasonInfo');
+  card.hidden=true;
+  info.replaceChildren();
+  const rows=events.flatMap(e=>Array.isArray(e.rankingHistory)?e.rankingHistory:[])
+    .filter(h=>h && typeof h.season==='string' && h.season.trim() && Number.isInteger(h.seasonNumber)
+      && Number.isInteger(h.rank) && h.rank>0 && Number.isInteger(h.entries) && h.entries>=h.rank
+      && valid(h.points) && typeof h.asOf==='string' && valid(Date.parse(h.asOf)))
+    .sort((a,b)=>Date.parse(a.asOf)-Date.parse(b.asOf));
+  if(!rows.length)return;
+  const last=rows.at(-1), days=new Map();
+  const east=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});
+  for(const r of rows)if(r.seasonNumber===last.seasonNumber)days.set(east.format(new Date(r.asOf)),r);
+  const history=[...days.values()], prev=history.at(-2);
+  const day=r=>Date.parse(east.format(new Date(r.asOf)))/86400000;
+  const movement=n=>!Number.isInteger(n)?'—':n===0?'Even':(n>0?'↑ ':'↓ ')+Math.abs(n);
+  const add=(parent,tag,text,cls)=>{
+    const el=document.createElement(tag);
+    if(cls)el.className=cls;
+    if(text!=null)el.textContent=text;
+    parent.append(el);
+    return el;
+  };
+  $('seasonName').textContent=last.season+' · Season rank';
+  $('seasonRank').textContent='#'+last.rank.toLocaleString('en-US');
+  $('seasonOutOf').textContent='of '+last.entries.toLocaleString('en-US');
+  $('seasonBand').textContent='Top '+(Math.ceil(last.rank*1000/last.entries)/10).toFixed(1)+'%';
+  $('seasonPoints').textContent=last.points.toFixed(3)+' pts';
+  const stats=add(info,'div',null,'stats');
+  function metric(label,value){
+    const item=add(stats,'div');
+    add(item,'small',label);
+    add(item,'b',value);
+  }
+  metric(!prev?'Rank change':day(last)-day(prev)===1?'Since yesterday':'Since last check',prev?movement(prev.rank-last.rank):'Baseline');
+  metric('This week',movement(last.weeklyMove));
+  metric('Off next week',valid(last.decay)?last.decay.toFixed(3)+' pts':'—');
+  metric('Putting HCP',valid(last.handicap)||typeof last.handicap==='string'?String(last.handicap):'—');
+  if(prev){
+    const ranks=history.map(h=>h.rank), best=Math.min(...ranks), span=Math.max(...ranks)-best;
+    const step=312/(day(last)-day(history[0]));
+    const xy=history.map(r=>[4+(day(r)-day(history[0]))*step,span?5+82*(r.rank-best)/span:46]);
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 320 92');
+    svg.setAttribute('role','img');
+    svg.setAttribute('aria-label','Season ranking across '+history.length+' readings. Best rank '+best+'. Higher is better.');
+    const line=document.createElementNS(svg.namespaceURI,'polyline');
+    line.setAttribute('points',xy.join(' '));
+    line.setAttribute('stroke','var(--lime)');
+    line.setAttribute('stroke-width','2');
+    line.setAttribute('fill','none');
+    svg.append(line);
+    for(const i of [0,xy.length-1]){
+      const dot=document.createElementNS(svg.namespaceURI,'circle');
+      dot.setAttribute('cx',xy[i][0]);dot.setAttribute('cy',xy[i][1]);
+      dot.setAttribute('r','3.5');dot.setAttribute('fill','var(--lime)');
+      svg.append(dot);
+    }
+    add(info,'p','Rank history · Best observed #'+best+' · Higher is better');
+    info.append(svg);
+    const ends=add(info,'div',null,'flex');
+    for(const r of [history[0],last])add(ends,'small',dateText(r.asOf)+' · #'+r.rank);
+  } else add(info,'p','First reading this season. The chart starts with a second day of rankings.');
+  function list(label,items){
+    const box=add(info,'details');add(box,'summary',label+' ('+items.length+')');
+    const log=add(box,'div',null,'logs');
+    for(const [title,value] of items){
+      const row=add(log,'div',null,'record');
+      add(row,'span',title);add(row,'span',value);
+    }
+  }
+  if(prev)list('Daily readings',history.slice().reverse().map(r=>[dateText(r.asOf),'#'+r.rank+' / '+r.entries+' · '+r.points.toFixed(3)]));
+  const awards=Array.isArray(last.awards)?last.awards.filter(a=>a&&valid(a.points)&&typeof a.id==='string'):[];
+  if(awards.length)list('Tournament points',awards.map(a=>{
+    const e=events.find(e=>e.id===a.id);
+    return [e?e.course+' · '+e.kind:a.id,signed(a.points,3)];
+  }));
+  add(info,'p','Checked '+dateText(last.asOf,'full'));
+  let src;
+  try{src=new URL(last.source);}catch{}
+  if(src?.origin==='https://www.golfplusvr.com' && src.pathname==='/tour/standings' && !src.username && !src.password){
+    const a=add(info,'a','Open GOLF+ standings ↗');
+    a.href=src.href;a.target='_blank';a.rel='noopener noreferrer';
+  }
+  card.hidden=false;
+}
 function renderGolf(data,roundId) {
+  renderSeason(data?.events||[]);
   currentData=data;
   const kinds=(data?.events||[]);
   const target=roundId && kinds.find(e=>e.rounds?.some(r=>r.id===roundId));
