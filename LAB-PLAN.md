@@ -75,7 +75,7 @@
 ## Nights without a kept change: 0
 
 ## Log (newest first)
-### Dec 20 2026, about 4:50 to 5:20 AM ET, scheduled run, APP (day 354)
+### Dec 20 2026, about 4:50 to 5:00 AM ET, scheduled run, APP (day 354)
 - **Setup:** `lab/nightly` at b723df4, main still 8358d2e (v319); merge was a no-op. Open PRs #128 (codex/links-stroke) and #129 (codex/putting-season-rank) are GPT's, unchanged since Dec 18; neither touches `holeTips()` or Coach's ranked list.
 - **Scope:** the plan's next APP candidate, a Coach finding from the yards tap. Files: `app.js` (one block in `holeTips()`, two rows in `AREA_OF`/`FOCUS_TAG`, `tag` and a link passed through `coachSignals()`), new `lab/range-finding-browser.cjs`. No feed, seed, lessons, course data, Links file, BUILD or CACHE change. No stored field.
 - **Built:** (1) a warning when the club's bag carry is short of the yardage tapped on a quarter or more of approaches, with how many finished short; (2) a note when a closer range has a clearly lower green-hit rate than a further one. Both read `approachDist()`, the reader behind the by-distance table, so the table and the findings cannot disagree. Both link to that table from Coach.
