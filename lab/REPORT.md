@@ -1,18 +1,19 @@
-ran_at: 2026-12-19T04:59:13-05:00
+ran_at: 2026-12-20T04:59:22-05:00
 
-Caddie HQ lab (Links), Dec 19: short shots now show a yards-to-the-hole card
+Caddie HQ lab (App), Dec 20: Coach can now flag under-clubbing from your yardage taps
 
 | Measure | Tonight (was) |
 |---|---|
-| Short shots with the card | every one inside 60 yd, off the green (was 0) |
-| Card shows real rise or fall to the flag | 477 of 477 mapped holes (was 0) |
+| Coach findings from the yards-to-hole tap | 2 (was 0) |
+| Strokes-gained values | 0 (was 0), waiting on your baseline choice |
 | Page errors, 5 screen sizes | 0 (was 0) |
-| Draw time | not measured; no draw code changed (was not measured) |
+| Frame time | not measured; no draw code changed (was not measured) |
 
-Kept. The card shows big yards, a dashed line to the flag, the lie and the real ground change. It changes no shot or score.
+Kept. One finding warns when the club you hit does not carry the yardage you tapped. The other notes when a closer range hits fewer greens than a further one. Both stay silent until you log rounds with the tap.
 
 Not in your real app yet. Say 'ship it' for the Caddie HQ lab in a Claude chat to put it live.
 
 Waiting on you:
-- Attach your chip graphic. I could not find it in the repo or Drive, so the card is built from the description.
-- Still open: the green-tilt checkbox, the strokes-gained baseline, real ball flight from TrackMan.
+- Strokes-gained baseline: name a table you may use, or accept your own averages once about 10 rounds carry the tap.
+- Chip graphic for the Links short-shot card.
+- Still open: a chip-proximity tap, the green-tilt checkbox, real ball flight from TrackMan.

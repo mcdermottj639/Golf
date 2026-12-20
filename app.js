@@ -6848,9 +6848,10 @@ function planIdBy(re, disc){
 // which outrank to-dos — a number you can point at beats an opinion.
 function coachSignals(){
   const st = scoreStats();
-  const out = scoreTips(st).map(t => ({ sev:t.s, src:t.src, h:t.h, b:t.b, ev:t.ev, key:t.key, link:null }));
+  const out = scoreTips(st).map(t => ({ sev:t.s, src:t.src, h:t.h, b:t.b, ev:t.ev, key:t.key, tag:t.tag, link:null }));
   out.forEach(t => {
-    if(/opening hole/i.test(t.h)){ const id = planIdBy(/routine/i, 'full-swing'); if(id) t.link = { a:'open-briefing', id, lab:'Open the swing routine' }; }
+    if(t.key === 'app-underclub' || t.key === 'app-range') t.link = { a:'go', view:'scores', lab:'See the by-distance table' };
+    else if(/opening hole/i.test(t.h)){ const id = planIdBy(/routine/i, 'full-swing'); if(id) t.link = { a:'open-briefing', id, lab:'Open the swing routine' }; }
     else if(/par 3/i.test(t.h)) t.link = { a:'go', view:'swing', lab:'Swing lab' };
     else if(/par 5/i.test(t.h)) t.link = { a:'go', view:'bag', lab:'Check the wedge ladder' };
     else if(/double/i.test(t.h)) t.link = { a:'go', view:'scores', lab:'See the full breakdown' };
@@ -6918,6 +6919,7 @@ const AREA_OF = {
   // scoreTips keys
   'tee-club':'tee', 'greens-lost-at-tee':'tee', 'ob':'tee',
   'approach-dir':'app', 'par-3s':'app', 'par-5s':'app',
+  'app-underclub':'app', 'app-range':'app',
   'three-putts':'putt', 'putt-short':'putt', 'putt-lag':'putt', 'putt-tap':'putt',
   // fault + struggle tags
   'off-tee':'tee', 'missing-short':'app', 'approach':'app', 'wedge-distance':'app',
@@ -7138,6 +7140,7 @@ const FOCUS_TAG = {
   'three-putts':'three-putts', 'putt-lag':'pace-calibration', 'putt-short':'short-putts',
   'putt-tap':'short-putts', 'tee-club':'off-tee', 'greens-lost-at-tee':'off-tee',
   'ob':'off-tee', 'par-5s':'wedge-distance', 'worst-hole':'mental',
+  'app-underclub':'missing-short',   // LAB: a club short of the yardage IS the short-miss fault, stated per shot
 };
 const focusTag = f => f ? (f.tag || FOCUS_TAG[f.key] || null) : null;
 function coachFocus(sig){
@@ -8792,6 +8795,39 @@ function holeTips(st, EV){
     t.push({ key:'ob', ev:EV, s:'warn', src:`Out of bounds · ${obN} shot${obN === 1 ? '' : 's'}`,
       h:`OB has cost you ${obN * 2} strokes across ${st.holes} holes`,
       b:`${obT ? `${obT} off the tee` : ''}${obT && obG ? ' and ' : ''}${obG ? `${obG} on a shot at the green` : ''}. Out of bounds is stroke and distance — one penalty plus replaying the shot, so every one of these is two strokes before you have a ball in play, and it does not appear anywhere in your fairway or green percentages as anything worse than an ordinary miss. That is ${(obN * 2 / st.holes * 18).toFixed(1)} strokes a round of pure penalty. The fix is never a swing fix on the day: it is the club and the start line on the holes where OB is actually in play, decided on the tee before the swing rather than after it.` });
+
+  // LAB (Dec 20 2026): the two findings the yards-to-hole tap can make WITHOUT a baseline
+  // table. Both read `approachDist()`, the same reader as the by-distance table, so a
+  // finding and that table can never disagree. Neither compares a range against other
+  // golfers, and neither calls the longest range "worst" — a lower hit rate from further
+  // out is the normal shape, not a finding.
+  const AP = approachDist((st.rs || []).flatMap(r => Array.isArray(r.holes) ? r.holes : []), ladderCarry);
+  // 1. Under-clubbing: the club's own ladder carry does not reach the range he tapped.
+  //    Needs a club and a green result on the hole, so a hole reaches it by evidence only.
+  if(AP.fit.n >= 12 && AP.fit.under.n >= 4 && AP.fit.under.n / AP.fit.n >= 0.25){
+    const u = AP.fit.under;
+    t.push({ key:'app-underclub', ev:EV, s:'warn', src:`Into the green · ${AP.fit.n} shots with a yardage, a club and a green result`,
+      h:`${u.n} of ${AP.fit.n} approaches: the club does not carry the yardage you tapped`,
+      b:`On ${u.n} of ${AP.fit.n} the club's bag carry is short of the bottom of the range you tapped${u.short ? `, and <b>${u.short}</b> of those finished short of the green` : ''}. ${AP.fit.inr.n ? `With a club that fits the range, ${AP.fit.inr.short} of ${AP.fit.inr.n} finished short. ` : ''}Carries are today's bag numbers, not the day's, and wind, lie and slope are not on a card. The fix is on the tee of the shot: club to the middle of the range, not its front edge.` });
+  }
+  // 2. An inverted pair: a SHORTER range with a clearly lower hit rate than a LONGER one.
+  //    That needs no outside yardstick — closer should not be worse. Six green results a
+  //    side and a 20-point gap, and the widest such pair is the one stated.
+  {
+    const rs = AP.rows.filter(e => e.girN >= 6);
+    let best = null;
+    for(let i = 0; i < rs.length; i++) for(let j = i + 1; j < rs.length; j++){
+      const gap = rs[j].hit / rs[j].girN - rs[i].hit / rs[i].girN;   // rows are in ladder order: i is closer
+      if(gap >= 0.2 && (!best || gap > best.gap)) best = { near:rs[i], far:rs[j], gap };
+    }
+    if(best){
+      const n = best.near, f = best.far, pc = e => Math.round(e.hit / e.girN * 100);
+      t.push({ key:'app-range', ev:EV, s:'mid', tag: AD[n.k].hi != null && AD[n.k].hi <= 125 ? 'wedge-distance' : 'approach',
+        src:`Into the green · ${n.girN + f.girN} shots with a tapped yardage`,
+        h:`${AD[n.k].lab} yd: ${n.hit}/${n.girN} greens · ${AD[f.k].lab} yd: ${f.hit}/${f.girN}`,
+        b:`You hit ${pc(n)}% of greens from ${AD[n.k].lab} yards and ${pc(f)}% from ${AD[f.k].lab}, which is further out. Closer should not be worse${n.short ? `; ${n.short} of the ${n.girN - n.hit} misses from ${AD[n.k].lab} finished short` : ''}. This is your own two ranges against each other, not a strokes-gained number, and ${n.girN} and ${f.girN} shots are small samples.` });
+    }
+  }
 
   // ---- What the length of the putt he HOLED answers that a putt count never could ----
   // A two-putt hole records where the second putt was struck from, which is where the LAG
