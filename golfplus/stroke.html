@@ -204,6 +204,7 @@ dialog .caption{margin:4px 0 8px}#close{min-width:40px;min-height:40px}
 <p class=fine><span id=stamp></span>SG is strokes gained.<span id=generalNotes> Leave is the distance from the cup after a miss. Roll alone cannot identify a short, long, left or right finish. The 4–8 ft band excludes 8 ft. Above 10 ft, each band includes its upper limit only. A dash means no measurement.</span></p></main>
 <dialog aria-labelledby=title><div class="flex dialogTop"><h2 id=title></h2><button id=close aria-label=Close><svg width=16 height=16 viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8"/></svg></button></div><p class=caption>Distances in feet · H = hole, P = putt</p><table><thead><tr><th>Round</th><th>H · P</th><th>Start</th><th>Roll</th><th>Leave</th><th>SG</th></tr></thead><tbody></tbody></table></dialog>
 <script>
+if(window===top && /^https?:$/.test(location.protocol))location.replace('../?today=golfplus');
 const $=q=>document.querySelector(q);
 function golf(){
  const c=$('canvas'),g=c.getContext('2d'),d=g.createImageData(420,420),a=d.data,dimples=[];

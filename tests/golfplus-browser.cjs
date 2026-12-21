@@ -11,21 +11,21 @@ const updated={...sample,revision:2,events:[{...sample.events[0],rank:'T2'}]};
 const key='caddie_golfplus_v1';
 
 async function testWidth(browser,base,width){
-  const page=await browser.newPage({viewport:{width,height:844},serviceWorkers:'block'});
-  page.setDefaultTimeout(6000);
+  const host=await browser.newPage({viewport:{width,height:844},serviceWorkers:'block'});
+  host.setDefaultTimeout(6000);
   const errors=[],urls=[],pairs=[],reads=[];
   let response=sample;
-  page.on('pageerror',e=>errors.push(e.message));
-  page.on('request',r=>urls.push(r.url()));
-  page.on('framenavigated',f=>urls.push(f.url()));
+  host.on('pageerror',e=>errors.push(e.message));
+  host.on('request',r=>urls.push(r.url()));
+  host.on('framenavigated',f=>urls.push(f.url()));
 
   // Register the deny-by-default route first. Playwright tries the last matching route first.
-  await page.route('**/*',route=>{
+  await host.route('**/*',route=>{
     if(new URL(route.request().url()).origin===base)return route.continue();
     errors.push('Unexpected remote request');return route.abort();
   });
   const cors={'access-control-allow-origin':base,'access-control-allow-headers':'apikey, content-type, authorization, x-client-info','access-control-allow-methods':'POST, OPTIONS'};
-  await page.route('https://*.supabase.co/rest/v1/rpc/*',async route=>{
+  await host.route('https://*.supabase.co/rest/v1/rpc/*',async route=>{
     const req=route.request(),url=new URL(req.url());
     if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
     if(req.method()!=='POST'||url.search||url.hash){
@@ -52,7 +52,7 @@ async function testWidth(browser,base,width){
   async function refreshWith(payload){
     response=payload;
     const before=reads.length;
-    const reply=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/rest/v1/rpc/caddie_golfplus'));
+    const reply=host.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/rest/v1/rpc/caddie_golfplus'));
     await page.click('#refresh');
     await (await reply).finished();
     // Let the fetch completion update the status, cache and mounted frames.
@@ -63,7 +63,10 @@ async function testWidth(browser,base,width){
     assert.equal(await page.locator('#tags select').inputValue(),'press');
   }
 
-  await page.goto(base+'/golfplus/index.html');
+  // Exercise the underlying sync adapter in isolation. Public bookmarks open Today.
+  await host.route(base+'/adapter-test',r=>r.fulfill({contentType:'text/html',body:'<style>body{margin:0}iframe{border:0;width:100%;height:100%}</style><iframe name="adapter" src="/golfplus/index.html"></iframe>'}));
+  await host.goto(base+'/adapter-test');
+  const page=host.frame({name:'adapter'});
   await page.evaluate(()=>localStorage.setItem('caddiehq_v1','unchanged'));
   assert.equal(await page.locator('input[type=file]').count(),0);
   await submit(badCode);
@@ -93,7 +96,7 @@ async function testWidth(browser,base,width){
   // A fresh page must reuse its own device credential, not the single-use code.
   response=updated;
   const priorReads=reads.length;
-  await page.reload();
+  await page.goto(base+'/golfplus/index.html');
   await tour.locator('#rank').filter({hasText:'T2'}).waitFor();
   assert.equal(pairs.length,2);
   assert.ok(reads.length>priorReads);
@@ -111,7 +114,7 @@ async function testWidth(browser,base,width){
   await lab.locator('#log').click();
   assert.equal(await lab.locator('dialog tbody tr').count(),18);
   assert.equal(await page.locator('input[type=file]').count(),0);
-  for(const f of page.frames())assert.ok(await f.evaluate(()=>document.body.scrollWidth<=innerWidth));
+  for(const f of host.frames())assert.ok(await f.evaluate(()=>document.body.scrollWidth<=innerWidth));
   assert.equal(await page.evaluate(()=>localStorage.getItem('caddiehq_v1')),'unchanged');
 
   for(const body of reads){
@@ -125,7 +128,7 @@ async function testWidth(browser,base,width){
     assert.ok(!urls.some(url=>url.includes(secret)),'Credential leaked into a URL');
   }
   assert.deepEqual(errors,[]);
-  await page.close();
+  await host.close();
   console.log('PASS GOLF+ '+width);
 }
 

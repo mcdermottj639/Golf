@@ -105,6 +105,7 @@ section,.poster,main>*{min-width:0}
 <div id=more hidden><button class="flex" onclick="toggleCard()" aria-expanded="false" id="openCard" aria-controls="card"><svg width=19 height=19 viewBox="0 0 24 24" stroke="#cbf753" fill="none" stroke-width="1.8"><rect x=3 y=3 width=18 height=18 rx=4 /><path d="M3 9h18M9 10v11M3 15h18"/></svg><b id=morelabel>Full scorecard</b><svg width=18 height=18 viewBox="0 0 24 24" stroke="currentColor" fill=none stroke-width=1.7><path d="m5 9 7 7 7-7"/></svg></button><div id=card hidden></div></div>
 <div id=bottom class=bottom hidden><details><summary id="stamp">Event details</summary><p id=sources></p><p>Positive margins mean fewer putts than the other finishers. The top 10 is the ten best other finishers, held constant for the whole event. SG uses the GOLF+ benchmark. The chart shows individual round totals as you move through the holes.</p></details></div>
 <script>
+if(window===top && /^https?:$/.test(location.protocol))location.replace('../?today=golfplus');
 'use strict';
 const $ = id => document.getElementById(id);
 const valid = Number.isFinite;

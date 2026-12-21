@@ -99,13 +99,14 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v319';
+const BUILD = 'v320';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v320', d:'2026-12-21', items:['GOLF+ · Compare 18-hole practice and tournament rounds, review matched starts and split first-putt results by green speed in Caddie HQ.'] },
   { b:'v319', d:'2026-12-17', items:['Play Links · Draw has a longer follow-through. Sweep nearly halfway up for Stock and close to the top for High. Start near the ball or pull down elsewhere on the course to keep your aim steady.', 'Chips break on the slope after landing. Putts catch the edge, lip out or drop according to speed and line. Ball rotation, contact sounds and replay follow the shot.'] },
   { b:'v318', d:'2026-12-16', items:['Play Links · A lighter first cut, close-cropped fringe and deeper rough change how the ball sits and plays. Short chips send up fewer clippings.','See the ball in the sand, even from behind a bunker lip. Watch a pitch settle sooner than a drive, with short roll shown in feet.','The sky and green stay consistent through each hole. Approach suggestions account for the wind, lie and rollout.'] },
   { b:'v317', d:'2026-12-16', items:['Play Links · Swing up-right for a draw and up-left for a fade. Taking it back the other way adds bend. Low shots have twice the room, with a higher threshold for High.','The live guide shows path, start line and peak. Follow the flight from behind in Director or Chase.','For backspin, finish at Stock or High and flick down. Angle the flick left or right to steer the check on the green. Try it in Draw guide without counting a stroke.','Watch the spray from sand, the grass kicked up in rough and the first bounce on the green. Change green firmness under Lab → Conditions.','The next tee opens automatically after five seconds. Tap Stay to review the hole, or turn off auto-advance in Lab.'] },
@@ -3190,7 +3191,7 @@ function hqActivityRows(rows){
     <span class="hq-activity-stat">${hqIcon('arrow')}</span></button>`).join('')}</div>`;
 }
 function golfPlusEntry(){
-  return `<a class="gp-open" href="./golfplus/index.html"><span class="gp-brand">GOLF<span>+</span></span><span class="gp-title">Putting dashboard</span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>`;
+  return `<a class="gp-open" href="./?today=golfplus"><span class="gp-brand">GOLF<span>+</span></span><span class="gp-title">Putting dashboard</span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>`;
 }
 function hqOverview(){
   const rows=allDayRows(),range=rows.find(r=>r.kind==='range'),latest=rows.find(r=>r.kind==='sim'||r.kind==='outdoor');
@@ -10805,7 +10806,7 @@ function bumpGearCounters(){
 const ACTIONS = {
   'live-hole-guide': el => window.CaddieCoursePrep?.openGuide(el.dataset.course,+el.dataset.n),
   'live-hole-map': el => window.CaddieCoursePrep?.openLiveMap(el.dataset.course,+el.dataset.n),
-  'open-golfplus': () => location.assign('./golfplus/index.html'),
+  'open-golfplus': () => location.assign('./?today=golfplus'),
   'open-links': () => render('links'),
   'open-course-prep': el => { if(!el?.dataset.course)window.CaddieCoursePrep?.openNearest(); window.CaddieCoursePrep?.openHole(el?.dataset.n || 1,el?.dataset.course); render('courseprep'); },
   'hq-explore': () => window.CaddieExplorer?.open(),
@@ -12308,7 +12309,7 @@ window.openCaddieToday=function(){
  const panel=document.createElement('dialog');panel.id='todayShell';panel.setAttribute('aria-label','Caddie HQ Today');
  panel.style.cssText='margin:0;padding:0;border:0;max-width:none;max-height:none;width:100%;height:100%;background:#faf7ed;overflow:hidden';
  const target=new URL(location.href).searchParams.get('today');
- const hash=target==='compare'?'#compare':target==='putting'?'#putting':'';
+ const hash=target==='golfplus'?'#putt':target==='compare'?'#compare':target==='putting'?'#putting':'';
  panel.innerHTML='<iframe src="./today/index.html'+hash+'" title="Caddie HQ Today" style="border:0;display:block;width:100%;height:100%"></iframe>';
  panel.addEventListener('cancel',e=>{e.preventDefault();window.todayExit('home')});
  document.body.append(panel);panel.showModal();

@@ -1,7 +1,9 @@
 # GOLF+ Putting
 
-Open GOLF+ from Overview or Putting Lab and paste a one-time code. The launcher's
-standalone route is golfplus/index.html. The browser generates a random read token
+One live route: /Golf/?today=golfplus. One lab: Caddie HQ inside the private Operations HQ test room.
+Build both from today/putt.js. Never ship analytics to a second dashboard. Old GOLF+ bookmarks
+redirect into Today. Its embedded settings adapter keeps sync and grip corrections on this device.
+The browser generates a random read token
 before redeeming the code. The server stores only its SHA-256 digest. The code
 is consumed on success. Keep all codes and player data out of git.
 The client uses only the project's publishable API key and three scoped POST calls.
@@ -10,11 +12,7 @@ open, return and while visible, retaining its verified snapshot when offline.
 The same-origin browser storage key caddie_golfplus_v1 is independent of course,
 practice, equipment and film history. Only pair browsers and devices you trust.
 
-Three views load from the same origin. Night Tour has event history, round
-switching, a cumulative SG chart, per-hole comparisons and a full card. Links
-compares completed gross scores and opens a selected round in Night Tour. Stroke
-Lab groups shots by distance, round and grip. A grip edit in settings overrides the
-recorded value on this device only. Disconnect clears only this dashboard.
+Daily and Weekly show event history, rounds and per-hole comparisons. All putts filters shots by distance, round and grip. Compare and Green speed use full rounds only. A grip edit in Sync & grips overrides the recorded value on this device only. Disconnect clears only this dashboard.
 
 ## Data contract
 
@@ -26,7 +24,7 @@ The service worker caches display assets only.
   (ISO with timezone), grip (press, conventional, claw, mixed, unknown), putts.
   Press means conventional with forward press. Conventional and claw mean no press.
 - Optional round fields are stimp (positive number) and greenSpeed (the exact
-  displayed label). Use null when unavailable. Stroke Lab groups numeric
+  displayed label). Use null when unavailable. Green speed groups numeric
   readings separately from label-only and unknown rounds. Never convert
   a label into a number or infer green speed from distance traveled.
 - Putt fields are hole, putt (both 1-based), start, roll, leave (feet), made
@@ -47,7 +45,7 @@ The service worker caches display assets only.
 Run node tests/golfplus-browser.cjs with the same Playwright setup as the
 Overview browser suite. It uses a synthetic card only.
 
-Stroke Lab → Green speed groups holes by first-putt distance. Each band
+GOLF+ → Green speed groups holes by first-putt distance. Each band
 includes its upper limit. Makes and SG use first putts, leave uses missed
 first putts, and three-putt rate counts holes with three or more putts.
 Opening a band’s shot log includes follow-ups on those holes.
@@ -56,7 +54,7 @@ Run node tests/golfplus-speed.cjs for the synthetic green speed checks.
 
 ### Comparing full rounds
 
-Stroke Lab → Compare separates Single Player Round (practice proxy) from
+GOLF+ → Compare separates Single Player Round (practice proxy) from
 Tournament. Each card carries mode (single or tournament), course, tees and
 pins. Individual putts may carry miss, elevation and break from verified Putt
 History matches. Account-wide sample windows are excluded. Matched pairs use

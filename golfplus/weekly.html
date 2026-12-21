@@ -134,6 +134,7 @@ button:focus-visible, summary:focus-visible{outline:3px solid #bb6717;outline-of
 </div></div><footer></footer>
 </main>
 <script>
+if(window===top && /^https?:$/.test(location.protocol))location.replace('../?today=golfplus');
 'use strict';
 
 let seed=152;function rand(){seed=(seed*16807)%2147483647;return seed/2147483647}

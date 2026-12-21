@@ -1,6 +1,8 @@
 // The only persistent store used here belongs to GOLF+. Never import into caddiehq_v1.
 (() => {
   'use strict';
+  if(window===top){location.replace('../?today=golfplus');return;}
+  const integrated=window.frameElement?.id==='todayTour';
   const $=id=>document.getElementById(id), nav=document.querySelector('nav');
   const views={night:'Night Tour',weekly:'Links',stroke:'Stroke Lab'};
   const grips={press:'Forward press',conventional:'Conventional, no press',claw:'Claw, no press',mixed:'Mixed',unknown:'Unknown'};
@@ -56,6 +58,7 @@
     if(win?.renderGolf)win.renderGolf(applyTags(),roundId);
   }
   function openView(view,roundId){
+    if(integrated){manage();return;}
     if(!Object.hasOwn(views,view)||!state)return;
     current=view;
     $('setup').hidden=true;
@@ -93,6 +96,7 @@
         parent.receiveTour?.(state&&!revoked ? applyTags() : null);
     }catch{}
     $('loaded').hidden=$('grips').hidden=nav.hidden=!state;
+    if(integrated){nav.hidden=true;$('resume').textContent='Return to GOLF+';}
     $('start').hidden=!!state;
     $('activation').hidden=!!state?.pair&&!revoked;
     $('heading').textContent=revoked?'Reconnect this device':state?'Rounds & grips':'Connect your rounds';
@@ -200,7 +204,7 @@
     }
   };
   $('manage').onclick=manage;
-  $('resume').onclick=()=>openView(current);
+  $('resume').onclick=()=>integrated?parent.tourReturn():openView(current);
   nav.onclick=e=>{const b=e.target.closest('button');if(b)openView(b.dataset.view);};
   window.addEventListener('message',e=>{
     if(e.origin===location.origin&&e.source===frames.get('weekly')?.contentWindow&&e.data?.type==='golfplus:round'&&state?.snapshot.rounds.some(r=>r.id===e.data.id))openView('night',e.data.id);
