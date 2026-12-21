@@ -14,19 +14,20 @@ const trio=(arr,ink=false)=>'<div class="gpStats'+(ink?' gpInk':'')+'">'+arr.map
 const push=(fn,t)=>'<button class="gpPush" onclick="'+fn+'">'+t+ico('arrow',18)+'</button>';
 const details=(title,body)=>'<details class="gpBook"><summary>'+title+ico('down',18)+'</summary>'+body+'</details>';
 const table=(labels,vals)=>'<table class="gpTable"><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+vals.map(a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
-const log=a=>table(['H · P','Start','Roll','Leave','Pace','SG'],a.map(p=>[p.hole+' · '+p.putt,p.start??'—',p.roll??'—',p.made?'0':p.leave??'—',pace(p),gain(p.sg)]));
+const log=a=>table(['H · P','Start','Roll','Leave','Miss¹','SG'],a.map(p=>[p.hole+' · '+p.putt,p.start??'—',p.roll??'—',p.made?'0':p.leave??'—',p.miss?esc(p.miss):pace(p),gain(p.sg)]))+foot('¹ History where available. Otherwise, roll minus start is a pace proxy.');
 const V={event:'weekly',lab:false,r:0,h:null,band:4,grip:'all',scope:'all',stage:'all'};
 let E=[],R=[],A=[],holes=[],curve=[],roundInfo=null;
 const chooseH=i=>{V.h=+i;drawHole()};
-const current=()=>E.find(e=>e.kind===V.event)||E[0];
+const current=()=>D.golf.events.find(x=>x.id===V.archive&&x.kind===V.event)||E.find(e=>e.kind===V.event)||E[0];
 const rebuild=()=>{
- R=D.golf?.rounds||[];
+ R=[...new Map((D.golf?.rounds||[]).filter(full).map(r=>[r.id,r])).values()];
  E=latestEvents().sort((x,y)=>Date.parse(y.asOf)-Date.parse(x.asOf)).filter((e,i,a)=>a.findIndex(x=>x.kind===e.kind)===i);
  A=R.flatMap((r,i)=>r.putts.map(p=>({...p,grip:r.grip||'untagged',rid:r.id,round:i})));
 };
-const topbar=()=>'<div class="gpTop">'+tag('GOLF+ &nbsp; / &nbsp; Putting')+'<h2>'+(V.lab?'Putting lab':'Tournaments')+'</h2></div>'+toggle('mode',[...[['daily','Daily'],['weekly','Weekly']].filter(([k])=>E.some(e=>e.kind===k)),['lab','All putts']],V.lab?'lab':V.event);
+const topbar=()=>'<div class="gpTop">'+'<div class="gpTools">'+tag('GOLF+ &nbsp; / &nbsp; Putting')+(document.getElementById('tourBox')?'<button onclick="tourOpen()">Sync &amp; grips</button>':'')+'</div>'+'<h2>'+(section==='compare'?'Compare rounds':section==='speed'?'Green speed':V.lab?'All putts':'Tournaments')+'</h2></div>'+toggle('mode',[...[['daily','Daily'],['weekly','Weekly']].filter(([k])=>E.some(e=>e.kind===k)),['lab','All putts']],section||(V.lab?'lab':V.event))+toggle('mode',[['compare','Compare'],['speed','Green speed']],section);
 window.Putt={
- mode(k){if(k==='lab')V.lab=true;else Object.assign(V,{event:k,r:0,h:null,lab:false});render()},
+ history(id){Object.assign(V,{archive:id,r:0,h:null});render(true)},
+ mode(k){section=['speed','compare'].includes(k)?k:'';if(section){render();return}V.archive='';if(k==='lab')V.lab=true;else Object.assign(V,{event:k,r:0,h:null,lab:false});render()},
  round(i){V.r=+i;V.h=null;render(true);jumpRight()},
  hole:chooseH,
  step(d){chooseH((V.h+d+18)%18)},
@@ -34,10 +35,148 @@ window.Putt={
  filter(k,v){V[k]=k==='band'?+v:v; render(true);if(k==='band')jumpRight()},
  all(){Object.assign(V,{grip:'all',stage:'all',scope:'all',band:4});render()},
  band(b){V.band=+b;render(true);jumpRight()},
- explore(){Object.assign(V,{lab:true,grip:'all',scope:'all',stage:'all',band:4});render()},
+ explore(){section='';Object.assign(V,{lab:true,grip:'all',scope:'all',stage:'all',band:4});render()},
  back(){const el=document.querySelector('#view');el.scrollTop=0;document.querySelector('.gpPane').scrollTop=0},
  drill(){go('train',{drill:'grip'})},
 };
+
+const speedRanges=['Up to 10','10–20','20–30','30–45','Over 45'];
+function speedOf(r){
+  if(Number.isFinite(r.stimp)&&r.stimp>0)return {id:'n:'+r.stimp,name:'Stimp '+r.stimp,kind:'Numeric Stimp'};
+  const label=typeof r.greenSpeed==='string'?r.greenSpeed.trim():'';
+  if(label&&!/^unknown$/i.test(label))return {id:'l:'+label.toLowerCase(),name:label,kind:'Label only'};
+  return {id:'?',name:'Unknown',kind:'No reading'};
+}
+function bySpeed(current){
+  const groups=new Map();
+  for(const r of current){
+    const {id}=r.speed;
+    if(!groups.has(id))groups.set(id,{...r.speed,rounds:0,bins:speedRanges.map(()=>[])});
+    const g=groups.get(id);
+    g.rounds++;
+    const holes=new Map();
+    for(const p of r.shots){
+      if(!holes.has(p.hole))holes.set(p.hole,[]);
+      holes.get(p.hole).push(p);
+    }
+    for(const hole of holes.values()){
+      const first=hole.find(p=>p.putt===1);
+      if(!first||!hole.some(p=>p.made))continue;
+      const x=first.start;
+      g.bins[x<=10?0:x<=20?1:x<=30?2:x<=45?3:4].push({first,hole});
+    }
+  }
+ return [...groups.values()];}
+const modeKeys=['single','tournament'],modeNames=['Single player','Tournament'];
+const add=xs=>xs.every(Number.isFinite)?xs.reduce((n,x)=>n+x,0):null;
+function sumBins(bins){
+  return Object.fromEntries(['n','sg','made','three','leave'].map(k=>[k,add(bins.map(b=>b[k]))]));
+}
+function cardStats(r){
+  const group=bySpeed([r])[0];
+  if(!group||group.bins.flat().length!==18)return null;
+  return {id:r.id,mode:r.mode,r,strokes:r.strokes,putts:r.shots.length,sg:add(r.shots.map(p=>p.sg)),
+    bins:group.bins.map(rows=>({n:rows.length,made:rows.filter(x=>x.first.made).length,
+      sg:add(rows.map(x=>x.first.sg)),leave:add(rows.filter(x=>!x.first.made).map(x=>x.first.leave)),
+      three:rows.filter(x=>x.hole.length>=3).length}))};
+}
+function pairedCards(items){
+  const pool=new Map(),pairs=[];
+  for(const x of items.filter(x=>x.r).sort((a,b)=>a.r.time-b.r.time)){
+    const r=x.r;
+    if(!r.course||!r.tees||!r.pins||!r.time||r.speed.id==='?')continue;
+    const starts=r.shots.filter(p=>p.putt===1).sort((a,b)=>a.hole-b.hole).map(p=>p.start);
+    const key=JSON.stringify([r.course,r.tees,r.pins,r.speed.id,...starts]);
+    if(!pool.has(key))pool.set(key,[]);
+    const q=pool.get(key);
+    if(x.mode==='single')q.push(x);
+    else if(q.length&&q.at(-1).r.time<x.r.time)pairs.push([q.pop(),x]);
+  }
+  return pairs.reverse();
+}
+function summaryFor(items,mode){
+  const xs=items.filter(x=>x.mode===mode);
+  const bins=speedRanges.map((_,i)=>sumBins(xs.map(x=>x.bins[i])));
+  return {n:xs.length,bins,all:sumBins(bins),strokes:add(xs.map(x=>x.strokes)),putts:add(xs.map(x=>x.putts)),sg:add(xs.map(x=>x.sg))};
+}
+const ratio=(a,b)=>a===null||!b?null:a/b;
+const dec=x=>Number.isFinite(x)?x.toFixed(2):'—';
+let section='',pairedOnly=false,bin=-1,speedKey='',modeFilter='all';
+const pct=(x,n)=>x==null||!n?'—':Math.round(100*x/n)+'%';
+const distanceNames=['All starts','≤10 ft','>10–20','>20–30','>30–45','>45 ft'];
+const full=r=>r.id&&Array.isArray(r.putts)&&r.putts.length>=18&&r.putts.every((p,i,a)=>{
+ const prev=a[i-1];
+ return p.hole===(prev?prev.hole+Number(prev.made):1)&&p.putt===(prev&&!prev.made?prev.putt+1:1)&&Number.isFinite(p.start)&&typeof p.made==='boolean'
+})&&r.putts.at(-1).hole===18&&r.putts.at(-1).made;
+function analysis(){
+ const rounds=R.filter(full).map(r=>({...r,shots:r.putts,speed:speedOf(r),time:Date.parse(r.playedAt),strokes:r.putts.length}));
+ const coverage=D.golf.events.flatMap(e=>Array.isArray(e.modeTotals)?e.modeTotals:[]);
+  const valid=rounds.filter(r=>modeKeys.includes(r.mode)).map(cardStats).filter(Boolean);
+  const ids=new Set(rounds.map(r=>r.id));
+  for(const x of coverage){
+    if(!x?.id||ids.has(x.id)||!modeKeys.includes(x.mode)||x.bins?.length!==5||
+      !x.bins.every(b=>b&&Number.isInteger(b.n)&&b.n>=0&&b.made>=0&&b.made<=b.n&&b.three>=0&&b.three<=b.n)||
+      sumBins(x.bins).n!==18||!Number.isInteger(x.strokes)||!Number.isInteger(x.putts)||x.strokes<x.putts)continue;
+    ids.add(x.id);valid.push(x);
+  }
+  const pairs=pairedCards(valid);
+
+ const compare=section==='compare';
+ const cards=rounds.filter(r=>modeFilter==='all'||r.mode===modeFilter);
+ const groups=[...new Map(cards.map(x=>[x.speed.id,x.speed])).values()].sort((a,b)=>Number(a.id==='?')-Number(b.id==='?'));
+ if(!groups.some(g=>g.id===speedKey))speedKey=groups[0]?.id;
+ const items=compare?(pairedOnly&&pairs.length?pairs.flat():valid):cards.map(cardStats).filter(Boolean);
+ const focus=compare?items:items.filter(x=>x.r.speed.id===speedKey);
+ const sides=compare?modeKeys.map(k=>summaryFor(items,k)):groups.map(g=>summaryFor(items.filter(x=>x.r.speed.id===g.id).map(x=>({...x,mode:'speed'})),'speed'));
+ const names=compare?['Single','Tournament']:groups.map(g=>esc(g.name));
+ const view=compare?sides:sides.filter((s,i)=>groups[i].id===speedKey);
+ const at=(s,k)=>k===-1?s.all:s.bins[k], first=v=>ratio(v.sg,v.n);
+ const leftTitle=compare?'Practice vs tournament':'Green speed';
+ const metric=(k,f)=>[k,...sides.map(f)];
+ const buttonRow=compare?toggle('pair',[['all','All rounds'],...(pairs.length?[['pair','Matched ('+pairs.length+')']]:[])],pairedOnly&&pairs.length?'pair':'all'):toggle('pool',[['all','All'],['single','Single'],['tournament','Tournament']],modeFilter);
+ const cols=compare?names:groups.map((g,i)=>'<button aria-pressed="'+(g.id===speedKey)+'" onclick="Putt.speed('+i+')">'+names[i]+'</button>');
+ Putt.speed=i=>{speedKey=groups[i]?.id;render(true)};
+ const grid=(label,rows)=>'<div class="gpScroll">'+table([label,...cols],rows)+'</div>';
+ const delta=sides.length===2&&sides.every(x=>x.n)?sides[0].strokes/sides[0].n-sides[1].strokes/sides[1].n:null;
+ const note=compare?(pairedOnly&&pairs.length?'Single player first. Same course, tees, pins, speed and 18 starts.':'Full 18-hole rounds. Single player counts as practice. Setups vary.'):'First putts by starting distance. Numeric Stimp and speed labels stay separate. Select a speed for its scorecards.';
+ const extra=items.filter(x=>!x.r).length;
+ let left=topbar()+buttonRow+foot(note);
+ if(!items.length)return [left,foot('No complete rounds for this selection.')];
+ if(compare){
+   left+='<div class="gpDuo gpInk">'+sides.map((s,i)=>'<div><small>'+modeNames[i]+'</small><b>'+dec(ratio(s.strokes,s.n))+'</b><small>'+s.n+' rounds · '+s.putts+' putts</small></div>').join('')+'</div>'+foot('Strokes per 18 · '+items.length*18+' holes'+(delta==null?'':Math.abs(delta)<.005?' · Even':' · '+dec(Math.abs(delta))+' fewer in '+(delta>0?'tournaments':'single player')));
+ }else{
+   const g=groups.find(x=>x.id===speedKey);
+   left+=trio([[focus.length,'rounds'],[focus.length*18,'holes'],[gain(first(view[0].all)),'first SG / putt']],true)+foot(esc(g.name)+' · '+g.kind+' · '+items.length+' detailed rounds across speeds');
+ }
+ left+=grid('Full rounds',[metric('Rounds',s=>s.n),metric('One-putts',s=>s.all.made+' / '+s.all.n),metric('3+ putts',s=>pct(s.all.three,s.all.n)),metric('First SG / putt',s=>gain(first(s.all))),metric('Total SG',s=>s.n?gain(s.sg):'—')]);
+ if(extra)left+=foot(extra+' summary-only round included. Penalties count only in scores. Shot logs use detailed rounds.');
+ let right=tag('First putt · SG per attempt')+foot('Tap a starting distance for makes, leaves and three-putts.');
+ const peak=Math.max(.01,...sides.flatMap(s=>[s.all,...s.bins].map(b=>Math.abs(first(b)))));
+ right+=grid('Start',distanceNames.map((label,i)=>['<button aria-pressed="'+(bin===i-1)+'" onclick="Putt.distance('+(i-1)+')">'+label+'</button>',...sides.map(s=>{
+   const v=first(at(s,i-1));
+   return '<button class="gpMeter" onclick="Putt.distance('+(i-1)+')">'+gain(v)+'<i><em style="'+(v<0?'right':'left')+':50%;background:var('+(v<0?'--bad':'--good')+');width:'+Math.abs(v)*50/peak+'%"></em></i></button>'
+ })]));
+ const split=(label,f)=>metric(label,s=>f(at(s,bin)));
+ right+=grid(distanceNames[bin+1],[split('Made',v=>v.n?v.made+' / '+v.n:'—'),split('Make rate',v=>pct(v.made,v.n)),split('Miss leave',v=>v.leave!=null&&v.n>v.made?dec(v.leave/(v.n-v.made))+' ft':'—'),split('3+ putts',v=>pct(v.three,v.n))]);
+ const shots=focus.flatMap(x=>x.r?.shots||[]),misses=shots.filter(p=>!p.made&&p.miss),cnt=re=>misses.filter(p=>re.test(p.miss)).length;
+ right+=tag('Miss direction · all starts')+foot(misses.length+' of '+shots.filter(p=>!p.made).length+' misses labeled in shot history. Unlabeled misses are excluded.');
+ if(misses.length)right+='<div class="gpMap">'+['Long left','Long','Long right','Left','Cup','Right','Short left','Short','Short right'].map(t=>'<div>'+(t==='Cup'?'<span>⛳</span>':'<b>'+misses.filter(p=>p.miss.toLowerCase()===t.toLowerCase()).length+'</b><small>'+t+'</small>')+'</div>').join('')+'</div>'+foot(cnt(/short/i)+' short · '+cnt(/long/i)+' long · '+cnt(/left/i)+' left · '+cnt(/right/i)+' right. Diagonals count on both axes.');
+ const card=x=>foot(esc(x.r.name)+' · '+stamp(x.r.playedAt)+' · '+esc(x.r.speed.name)+(x.r.greenSpeedSource?' · '+esc(x.r.greenSpeedSource):''))+log(x.r.shots);
+ if(compare&&pairs.length)right+=tag('Matched rounds · single then tournament')+pairs.map(pair=>details(esc(pair[0].r.course)+' · '+pair.map(x=>x.strokes).join(' → '),pair.map(card).join(''))).join('');
+ if(!compare)right+=tag('Round settings')+focus.map(x=>details(esc(x.r.name)+' · '+x.strokes,foot(esc([x.r.mode,x.r.tees,x.r.pins,x.r.greenSpeed].filter(Boolean).join(' · ')))+card(x))).join('');
+ return [left,right]
+}
+Object.assign(Putt,{
+ pair:k=>{pairedOnly=k==='pair';render(true)},
+ pool:k=>{modeFilter=k;render(true)},
+ distance:k=>{bin=k;render(true)}
+});
+function archive(e){
+ const choices=D.golf.events.filter(x=>x.kind===e.kind).sort((x,y)=>Date.parse(y.asOf)-Date.parse(x.asOf));
+ const pick=choices.length>1?'<div class="gpFilters"><label style="grid-column:1/-1"><span>Event</span><select aria-label="Event" onchange="Putt.history(this.value)">'+choices.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===e.id?'selected':'')+'>'+esc(x.course)+' · '+stamp(x.asOf)+'</option>').join('')+'</select></label></div>':'';
+ const hist=D.golf.events.flatMap(x=>x.rankingHistory||[]).sort((a,b)=>Date.parse(b.asOf)-Date.parse(a.asOf)),h=hist[0];
+ return pick+(h?details('Season rank · #'+esc(String(h.rank??'—'))+' / '+(h.entries??'—'),foot(esc(h.season)+' · '+stamp(h.asOf))+trio([[h.points??'—','points'],[h.weeklyMove==null?'—':fmt(h.weeklyMove),'weekly move'],[h.decay??'—','falling off']])+table(['Season','Rank','Points'],hist.slice(0,14).map(x=>[esc(x.season),x.rank??'—',x.points??'—']))):'');
+}
 
 function repeatStart(){
  const ev=current()
@@ -80,7 +219,7 @@ function eventView(){
  const stampLine=foot((e.closed?'Final':'In progress at snapshot')+' · '+stamp(e.asOf||D.golf.asOf));
  const group=tag('Round review')+'<div class="gpRounds">'+rounds.map((a,i)=>'<button aria-pressed="'+(i===V.r)+'" onclick="Putt.round('+i+')"><span>R'+(i+1)+'</span><b>'+signed(a&&withSG(a.putts))+'</b></button>').join('')+'</div>';
  const benchmarks=details('How you compare',foot('Positive margins mean you took fewer putts than the comparison average. SG is the sum of GOLF+ strokes gained, a separate measure.')+table(['Score','To par','vs. field','vs. top 10'],[...e.rounds.map((a,i)=>['R'+(i+1),fmt(a.score),gain(a.field),gain(a.top10)]),['Event',fmt(e.score),gain(e.field),gain(e.top10)]])+foot('The displayed rank includes all entries. Your rank among finishers was '+esc(e.finishedRank||'unavailable')+'.'));
- const left=topbar()+title+head+'<div class="gpMeta">'+(complete?putts.length+' putts &nbsp;·&nbsp; '+18*rounds.length+' holes':'Partial shot history')+'</div>'+stats+foot(standing)+(rounds.length>1?group:'')+stampLine+swings(e,rounds)+benchmarks+push('Putt.explore()','Compare grips by distance');
+ const left=topbar()+archive(e)+title+head+'<div class="gpMeta">'+(complete?putts.length+' putts &nbsp;·&nbsp; '+18*rounds.length+' holes':'Partial shot history')+'</div>'+stats+foot(standing)+(rounds.length>1?group:'')+stampLine+swings(e,rounds)+benchmarks+push('Putt.explore()','Compare grips by distance');
  if(!byHole||!complete)return [left,'<h3>Round details pending</h3>'+foot('The snapshot has no complete set of putts for this event.')];
  holes=Array.from({length:18},(_,i)=>byHole.putts.filter(p=>p.hole===i+1));
  if(holes.some(a=>withSG(a)==null))return [left,'<h3>Incomplete SG</h3>'+log(byHole.putts)];
@@ -177,14 +316,16 @@ function explorer(){
 }
 views.putt=arg=>{
  rebuild();
+ if(arg?.lab||arg?.event){section='';V.archive=''}
  if(arg?.event)Object.assign(V,{event:arg.event,lab:false,r:0,h:null});
  if(arg?.lab)Object.assign(V,{lab:true,band:4,stage:'all',grip:'all',scope:'all'});
  if(!E.length)V.lab=true;
  if(!R[+V.scope])V.scope='all';
- return (V.lab?explorer():eventView()).map(content=>'<section class="pane gpPane">'+content+'</section>').join('');
+ return (section?analysis():V.lab?explorer():eventView()).map(content=>'<section class="pane gpPane">'+content+'</section>').join('');
 };
 document.head.insertAdjacentHTML('beforeend','<style id="puttStyles"></style>');
 document.getElementById('puttStyles').textContent=[
+".gpDuo,.gpMap{display:grid;grid-template-columns:repeat(2,1fr);text-align:center;border-radius:16px;padding:16px 0;margin-top:13px}.gpDuo div+div{border-left:1px solid #ffffff50}.gpDuo b{display:block;font:600 34px/1.35 var(--serif)}.gpDuo small,.gpMap small{display:block;font-size:12px}.gpMap{grid-template-columns:repeat(3,1fr);background:radial-gradient(circle,var(--bg) 10%,var(--sub) 11%,var(--sub) 33%,var(--line) 34%,var(--sub) 35%);margin-bottom:10px;gap:12px}.gpMap b{font-size:20px}.gpMap span{font-size:25px}.gpScroll{overflow:auto;max-width:100%}.gpScroll button{min-height:42px;padding:4px 8px;border-radius:8px}.gpScroll td{padding:4px 1px}.gpScroll .gpMeter{width:100%;min-width:70px;text-align:right}.gpMeter i{display:block;background:var(--line);position:relative;height:5px;margin-top:4px;border-radius:5px}.gpMeter em{position:absolute;height:100%;border-radius:4px}.gpSwitch+.gpSwitch{margin:5px 0 14px}.gpTools{display:flex;justify-content:space-between;align-items:center}.gpTools button{font-size:13px;color:var(--accent)}.gpScroll .gpTable{margin-top:0}",
 '.gpSame{padding:13px 12px 0;border-radius:14px;margin-block:15px;background:var(--sub)}.gpSame p{margin-top:5px}.gpSame .gpPush{margin-bottom:13px}',
 '.gpPane{color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.38;min-width:0}',
 '.gpPane button{color:inherit;font-size:14px;font-weight:700;min-height:44px}',

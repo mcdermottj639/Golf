@@ -17,7 +17,8 @@ function sample(){
   D.scoreOnly=[{date:'2026-12-09',course:'Score only',score:70,putts:30}];
   D.golf={events:[],rounds:[{id:'vr',grip:'press',name:'Sample VR',playedAt:'2026-12-09T12:00:00Z',putts:[
     {hole:1,putt:1,start:14,roll:12,leave:2,sg:-.1,made:false},
-    {hole:1,putt:2,start:2,roll:2,leave:0,sg:.05,made:true}
+    {hole:1,putt:2,start:2,roll:2,leave:0,sg:.05,made:true},
+    ...Array.from({length:17},(_,i)=>({hole:i+2,putt:1,start:3,roll:3,leave:0,sg:.02,made:true}))
   ]}]};
   go('home');
 }
