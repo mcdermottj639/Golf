@@ -57,6 +57,21 @@ function card(id,greenSpeed,stimp,grip='press'){
       assert.deepEqual(await page.locator('#speedStats b').allTextContents(),['0%','—','—','20%']);
       a.putts.forEach(p=>p.start=6);await render([a]);
       assert.equal(await page.isDisabled('#speedLog'),true);
+      const same={course:'Lake',tees:'Middle',pins:'Easy',mode:'single'};
+      const solo={...card('Solo','Medium',null),...same};
+      const tour={...card('Tour','Medium',null),...same,mode:'tournament',playedAt:'2026-02-11T17:00:00Z'};
+      const nine={...solo,id:'Partial',putts:solo.putts.filter(p=>p.hole<10)};
+      await render([solo,tour,nine,solo]);await page.click('#byMode');
+      assert.match(await page.innerText('#count'),/2 full rounds · 36 holes/);
+      assert.equal(await page.locator('#pairRows button').count(),1);
+      await page.click('#matches');await page.locator('#modeChart button').nth(2).click();
+      assert.match(await page.innerText('#modeDetail'),/1 \/ 4/);
+      await page.click('#pairRows button');assert.equal(await page.locator('dialog tbody tr').count(),solo.putts.length*2);
+      await page.click('#close');await render([solo,{...tour,pins:'Hard'}]);
+      assert.equal(await page.isDisabled('#matches'),true);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await page.click('#allPutts');await page.selectOption('select','m:single');
+      assert.match(await page.innerText('#count'),/1 round/);
       await render([]);assert.equal(await page.isVisible('#speedLab'),false);
       assert.deepEqual(errors,[]);await page.close();console.log('PASS speed',width);
     }

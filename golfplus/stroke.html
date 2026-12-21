@@ -72,14 +72,82 @@ dialog .caption{margin:4px 0 8px}#close{min-width:40px;min-height:40px}
 #speedLab .fine{margin:12px 0 0}
 @media(min-width:700px){#speedLab{grid-template-columns:1fr 1fr}#speedGroups{grid-column:1/-1}#speedLead{display:flex;flex-direction:column;justify-content:space-between}#speedCompare table{font-size:14px}}
 @media(max-width:360px){#speedLab .card{padding:16px 9px}#speedCompare table{font-size:11px}#speedCompare th{font-size:10px}#speedLead{padding:18px 14px}}
+#compareLab{display:grid;gap:14px;align-items:start;font-variant-numeric:tabular-nums}
+#compareLab .card{padding:18px 15px;min-width:0}
+#compareLab .caption{line-height:1.5}
+#compareLab button:focus-visible{outline:3px solid #e79233;outline-offset:1px}
+#compareLab h2{font-size:18px;letter-spacing:-.6px}
+#versus{border-radius:25px;color:white;padding:16px;background:radial-gradient(ellipse at 98% 42%,#126e66,transparent 69%),linear-gradient(155deg,#192c7c,#111e53 63%,#102045);box-shadow:0 12px 20px -14px #0e214ea6}
+.compareSwitch,#modeTiles{display:flex;text-align:center}
+.compareSwitch{background:#04132f66;border-radius:15px;padding:4px}
+.compareSwitch button{min-height:42px;flex:1;font-size:13px;font-weight:700;border-radius:12px}
+.compareSwitch button[aria-pressed=true]{background:#d4ffa9;color:#102952}
+.compareSwitch button:disabled{opacity:.6}
+.eyeline{font-size:11px;font-weight:700;letter-spacing:1.6px;text-align:center;margin:20px auto 13px;color:#dbe4ff}
+#modeTiles div{flex:1;display:grid;gap:3px;font-size:13px}
+#modeTiles div+div{border-left:1px solid #ffffff44}
+#modeTiles b{font-size:clamp(32px,10vw,43px);line-height:1.16;letter-spacing:-2px}
+#modeTiles div+div b{color:#caffd9}
+#modeTiles small{font-size:11.5px}
+#margin{text-align:center;margin:18px 0 4px}
+#modeCaption,#modeNote{color:#d4e4f9;font-size:12px;text-align:center;line-height:1.4}
+#modeNote{margin-top:9px;text-align:left}
+#scoreRows,#modeDetail{margin-top:12px;border-top:1px solid #ffffff44;padding-top:7px}
+#modeDetail{border-color:#dce4f4}
+.compLine,#modeChart button{display:grid;grid-template-columns:1.3fr 1fr 1fr;width:100%;align-items:center;text-align:right;gap:4px;min-height:29px;font-size:13px}
+.compLine>span:first-child,#modeChart button>span:first-child{text-align:left}
+#modeChart button{min-height:45px;padding:5px 7px;border-radius:12px}
+#modeChart button[aria-pressed=true]{background:#e7edff;color:#1938bc;font-weight:700}
+.legend{font-size:12px;margin:10px 0 4px;color:#4c5a79;padding:0 7px}
+.legend b:first-of-type{color:#3048da}.legend b:last-child{color:#067064}
+.duoBar{display:grid;gap:4px;justify-items:stretch;font-size:13px}
+.duoBar>i{display:block;background:linear-gradient(90deg,#d2dbed 49%,#7485ab 49%,#7485ab 51%,#d2dbed 51%);height:6px;position:relative;border-radius:8px}
+.duoBar i i{position:absolute;height:100%;border-radius:8px;background:#3f57ec}
+.duoBar:last-child i i{background:#008572}
+#pairRows .compLine{grid-template-columns:2fr .65fr .65fr;min-height:48px;padding:7px;border-top:1px solid #dfe5f1;color:#203eb8}
+#pairRows span{font-weight:700;overflow-wrap:anywhere}
+.missSurface{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);border-radius:18px;background:repeating-radial-gradient(ellipse at center,#ffffff00 0 18px,#9cd6bd59 19px 20px),#e4f6ec;color:#0e554b}
+.missSurface div{display:grid;justify-items:center;align-content:center;min-height:54px;font-size:11px}
+.missSurface b{font-size:20px}.missSurface i{border-radius:50%;width:25px;height:25px;background:#102543;border:3px solid white;box-shadow:0 2px 5px #1b536933}
+@media(min-width:700px){#compareLab{grid-template-columns:1fr 1fr}}
+@media(max-width:365px){#labSwitch button{font-size:11.5px}#versus,#compareLab .card{padding:13px 10px}.compLine,#modeChart button{font-size:12px}#modeTiles small{font-size:10.5px}}
+@media(min-width:700px){#versus{align-self:stretch;display:flex;flex-direction:column;justify-content:space-between}}
+#missBox{grid-column:1/-1}
+#missBox .context{margin-top:12px}
+@media(min-width:700px){#missBox{grid-column:auto}}
+#missBox details summary{cursor:pointer;padding:14px 0 4px;color:#2342be;font-weight:700}
 </style></head><body><main>
 <header><div class=flex><svg width="29" height="29" viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#2a4df7"/><path d="M13 23V6l11 4-11 4" fill="#fff" stroke="white" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 19q-9 4 5 6 17 0 6-6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>Caddie HQ<span class=slash>/</span><span class=g>GOLF+</span></div><span class=dot>SG</span></header>
 <div class="flex head"><div><h1>Stroke Lab</h1><p class=caption id=count></p></div><label><span id=filter>All rounds</span><svg width=13 height=13 viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><select aria-label="Filter by round or setup"></select></label></div>
 
 <div id="labSwitch" role="group" aria-label="Stroke Lab view" hidden>
+  <button id="byMode" aria-pressed="false">Compare</button>
   <button id="allPutts" aria-pressed="true">All putts</button>
   <button id="bySpeed" aria-pressed="false">Green speed</button>
 </div>
+<section id="compareLab" hidden aria-label="Compare 18-hole rounds">
+ <div id="versus">
+  <div class="compareSwitch"><button id="allCards">All 18s</button><button id="matches">Matched</button></div>
+  <p class="eyeline">STROKES PER 18</p>
+  <div id="modeTiles"></div>
+  <h2 id="margin"></h2><p id="modeCaption"></p>
+  <div id="scoreRows"></div><p id="modeNote"></p>
+ </div>
+ <div class="card" id="compareChart">
+  <h2>First putts by distance</h2>
+  <p class="caption">Select a range for makes, leave and three-putts.</p>
+  <div class="compLine legend"><span>Start (ft)</span><b>Single</b><b>Tour</b></div>
+  <div id="modeChart"></div><div id="modeDetail"></div>
+  <p class="caption">Bars show SG per first putt. Left of center is a loss. Each range includes its upper limit.</p>
+ </div>
+ <div class="card">
+  <h2>Same start, same course</h2>
+  <p class="caption">Tap a pair for both shot logs. Identical tees, pins, speed and all 18 first-putt distances.</p>
+  <div class="compLine legend"><span>Strokes</span><b>Single</b><b>Tour</b></div>
+  <div id="pairRows"></div>
+ </div>
+ <div class="card" id="missBox"></div>
+</section>
 <section id="speedLab" aria-label="Green speed" hidden>
   <div id="speedGroups" role="group" aria-label="Green speed filter"></div>
   <div id="speedLead">
@@ -181,22 +249,33 @@ let rounds=[],index=3,sgMode=false,selection=[];
 function filterRounds(){
   const v=dropdown.value;
   if(v==='all')return rounds;
+  if(v.startsWith('m:'))return rounds.filter(x=>x.mode===v.slice(2));
   if(v.startsWith('r:'))return rounds.filter(x=>x.key===v);
   return rounds.filter(x=>x.grip===v);
 }
 function renderGolf(data){
   if(dialog.open)dialog.close();
   const old=dropdown.value;
-  rounds=(Array.isArray(data?.rounds)?data.rounds:[]).filter(r=>Array.isArray(r?.putts)).map((r,i)=>{
-    const item={speed:speedOf(r),key:'r:'+String(r.id??i),title:String(r.name||'Round'),time:Date.parse(r.playedAt)||0,
+  coverage=Array.isArray(data?.events)?data.events.flatMap(e=>Array.isArray(e.modeTotals)?e.modeTotals:[]):[];
+  const known=new Set();
+  rounds=(Array.isArray(data?.rounds)?data.rounds:[]).filter(r=>{
+    if(!Array.isArray(r?.putts)||known.has(r.id))return false;
+    const done=r.putts.filter(p=>p?.made).map(p=>p.hole);
+    if(done.length!==18||!Array.from({length:18},(_,i)=>i+1).every(n=>done.includes(n)))return false;
+    known.add(r.id);return true;
+  }).map((r,i)=>{
+    const item={mode:r.mode,id:r.id,course:r.course,tees:r.tees,pins:r.pins,strokes:r.putts.length,speed:speedOf(r),key:'r:'+String(r.id??i),title:String(r.name||'Round'),time:Date.parse(r.playedAt)||0,
       date:dateOf(r.playedAt),full:dateOf(r.playedAt,true),grip:setups.has(r.grip)?r.grip:'unknown'};
     item.shots=r.putts.filter(p=>p&&Number.isFinite(p.start)&&p.start>=0&&typeof p.made==='boolean').map(p=>({
-      round:item,hole:p.hole,putt:p.putt,bin:distanceBand(p.start),number:String(p.hole)+' · '+String(p.putt),made:p.made,
+      round:item,miss:p.miss,elevation:p.elevation,break:p.break,hole:p.hole,putt:p.putt,bin:distanceBand(p.start),number:String(p.hole)+' · '+String(p.putt),made:p.made,
       start:p.start,roll:num(p.roll),leave:num(p.leave),sg:num(p.sg)
     }));
     return item;
   }).filter(r=>r.shots.length).sort((x,y)=>y.time-x.time);
   dropdown.replaceChildren(new Option('All rounds','all'));
+  const modes=el('optgroup');modes.label='Mode';
+  modeKeys.forEach((m,i)=>{if(rounds.some(r=>r.mode===m))modes.append(new Option(modeNames[i],'m:'+m))});
+  if(modes.children.length)dropdown.append(modes);
   const grips=el('optgroup'),single=el('optgroup');
   grips.label='Setup';single.label='Individual round';
   for(const [k,t] of setups)if(rounds.some(r=>r.grip===k))grips.append(new Option(t,k));
@@ -345,22 +424,161 @@ function renderSpeed(current){
     table.append(row);
   }
 }
+// Keep scores (including penalties) separate from physical putts.
+let comparing=false,pairedOnly=false,compareBin=-1,coverage=[];
+const modeKeys=['single','tournament'],modeNames=['Single player','Tournament'];
+const add=xs=>xs.every(Number.isFinite)?xs.reduce((n,x)=>n+x,0):null;
+function sumBins(bins){
+  return Object.fromEntries(['n','sg','made','three','leave'].map(k=>[k,add(bins.map(b=>b[k]))]));
+}
+function cardStats(r){
+  const group=bySpeed([r])[0];
+  if(!group||group.bins.flat().length!==18)return null;
+  return {id:r.id,mode:r.mode,r,strokes:r.strokes,putts:r.shots.length,sg:add(r.shots.map(p=>p.sg)),
+    bins:group.bins.map(rows=>({n:rows.length,made:rows.filter(x=>x.first.made).length,
+      sg:add(rows.map(x=>x.first.sg)),leave:add(rows.filter(x=>!x.first.made).map(x=>x.first.leave)),
+      three:rows.filter(x=>x.hole.length>=3).length}))};
+}
+function pairedCards(items){
+  const pool=new Map(),pairs=[];
+  for(const x of items.filter(x=>x.r).sort((a,b)=>a.r.time-b.r.time)){
+    const r=x.r;
+    if(!r.course||!r.tees||!r.pins||!r.time||r.speed.id==='?')continue;
+    const starts=r.shots.filter(p=>p.putt===1).sort((a,b)=>a.hole-b.hole).map(p=>p.start);
+    const key=JSON.stringify([r.course,r.tees,r.pins,r.speed.id,...starts]);
+    if(!pool.has(key))pool.set(key,[]);
+    const q=pool.get(key);
+    if(x.mode==='single')q.push(x);
+    else if(q.length&&q.at(-1).r.time<x.r.time)pairs.push([q.pop(),x]);
+  }
+  return pairs.reverse();
+}
+function summaryFor(items,mode){
+  const xs=items.filter(x=>x.mode===mode);
+  const bins=speedRanges.map((_,i)=>sumBins(xs.map(x=>x.bins[i])));
+  return {n:xs.length,bins,all:sumBins(bins),strokes:add(xs.map(x=>x.strokes)),putts:add(xs.map(x=>x.putts)),sg:add(xs.map(x=>x.sg))};
+}
+const ratio=(a,b)=>a===null||!b?null:a/b;
+const dec=x=>Number.isFinite(x)?x.toFixed(2):'—';
+function renderCompare(){
+  const valid=rounds.filter(r=>modeKeys.includes(r.mode)).map(cardStats).filter(Boolean);
+  const ids=new Set(rounds.map(r=>r.id));
+  for(const x of coverage){
+    if(!x?.id||ids.has(x.id)||!modeKeys.includes(x.mode)||x.bins?.length!==5||
+      !x.bins.every(b=>b&&Number.isInteger(b.n)&&b.n>=0&&b.made>=0&&b.made<=b.n&&b.three>=0&&b.three<=b.n)||
+      sumBins(x.bins).n!==18||!Number.isInteger(x.strokes)||!Number.isInteger(x.putts)||x.strokes<x.putts)continue;
+    ids.add(x.id);valid.push(x);
+  }
+  const pairs=pairedCards(valid);
+  if(!pairs.length)pairedOnly=false;
+  const items=pairedOnly?pairs.flat():valid;
+  const sides=modeKeys.map(mode=>summaryFor(items,mode));
+  const [a,b]=sides,delta=a.n&&b.n?a.strokes/a.n-b.strokes/b.n:null;
+  const extra=items.filter(x=>!x.r).length;
+  $('#count').textContent=items.length+' full rounds · '+items.length*18+' holes';
+  $('#allCards').setAttribute('aria-pressed',String(!pairedOnly));
+  $('#matches').setAttribute('aria-pressed',String(pairedOnly));
+  $('#matches').textContent='Matched ('+pairs.length+')';
+  $('#matches').disabled=!pairs.length;
+  $('#margin').textContent=delta===null?'Waiting for both modes':Math.abs(delta)<.005?'Even on score':dec(Math.abs(delta))+' fewer '+(delta>0?'in tournaments':'in single player');
+  $('#modeCaption').textContent=pairedOnly?'Same setup and all 18 starting distances. Single player came first.':'All full rounds. Courses and setups vary.';
+  const tiles=$('#modeTiles');tiles.replaceChildren();
+  sides.forEach((s,i)=>{
+    const t=el('div');
+    t.append(el('span',modeNames[i]),el('b',dec(ratio(s.strokes,s.n))),el('small',s.n+' rounds · '+s.putts+' putts'));
+    tiles.append(t);
+  });
+  const scoreRows=$('#scoreRows');scoreRows.replaceChildren();
+  function line(host,title,values){
+    const row=el('div',undefined,'compLine');row.append(el('span',title),...values.map(v=>el('b',v)));host.append(row);
+  }
+  line(scoreRows,'One-putts',sides.map(s=>s.n?s.all.made+' / '+s.all.n:'—'));
+  line(scoreRows,'3+ putts',sides.map(s=>pct(s.all.three,s.all.n)));
+  line(scoreRows,'First SG / putt',sides.map(s=>signed(ratio(s.all.sg,s.all.n))));
+  line(scoreRows,'Total SG',sides.map(s=>s.n?signed(s.sg):'—'));
+  const note=$('#modeNote');
+  note.textContent=extra?extra+' summary-only round'+(extra===1?'':'s')+' included. Penalties count in scores only. Shot filters use detailed cards.':'Single player is the practice comparison. Drills and nine-hole cards are excluded.';
+  const chart=$('#modeChart');chart.replaceChildren();
+  const values=sides.map(s=>[s.all,...s.bins].map(v=>ratio(v.sg,v.n)));
+  const limit=Math.max(.01,...values.flat().map(x=>Math.abs(x)));
+  ['All starts',...speedRanges].forEach((label,k)=>{
+    const row=el('button');row.setAttribute('aria-pressed',String(compareBin===k-1));
+    row.append(el('span',label));
+    for(let i=0;i<2;i++){
+      const v=values[i][k],col=el('span',signed(v),'duoBar');
+      const lane=el('i'),bar=el('i');
+      bar.style.width=(Math.abs(v)/limit*50)+'%';bar.style[v<0?'right':'left']='50%';
+      lane.append(bar);col.append(lane);row.append(col);
+    }
+    row.onclick=()=>{compareBin=k-1;renderCompare();$('#modeChart').children[k].focus({preventScroll:true})};
+    chart.append(row);
+  });
+  const band=sides.map(s=>compareBin<0?s.all:s.bins[compareBin]),target=$('#modeDetail');target.replaceChildren();
+  line(target,'Made',band.map(v=>v.n?v.made+' / '+v.n:'—'));
+  line(target,'Make rate',band.map(v=>pct(v.made,v.n)));
+  line(target,'Miss leave',band.map(v=>v.leave!==null&&v.n>v.made?dec(v.leave/(v.n-v.made))+' ft':'—'));
+  line(target,'3+ putts',band.map(v=>v.n?v.three+' / '+v.n:'—'));
+  const matches=$('#pairRows');matches.replaceChildren();
+  for(const pair of pairs){
+    const btn=el('button',undefined,'compLine');
+    btn.append(el('span',pair[0].r.course),...pair.map(x=>el('b',x.strokes)));
+    btn.onclick=()=>showLog(pair.flatMap(x=>x.r.shots),pair[0].r.course+' · single player then tournament');
+    matches.append(btn);
+  }
+  if(!pairs.length)matches.append(el('p','No identical setups yet.','caption'));
+  const shots=items.flatMap(x=>x.r?.shots||[]).filter(s=>s.elevation&&s.break);
+  const misses=shots.filter(p=>!p.made&&p.miss),missBox=$('#missBox');
+  missBox.replaceChildren(el('h2','Miss direction'),el('p',shots.length?
+    misses.length+' classified misses · '+shots.length+' matched history putts from full rounds':'Awaiting shot-level History matches.','caption'));
+  if(shots.length){
+    const box=el('details'),summary=el('summary','Slope and break · SG per putt');
+    box.append(summary);
+    const split=el('div',undefined,'context');
+    for(const key of ['elevation','break']){
+      line(split,key==='break'?'Break':'Elevation',['Putts','SG / putt']);
+      for(const value of new Set(shots.map(p=>p[key]))){
+        const ps=shots.filter(p=>p[key]===value);
+        line(split,value,[ps.length,signed(summarize(ps).per)]);
+      }
+    }
+    const single=shots.filter(s=>s.round.mode==='single').length;
+    box.append(split,el('p',single+' single player · '+(shots.length-single)+' tournament. All distances.','caption'));
+    missBox.append(box);
+  }
+  if(misses.length){
+    const surface=el('div',undefined,'missSurface');
+    for(const key of ['Long left','Long','Long right','Left','Cup','Right','Short left','Short','Short right']){
+      const cell=el('div');const n=misses.filter(p=>p.miss===key).length;
+      if(key==='Cup')cell.append(el('i'));else cell.append(el('b',n),el('span',key));
+      surface.append(cell);
+    }
+    missBox.append(surface,el('p','Counts use GOLF+ miss labels. Unmatched shots stay unclassified.','caption'));
+  }
+}
+$('#allCards').onclick=()=>{pairedOnly=false;renderCompare()};
+$('#matches').onclick=()=>{pairedOnly=true;renderCompare()};
+$('#byMode').onclick=()=>{comparing=true;speedOn=false;redraw()};
+
 function displayMode(ready){
+  $('#byMode').setAttribute('aria-pressed',String(comparing));
+  $('#compareLab').hidden=!ready||!comparing;
+  dropdown.parentElement.hidden=comparing;
   $('#labSwitch').hidden=!ready;
-  $('#allPutts').setAttribute('aria-pressed',String(!speedOn));
+  $('#allPutts').setAttribute('aria-pressed',String(!speedOn&&!comparing));
   $('#bySpeed').setAttribute('aria-pressed',String(speedOn));
-  $('.grid').hidden=$('.recap').hidden=!ready||speedOn;
+  $('.grid').hidden=$('.recap').hidden=!ready||speedOn||comparing;
   $('#speedLab').hidden=!ready||!speedOn;
   $('#stamp').parentElement.hidden=!ready;
-  $('#generalNotes').hidden=speedOn;
+  $('#generalNotes').hidden=speedOn||comparing;
 }
-$('#allPutts').onclick=()=>{speedOn=false;redraw()};
-$('#bySpeed').onclick=()=>{speedOn=true;redraw()};
+$('#allPutts').onclick=()=>{comparing=false;speedOn=false;redraw()};
+$('#bySpeed').onclick=()=>{comparing=false;speedOn=true;redraw()};
 
 function redraw(){
   $('#filter').textContent=dropdown.selectedOptions[0]?.text||'All rounds';
+  if(comparing&&rounds.length){displayMode(true);renderCompare();return;}
   const current=filterRounds(), all=current.flatMap(r=>r.shots);
-  $('#count').textContent=current.length+' round'+(current.length===1?'':'s')+' · '+all.length+' putt'+(all.length===1?'':'s');
+  $('#count').textContent=current.length+(coverage.some(x=>!rounds.some(r=>r.id===x.id))&&['all','m:tournament'].includes(dropdown.value)?' detailed round':' round')+(current.length===1?'':'s')+' · '+all.length+' putt'+(all.length===1?'':'s');
   displayMode(!!all.length);
   if(!all.length)return;
   if(speedOn){renderSpeed(current);return;}
@@ -413,7 +631,8 @@ function showLog(shots,title){
   const body=$('dialog tbody');body.replaceChildren();
   for(const shot of shots){
     const row=el('tr'),r=shot.round,first=el('td',r.title);
-    first.append(el('small',r.date));
+    first.append(el('small',r.date+(r.mode==='single'?' · Single':r.mode==='tournament'?' · Tour':'')));
+    if(shot.elevation)first.append(el('small',[shot.miss,shot.elevation,shot.break].filter(Boolean).join(' · ')));
     row.append(first,el('td',shot.number),el('td',fmt(shot.start)),el('td',fmt(shot.roll)),
       el('td',shot.made?'In':fmt(shot.leave)),el('td',signed(shot.sg),shot.sg===null?'':shot.sg<0?'bad':'good'));
     body.append(row);
