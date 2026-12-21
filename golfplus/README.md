@@ -25,6 +25,10 @@ The service worker caches display assets only.
 - Round id is the stable round URL's final path segment. Include name, playedAt
   (ISO with timezone), grip (press, conventional, claw, mixed, unknown), putts.
   Press means conventional with forward press. Conventional and claw mean no press.
+- Optional round fields are stimp (positive number) and greenSpeed (the exact
+  displayed label). Use null when unavailable. Stroke Lab groups numeric
+  readings separately from label-only and unknown rounds. Never convert
+  a label into a number or infer green speed from distance traveled.
 - Putt fields are hole, putt (both 1-based), start, roll, leave (feet), made
   (boolean), sg. Use null for unavailable roll, leave or SG. One completed
   18-hole card per imported round, one final make per hole in stroke order.
@@ -42,3 +46,26 @@ The service worker caches display assets only.
 
 Run node tests/golfplus-browser.cjs with the same Playwright setup as the
 Overview browser suite. It uses a synthetic card only.
+
+Stroke Lab → Green speed groups holes by first-putt distance. Each band
+includes its upper limit. Makes and SG use first putts, leave uses missed
+first putts, and three-putt rate counts holes with three or more putts.
+Opening a band’s shot log includes follow-ups on those holes.
+
+Run node tests/golfplus-speed.cjs for the synthetic green speed checks.
+
+### Comparing full rounds
+
+Stroke Lab → Compare separates Single Player Round (practice proxy) from
+Tournament. Each card carries mode (single or tournament), course, tees and
+pins. Individual putts may carry miss, elevation and break from verified Putt
+History matches. Account-wide sample windows are excluded. Matched pairs use
+the most recent unused earlier single-player card with identical setup, speed
+evidence and all 18 first starts. The comparison is descriptive.
+
+An optional modeTotals array on the ranking-history carrier holds verified
+aggregate-only contributions from complete cards with non-putt penalties.
+Entries contain id, mode, strokes, putts, sg and five distance bins with
+n, made, sg (first strokes), leave (sum on misses), three (3+ putt holes).
+Only Compare includes those totals. The full card takes precedence if it
+becomes available. Keep missing distances null in the private backup.
