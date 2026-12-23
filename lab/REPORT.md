@@ -1,19 +1,21 @@
-ran_at: 2026-12-20T04:59:22-05:00
+ran_at: 2026-12-23T05:25:00-05:00
 
-Caddie HQ lab (App), Dec 20: Coach can now flag under-clubbing from your yardage taps
+Caddie HQ lab (Links), Dec 23: Play Links strikes re-voiced after your "awful sounds" note
 
 | Measure | Tonight (was) |
 |---|---|
-| Coach findings from the yards-to-hole tap | 2 (was 0) |
-| Strokes-gained values | 0 (was 0), waiting on your baseline choice |
+| Driver strike pitch centre | 4,136 Hz (was 2,122; real faces ring near 4,500) |
+| Driver strike length | 31 ms (was 104) |
+| Iron / putter strike length | 49 / 15 ms (was 75 / 74) |
 | Page errors, 5 screen sizes | 0 (was 0) |
-| Frame time | not measured; no draw code changed (was not measured) |
 
-Kept. One finding warns when the club you hit does not carry the yardage you tapped. The other notes when a closer range hits fewer greens than a further one. Both stay silent until you log rounds with the tap.
+Kept. Strikes and the cup are brighter, much shorter and less like musical notes, and the built-in echo is gone. Nobody has heard it yet: these are measurements, so your ears decide.
 
 Not in your real app yet. Say 'ship it' for the Caddie HQ lab in a Claude chat to put it live.
 
 Waiting on you:
-- Strokes-gained baseline: name a table you may use, or accept your own averages once about 10 rounds carry the tap.
-- Chip graphic for the Links short-shot card.
-- Still open: a chip-proximity tap, the green-tilt checkbox, real ball flight from TrackMan.
+- Listen in the lab preview and say which sounds are still wrong: strike, swish, landing, roll, cup, wind or birds.
+- Rankings note (HQ-c722d0de): GPT's draft PR #129 adds the GOLF+ season rank card; it needs your release.
+- Still open: strokes-gained baseline, chip graphic, chip-proximity tap, green-tilt checkbox, real ball flight from TrackMan.
+
+Out of your hands: the timing beeps live in GPT's game file (open PR #128); flagged to GPT.

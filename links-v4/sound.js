@@ -23,13 +23,8 @@
    const p=b.getChannelData(ch);
    render(p,ch);
    if(loop)continue;
-   // Suppress clicks and add two very quiet, diffuse outdoor reflections.
-   const a=ch?821:678,d=ch?1539:1637;
-   for(let i=n-1;i>=0;i--){
-    if(i>a)p[i]+=p[i-a]*.087;
-    if(i>d)p[i]+=p[i-d]*.038;
-    p[i]=clamp(p[i],-.96,.96)*min(1,i/9,(n-1-i)/150)
-   }
+   // Fade the ends. One-shots stay dry: an open fairway returns no slap echo.
+   for(let i=n-1;i>=0;i--)p[i]=clamp(p[i],-.96,.96)*min(1,i/9,(n-1-i)/150)
   }
   if(key)cache.set(key,b);
   return b
@@ -48,6 +43,14 @@
   for(let i=from;i<end;i++){
    low+=(noise()-low)*tone;bass+=(low-bass)*tone*.14;
    p[i]+=(low-bass)*x;x*=d
+  }
+ }
+ // A struck head is many close, unrelated modes that die in milliseconds.
+ // Spread them over a band so no single pitch stands out as a note.
+ function modes(p,lo,hi,count,amp,fast,slow,start=0){
+  for(let i=0;i<count;i++){
+   const f=lo*(hi/lo)**((i+rnd())/count);
+   ring(p,start+.0003*rnd(),f,amp*(.55+.9*rnd()),fast+(slow-fast)*rnd())
   }
  }
  function release(voice,fade=.014){
@@ -102,14 +105,23 @@
   const weight=putt?clamp(.16+.84*sqrt((a.carry??6)/7),.12,1):clamp(force,.08,1.1);
   const depth=tangled?clamp(a.lieDepth??.55):0,clean=a.grade!=='STRUCK';
   const b=buffer(type,.33,p=>{
-   const partials=putt?[[425,.22,.008],[1240,.24,.011],[2085,.12,.016],[3690,.079,.009]]:
-    wood?[[182,.26,.024],[597,.17,.008],[1468,.18,.016],[2512,.18,.035],[3340,.11,.044],[4552,.085,.019]]:
-    chip?[[312,.21,.009],[995,.14,.007],[2250,.12,.006],[4200,.043,.01]]:
-    wedge?[[270,.28,.014],[855,.17,.009],[2040,.12,.01],[4465,.055,.022]]:
-    [[256,.26,.017],[1195,.19,.011],[2368,.14,.021],[3840,.125,.027],[5421,.07,.012]];
-   for(let [f,x,t] of partials)ring(p,0,f,x,t,f<650?.49:.026);
-   dust(p,0,putt?.22:chip?.39:.66,.0045,.96);
-   if(!putt)dust(p,.003,chip?.21:wedge?.45:.26,chip?.015:wedge?.042:.021,.38)
+   if(putt){
+    // A short tock off the face. No turf.
+    ring(p,0,1250,.15,.004);modes(p,900,3200,6,.15,.002,.0045);
+    dust(p,0,.3,.0015,.96)
+   }else if(wood){
+    // Hollow titanium: a crack centred near 4.5 kHz that is gone in tens of ms.
+    ring(p,0,4480,.13,.009);modes(p,2900,6200,12,.12,.005,.011);
+    ring(p,0,210,.12,.005,.5);dust(p,0,.6,.0012,.96)
+   }else{
+    // A solid head clicks and stops. The turf gives the thump and the brush.
+    if(chip)modes(p,1400,3800,5,.1,.001,.002);
+    else if(wedge)modes(p,1500,4200,7,.08,.001,.0025);
+    else modes(p,1700,5200,9,.1,.0012,.0032);
+    dust(p,0,chip?.45:wedge?.6:.7,.002,.96);
+    if(!chip)ring(p,0,105,wedge?.22:.2,wedge?.016:.014,.6);
+    dust(p,.003,chip?.2:wedge?.4:.22,chip?.014:wedge?.022:.02,.38)
+   }
   });
   play(b,(putt?.22:sand?.29:.53-.22*depth)*sqrt(weight)*(clean?1:.83),
     (clean?1:.86)*(.94+.06*weight)*(wood&&a.club!=='Dr'?1.1:1));
@@ -215,11 +227,12 @@
   lastCup=a;
   play(buffer('cup',.42,p=>{
    // The ball glances off the liner, drops and rattles twice at the base.
+   // Each knock lands on a different part of the plastic, so no two share a pitch.
    for(const [t,level] of [[0,.72],[.093,1],[.154,.68],[.193,.38]]){
-    ring(p,t,496,.31*level,.027,.17);
-    ring(p,t,882,.18*level,.018,.08);
-    ring(p,t,1877,.17*level,.012);
-    dust(p,t,.42*level,.009,.82)
+    const k=.9+.2*rnd();
+    ring(p,t,610*k,.26*level,.008,.2);
+    modes(p,1100*k,3400*k,4,.1*level,.002,.005,t);
+    dust(p,t,.5*level,.004,.7)
    }
   }),.45)
  }
