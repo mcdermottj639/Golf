@@ -13,7 +13,7 @@
 // launchToday(), which still decides, and which takes the cover away.
 (()=>{
   const page=document.documentElement;
-  window.endOpening=()=>{document.getElementById('opening')?.remove();delete page.dataset.opening};
+  window.endOpening=()=>{document.getElementById('opening')?.remove();delete page.dataset.opening;page.style.background=''};
   try{
     const url=new URL(location.href),ask=url.searchParams,route=history.state;
     const mode=localStorage.getItem('caddie.today.mode')||'';
@@ -26,9 +26,12 @@
         page.dataset.opening=JSON.parse(localStorage.getItem('chq2.dark')||'false')?'dark':'light';
     }
     // Classic keeps its night theme with the golf data, which the app reads much later.
-    // Set it as <body> arrives. A script inside <body> would hold up the first paint.
-    if(!page.dataset.opening&&/"theme":"night"/.test(localStorage.getItem('caddiehq_v1')))
+    // Set it as <body> arrives (a script inside <body> would hold up the first paint), and
+    // color the page behind it, because <body> is short until the app fills it.
+    if(!page.dataset.opening&&/"theme":"night"/.test(localStorage.getItem('caddiehq_v1'))){
+      page.style.background='#10231d';
       new MutationObserver((_,wait)=>{if(document.body){document.body.classList.add('night');wait.disconnect()}}).observe(page,{childList:true});
+    }
   }catch{} // Storage blocked: open the way the page always has.
 })();
 </script>

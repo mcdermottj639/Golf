@@ -161,7 +161,7 @@ async function entry(name, options, url, check, before) {
       await page.waitForFunction(() => document.querySelector('#view[data-page=live]'));
       await page.evaluate(() => window.caddieLaunch);
       assert.equal(await page.locator('#todayShell').count(), 0);
-      allowed(await seen(page), 'empty light', 'empty dark', 'classic dark');
+      allowed(await seen(page), 'empty dark', 'classic dark');
       await page.close();
       // A fresh launch opens the saved design, with the round one tap away.
       const day = await open();
@@ -172,7 +172,7 @@ async function entry(name, options, url, check, before) {
       await day.close();
       const night = await open();
       await classicDrawn(night);
-      allowed(await seen(night), 'empty light', 'empty dark', 'classic dark');
+      allowed(await seen(night), 'empty dark', 'classic dark');
       assert.match(await night.locator('.hq-hero').textContent(), /Resume/);
       assert.equal(await night.evaluate(() => JSON.stringify(JSON.parse(localStorage.caddiehq_v1).live)), round, 'round untouched');
       // A first home-screen open never hides a round behind Today.
@@ -180,7 +180,7 @@ async function entry(name, options, url, check, before) {
       await night.close();
       const first = await open('', p => p.addInitScript(() => Object.defineProperty(navigator, 'standalone', {value: true})));
       await classicDrawn(first);
-      allowed(await seen(first), 'empty light', 'empty dark', 'classic dark');
+      allowed(await seen(first), 'empty dark', 'classic dark');
     });
 
     // Links that ask for a screen land where they always have.
