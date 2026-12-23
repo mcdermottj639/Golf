@@ -7,6 +7,12 @@ function latestEvents(){
  const events=model.golf.events.slice().sort((a,b)=>Number(a.closed)-Number(b.closed)||Date.parse(b.asOf)-Date.parse(a.asOf)||b.id.localeCompare(a.id,undefined,{numeric:true}))
  return ['daily','weekly'].map(k=>events.find(e=>e.kind===k)).filter(Boolean)
 }
+// Saved GOLF+ season standings, newest first. Incomplete rows are left out.
+function seasonRanks(){
+ return model.golf.events.flatMap(e=>Array.isArray(e.rankingHistory)?e.rankingHistory:[]).filter(h=>h&&typeof h.season==='string'&&h.season.trim()&&Number.isInteger(h.rank)&&h.rank>0&&Number.isInteger(h.entries)&&h.entries>=h.rank&&Number.isFinite(Date.parse(h.asOf))).sort((a,b)=>Date.parse(b.asOf)-Date.parse(a.asOf))
+}
+function topShare(h){return (Math.ceil(h.rank*1000/h.entries)/10).toFixed(1)}
+function placesMoved(n){return !Number.isInteger(n)?'—':n===0?'Even':(n>0?'↑ ':'↓ ')+Math.abs(n).toLocaleString('en-US')}
 function tourTime(){return model.golf.asOf?new Date(model.golf.asOf).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET':'No saved events'}
 function tourOpen(){const box=document.getElementById('tourBox');if(!box.open)box.showModal()}
 function tourReturn(){document.getElementById('tourBox').close();if(model.golf.rounds.length&&active!=='putt')go('putt')}
