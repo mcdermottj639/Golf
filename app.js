@@ -12327,8 +12327,9 @@ window.openCaddieToday=function(){
 // so Classic, already drawn underneath, can be used. The saved choice stays as it was.
 function showWhenDrawn(panel){
  const frame=panel.querySelector('iframe');
- let loaded=false,waited=0,last=performance.now(),drawnAt=0;
- frame.style.opacity='0';
+ let loaded=false,waited=0,last=performance.now();
+ // Opened from Classic there is no cover, so show the empty window, in Today's color, until then.
+ if(!panel.querySelector('#opening'))frame.style.opacity='0';
  frame.addEventListener('load',()=>{loaded=true},{once:true});
  requestAnimationFrame(function check(now){
    if(!panel.isConnected)return;
@@ -12336,18 +12337,16 @@ function showWhenDrawn(panel){
    let today=null;
    try{const page=frame.contentDocument;if(page.getElementById('view').dataset.route||page.getElementById('tourBox')?.open)today=page}catch{}
    if(today){
+     const show=()=>{frame.style.opacity='';window.endOpening?.()};
      today.body.getBoundingClientRect(); // Lay it out, which is what starts its fonts.
-     drawnAt=drawnAt||now;
-     if(today.fonts?.status!=='loading'||now-drawnAt>600){
-       frame.style.opacity='';window.endOpening?.();return;
-     }
-   }else if(loaded||waited>60000){
-     panel.remove();window.endOpening?.();
-     toast('Today could not open. Showing Classic.');return;
+     Promise.race([today.fonts?.ready,new Promise(done=>setTimeout(done,600))]).then(show,show);
+     return;
    }
    // Count time on screen only: a phone that was locked meanwhile has not been waiting.
    waited+=Math.min(Math.max(now-last,0),250);last=now;
-   requestAnimationFrame(check);
+   if(!loaded&&waited<60000){requestAnimationFrame(check);return}
+   panel.remove();window.endOpening?.();
+   toast('Today could not open. Showing Classic.');
  });
 }
 function launchToday(){
