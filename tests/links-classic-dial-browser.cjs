@@ -48,8 +48,12 @@ async function check(browser, origin, width, height) {
   const before = await state(p);
   await p.locator('[data-action="open-links"]').first().tap();
   const frame = p.frameLocator('#lk-window iframe');
+  await require('./links-home.cjs').playGranite(frame, true);
   await frame.locator('#lab').tap();
   await frame.locator('#classic').tap();
+  await p.locator('#lk-courses .cpick').first().waitFor();
+  const playable = await p.evaluate(() => CADDIE_PREP_COURSES.filter(c => c?.holes?.length).length);
+  assert.equal(await p.locator('#lk-courses .cpick').count(), playable);
   await p.locator('#lk-courses [data-id="wianno"]').tap();
   await p.locator('#lk-modeseg [data-mode="dial"]').tap();
   await p.locator('#lk-lenseg [data-len="front"]').tap();

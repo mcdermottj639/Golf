@@ -318,6 +318,11 @@ function cancel(msg){
  if(demonstrating){stopDemo();return}
  if(phase==='flight'||phase==='strikeDown'||game.s.done)return;
  if(phase==='travel')cam=targetCam();
+ // An aim preview is provisional until pointerup. Restore the exact
+ // original target (including putt distance) on interruption.
+ if(drag?.line&&drag.source===game){
+   game.aim(drag.line);game.s.power=drag.originalPower
+ }
  cancelFrames();phase='idle';drag=null;steering=null;nowPower=null;tracePoints=[];ui();draw();if(msg)toast(msg)
 }
 function retry(){
@@ -329,7 +334,7 @@ $('undo').onclick=retry;
 // The live flight and replay both sample the same immutable result. Neither
 // path reruns dispersion, scoring, conditions or the user's swing input.
 function launch(a,base,ms,duration,tee,force,source=null){
- const {cam:next,p,f,fixed}=Cinema.frame(a,base,ms,duration,track,world.mat);
+ const {cam:next,p,f,fixed}=Cinema.frame(a,base,ms,duration,track,world.mat,(source||game).hole.pin);
  cam=next;
  draw({shot:a,elapsed:ms,progress:f,tee,power:force,fixed,weather:source?.s.weather,renderGame:source,time:ms});
  return {p,f}
@@ -773,7 +778,53 @@ function direction(t){
 }
 // Keep the top band below the course toolbar and within the pad.
 function drawRise(y,pad){return M.max(y*.6,y-(pad?18:52))}
-function drawReading(points,full,pad=false){return LinksEngine.gesture(points,full,drawPutt(),drawRise(points[0].y,pad))}
+// Optional Draw input experiment. Only the start line is sampled at
+// impact. The normal release still decides validity, pace and contact grade.
+const flagKey='chqlinks:flags';
+function drawFlags(){
+ try{
+  const flags=JSON.parse(localStorage.getItem(flagKey)||'{}');
+  if(flags&&typeof flags==='object'&&!Array.isArray(flags))return flags
+ }catch{}
+}
+let impactLine=drawFlags()?.impactLine===true;
+function impactChoice(){
+ return '<label><input type="checkbox" id="impactLine"'+(impactLine?' checked':'')+'>Draw putts · Set line at the ball</label>'+
+  '<p id="impactHelp"></p>'
+}
+function bindImpact(){
+ const box=$('impactLine'),help=$('impactHelp');
+ function explain(){
+  help.textContent=impactLine?'Cross the ball to lock your line. If you lift short, direction follows your finger.':'Direction follows your finger until you lift. Pull length sets pace either way.'
+ }
+ explain();
+ box.onchange=()=>{
+  impactLine=box.checked;explain();
+  const flags=drawFlags();
+  if(flags)try{
+   if(impactLine)flags.impactLine=true;else delete flags.impactLine;
+   localStorage.setItem(flagKey,JSON.stringify(flags));return
+  }catch{}
+  help.textContent+=' This session only.'
+ }
+}
+function drawReading(points,full,pad=false){
+ const putting=drawPutt(),y=points[0].y,rise=drawRise(y,pad);
+ const read=LinksEngine.gesture(points,full,putting,rise);
+ if(!putting||!impactLine||read?.phase!=='through')return read;
+ let back=0;
+ for(let i=1;i<points.length;i++)if(points[i].y>points[back].y)back=i;
+ for(let i=back+1;i<points.length;i++){
+  const a=points[i-1],b=points[i];
+  if(b.y>y)continue;
+  // Interpolate sparse touch samples, including coalesced pointer events.
+  const x=a.x+(b.x-a.x)*(a.y-y)/(a.y-b.y);
+  const contact=LinksEngine.gesture([points[0],points[back],{x,y}],full,true,rise);
+  if(contact?.phase==='through'){read.start=contact.start;read.contactX=x}
+  break
+ }
+ return read
+}
 function shortAngle(n){
  return M.abs(n)<.3?'Square':M.abs(n).toFixed(1)+'° '+(n>0?'R':'L')
 }
@@ -803,7 +854,7 @@ function drawCall(t){
  if(!t)return 'Pull down to the gold mark';
  const pct=R(t.power*100)+'%';
  if(t.phase==='back')return pct+(drawPutt()?' pace':' power')+' · Sweep up';
- return pct+' · '+(drawPutt()?direction(t):shotLabel(t))+' · Release'
+ return pct+' · '+(drawPutt()?direction(t):shotLabel(t))+(t.contactX!=null?' · Locked':'')+' · Release'
 }
 function drawGuide(c,lens,origin,points=[],reading=null){
  const {x,y,r,full,shifted}=origin,armed=points.length>0;
@@ -876,6 +927,13 @@ function drawGuide(c,lens,origin,points=[],reading=null){
    const endInk=reading?.spin?'#9de5ff':ink;
    line(coords.slice(finish),endInk,3.5);
    c.fillStyle=endInk;c.beginPath();c.arc(tip.x,tip.y,5,0,2*pi);c.fill()
+   if(reading?.contactX!=null){
+     // Keep the sampled crossing visible after the finger moves away.
+     const cx=reading.contactX;
+     c.beginPath();c.arc(cx,y,7,0,2*pi);c.fillStyle=dark;c.fill();
+     c.strokeStyle=mint;c.lineWidth=2;c.stroke();
+     line([[cx-3,y],[cx-1,y+2],[cx+3,y-2]],mint,2)
+   }
    if(reading?.spin){
      const [xx,yy]=coords[finish],angle=M.atan2(tip.y-yy,tip.x-xx);
      for(const sign of [-1,1])line([[tip.x,tip.y],[tip.x-11*M.cos(angle+.58*sign),tip.y-11*M.sin(angle+.58*sign)]],endInk,3)
@@ -925,15 +983,25 @@ for(let cv of [$('field'),$('plan')]){
   tracePoints=[drag.p];drag.pending=false;drag.max=pullLength(drag.lens.h,drag.p.y);phase='trace';ui();
   drawStats(cv,null);$('hint').textContent=drawCall(null);draw({hide:true})
  }
- // Outside the ball area wait for intent. A downward pull anywhere
- // on the field captures the stroke before any camera movement.
- function resolveStart(p){
-  const dx=M.abs(p.x-drag.p.x),dy=p.y-drag.p.y;
-  if(dy>=7&&dy*2>=dx)beginDraw();
-  else if(dx>=22&&dx>2*M.abs(dy))drag.pending=false
+ // Process the pull before a batched return can hide it. Reserve a
+ // little horizontal travel for thumb drift. Short aim swipes still
+ // commit on release, while deliberate pans get continuous feedback.
+ function resolveStart(e,releasing=false){
+  const points=[];
+  samples(cv,e,points);
+  for(const p of points){
+   const dx=M.abs(p.x-drag.p.x),dy=p.y-drag.p.y;
+   if(dy>=7&&dy*2>=dx){beginDraw();return}
+   if(dx>2*M.abs(dy)&&(dx>=36||(releasing&&dx>=22))){
+    drag.pending=false;return
+   }
+  }
  }
  function aimAt(p){
   let {lens,a,p:start}=drag,b=game.s.ball;
+  if(!drag.line){
+   drag.line=game.s.lineAim.slice();drag.source=game;drag.originalPower=game.s.power
+  }
   if(main&&view==='ball'&&!put()){
    let x=M.abs(start.x-p.x)>4?p.x-start.x:p.x-lens.w/2;
    game.aim(point(b,a+x/lens.w*.6,0,M.max(10,game.left())))
@@ -944,7 +1012,7 @@ for(let cv of [$('field'),$('plan')]){
  cv.onpointermove=e=>{
   if(!drag||drag.id!==e.pointerId||drag.cv!==cv)return;
   let p=local(cv,e);
-  if(drag.pending){resolveStart(p);if(drag.pending)return}
+  if(drag.pending){resolveStart(e);if(drag.pending)return}
   if(phase==='trace'){
    samples(cv,e,tracePoints);
    const t=drag.reading=drawReading(tracePoints,drag.max);
@@ -961,7 +1029,7 @@ for(let cv of [$('field'),$('plan')]){
   if(!drag||drag.id!==e.pointerId||drag.cv!==cv)return;
   let p=local(cv,e);
   if(drag.pending){
-   resolveStart(p);
+   resolveStart(e,true);
    if(drag.pending&&M.hypot(p.x-drag.p.x,p.y-drag.p.y)>6){drag=null;return}
   }
   if(phase==='trace'){
@@ -983,7 +1051,7 @@ for(let cv of [$('field'),$('plan')]){
 document.addEventListener('keydown',e=>{
  if(onHome||changingHole||$('sheet').open||!game||phase==='tour')return;
  if(e.code==='KeyF'&&!busy()&&!e.repeat){tour();return}
- if(e.code==='Escape'){if(look&&!busy())setLook(false);else if(demonstrating)stopDemo();else if(phase==='flight')auto?.();else if(busy())cancel();else if(view!=='ball')go('ball');return}
+ if(e.code==='Escape'){if(drag)cancel();else if(look&&!busy())setLook(false);else if(demonstrating)stopDemo();else if(phase==='flight')auto?.();else if(busy())cancel();else if(view!=='ball')go('ball');return}
  if(e.code==='KeyR'&&!busy()&&clip&&!look){e.preventDefault();replay();return}
  if(e.code==='Space'&&film?.replay){e.preventDefault();if(!e.repeat)$('pauseReplay').onclick();return}
  if(phase==='face'&&steering&&e.code.startsWith('Arrow')){
@@ -994,7 +1062,7 @@ document.addEventListener('keydown',e=>{
  e.preventDefault();if(e.repeat)return;keyHeld=true;doSwing()
 });
 document.addEventListener('keyup',e=>{if(['Space','Enter'].includes(e.code)&&keyHeld){e.preventDefault();keyHeld=false;release()}});
-window.addEventListener('blur',()=>{actionPress=null;nativeClick=false;mainPointer=null;keyHeld=false;if(game&&!onHome&&busy()&&phase!=='tour'&&(demonstrating||phase!=='flight'))cancel()});
+window.addEventListener('blur',()=>{actionPress=null;nativeClick=false;mainPointer=null;keyHeld=false;if(game&&!onHome&&(drag||busy())&&phase!=='tour'&&(demonstrating||phase!=='flight'))cancel()});
 const modal=$('sheet');
 function show(title,markup){
  stopAdvance();
@@ -1043,7 +1111,8 @@ function puttPace(){
 }
 function choose(){
  const p=put(),options=choices();
- show(p?'Putting style':'Swing style',Object.entries(options).map(([id,[label,desc]])=>'<button data-style="'+id+'" class="option '+(id===control()?'selected':'')+'">'+icon(id)+'<span><b>'+label+'</b><small>'+desc+'</small></span></button>').join('')+'<p>'+(p?'All three use the same simulated green.':'Your putting choice is separate from your full swing.')+'</p>');
+ show(p?'Putting style':'Swing style',Object.entries(options).map(([id,[label,desc]])=>'<button data-style="'+id+'" class="option '+(id===control()?'selected':'')+'">'+icon(id)+'<span><b>'+label+'</b><small>'+desc+'</small></span></button>').join('')+(p?impactChoice():'<p>Your putting choice is separate from your full swing.</p>'));
+ if(p)bindImpact();
  $$('[data-style]').forEach(b=>b.onclick=()=>{if(p){puttMode=b.dataset.style;pace=1}else{mode=b.dataset.style;practice=false}modal.close();ui();draw()})
 }
 $('swingMode').onclick=choose;
@@ -1056,11 +1125,12 @@ function guide(pad=false){
    '<canvas id="drawPractice" aria-label="Try drawing a stroke here without taking a shot"></canvas>'+
    '<output id="drawFeedback" aria-live="polite">Try a stroke here</output>'+
    '<button id="goPlay" class="gold">'+(onHome?'Back to Links':'Back to play')+'</button>'+
-   (putting?'<p>A straight return holds your aim. Finish left or right to shift your start line.</p>':
+   (putting?impactChoice():
    '<p><b>Aim</b> Swipe sideways above the ball or use the arrows. Pull down to lock your aim and swing.</p>'+
    '<p><b>Draw ↗</b> Swing through to the right. Take it back left for more draw. <b>Fade ↖</b> Reverse both moves. A big angle can hook or slice.</p>'+
    '<p><b>Low, stock or high</b> Cross the ball for Low, sweep nearly halfway up for Stock or reach the top band for High. Your highest point sets the flight. A short return below the ball punches out.</p>'+
    '<p><b>Backspin ↙ ↓ ↘</b> Reach Stock or High, then flick down. A longer flick adds bite. Angle it toward the side you want the ball to check. Clean irons and wedges can spin back on the green.</p>'));
+ if(putting)bindImpact();
  if(onHome){
    $('padShot').onclick=()=>guide(false);
    $('padPutting').onclick=()=>guide(true)
@@ -1249,7 +1319,7 @@ function home(){
  LinksHome.open({courses,current,hole:oldHole,resume:!!game,launch:chooseGame,leave,classic})
 }
 async function init(){
- document.documentElement.dataset.linksVersion='v319';
+ document.documentElement.dataset.linksVersion='v322';
  if(!PACKS.length)throw Error('No playable maps');
  setBook(book);
  const direct=['putt','swing','fly','strategy','trainer','notes','career','bag','conditions','compare','demo','watch','view'].some(k=>params.has(k));

@@ -56,11 +56,21 @@ function frameBall(p,altitude,heading,pitch,span,x,y,mat){
  return {at,a:heading,pitch,size,focus:.5+((y-.5)*span+alt*cos(pitch))/size}
 }
 
-function frame(A,base,ms,total=duration(A),mode='director',mat){
- const f=progress(A,ms,total),[p,y,level]=flightPoint(A,f,mat?.height);
- if(A.putt||ms<=258)return {cam:base,p,f,fixed:true};
+function frame(A,base,ms,total=duration(A),mode='director',mat,pin){
+ const time=progress(A,ms,total),ball=flightPoint(A,time,mat?.height);
+ if(A.putt||ms<=258)return {cam:base,p:ball[0],f:time,fixed:true};
  const aim=ang(A.b,A.land)-base.a;
  const axis=base.a+atan2(sin(aim),cos(aim)),d=D(A.b,A.land),long=ease(18,115,d);
+ // On a short rollout the ground can stand still while the ball keeps
+ // rolling. Ease only the camera clock to a stop over the landing mark.
+ // The unchanged camera also lets World reuse its painted terrain.
+ let f=time;
+ if(time>.92&&!window.LinksHinge&&mode==='director'&&pin&&d>=35&&d<=145&&A.roll<=4&&
+    !A.checkBack&&!A.runOut&&D(pin,A.land)<18){
+  const t=min(1,(time-.92)/.16);
+  f=.92+.16*t*(1-t/2)
+ }
+ const [p,y,level]=time===f?ball:flightPoint(A,f,mat?.height);
  const bank=A.curve>0?1:-1;
  const descent=ease(.56,1,f),settle=ease(.82,1.32,f);
  const lift=ease(258,cl(total*.34,660,960),ms);
@@ -160,6 +170,34 @@ function frame(A,base,ms,total=duration(A),mode='director',mat){
   if(sweep<0)offset-=sin(sweep)*min(.34,A.roll/finish);
   xScreen=mix(xScreen,offset+xScreen*.25,ease(258,570,ms))
  }
+ // Frame the pitch mark and flag together for close approaches. Use
+ // fixed landing geometry so a replay seek or a hop cannot pump the zoom.
+ let panned=0;
+ if(mode==='director'&&pin&&d<165&&f>.48){
+  const canvas=field||document.getElementById('field');
+  const h=canvas?.clientHeight,w=canvas?.clientWidth;
+  const dx=pin[0]-A.land[0],dy=pin[1]-A.land[1];
+  const distance=D(pin,A.land);
+  if(w&&h&&distance<25){
+   const side=dx*cos(axis)-dy*sin(axis),ahead=dx*sin(axis)+dy*cos(axis);
+   const split=gap&&w>gap.right;
+   // The ball sits 44px to the right of the seam. Leave a flag on the
+   // opposite panel there instead of sweeping it through the hinge.
+   const space=split?(side<0?gap.right+44+38:w-gap.right):w;
+   const room=max(.24,(space-76)/h);
+   const spread=Math.abs(side);
+   const fit=spread/room+max(0,-ahead)+min(A.roll,5);
+   const blend=ease(.48,.85,f)*(1-ease(18,25,distance))*(1-ease(140,165,d));
+   // Use only the pan needed to keep the flag clear of the bezel.
+   // An open screen with enough room keeps the existing composition.
+   const shift=split?0:Math.sign(side)*max(0,spread-room*max(0,finish+ahead-A.roll)*.5);
+   const pan=cl(shift,-spread*.5,spread*.5);
+   span=mix(span,max(span,min(56,fit)),blend);
+   // Move the ball across the screen and leave the camera on the flight line. Sliding the camera sideways
+   // instead bent the tracer of a straight wedge like a hook.
+   panned=-pan*blend/span
+  }
+ }
  // Shifting the ball around a physical hinge also shifts the vanishing
  // point. Toe the lens back toward its flight line, accounting for the
  // climb or descent, so the perspective shift never mimics a draw.
@@ -171,7 +209,12 @@ function frame(A,base,ms,total=duration(A),mode='director',mat){
    const climb=x*sin(pitch)*slope/sqrt(1+plane*plane);
    heading-=lift*(Math.atan(plane)-Math.asin(cl(climb,-.6,.6)))
   }
-  return frameBall(focusPoint,altitude,heading,pitch,span,xScreen,yScreen,mat)
+  if(panned){
+   // Exact for any offset: the eye stays in the vertical plane of the flight, so the path projects to a line.
+   const reach=.95*cos(pitch)-(yScreen-.5)*sin(pitch);
+   heading-=Math.atan((xScreen+panned)/reach)-Math.atan(xScreen/reach)
+  }
+  return frameBall(focusPoint,altitude,heading,pitch,span,xScreen+panned,yScreen,mat)
  }
  let cam=compose();
  if(mat?.height){
@@ -191,7 +234,7 @@ function frame(A,base,ms,total=duration(A),mode='director',mat){
    cam=compose()
   }
  }
- return {cam,p,f,fixed:false}
+ return {cam,p:ball[0],f:time,fixed:false}
 }
 window.Cinema={modes,duration,frame,flightPoint};
 })();
