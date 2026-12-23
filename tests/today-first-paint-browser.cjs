@@ -69,8 +69,8 @@ async function phone({storage = {}, worker = false, standalone = false, viewport
     page.on('pageerror', e => errors.push(e.message));
     page.setDefaultTimeout(30000);
     if (before) await before(page);
-    const cdp = await ctx.newCDPSession(page);
-    await cdp.send('Emulation.setCPUThrottlingRate', {rate: 4});
+    // The frame-by-frame cases run on a slowed phone. The rest check where a link lands.
+    if (worker) await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', {rate: 4});
     await page.goto(base + url, {waitUntil: 'commit'});
     return page;
   };
