@@ -5,6 +5,53 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#123E31">
 <title>Caddie HQ</title>
+<script>
+// Choose the opening design before anything paints. The app draws Classic first and puts
+// Today over it once the data feeds land, so a phone set to Today showed the old overview
+// for a couple of seconds. When Today is about to open, the #opening cover (first thing in
+// <body>) stands in for it. Read only. Same rules as the app's launchToday(), which still
+// decides, and which takes the cover away.
+(()=>{
+  const page=document.documentElement;
+  window.endOpening=()=>{document.getElementById('opening')?.remove();delete page.dataset.opening};
+  try{
+    const url=new URL(location.href),ask=url.searchParams,route=history.state;
+    const mode=localStorage.getItem('caddie.today.mode')||'';
+    const resuming=(route?.hq===1&&route.view!=='home')||sessionStorage.getItem('caddiehq_course_prep_resume_v1');
+    const newInstall=()=>(navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&
+      !JSON.parse(localStorage.getItem('caddiehq_v1')||'{}').live;
+    if(window.HTMLDialogElement&&!resuming&&!url.hash&&!ask.has('classic')&&!ask.has('links')&&
+      (ask.has('today')||mode==='today'||(!mode&&newInstall())))
+      page.dataset.opening=JSON.parse(localStorage.getItem('chq2.dark')||'false')?'dark':'light';
+  }catch{} // Storage blocked: open the way the page always has.
+})();
+</script>
+<style>
+/* The cover is a launch screen for Today: its colors and sizes, no words. Inline, so it
+   never waits for a stylesheet and never mixes with one from another release. */
+[data-opening=light],[data-opening=light] body{background:#f6f6ed!important}
+[data-opening=dark],[data-opening=dark] body{background:#071511!important;color-scheme:dark}
+#opening{display:none}
+[data-opening] #opening{--bg:#f6f6ed;--card:#fffef8;--line:#dce1d6;--fill:#ecede2;--ink:#536357;--solid:#103e34;--warm:#ef5620;--on:#faf7ed;--accent:#b53c10;
+  --top:env(safe-area-inset-top,0px);--low:env(safe-area-inset-bottom,0px);
+  display:block;position:fixed;inset:0;z-index:2147483647;overflow:hidden;touch-action:none;background:var(--bg);color:var(--ink)}
+[data-opening=dark] #opening{--bg:#071511;--card:#13251e;--line:#314339;--fill:#1b3228;--ink:#b1c4ba;--solid:#152b22;--warm:#d1fb5a;--on:#071511;--accent:#d0fc59}
+#opening>div{position:absolute;inset-inline:max(0px,50% - 576px);box-sizing:border-box}
+#opening i{display:block;box-sizing:border-box;border-radius:13px}
+#opening svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#opening .op-mast{top:0;height:calc(68px + var(--top));padding:var(--top) max(68px,19vw) 6px 6px;display:grid;place-items:center;border-bottom:1px solid var(--line)}
+.op-mast i{width:152px;height:25px;background:var(--fill)}
+#opening .op-page{top:calc(73px + var(--top));padding:0 clamp(12px,3.6vw,18px);display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.op-page i{height:105px;border:1px solid var(--line);background:var(--card)}
+.op-page .op-link{grid-column:1/-1;width:31%;height:44px;border:0;background:var(--solid);margin-bottom:39px}
+.op-page .op-hero{grid-column:1/-1;height:124px;border:0;border-radius:17px;background:linear-gradient(100deg,#082f29,#1d4a35);margin-bottom:105px}
+#opening .op-dock{bottom:0;height:calc(62px + var(--low));display:grid;grid-template-columns:repeat(6,1fr);justify-items:center;align-items:start;padding-top:10px;border-top:1px solid var(--line);background:var(--bg)}
+.op-dock>svg:first-child{color:var(--accent)}
+.op-dock b{margin-top:-14px;display:grid;place-items:center;width:35px;height:35px;border-radius:50%;color:var(--on);background:var(--warm);outline:2px solid var(--bg);box-shadow:0 0 0 3px var(--warm)}
+@media(max-width:360px){#opening .op-mast{height:calc(64px + var(--top))}#opening .op-page{top:calc(69px + var(--top))}.op-page .op-hero{height:106px}#opening .op-dock{height:calc(58px + var(--low));padding-top:8px}}
+@media(min-width:680px){#opening .op-mast{height:calc(69px + var(--top));padding-left:72px;place-items:center start}#opening .op-page{top:calc(77px + var(--top));padding:0 clamp(16px,2.6vw,28px);grid-template-columns:repeat(4,1fr);gap:10px}
+  .op-page i{height:119px}.op-page .op-link{width:15.3%;margin-bottom:-2px}.op-page .op-hero{height:151px;margin-bottom:102px}#opening .op-dock{height:calc(63px + var(--low));column-gap:4px;padding-top:8px}}
+</style>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -18,6 +65,11 @@
 <link rel="stylesheet" href="./overview.css">
 </head>
 <body>
+<div id="opening" aria-hidden="true">
+  <div class="op-mast"><i></i></div>
+  <div class="op-page"><i class="op-link"></i><i class="op-hero"></i><i></i><i></i><i></i><i></i></div>
+  <div class="op-dock"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg><svg viewBox="0 0 24 24"><path d="M4 3h16v18H4zM8 8h8m-8 4h8m-8 4h4"/></svg><b><svg viewBox="0 0 24 24"><path d="M5 21V3l14 5-14 5m-3 8h8"/></svg></b><svg viewBox="0 0 24 24"><path d="M5 21h11l2-13H4zM7 8V3H3m9 5V2h4m1 6V5h4M6 14h10"/></svg><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9m5 9a5 5 0 1 1-5-5m0 5 8-8m-3-2v5h5"/></svg><svg viewBox="0 0 24 24"><path d="M3 6q0-2 2-2h14q2 0 2 2v10q0 4-4 3l-5-3-5 3q-4 1-4-3zM7 10h2m6 0h2"/></svg></div>
+</div>
 
 <a class="hq-skip" href="#view">Skip to content</a>
 <header class="hero hq-shell">
@@ -58,6 +110,9 @@
 <script src="./app.js"></script>
 <script src="./explorer.js"></script>
 <script>
+// app.js sets this promise as the last step of starting up. Without it nothing would
+// ever lift the opening cover, so show whatever did load.
+if(!window.caddieLaunch)window.endOpening();
 // A first install claims the open page, too. Remember that first claim so
 // subsequent releases also reach an app that has never been fully closed.
 if ('serviceWorker' in navigator && window.top === window) {
