@@ -86,7 +86,7 @@
 ## Nights without a kept change: 0
 
 ## Log (newest first)
-### Dec 23 2026, about 4:50 to 5:25 AM ET, scheduled run, LINKS (day 357)
+### Dec 23 2026, about 4:50 to 5:05 AM ET, scheduled run, LINKS (day 357)
 - **Setup:** `lab/nightly` at fae47aa already held main 44b1343 (v320); merge was a no-op. No lab log exists for Dec 21 or 22. Open PRs #128 (`links-v4/main.js`, `cinema.js`, six tests) and #129 (GOLF+ season rank) are GPT's drafts, unchanged since Dec 18.
 - **HQ notes read (text kept in the private handoff):** HQ-2cea9b59 (Play Links sounds) worked tonight, see below. HQ-c722d0de (GOLF+ rankings) BLOCKED on its owner: GPT's draft PR #129 at 1de13d8 adds the season rank card; GOLF+ collection is GPT's and the release is Jack's.
 - **Scope:** `links-v4/sound.js` only (no owner listed, not in PR #128), new `lab/sound-probe.cjs` and `lab/sound.test.cjs`. No scoring, physics, trigger timing, feed, course data, BUILD or CACHE change. No flag needed: sound never changes a shot.
