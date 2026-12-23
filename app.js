@@ -174,13 +174,14 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v320';
+const BUILD = 'v321';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v321', d:'2026-12-23', items:['GOLF+ · Your season rank now shows on Today and at the top of the GOLF+ screen, with points, weekly movement and history.'] },
   { b:'v320', d:'2026-12-21', items:['GOLF+ · Compare 18-hole practice and tournament rounds, review matched starts and split first-putt results by green speed in Caddie HQ.'] },
   { b:'v319', d:'2026-12-17', items:['Play Links · Draw has a longer follow-through. Sweep nearly halfway up for Stock and close to the top for High. Start near the ball or pull down elsewhere on the course to keep your aim steady.', 'Chips break on the slope after landing. Putts catch the edge, lip out or drop according to speed and line. Ball rotation, contact sounds and replay follow the shot.'] },
   { b:'v318', d:'2026-12-16', items:['Play Links · A lighter first cut, close-cropped fringe and deeper rough change how the ball sits and plays. Short chips send up fewer clippings.','See the ball in the sand, even from behind a bunker lip. Watch a pitch settle sooner than a drive, with short roll shown in feet.','The sky and green stay consistent through each hole. Approach suggestions account for the wind, lie and rollout.'] },
