@@ -103,6 +103,8 @@
 - HQ notes: HQ-2cea9b59 ANSWERED on Dec 23 (sounds, waiting on Jack's ears); HQ-c722d0de ANSWERED, live in v321. No new open note for Caddie HQ.
 - Overlap check: open draft PR #128 changes other parts of `links-v4/main.js` (gesture, guide, putt read); these edits are at the exit handler and the home/init block only.
 - LEFT FOR THE NIGHTLY: (a) closing a Career / Conditions / ladder sheet that was opened from Links home still lands on the hole, one arrow tap from home; returning straight to Links home on close needs care around sheets that start play; (b) the four suites above that already fail on this branch; `links-exit-browser` is repaired in PR #128; (c) L3 play-your-plan mode and everything else in the backlog is untouched.
+- Second check, 4:25 to 4:42 PM ET, on 2c7346d: all eight home modes (practice, ladder, Career, flyover, compare clubs, notebook, bag, conditions) start after a first course pick at 500x720 and 960x676. On 8d055f6 it was none of eight. The arrow returned to Links home from each (the flyover closes with its own Back first, checked at 500x720), and the home's button left for Caddie HQ in the six where it was tried. Eleven browser suites and the publish checks pass. The four failing suites stop at the same line on main 4c01614, so they are older failures, not lab regressions.
+- Nobody has told GPT about item 4 yet; it is only recorded here.
 - Not verified: a physical iPhone Duo; the private test wrapper.
 
 ### Dec 23 2026, about 4:50 to 5:05 AM ET, scheduled run, LINKS (day 357)
