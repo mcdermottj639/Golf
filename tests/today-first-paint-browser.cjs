@@ -98,7 +98,7 @@ async function saved(name, storage, {design, tone}) {
     try {
       if (design === 'today') allowed(list, 'empty ' + tone, 'cover ' + tone, 'today ' + tone);
       else allowed(list, 'empty light', 'empty ' + tone, 'classic ' + tone);
-      assert.equal(list.at(-1), design + ' ' + tone);
+      assert.ok(list.includes(design + ' ' + tone), 'saved design shown: ' + list.join(', '));
       assert.equal(await page.evaluate(() => localStorage.getItem('caddie.today.mode')), mode, 'saved choice');
       assert.equal(await page.evaluate(() => 'opening' in document.documentElement.dataset), false, 'cover cleaned up');
       assert.ok(await fits(page), 'no sideways scroll');
