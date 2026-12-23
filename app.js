@@ -12301,6 +12301,7 @@ window.todayFinish=function(input){
 window.todayExit=function(route){
  const el=document.getElementById('todayShell');
  if(el)el.remove();
+ window.endOpening?.(); // Left while it was still opening.
  if(route==='home'){try{localStorage.setItem('caddie.today.mode','classic')}catch{}}
  const u=new URL(location.href);u.searchParams.delete('today');history.replaceState(history.state,'',u);
  render(route||'home',route==='links'?'today':undefined)
@@ -12331,8 +12332,9 @@ function showWhenDrawn(panel){
  frame.addEventListener('load',()=>{loaded=true},{once:true});
  requestAnimationFrame(function check(now){
    if(!panel.isConnected)return;
+   // Drawn means a page, or the GOLF+ panel that opens in its place before any putts are saved.
    let today=null;
-   try{const page=frame.contentDocument;if(page.getElementById('view').dataset.route)today=page}catch{}
+   try{const page=frame.contentDocument;if(page.getElementById('view').dataset.route||page.getElementById('tourBox')?.open)today=page}catch{}
    if(today){
      today.body.getBoundingClientRect(); // Lay it out, which is what starts its fonts.
      drawnAt=drawnAt||now;
