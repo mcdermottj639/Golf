@@ -52,8 +52,12 @@ self.addEventListener('fetch', e => {
   if(e.request.mode==='navigate' && [urlFor('./'),urlFor('./index.html')].includes(url.origin+url.pathname)){
     url.search='';
   }
-  // Use the same versioned bytes on first load, after installation and offline.
-  if(url.search==='?release=v321' && entry.has(url.origin+url.pathname))url.search='';
+  // Use the same versioned bytes on first load, after installation and offline. A file that did not change in
+  // this release still asks by its older number. v320 and v321 left Play Links at v319, so after those updates
+  // it could not open offline until it had been opened online once. A newer number belongs to the next release
+  // and must come from the network.
+  const asked=/^\?release=v(\d+)$/.exec(url.search);
+  if(asked && +asked[1]<=+BUILD.slice(1) && entry.has(url.origin+url.pathname))url.search='';
   if(entry.has(url.href)){
     e.respondWith(caches.open(CACHE).then(c => c.match(url.href)).then(hit =>
       hit || fetch(e.request, {cache:'no-store'})));
