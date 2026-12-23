@@ -39,7 +39,12 @@ async function check(page,touch){
    if(touch)await session.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[{x:x+dx,y:y+dy,id:1}]});
    else{await page.mouse.move(x+dx,y+dy);if(!i)await page.mouse.down()}
   }
-  if(touch)await session.send('Input.dispatchTouchEvent',{type:cancel?'touchCancel':'touchEnd',touchPoints:[]});
+  if(touch){
+   // Rest the finger before it lifts. After a fast swipe without a rest, Chromium 159 ignores the next tap on
+   // any page, so the checkbox below looked broken when it was not.
+   await page.waitForTimeout(80);
+   await session.send('Input.dispatchTouchEvent',{type:cancel?'touchCancel':'touchEnd',touchPoints:[]})
+  }
   else{
    if(cancel){await cv.evaluate(c=>c.releasePointerCapture(1));await page.mouse.move(x+2,y)}
    await page.mouse.up()

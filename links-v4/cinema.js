@@ -172,6 +172,7 @@ function frame(A,base,ms,total=duration(A),mode='director',mat,pin){
  }
  // Frame the pitch mark and flag together for close approaches. Use
  // fixed landing geometry so a replay seek or a hop cannot pump the zoom.
+ let panned=0;
  if(mode==='director'&&pin&&d<165&&f>.48){
   const canvas=field||document.getElementById('field');
   const h=canvas?.clientHeight,w=canvas?.clientWidth;
@@ -191,8 +192,10 @@ function frame(A,base,ms,total=duration(A),mode='director',mat,pin){
    // An open screen with enough room keeps the existing composition.
    const shift=split?0:Math.sign(side)*max(0,spread-room*max(0,finish+ahead-A.roll)*.5);
    const pan=cl(shift,-spread*.5,spread*.5);
-   if(pan)focusPoint=point(focusPoint,axis,pan*blend,0);
-   span=mix(span,max(span,min(56,fit)),blend)
+   span=mix(span,max(span,min(56,fit)),blend);
+   // Move the ball across the screen and leave the camera on the flight line. Sliding the camera sideways
+   // instead bent the tracer of a straight wedge like a hook.
+   panned=-pan*blend/span
   }
  }
  // Shifting the ball around a physical hinge also shifts the vanishing
@@ -206,7 +209,12 @@ function frame(A,base,ms,total=duration(A),mode='director',mat,pin){
    const climb=x*sin(pitch)*slope/sqrt(1+plane*plane);
    heading-=lift*(Math.atan(plane)-Math.asin(cl(climb,-.6,.6)))
   }
-  return frameBall(focusPoint,altitude,heading,pitch,span,xScreen,yScreen,mat)
+  if(panned){
+   // Exact for any offset: the eye stays in the vertical plane of the flight, so the path projects to a line.
+   const reach=.95*cos(pitch)-(yScreen-.5)*sin(pitch);
+   heading-=Math.atan((xScreen+panned)/reach)-Math.atan(xScreen/reach)
+  }
+  return frameBall(focusPoint,altitude,heading,pitch,span,xScreen+panned,yScreen,mat)
  }
  let cam=compose();
  if(mat?.height){
