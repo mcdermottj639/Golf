@@ -1319,7 +1319,7 @@ function home(){
  LinksHome.open({courses,current,hole:oldHole,resume:!!game,launch:chooseGame,leave,classic})
 }
 async function init(){
- document.documentElement.dataset.linksVersion='v319';
+ document.documentElement.dataset.linksVersion='v322';
  if(!PACKS.length)throw Error('No playable maps');
  setBook(book);
  const direct=['putt','swing','fly','strategy','trainer','notes','career','bag','conditions','compare','demo','watch','view'].some(k=>params.has(k));
