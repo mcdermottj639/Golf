@@ -171,11 +171,12 @@ Object.assign(Putt,{
  pool:k=>{modeFilter=k;render(true)},
  distance:k=>{bin=k;render(true)}
 });
+document.head.insertAdjacentHTML('beforeend','<style>.gpSeason{margin:6px 0 20px;padding-bottom:12px;border-bottom:1px solid var(--line)}</style>')
 function archive(e){
  const choices=D.golf.events.filter(x=>x.kind===e.kind).sort((x,y)=>Date.parse(y.asOf)-Date.parse(x.asOf));
  const pick=choices.length>1?'<div class="gpFilters"><label style="grid-column:1/-1"><span>Event</span><select aria-label="Event" onchange="Putt.history(this.value)">'+choices.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===e.id?'selected':'')+'>'+esc(x.course)+' · '+stamp(x.asOf)+'</option>').join('')+'</select></label></div>':'';
- const hist=D.golf.events.flatMap(x=>x.rankingHistory||[]).sort((a,b)=>Date.parse(b.asOf)-Date.parse(a.asOf)),h=hist[0];
- return pick+(h?details('Season rank · #'+esc(String(h.rank??'—'))+' / '+(h.entries??'—'),foot(esc(h.season)+' · '+stamp(h.asOf))+trio([[h.points??'—','points'],[h.weeklyMove==null?'—':fmt(h.weeklyMove),'weekly move'],[h.decay??'—','falling off']])+table(['Season','Rank','Points'],hist.slice(0,14).map(x=>[esc(x.season),x.rank??'—',x.points??'—']))):'');
+ const hist=seasonRanks(),h=hist[0];
+ return pick+(h?'<section class="gpSeason">'+tag('Season rank · '+esc(h.season))+'<div class="gpHero"><div><strong>#'+h.rank.toLocaleString('en-US')+'</strong><span> of '+h.entries.toLocaleString('en-US')+'</span></div><div><b>Top '+topShare(h)+'%</b><small>of the field</small></div></div>'+trio([[Number.isFinite(h.points)?h.points.toFixed(3):'—','points'],[placesMoved(h.weeklyMove),'this week'],[Number.isFinite(h.decay)?h.decay.toFixed(3):'—','pts off next week']])+foot(stamp(h.asOf)+' · GOLF+ shows a season rank, not a world rank.')+(hist.length>1?details('Rank history',table(['Date','Rank','Points'],hist.slice(0,14).map(x=>[stamp(x.asOf),'#'+x.rank.toLocaleString('en-US'),Number.isFinite(x.points)?x.points.toFixed(3):'—']))):'')+'</section>':'');
 }
 
 function repeatStart(){
