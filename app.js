@@ -2308,7 +2308,7 @@ function render(view, arg, keepScroll){
   if(view === 'courseprep') window.CaddieCoursePrep?.mount(document.getElementById('course-prep'));
   if(view === 'practicelab') window.CaddiePracticeLab?.mount(document.getElementById('practice-lab'), { state:()=>S, save, toast, playingCarry:practicePlayingCarry });
   if(view === 'links') window.CaddieLinks?.mount(document.getElementById('lk-root'), {
-    state:()=>S, clubCanon, toast, onExit:()=>{
+    state:()=>S, clubCanon, toast, build:BUILD, onExit:()=>{
       // A pending update reloads Home. Avoid starting a competing iframe
       // navigation in the departing document. launchToday restores the view.
       const updating=render('home');

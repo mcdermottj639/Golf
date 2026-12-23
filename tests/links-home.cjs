@@ -138,7 +138,7 @@ async function checkNearest(browser, origin) {
     assert.match(await frame.locator('#place').textContent(), /Wianno/);
     assert.equal(await frame.locator('#holeNo').textContent(), '9');
     assert.equal(await frame.locator('#swingMode span').textContent(), 'Draw');
-    await tap('#exitHQ');
+    await tap('#exitHQ');await tap('#lhExit');
     await page.locator('#lk-window').waitFor({state: 'detached'});
     assert.equal(await page.evaluate(() => window.locationRequests), 0, 'no new GPS request');
     assert.deepEqual(await state(page), before, 'saved rounds, bag and location are unchanged');

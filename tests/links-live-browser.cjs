@@ -207,7 +207,7 @@ async function checkTempo(page,frame){
   assert.equal(await frame.locator('#holeNo').textContent(),'9');
   await click('#lab');await click('#training');await frame.locator('#pt-stroke').selectOption('pace');await click('#pt-start');
   await click('#swing');await frame.getByRole('button',{name:'Next putt'}).click();assert.match(await frame.locator('#score').textContent(),/2\/9/);
-  await click('#exitHQ');await p.locator('#lk-window').waitFor({state:'detached'});
+  await click('#exitHQ');await click('#lhExit');await p.locator('#lk-window').waitFor({state:'detached'});
   assert.equal(await p.locator('#view').getAttribute('data-page'),'home');
   assert.deepEqual(await state(p),before);
   assert.deepEqual(errors,[]);
@@ -216,7 +216,7 @@ async function checkTempo(page,frame){
   await today.getByRole('button',{name:'Tools',exact:true}).first().click();
   await today.locator('#all-tools').getByRole('button',{name:/Play Links/}).click();
   await noLocation(frame);await playGranite(frame);
-  await see('#exitHQ');await click('#exitHQ');await p.locator('#todayShell iframe').waitFor({state:'visible'});
+  await see('#exitHQ');await click('#exitHQ');await click('#lhExit');await p.locator('#todayShell iframe').waitFor({state:'visible'});
   await today.getByRole('button',{name:'Play Links',exact:true}).first().click();
   await noLocation(frame);await click('#lhExit');await p.locator('#todayShell iframe').waitFor({state:'visible'});
   assert.deepEqual(errors,[]);await ctx.close();
@@ -229,13 +229,13 @@ async function checkTempo(page,frame){
   await q.locator('[data-action="open-links"]').first().click();
   const game=q.frameLocator('#lk-window iframe');
   await playGranite(game);
-  await game.locator('#exitHQ').click();
+  await game.locator('#exitHQ').click();await game.locator('#lhExit').click();
   await offline.setOffline(true);await q.reload();
   await q.locator('[data-action="open-links"]').first().click();await playGranite(game);
   await game.locator('#flyover').click();await game.locator('#tourExit').click();
-  await game.locator('#exitHQ').click();
+  await game.locator('#exitHQ').click();await game.locator('#lhExit').click();
   await q.goto(origin+'?links');await playGranite(game);await game.locator('#swing').waitFor({state:'visible'});
-  await game.locator('#exitHQ').click();await offline.close();
+  await game.locator('#exitHQ').click();await game.locator('#lhExit').click();await offline.close();
   console.log('PASS offline re-entry and cached map');
  }finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});

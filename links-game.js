@@ -54,6 +54,7 @@ function launchLinks(getBag) {
     available:async id=>window.CaddieCoursePacks.ready(id)||(await window.CaddieCoursePacks.status(id)).available,
     bag:getBag,
     ready(){if(!active())return;clearTimeout(timer);host.querySelector('.lk-wait').hidden=true;frame.style.visibility='visible';frame.focus()},
+    build:String(bridge.build||document.getElementById('buildTag')?.textContent||''),
     classic,leave,fail
   });
   document.body.append(host);host.showModal();

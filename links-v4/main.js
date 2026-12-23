@@ -31,7 +31,10 @@ const puttStyles={
  pace:['Line & pace','Tap the green to aim. Set pace with the + and − buttons or tap Pace for a slider. Watch the predicted roll before you putt.']
 };
 const params=new URLSearchParams(location.search);
-$('exitHQ').onclick=()=>LinksHost.leave();
+// The in-game arrow steps back to Links home; the home screen's own button
+// leaves for Caddie HQ. Mid-shot the home cannot open, so leave directly.
+$('exitHQ').onclick=()=>{home();if(!onHome)LinksHost.leave()};
+$('exitHQ').title='Back to Links home';$('exitHQ').setAttribute('aria-label','Back to Links home');
 let game,world,planWorld,view='ball',cam,L,mapLens,mode=Object.hasOwn(styles,params.get('swing'))?params.get('swing'):'trace',power=1,high=params.has('high'),phase='idle',frameId=0,token=0,reportTimer,toastTimer,light=false,practice=false,sound=true,ea=null,drag=null,auto=null,hist=[],trial=null,compass=0;
 let demoStyle,demonstrating=false,puttMode=Object.hasOwn(puttStyles,params.get('putt'))?params.get('putt'):'trace',book=params.has('book');
 let drillFeet=cl(R(Number(params.get('feet'))||15),5,45),drillSide=0;
@@ -1254,7 +1257,8 @@ function home(){
  LinksHome.open({courses,current,hole:oldHole,resume:!!game,launch:chooseGame,leave,classic})
 }
 async function init(){
- document.documentElement.dataset.linksVersion='v319';
+ // Show the running app build, supplied by the host. No tag when unknown.
+ document.documentElement.dataset.linksVersion=/^v\d+$/.test(LinksHost.build||'')?LinksHost.build:'';
  if(!PACKS.length)throw Error('No playable maps');
  setBook(book);
  const direct=['putt','swing','fly','strategy','trainer','notes','career','bag','conditions','compare','demo','watch','view'].some(k=>params.has(k));

@@ -64,7 +64,7 @@ async function checkToolbar(today, build, label) {
         await playGranite(game, true);
         await game.locator('#swing').waitFor();
         assert.equal(await game.locator('#book').getAttribute('aria-pressed'), 'false', label);
-        await game.locator('#exitHQ').tap();
+        await game.locator('#exitHQ').tap();await game.locator('#lhExit').tap();
         await page.locator('#lk-window').waitFor({state: 'detached'});
         await shortcut('Play Links').waitFor();
         assert.equal(await today.locator('html.dark').count(), Number(dark), label + ' retained theme');
