@@ -28,8 +28,18 @@ function latestEvents(){
  return ['daily','weekly'].map(k=>events.find(e=>e.kind===k)).filter(Boolean)
 }
 // Saved GOLF+ season standings, newest first. Incomplete rows are left out.
-function seasonRanks(){
+function savedRanks(){
  return model.golf.events.flatMap(e=>Array.isArray(e.rankingHistory)?e.rankingHistory:[]).filter(h=>h&&typeof h.season==='string'&&h.season.trim()&&Number.isInteger(h.rank)&&h.rank>0&&Number.isInteger(h.entries)&&h.entries>=h.rank&&Number.isFinite(Date.parse(h.asOf))).sort((a,b)=>Date.parse(b.asOf)-Date.parse(a.asOf))
+}
+// The name on screen has to match, and the season number too where both readings carry one.
+function sameSeason(a,b){return a.season.trim()===b.season.trim()&&(a.seasonNumber==null||b.seasonNumber==null||a.seasonNumber===b.seasonNumber)}
+// The season on screen is the newest reading's. One row a day, Eastern time: that day's last reading.
+function seasonRanks(){
+ const all=savedRanks(),days=new Set()
+ return all.filter(h=>{
+  const day=new Date(h.asOf).toLocaleDateString('en-US',{timeZone:'America/New_York'})
+  return sameSeason(h,all[0])&&!days.has(day)&&days.add(day)
+ })
 }
 function topShare(h){return (Math.ceil(h.rank*1000/h.entries)/10).toFixed(1)}
 function placesMoved(n){return !Number.isInteger(n)?'—':n===0?'Even':(n>0?'↑ ':'↓ ')+Math.abs(n).toLocaleString('en-US')}
