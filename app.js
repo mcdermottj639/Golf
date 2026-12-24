@@ -2090,17 +2090,27 @@ let planPick = null;
 const HQ_ROUTE_VIEWS = new Set(['home','rounds','round','courseprep','live','bag','game','coach','sessions',
   'swing','putting','shortgame','mental','positions','clubhistory','putterhistory','bay','session','briefing','decisions',
   'data','drills','shelf','lesson','links','landed','numbers','timeline','practicelab']);
-let hqRouteReady = false, hqRouteRestoring = false;
+let hqRouteReady = false, hqRouteRestoring = false, hqLeavingToday = false;
 function hqHistoryRoute(view, arg, keepScroll, changed) {
   if (!window.history?.replaceState || !HQ_ROUTE_VIEWS.has(view)) return;
   try {
     const prev = window.history.state;
+    // Today was just closed to show this page. Back must return to it, so this is a step even
+    // when the same Classic page was already underneath.
+    const leftToday = hqLeavingToday && !!todayEntry();
     if (!hqRouteReady) {
       hqRouteReady = true;
-      window.history.replaceState({hq:1,view,arg:arg??null,depth:prev?.hq===1?prev.depth||0:0,y:0}, '');
-    } else if (!hqRouteRestoring && !hqGoingBack && !keepScroll && changed) {
-      if (prev?.hq===1) window.history.replaceState({...prev,y:window.scrollY}, '');
-      window.history.pushState({hq:1,view,arg:arg??null,depth:(prev?.hq===1?prev.depth||0:0)+1,y:0}, '');
+      window.history.replaceState({hq:1,view,arg:arg??null,depth:prev?.hq===1?prev.depth||0:0,y:0,
+        ...(prev?.hq===1&&prev.today?{today:prev.today}:{}),...(prev?.hq===1&&prev.from?{from:prev.from}:{})}, '');
+    } else if (!hqRouteRestoring && !hqGoingBack && !keepScroll && (changed || leftToday)) {
+      const depth = prev?.hq===1?prev.depth||0:0, next = {hq:1,view,arg:arg??null,depth:depth+1,y:0};
+      if (leftToday) next.from = 'today';
+      // A page opened from a panel over Today takes the panel's step.
+      if (leftToday && prev.today.over) window.history.replaceState({...next,depth}, '');
+      else {
+        if (prev?.hq===1 && !leftToday) window.history.replaceState({...prev,y:window.scrollY}, '');
+        window.history.pushState(next, '');
+      }
     }
   } catch { /* Sandboxed/private browser history must not block golf. */ }
 }
@@ -2144,10 +2154,21 @@ function hqJourney(view, arg) {
 }
 window.addEventListener('popstate', e => {
   const entry = e.state;
+  todayPanelClosing = false;
   if (entry?.hq !== 1 || !HQ_ROUTE_VIEWS.has(entry.view)) return;
+  const shell = document.getElementById('todayShell');
+  if (shell && entry.today) {
+    if (entry.today.over) window.history.back(); // Forward to a panel that is closed now.
+    else shell.querySelector('iframe')?.contentWindow?.todayShow?.(entry.today);
+    return;
+  }
+  // Back to the Classic page he opened Today from, with the design that was saved then.
+  if (shell) { shell.remove(); window.endOpening?.(); if (typeof entry.mode==='string') savedDesign(entry.mode); }
   hqRouteRestoring = true;
-  try { render(entry.view,entry.arg); }
+  let updating;
+  try { updating = render(entry.view,entry.arg); }
   finally { hqRouteRestoring = false; }
+  if (entry.today) { if (!updating) window.openCaddieToday('back'); return; }
   window.scrollTo(0,Number.isFinite(entry.y)?Math.max(0,entry.y):0);
 });
 function render(view, arg, keepScroll){
@@ -2237,7 +2258,9 @@ function render(view, arg, keepScroll){
     state:()=>S, clubCanon, toast, onExit:()=>{
       // A pending update reloads Home. Avoid starting a competing iframe
       // navigation in the departing document. launchToday restores the view.
-      const updating=render('home');
+      const fromToday=window.history?.state?.from==='today';
+      if(fromToday)window.history.back(); // To the Today screen it was opened on. popstate shows it.
+      const updating=fromToday||render('home');
       if(arg==='today'&&!updating){
         const resume=active=>{
           if(!active&&current.view==='home'&&!document.getElementById('todayShell'))window.openCaddieToday()
@@ -12312,28 +12335,90 @@ window.todayFinish=function(input){
 };
 window.todayExit=function(route){
  const el=document.getElementById('todayShell');
+ let place=todayEntry();
+ // Remember where he was reading. Under an open panel that was already noted.
+ if(place&&!place.today.over)try{place={...place,today:{...place.today,...el.querySelector('iframe').contentWindow.todaySpot()}}}catch{}
  if(el)el.remove();
  window.endOpening?.(); // Left while it was still opening.
- if(route==='home'){try{localStorage.setItem('caddie.today.mode','classic')}catch{}}
- const u=new URL(location.href);u.searchParams.delete('today');history.replaceState(history.state,'',u);
- render(route||'home',route==='links'?'today':undefined)
+ if(route==='home')savedDesign('classic');
+ const u=new URL(location.href);u.searchParams.delete('today');history.replaceState(place||history.state,'',u);
+ hqLeavingToday=true;
+ try{render(route||'home',route==='links'?'today':undefined)}finally{hqLeavingToday=false}
 };
-window.openCaddieToday=function(){
+// how: 'launch' when the app opens on Today, 'back' when Back returns to it, else from a button in Classic.
+window.openCaddieToday=function(how){
  if(document.getElementById('todayShell'))return;
+ const at=window.history?.state,saved=how&&todayEntry()?.today;
+ if(at?.hq===1&&!saved)try{
+   const {today,...classic}=at;
+   if(how)window.history.replaceState({...classic,today:{}},'');
+   else{window.history.replaceState({...classic,y:window.scrollY,mode:savedDesign()},'');window.history.pushState({...classic,depth:(at.depth||0)+1,y:0,today:{}},'')}
+ }catch{}
  const panel=document.createElement('dialog');panel.id='todayShell';panel.setAttribute('aria-label','Caddie HQ Today');
  let dark=false;try{dark=!!JSON.parse(localStorage.getItem('chq2.dark'))}catch{}
  panel.style.cssText='margin:0;padding:0;border:0;max-width:none;max-height:none;width:100%;height:100%;background:'+(dark?'#071511':'#f6f6ed')+';overflow:hidden';
- const target=new URL(location.href).searchParams.get('today');
+ const target=saved?.k?null:new URL(location.href).searchParams.get('today');
  const hash=target==='golfplus'?'#putt':target==='compare'?'#compare':target==='putting'?'#putting':'';
- panel.innerHTML='<iframe src="./today/index.html'+hash+'" title="Caddie HQ Today" style="border:0;display:block;width:100%;height:100%"></iframe>';
+ const fill=()=>{
+   panel.innerHTML='<iframe src="./today/index.html'+hash+'" title="Caddie HQ Today" style="border:0;display:block;width:100%;height:100%"></iframe>';
+   const cover=document.getElementById('opening');
+   if(cover)panel.append(cover);
+   showWhenDrawn(panel);
+ };
  panel.addEventListener('cancel',e=>{e.preventDefault();window.todayExit('home')});
+ document.body.append(panel);
+ savedDesign('today');
+ // Back from a Classic page: let a waiting update reload the app first, behind a window in Today's color.
+ if(how==='back'&&window.caddieAfterGame){panel.showModal();window.caddieAfterGame().catch(()=>false).then(updating=>{if(!updating&&panel.isConnected)fill()})}
  // index.html's opening cover stays on top until Today has drawn its first page.
- const cover=document.getElementById('opening');
- if(cover)panel.append(cover);
- document.body.append(panel);panel.showModal();
- try{localStorage.setItem('caddie.today.mode','today')}catch{}
- showWhenDrawn(panel);
+ else{fill();panel.showModal()}
+ if(saved?.over)window.history.back(); // Reloaded with a panel open. It is closed now, so drop its step.
 };
+/* Today is a frame drawn over Classic. Steps made inside a frame outlive the frame, so its
+   screens are kept here instead, in one history with Classic's. An entry that carries
+   `today` shows that Today screen:
+     k, arg, journal   which screen, and what it was opened with
+     id                its depth in the history, which tells two visits to one screen apart
+     y, panes, split   where he was reading when he left it
+     over              a panel (Tools, Studio, GOLF+, a sheet) is open on top of it
+   Today calls these through `parent`; its half is in today/index.html. */
+const todayEntry = () => { const e = window.history?.state; return e?.hq===1 && e.today ? e : null; };
+let todayPanelClosing = false;
+window.todayPlace = () => todayEntry()?.today || null;
+// `left` is the place he is leaving. Without it the screen takes over the current step.
+window.todayMove = (left, next) => {
+  const e = todayEntry();
+  if (!e || (!left && e.today.over)) return e?.today || null;
+  todayPanelClosing = false;
+  try {
+    const add = left && !e.today.over, depth = (e.depth||0) + (add?1:0), today = {...next,id:depth};
+    if (add) window.history.replaceState({...e,today:{...e.today,...left}}, '');
+    window.history[add?'pushState':'replaceState']({...e,depth,today}, '');
+    return today;
+  } catch { return null; }
+};
+window.todayPanel = (open, left) => {
+  const e = todayEntry();
+  if (!e || open === !!e.today.over) return;
+  try {
+    if (open) {
+      window.history.replaceState({...e,today:{...e.today,...left}}, '');
+      window.history.pushState({...e,depth:(e.depth||0)+1,today:{...e.today,over:true}}, '');
+    } else if (!todayPanelClosing) { todayPanelClosing = true; window.history.back(); }
+  } catch { /* No history here: panels still open and close. */ }
+};
+window.todayBack = () => {
+  if (!(todayEntry()?.depth>0)) return false;
+  window.history.back(); return true;
+};
+// Which design the app opens with: 'today', 'classic', or '' when he never chose.
+function savedDesign(mode) {
+  try {
+    if (mode===undefined) return localStorage.getItem('caddie.today.mode')||'';
+    if (mode) localStorage.setItem('caddie.today.mode',mode); else localStorage.removeItem('caddie.today.mode');
+  } catch { /* storage blocked */ }
+  return '';
+}
 // Uncover Today once its first page is drawn, never half built or in the wrong theme.
 // If it cannot start (a file is missing, a script fails, a minute passes), take it away
 // so Classic, already drawn underneath, can be used. The saved choice stays as it was.
@@ -12358,18 +12443,20 @@ function showWhenDrawn(panel){
    waited+=Math.min(Math.max(now-last,0),250);last=now;
    if(!loaded&&waited<60000){requestAnimationFrame(check);return}
    panel.remove();window.endOpening?.();
+   try{const {today,...classic}=todayEntry()||{};if(today)window.history.replaceState(classic,'')}catch{}
    toast('Today could not open. Showing Classic.');
  });
 }
 function launchToday(){
  const url=new URL(location.href);
- let mode='';try{mode=localStorage.getItem('caddie.today.mode')||''}catch{}
+ const mode=savedDesign();
+ if(todayEntry()&&!prepResume){window.openCaddieToday('launch');return} // Reloaded on a Today screen: that screen again.
  if(prepResume||current.view!=='home'||url.hash||url.searchParams.has('classic'))return;
  if(url.searchParams.has('links')){
    url.searchParams.delete('links');history.replaceState(history.state,'',url);
    render('links');return;
  }
- if(url.searchParams.has('today')||mode==='today'||(!mode&&!S.live&&(window.navigator.standalone||window.matchMedia?.('(display-mode: standalone)').matches)))window.openCaddieToday();
+ if(url.searchParams.has('today')||mode==='today'||(!mode&&!S.live&&(window.navigator.standalone||window.matchMedia?.('(display-mode: standalone)').matches)))window.openCaddieToday('launch');
 }
 // ---------- Boot ----------
 load(); save();

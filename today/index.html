@@ -57,19 +57,64 @@ function render(keep=false){
  const frag=(views[active]||(()=>''))(currentArg);currentArg=undefined
  view.innerHTML=frag;view.dataset.route=active
  if(active==='rounds' && CourseStats.hasReturn()){
-   view.querySelector('.rdPane:nth-child(2)')?.insertAdjacentHTML('afterbegin','<button class="csReturn" onclick="CourseStats.back()">← Back to shot breakdown</button>')
+   view.querySelector('.rdPane:nth-child(2)')?.insertAdjacentHTML('afterbegin','<button class="csReturn" onclick="shell?.todayBack()||CourseStats.back()">← Back to shot breakdown</button>')
  }
  view.scrollTop=keep?old[0]:0
  if(keep)[...view.children].forEach((x,i)=>x.scrollTop=old[i+1]||0)
  if(active==='records')window.openRecordsFrame?.()
+ panelsChanged()
 }
+// ---- Back
+// The app around this frame keeps every step (app.js, "Today is a frame drawn over Classic"),
+// so the phone's Back returns to the screen before, or closes the panel on top of this one,
+// and a reload opens the same screen again. Opened without the app, there is nothing to tell.
+const shell=(()=>{try{return parent!==window&&parent.todayMove?parent:null}catch{return null}})()
+let place={},shown={},start,panelTimer // start: the step a reload opens on
+function todaySpot(){return {y:view.scrollTop,panes:[...view.children].map(x=>x.scrollTop),split:book.matches}}
+function toSpot(s){if(s.y==null||s.split!==book.matches)return;view.scrollTop=s.y;[...view.children].forEach((x,i)=>x.scrollTop=s.panes?.[i]||0)}
+// Called as the screen is about to change. The same screen with other content stays one step.
+function todayStep(k,arg,journal=false){
+ const first=!view.dataset.route,same=!first&&k===place.k&&journal===!!place.journal
+ if(same&&!arg)return
+ // A round is named by the few things rounds.js finds it with, not saved whole.
+ if(arg?.card){const {todayId,local,idx,course,date,tees,matchNo,holes}=arg.card;arg={...arg,card:{todayId,local,idx,course,date,tees,matchNo,holes:holes.map(({n,s})=>({n,s}))}}}
+ place=shell?.todayMove(first||same?null:todaySpot(),{k,arg,journal})||{k,journal}
+ shown[k]=place.id
+}
+// Back or Forward landed on this step.
+window.todayShow=next=>{
+ document.querySelectorAll('dialog[open]').forEach(d=>d.close())
+ if(next.id===place.id)return // Only a panel was closed.
+ if(!views[next.k]||(next.k==='putt'&&!D.golf.rounds.length))next={k:'home',id:next.id}
+ if(next.k==='home')Today.reset(!!next.journal)
+ if(!next.arg?.fromBreakdown)CourseStats.clearReturn()
+ active=next.k;stack=[]
+ // A screen keeps its own choices, so it needs its argument only if it has shown something else since.
+ currentArg=shown[active]===next.id?undefined:next.arg
+ place=next;shown[active]=next.id
+ render();toSpot(next)
+}
+// Every panel over a screen is a <dialog>. Opening one is a step. Closing one drops it, however it closes.
+// Closing often opens the next one or redraws the screen, so look once that has settled.
+const showModal=HTMLDialogElement.prototype.showModal
+HTMLDialogElement.prototype.showModal=function(){showModal.call(this);if(view.dataset.route)shell?.todayPanel(true,todaySpot())}
+function panelsChanged(){
+ clearTimeout(panelTimer)
+ panelTimer=setTimeout(()=>{
+  if(document.querySelector('dialog[open]'))return
+  if(!view.dataset.route)return go('home') // GOLF+ was opened first and closed before it had rounds to show.
+  shell?.todayPanel(false)
+ })
+}
+document.addEventListener('close',panelsChanged,true)
 function jumpRight(){let el=view.children[1];if(!el)return;if(book.matches)el.scrollTop=0;else el.scrollIntoView({block:'start'})}
 function go(k,arg){
  if(k==='home'&&typeof Today!=='undefined')Today.reset();
  if(k==='putt'&&!D.golf.rounds.length)return tourOpen();
  if(k==='play'&&D.hasLive&&!arg)return parent.todayExit('live');
- if(!views[k])return;if(k!=='records' && !arg?.fromBreakdown)CourseStats.clearReturn();if(active!==k&&k==='records')stack.push({k:active,y:view.scrollTop,panes:[...view.children].map(x=>x.scrollTop)});else if(k!=='records')stack=[];active=k;currentArg=arg;render()}
-function goBack(){let a=stack.pop();if(!a)return go('home');active=a.k;render();view.scrollTop=a.y;[...view.children].forEach((x,i)=>x.scrollTop=a.panes[i]||0)}
+ if(!view.dataset.route&&k===start?.k)arg??=start.arg
+ if(!views[k])return;if(k!=='records' && !arg?.fromBreakdown)CourseStats.clearReturn();if(active!==k&&k==='records')stack.push({k:active,y:view.scrollTop,panes:[...view.children].map(x=>x.scrollTop)});else if(k!=='records')stack=[];todayStep(k,arg);active=k;currentArg=arg;render()}
+function goBack(){if(shell?.todayBack())return;let a=stack.pop();if(!a)return go('home');active=a.k;render();view.scrollTop=a.y;[...view.children].forEach((x,i)=>x.scrollTop=a.panes[i]||0)}
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&active==='records')goBack()})
 wide.addEventListener('change',()=>setLayout(false))
 </script>
@@ -91,5 +136,8 @@ wide.addEventListener('change',()=>setLayout(false))
 }
 window.addEventListener('hashchange',routeToBookmark)
 startTour()
-routeToBookmark()
+start=shell?.todayPlace()
+if(!start?.k)routeToBookmark()
+else if(start.k==='putt')go('putt') // Its rounds are on their way. The GOLF+ panel shows until they are here.
+else{todayShow(start);document.fonts?.ready.then(()=>{if(place===start)toSpot(start)})}
 </script></body></html>
