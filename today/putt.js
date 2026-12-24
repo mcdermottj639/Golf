@@ -8,6 +8,7 @@ const gain=x=>'<span class="'+(Number.isFinite(x)?x>0?'gpWin':x<0?'gpLoss':'':''
 const pace=p=>p.made?'In':!Number.isFinite(p.roll)||!Number.isFinite(p.start)?'Unknown':p.roll<p.start?'Short':p.roll>p.start?'Long':'Level';
 const avgLeave=x=>{const a=x.filter(p=>p.made===false&&Number.isFinite(p.leave));return a.length?(sum(a,p=>p.leave)/a.length).toFixed(1)+' ft':'—'};
 const stamp=x=>x&&!isNaN(Date.parse(x))?new Date(x).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET':'Time unavailable';
+const dayOf=x=>new Date(x).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/New_York'});
 const tag=t=>'<div class="gpTag">'+t+'</div>',foot=t=>'<p class="gpFoot">'+t+'</p>';
 const toggle=(fn,arr,i)=>'<div class="gpSwitch">'+arr.map(([k,v])=>'<button aria-pressed="'+(k===i)+'" onclick="Putt.'+fn+'(\''+k+'\')">'+v+'</button>').join('')+'</div>';
 const trio=(arr,ink=false)=>'<div class="gpStats'+(ink?' gpInk':'')+'">'+arr.map(([v,s])=>'<div><b>'+v+'</b><small>'+s+'</small></div>').join('')+'</div>';
@@ -176,7 +177,8 @@ function archive(e){
  const choices=D.golf.events.filter(x=>x.kind===e.kind).sort((x,y)=>Date.parse(y.asOf)-Date.parse(x.asOf));
  const pick=choices.length>1?'<div class="gpFilters"><label style="grid-column:1/-1"><span>Event</span><select aria-label="Event" onchange="Putt.history(this.value)">'+choices.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===e.id?'selected':'')+'>'+esc(x.course)+' · '+stamp(x.asOf)+'</option>').join('')+'</select></label></div>':'';
  const hist=seasonRanks(),h=hist[0];
- return pick+(h?'<section class="gpSeason">'+tag('Season rank · '+esc(h.season))+'<div class="gpHero"><div><strong>#'+h.rank.toLocaleString('en-US')+'</strong><span> of '+h.entries.toLocaleString('en-US')+'</span></div><div><b>Top '+topShare(h)+'%</b><small>of the field</small></div></div>'+trio([[Number.isFinite(h.points)?h.points.toFixed(3):'—','points'],[placesMoved(h.weeklyMove),'this week'],[Number.isFinite(h.decay)?h.decay.toFixed(3):'—','pts off next week']])+foot(stamp(h.asOf)+' · GOLF+ shows a season rank, not a world rank.')+(hist.length>1?details('Rank history',table(['Date','Rank','Points'],hist.slice(0,14).map(x=>[stamp(x.asOf),'#'+x.rank.toLocaleString('en-US'),Number.isFinite(x.points)?x.points.toFixed(3):'—']))):'')+'</section>':'');
+ const past=hist.length>1?details('Rank history',table(['Date','Rank','Points'],hist.slice(0,14).map(x=>[dayOf(x.asOf),'#'+x.rank.toLocaleString('en-US'),Number.isFinite(x.points)?x.points.toFixed(3):'—']))+(hist.length>14?foot('Latest 14 of '+hist.length+' days this season.'):'')):foot((savedRanks().some(x=>!sameSeason(x,h))?'New season. ':'')+'One day of history so far.');
+ return pick+(h?'<section class="gpSeason">'+tag('Season rank · '+esc(h.season))+'<div class="gpHero"><div><strong>#'+h.rank.toLocaleString('en-US')+'</strong><span> of '+h.entries.toLocaleString('en-US')+'</span></div><div><b>Top '+topShare(h)+'%</b><small>of the field</small></div></div>'+trio([[Number.isFinite(h.points)?h.points.toFixed(3):'—','points'],[placesMoved(h.weeklyMove),'this week'],[Number.isFinite(h.decay)?h.decay.toFixed(3):'—','pts off next week']])+foot(stamp(h.asOf)+' · GOLF+ shows a season rank, not a world rank.')+past+'</section>':'');
 }
 
 function repeatStart(){
