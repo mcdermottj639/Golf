@@ -63,13 +63,41 @@ self.addEventListener('fetch', e => {
       hit || fetch(e.request, {cache:'no-store'})));
     return;
   }
-  const cached=()=>caches.open(CACHE).then(c=>c.match(e.request));
-  e.respondWith(
-    fetch(e.request, { cache: 'no-store' }).then(res => {
-      if(!res.ok)return cached().then(old=>old||res);
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copy));
-      return res;
-    }).catch(cached)
-  );
+  e.respondWith(latest(e));
 });
+// Ask the host whether the saved copy is still current before downloading a file again. Opening again
+// used to fetch 3 MB the phone already had, and Today waited in line behind the coach feed. This is as
+// fresh as a full download: the host answers 304 only when its current file is the one saved here.
+async function latest(e){
+  const cache = await caches.open(CACHE), own = await cache.match(e.request);
+  // Feeds are installed under their plain names, then asked for by release number.
+  const saved = own || await cache.match(e.request.url.split('?')[0]);
+  const tag = saved?.headers.get('etag');
+  const full = () => fetch(e.request, {cache:'no-store'});
+  let res;
+  try {
+    // Script, style and image requests may not carry this header in their own mode.
+    res = await (tag ? fetch(e.request, {cache:'no-store', mode:'same-origin', headers:{'If-None-Match':tag}}) : full());
+    if(res.status === 304){
+      if(own || await keep(cache, e.request, saved.clone())) return saved;
+      res = await full();
+    }
+  } catch { return own; }
+  if(!res.ok) return own || res;
+  // For ten minutes after a release an edge server can still hand out the file from before it.
+  if(own && Date.parse(res.headers.get('last-modified')) < Date.parse(own.headers.get('last-modified'))){
+    res.body?.cancel();
+    return own;
+  }
+  e.waitUntil(keep(cache, e.request, res.clone()));
+  return res;
+}
+// A saved copy can now be used again and again, and each coach entry applies only once. So a feed is
+// saved only after all of it has arrived and reads as a whole file.
+async function keep(cache, request, copy){
+  try {
+    if(new URL(request.url).pathname.endsWith('.json')) JSON.parse(await copy.clone().text());
+    await cache.put(request, copy);
+    return true;
+  } catch { return false; }
+}
