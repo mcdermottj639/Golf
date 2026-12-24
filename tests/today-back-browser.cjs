@@ -190,17 +190,19 @@ const tests={
     await back(p,'today home');near(await reading(p),y,'Today');
     await back(p,'today bag');await back(p,'today rounds');await back(p,'today home');return p;
   },
-  // A round in progress is untouched, and nothing in his golf data changes.
+  // A round with a hole logged stays as it is, and so does his golf data.
   async round(){
-    const p=await phone({width:960,height:676});await open(p);const golf=()=>p.evaluate(()=>localStorage.getItem('caddiehq_v1'));
-    const saved=await golf();await tab(p,'Play','play');
-    const draft=()=>p.evaluate(()=>JSON.stringify(Object.entries(localStorage).filter(([k])=>k.startsWith('chq2.')&&k!=='chq2.dark')));
-    await frame(p).locator('.plyFirst').getByRole('button',{name:/Log hole/}).tap();await at(p,'today play + plySheet');
-    const more=frame(p).locator('#plySheet button',{hasText:/^\+|More|Add/}).first();if(await more.count())await more.tap();
-    const now=await draft();
-    await back(p,'today play');assert.equal(await draft(),now);await back(p,'today home');await tab(p,'Play','play');
-    await p.reload();await at(p,'today play');assert.equal(await draft(),now,'the draft');
-    assert.equal(await golf(),saved,'golf data');return p;
+    const p=await phone({width:960,height:676});await open(p);await tab(p,'Play','play');
+    const stored=()=>p.evaluate(()=>JSON.stringify([localStorage.getItem('caddiehq_v1'),
+      ...Object.entries(localStorage).filter(([k])=>k.startsWith('chq2.')&&k!=='chq2.dark')]));
+    const log=async n=>{await frame(p).locator('#view').getByRole('button',{name:'Log hole '+n}).first().tap();await at(p,'today play + plySheet')};
+    const sheet=name=>frame(p).locator('#plySheet').getByRole('button',{name}).first();
+    await log(1);await sheet('Hit').tap();await sheet('Save & advance').tap();await at(p,'today play');
+    const now=await stored(),kept=async()=>{assert.equal(await stored(),now);await frame(p).locator('#view').getByRole('button',{name:'Log hole 2'}).first().waitFor()};
+    assert.match(now,/scores[^a-z]+1[^a-z]+n[^a-z]+1/,'hole 1 is stored');await kept();
+    await log(2);await back(p,'today play');await kept();
+    await back(p,'today home');await tab(p,'Play','play');await kept();
+    await p.reload();await at(p,'today play');await kept();return p;
   }
 };
 
