@@ -9014,7 +9014,7 @@ function planHeld(r){
     const warned = DIRS.includes(hn.avoidDir) ? hn.avoidDir : null;
     rows.push({ h, hn, lab: hn.playAs || 'Tee', call: hn.play || hn.note || '',
       // Was the call taken? Answerable only where the plan names the clubs it meant.
-      onPlan: Array.isArray(hn.club) && hn.club.length && h.tee ? hn.club.includes(h.tee) : null,
+      onPlan: Array.isArray(hn.club) && hn.club.length && h.tee ? hn.club.includes(clubKey(h.tee)) : null,
       // Did the warned miss actually happen? Only where the plan names a direction.
       // `avoidOn` scopes the warning to the shot it was about — a tree down the right of
       // the fairway and a bunker short of the green are different warnings, and counting
@@ -9124,6 +9124,7 @@ const puttRows = map => PUTT_DIST.map(d => map.get(d.k)).filter(Boolean);
 // except on a par 3, where the tee shot IS the approach. Crediting a driver with the green
 // its 7-iron hit would make every tee-club number meaningless.
 function bagShot(map, key, h, d, own){
+  key = clubKey(key); // cards finished on Today in v306 to v322 hold the club's name instead
   let e = map.get(key);
   if(!e){ e = { key, n:0, over:0, fwN:0, fwHit:0, fwMiss:{}, girN:0, girHit:0, girMiss:{}, noshot:0 }; map.set(key, e); }
   e.n++;
@@ -10020,7 +10021,7 @@ function holeRecord(course, n){
   realRounds().forEach(r => {
     if((r.course || '').trim().toLowerCase() !== key || !Array.isArray(r.holes)) return;
     const h = r.holes.find(x => x && x.n === n && x.s != null && x.par != null);
-    if(h) plays.push({ d:h.s - h.par, s:h.s, tee:h.tee, note:h.note, date:r.date });
+    if(h) plays.push({ d:h.s - h.par, s:h.s, tee:h.tee && clubKey(h.tee), note:h.note, date:r.date });
   });
   if(!plays.length) return null;
   const over = plays.reduce((a, p) => a + p.d, 0);
@@ -10050,7 +10051,7 @@ function priorTee(course, n){
     .sort(newestLiveFirst);
   for(const r of cards){
     const h = r.holes.find(x => x && x.n === n && x.tee);
-    if(h) return h.tee;
+    if(h) return clubKey(h.tee);
   }
   return null;
 }
@@ -12182,7 +12183,16 @@ function fetchFeed(){
   // browser cache, but it does not change that CDN cache key. Tie the feed URL to BUILD so
   // every app release gets a fresh edge key and cannot render new code against old data.
   return Promise.all(['coach-feed.json','front9-feed.json','path-feed.json','corrections-20260922.json','range-20260922-feed.json','futurefit-feed.json','range-20260925-feed.json','bag-20261001-feed.json','range-20261001-feed.json','round-20261001-feed.json','course-prep-feed.json','bag-20261024-feed.json','range-20261104-feed.json','range-20261111-feed.json','range-20261114-feed.json','range-20261117-feed.json'].map(name => fetch(`./${name}?build=${encodeURIComponent(BUILD)}`, { cache:'no-store' }).then(r => r.ok ? r.json() : null).catch(()=>null)))
-    .then(feeds => feeds.forEach(f => { if(f) applyFeed(f); })); // offline — try again next open
+    .then(feeds => { // offline — try again next open
+      const had = S.feedApplied.length;
+      feeds.forEach(f => { if(f) applyFeed(f); });
+      if(S.feedApplied.length !== had) refreshToday();
+    });
+}
+// Today works from a copy made when it opened. Anything that lands later is handed over here.
+function refreshToday(){
+  if(typeof document === 'undefined') return;
+  try { document.querySelector('#todayShell iframe')?.contentWindow?.todayRefresh?.(window.todayModel()); } catch {}
 }
 
 // Course Prep passes narrow read/write callbacks; it never owns or replaces golf state.
@@ -12280,7 +12290,7 @@ window.todayModel=function(){
    .map(r=>({course:r.course||'Course not recorded',date:r.date||'',score:r.score,sim:!!r.sim,
              putts:Number.isFinite(r.putts)?r.putts:null}));
  model.lessons=lessons();model.prep=window.CADDIE_PREP_COURSES||[];
- model.hasLive=!!S.live;
+ model.hasLive=!!S.live;model.bagCount=activeBagCount();
  return JSON.parse(JSON.stringify(model));
 };
 window.todayFinish=function(input){
@@ -12294,6 +12304,7 @@ window.todayFinish=function(input){
    if(JSON.stringify(latest.rounds)!==JSON.stringify(S.rounds)||JSON.stringify(latest.live)!==JSON.stringify(S.live))return false;
    S=latest;
    const card=liveRound(r);
+   card.holes.forEach(h=>{if(h.tee)h.tee=clubKey(h.tee)}); // Today picks clubs by name
    card.todayId=r.todayId;card.tees=r.tees;card.troubles=[];card.note='';
    if(fullCard(card)&&r.rating&&r.slope){card.rating=r.rating;card.slope=r.slope}
    S.rounds.push(card);bumpGearCounters();save();return true;

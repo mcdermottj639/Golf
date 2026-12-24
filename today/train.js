@@ -40,7 +40,8 @@ function intro(){
  const base=D.golf.rounds.flatMap(x=>x.putts).filter(p=>p.start>10&&p.start<=20)
  if(!base.length)return section('Three setups','9 putts each')+desc.map((v,i)=>'<div class="trRow"><span>'+v+'</span><b>'+(i+1)+'</b></div>').join('')+history()
  
- return '<div class="trTop"><span class="eyebrow">Baseline · '+D.golf.rounds.length+' GOLF+ rounds</span></div>'+section('From 10–20 feet','')+metrics([[(base.length-miss(base).length)+'/'+base.length,'Made'],[avg(miss(base),'leave')+' ft','Avg. leave'],[fmt(s(base,'sg'),2),'Total SG']])+
+ const left=miss(base).filter(p=>Number.isFinite(p.leave)) // Misses with a measured leave.
+ return '<div class="trTop"><span class="eyebrow">Baseline · '+D.golf.rounds.length+' GOLF+ rounds</span></div>'+section('From 10–20 feet','')+metrics([[(base.length-miss(base).length)+'/'+base.length,'Made'],[left.length?avg(left,'leave')+' ft':'—','Avg. leave'],[sgArr(base).length===base.length?fmt(s(base,'sg'),2):'—','Total SG']])+
  '<p class="trText">Mixed-grip rounds cannot isolate the effect of the claw.</p>'+btn('baseline()','Inspect '+base.length+' putts '+ico('arrow',16),'trLink')+
  section('Three setups','9 putts each')+desc.map((v,i)=>'<div class="trRow"><span>'+v+'</span><b>'+(i+1)+'</b></div>').join('')+history()
 }

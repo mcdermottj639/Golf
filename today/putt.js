@@ -317,9 +317,15 @@ function explorer(){
 }
 views.putt=arg=>{
  rebuild();
- if(arg?.lab||arg?.event){section='';V.archive=''}
+ if(arg?.lab||arg?.event||arg?.round){section='';V.archive=''}
  if(arg?.event)Object.assign(V,{event:arg.event,lab:false,r:0,h:null});
  if(arg?.lab)Object.assign(V,{lab:true,band:4,stage:'all',grip:'all',scope:'all'});
+ // One saved round: the event it was played in, or its own putts when it had none.
+ if(arg?.round){
+  const same=r=>r.id===arg.round,e=D.golf.events.find(e=>e.rounds.some(same)),i=R.findIndex(same);
+  if(e)Object.assign(V,{event:e.kind,archive:e.id,lab:false,r:e.rounds.findIndex(same),h:null});
+  else Object.assign(V,{lab:true,band:0,stage:'all',grip:'all',scope:i<0?'all':String(i)});
+ }
  if(!E.length)V.lab=true;
  if(!R[+V.scope])V.scope='all';
  return (section?analysis():V.lab?explorer():eventView()).map(content=>'<section class="pane gpPane">'+content+'</section>').join('');
