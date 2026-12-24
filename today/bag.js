@@ -13,9 +13,15 @@ const num=Number.isFinite, val=(x,n=1)=>num(x)?x.toFixed(n).replace(/\.0+$/,''):
   const good=raw.filter(x=>!x.out),valid=good.length===c.n&&Math.abs(mean(good.map(x=>x.carry))-c.carry)<.12
   return {id,b,c,g,raw,good,valid,mode,date:b.date||'',name:day(b.date)+' · '+mode}
  })).sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id)
-const clubs=D.carries.map((v,i)=>({...v,index:i,sets:sessions(v)}))
-const available=[clubs.some(v=>num(v.carry)),clubs.some(v=>v.sets.length)]
+let clubs,available
+const stock=()=>{clubs=D.carries.map((v,i)=>({...v,index:i,sets:sessions(v)}));available=[clubs.some(v=>num(v.carry)),clubs.some(v=>v.sets.length)]}
+stock()
 let target=158, basis=!available[0]&&available[1]?1:0, pick=Math.max(0,clubs.findIndex(v=>v.club==='7-iron')), group=0,selected=-1,all=false
+window.todayLists?.push(()=>{
+ const open=clubs[pick]?.club;stock()
+ pick=Math.max(0,clubs.findIndex(v=>v.club===open));group=0;selected=-1;all=false
+ if(!available[basis])basis=available[0]?0:1
+})
 const dist=v=>basis?v.sets[0]?.c.carry:v.carry
 const ranked=()=>clubs.filter(v=>num(dist(v))).sort((a,b)=>Math.abs(dist(a)-target)-Math.abs(dist(b)-target))
 const actual=(v)=>v.sets[0]?.c.carry

@@ -1,8 +1,28 @@
 if(parent===window||!parent.todayModel)location.replace('../index.html?today')
 const model=parent.todayModel()
-model.range=model.bays.find(b=>b._fid==='bay-20261117-b3-v1')?.detail?.rangeShots||model.bays.slice().reverse().find(b=>b.detail?.rangeShots?.length)?.detail.rangeShots||[]
+const studioShots=bays=>bays.find(b=>b._fid==='bay-20261117-b3-v1')?.detail?.rangeShots||bays.slice().reverse().find(b=>b.detail?.rangeShots?.length)?.detail.rangeShots||[]
+model.range=studioShots(model.bays)
 model.golf={rounds:[],events:[]}
 window.CADDIE=model
+// Rounds and range days can land after Today opens: a slow connection, or coming back to an
+// open app. The app then hands over a fresh copy. A screen that keeps a list of its own adds
+// the function that rebuilds it to todayLists.
+window.todayLists=[]
+let redrawDue=false
+window.todayRefresh=next=>{
+ Object.assign(model,next,{golf:model.golf,range:studioShots(next.bays)})
+ window.todayLists.forEach(rebuild=>rebuild())
+ redrawDue=true;redrawToday()
+}
+function redrawToday(){
+ // Nothing to redraw before the first page. Never redraw under an open sheet, and leave a
+ // half-filled practice form alone. Other screens read the new copy when they are next drawn.
+ if(!document.querySelector('#view')?.dataset.route)redrawDue=false
+ if(!redrawDue||document.querySelector('dialog[open]'))return
+ redrawDue=false
+ if(['home','rounds','play','bag'].includes(active)){render(true);toast('Your latest records are in')}
+}
+document.addEventListener('close',redrawToday,true)
 function latestEvents(){
  const events=model.golf.events.slice().sort((a,b)=>Number(a.closed)-Number(b.closed)||Date.parse(b.asOf)-Date.parse(a.asOf)||b.id.localeCompare(a.id,undefined,{numeric:true}))
  return ['daily','weekly'].map(k=>events.find(e=>e.kind===k)).filter(Boolean)

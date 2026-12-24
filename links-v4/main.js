@@ -708,8 +708,8 @@ document.addEventListener('click',e=>{
  }
 },true);
 // A mobile swipe can suppress the next click even after a valid tap.
-// Open these menus on release and consume the matching synthetic click.
-for(const button of [$('lab'),$('course')]){
+// Act on release here and consume the matching synthetic click.
+for(const button of [$('lab'),$('course'),$('replay')]){
  let press;
  button.onpointerdown=e=>{
    press=null;

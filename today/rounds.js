@@ -1,11 +1,14 @@
 (()=>{
 let mode=0,sel=null,hi=null,year=D.stats.length-1;
+window.todayLists?.push(()=>{year=D.stats.length-1});
 const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0),dif=x=>x.s-x.par,pm=x=>x?fmt(x):'E',date=x=>new Date(x+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const local=()=>window.playArchive?.().map((r,i)=>({...r,idx:i}))||[],list=()=>[...local(),...D.rounds].filter(r=>!!r.sim===!!mode).sort((a,b)=>b.date.localeCompare(a.date)||(b.matchNo||0)-(a.matchNo||0));
 const btn=(inner,fn,cls='',label='')=>'<button class="'+cls+'" onclick="roundX.'+fn+'" '+(label?'aria-label="'+esc(label)+'"':'')+'>'+inner+'</button>',cap=x=>'<div class="eyebrow">'+x+'</div>',note=x=>'<p class="rdNote">'+x+'</p>',metric=a=>'<div class="rdNums">'+a.map(([v,t])=>'<div><strong>'+v+'</strong><small>'+t+'</small></div>').join('')+'</div>';
 const head=(t,x)=>'<div class="rdHead">'+cap(t)+'<h1>'+x+'</h1></div>';
 const mainhead=()=>head('Scorebook · '+D.profile.handicap+' handicap','Your rounds')+'<div class="seg rdSeg">'+['On course','Simulator','GHIN'].map((t,i)=>btn(t,'mode('+i+')',mode===i?'active':'')).join('')+'</div>';
 const label=r=>esc(r.course.split(' · ')[0].replace(' Golf Course',''));
+// Cards file a club under a key, like mini-driver. Show the name on the carry list.
+const clubKey=x=>String(x).toLowerCase().replace(/\(.*?\)|°/g,'').trim().replace(/[^a-z0-9]+/g,'-'),clubName=k=>D.carries.find(c=>clubKey(c.club)===clubKey(k))?.club||k;
 const ref=r=>r.todayId||[r.local?'local'+r.idx:'feed',r.course,r.date,r.tees,r.matchNo,r.holes.map(x=>x.n+':'+x.s).join('.')].join('-');
 const fit=r=>r.local?D.prep.find(c=>c.id===r.courseID):D.prep.find(c=>c.name===r.course||c.id==='granite-links'&&r.course.startsWith('Granite Links · Granite/Quincy'));
 function roll(r){
@@ -49,7 +52,7 @@ const misses={OB:'out of bounds',S:'short',L:'left',R:'right',Lg:'long',X:'(side
 function card(r){
  const H=r.holes,h=H[hi],c=fit(r),max=Math.max(...H.map(dif)),worst=H.filter(x=>dif(x)===max),shots=(r.review?.shots||[]).filter(x=>x.hole===h.n);
  const ntrack=(k,cond)=>{let rows=H.filter(x=>x[k]!=null&&cond(x));return rows.length?rows.filter(x=>x[k]).length+'/'+rows.length:'—'};
- let info=[h.yards?h.yards+' yd':'',h.tee?'Tee · '+esc(h.tee):'',h.app?'Approach · '+esc(h.app):'',h.fw==null?'':h.fw?'Fairway hit':'Fairway missed'+(h.fmiss?' '+(misses[h.fmiss]||''):''),h.gir==null?'':h.gir?'Green in regulation':'Green missed'+(h.gmiss?' '+(misses[h.gmiss]||''):''),h.noshot?'No clear approach':'',!r.sim&&h.putts>=3?'Three or more putts':''].filter(Boolean);
+ let info=[h.yards?h.yards+' yd':'',h.tee?'Tee · '+esc(clubName(h.tee)):'',h.app?'Approach · '+esc(clubName(h.app)):'',h.fw==null?'':h.fw?'Fairway hit':'Fairway missed'+(h.fmiss?' '+(misses[h.fmiss]||''):''),h.gir==null?'':h.gir?'Green in regulation':'Green missed'+(h.gmiss?' '+(misses[h.gmiss]||''):''),h.noshot?'No clear approach':'',!r.sim&&h.putts>=3?'Three or more putts':''].filter(Boolean);
  let sl=shots.length?'<div class="rdShotWrap">'+shots.map((s,i)=>'<details><summary>Shot '+(i+1)+' · '+esc(s.actualClub||s.club||'Club unknown')+(s.carry!=null?' · '+s.carry+' yd carry':'')+'</summary>'+note([s.lie?'Lie · '+esc(s.lie):'',s.path!=null?'Path '+fmt(s.path,1)+'°':'',s.ftp!=null?'Face to path '+fmt(s.ftp,1)+'°':'',s.spin!=null?s.spin+' rpm':'',s.proximity?'Leave '+esc(s.proximity):''].filter(Boolean).join(' · ')||'No further measurements.')+'</details>').join('')+'</div>':'';
  let cost= max>0?worst.map(x=>'H'+x.n).join(', ')+' · '+pm(max)+(worst.length>1?' each':''):'No holes over par';
  let choices=H.map((x,i)=>btn('<small>'+x.n+'</small><strong class="'+(dif(x)>0?'rdOver':dif(x)<0?'rdUnder':'')+'">'+x.s+'</strong>','hole('+i+')',hi===i?'rdChosen':'','Hole '+x.n+', score '+x.s+', par '+x.par)).join('');
@@ -64,9 +67,9 @@ function card(r){
  (r.note?'<details class="rdNotes"><summary>Round notes</summary>'+note(esc(r.note))+'</details>':'')+btn(ico('back',16)+' All rounds','top()','rdBack')
 }
 function history(){
- let a=D.stats[year],latest=a.id.includes('20260729'),start=latest?'Through '+date(a.coversThrough):a.label;
+ let a=D.stats[year],latest=year===D.stats.length-1&&!!a.coversThrough,start=latest?'Through '+date(a.coversThrough):a.label;
  let left=mainhead()+metric([[D.profile.handicap,'Handicap'],[D.stats.at(-1).roundsScoring,'GHIN scores'],[D.stats.at(-1).roundsAdvanced,'Advanced']])+note('Saved handicap and latest GHIN sample. The GHIN snapshot covers scores through '+date(D.stats.at(-1).coversThrough)+'.')+
- D.stats.map((r,i)=>btn('<span><b>'+esc(i===D.stats.length-1?'GHIN · Jul 2026':r.label)+'</b><small>'+r.roundsScoring+' scores'+(r.avgScore?' · '+r.avgScore+' average':'')+'</small></span>'+ico(i===year?'check':'chevron',17),'year('+i+')','rdLine'+(i===year?' rdActive':''))).reverse().join('')+note('The older tracker and GHIN may overlap. These samples stay separate from each other and from simulator scores.');
+ D.stats.map((r,i)=>btn('<span><b>'+esc(i===D.stats.length-1&&r.coversThrough?'GHIN · '+new Date(r.coversThrough+'T12:00:00').toLocaleDateString('en-US',{month:'short',year:'numeric'}):r.label)+'</b><small>'+r.roundsScoring+' scores'+(r.avgScore?' · '+r.avgScore+' average':'')+'</small></span>'+ico(i===year?'check':'chevron',17),'year('+i+')','rdLine'+(i===year?' rdActive':''))).reverse().join('')+note('The older tracker and GHIN may overlap. These samples stay separate from each other and from simulator scores.');
  let data=[['Birdie',a.scoring.birdie],['Par',a.scoring.par],['Bogey',a.scoring.bogey],['Double',a.scoring.double],['Triple',a.scoring.triple]];
  let right=head('Scoring history',esc(start))+(a.avgScore?metric([[a.avgScore,'Average'],[a.lowScore,'Best'],[a.highScore,'High']]):'')+note(a.roundsScoring+' scored rounds · '+a.roundsAdvanced+' with advanced stats')+
  '<div class="rdBars">'+data.map(([k,v])=>'<div><span>'+k+'</span><i><em style="width:'+v+'%"></em></i><b>'+v+'%</b></div>').join('')+'</div>'+
