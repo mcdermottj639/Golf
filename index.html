@@ -17,12 +17,13 @@
   try{
     const url=new URL(location.href),ask=url.searchParams,route=history.state;
     const mode=localStorage.getItem('caddie.today.mode')||'';
-    const resuming=(route?.hq===1&&route.view!=='home')||sessionStorage.getItem('caddiehq_course_prep_resume_v1');
+    const reloaded=route?.hq===1&&!!route.today; // on a Today screen, which opens again
+    const resuming=(route?.hq===1&&route.view!=='home'&&!reloaded)||sessionStorage.getItem('caddiehq_course_prep_resume_v1');
     const newInstall=()=>(navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&
       !JSON.parse(localStorage.getItem('caddiehq_v1')||'{}').live;
-    if(window.HTMLDialogElement&&!resuming&&!url.hash&&!ask.has('classic')){
-      if(ask.has('links'))page.dataset.opening='links';
-      else if(ask.has('today')||mode==='today'||(!mode&&newInstall()))
+    if(window.HTMLDialogElement&&!resuming&&(reloaded||(!url.hash&&!ask.has('classic')))){
+      if(ask.has('links')&&!reloaded)page.dataset.opening='links';
+      else if(reloaded||ask.has('today')||mode==='today'||(!mode&&newInstall()))
         page.dataset.opening=JSON.parse(localStorage.getItem('chq2.dark')||'false')?'dark':'light';
     }
     // Classic keeps its night theme with the golf data, which the app reads much later.
