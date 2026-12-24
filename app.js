@@ -12302,6 +12302,7 @@ window.todayFinish=function(input){
 window.todayExit=function(route){
  const el=document.getElementById('todayShell');
  if(el)el.remove();
+ window.endOpening?.(); // Left while it was still opening.
  if(route==='home'){try{localStorage.setItem('caddie.today.mode','classic')}catch{}}
  const u=new URL(location.href);u.searchParams.delete('today');history.replaceState(history.state,'',u);
  render(route||'home',route==='links'?'today':undefined)
@@ -12309,14 +12310,46 @@ window.todayExit=function(route){
 window.openCaddieToday=function(){
  if(document.getElementById('todayShell'))return;
  const panel=document.createElement('dialog');panel.id='todayShell';panel.setAttribute('aria-label','Caddie HQ Today');
- panel.style.cssText='margin:0;padding:0;border:0;max-width:none;max-height:none;width:100%;height:100%;background:#faf7ed;overflow:hidden';
+ let dark=false;try{dark=!!JSON.parse(localStorage.getItem('chq2.dark'))}catch{}
+ panel.style.cssText='margin:0;padding:0;border:0;max-width:none;max-height:none;width:100%;height:100%;background:'+(dark?'#071511':'#f6f6ed')+';overflow:hidden';
  const target=new URL(location.href).searchParams.get('today');
  const hash=target==='golfplus'?'#putt':target==='compare'?'#compare':target==='putting'?'#putting':'';
  panel.innerHTML='<iframe src="./today/index.html'+hash+'" title="Caddie HQ Today" style="border:0;display:block;width:100%;height:100%"></iframe>';
  panel.addEventListener('cancel',e=>{e.preventDefault();window.todayExit('home')});
+ // index.html's opening cover stays on top until Today has drawn its first page.
+ const cover=document.getElementById('opening');
+ if(cover)panel.append(cover);
  document.body.append(panel);panel.showModal();
  try{localStorage.setItem('caddie.today.mode','today')}catch{}
+ showWhenDrawn(panel);
 };
+// Uncover Today once its first page is drawn, never half built or in the wrong theme.
+// If it cannot start (a file is missing, a script fails, a minute passes), take it away
+// so Classic, already drawn underneath, can be used. The saved choice stays as it was.
+function showWhenDrawn(panel){
+ const frame=panel.querySelector('iframe');
+ let loaded=false,waited=0,last=performance.now();
+ // Opened from Classic there is no cover, so show the empty window, in Today's color, until then.
+ if(!panel.querySelector('#opening'))frame.style.opacity='0';
+ frame.addEventListener('load',()=>{loaded=true},{once:true});
+ requestAnimationFrame(function check(now){
+   if(!panel.isConnected)return;
+   // Drawn means a page, or the GOLF+ panel that opens in its place before any putts are saved.
+   let today=null;
+   try{const page=frame.contentDocument;if(page.getElementById('view').dataset.route||page.getElementById('tourBox')?.open)today=page}catch{}
+   if(today){
+     const show=()=>{frame.style.opacity='';window.endOpening?.()};
+     today.body.getBoundingClientRect(); // Lay it out, which is what starts its fonts.
+     Promise.race([today.fonts?.ready,new Promise(done=>setTimeout(done,600))]).then(show,show);
+     return;
+   }
+   // Count time on screen only: a phone that was locked meanwhile has not been waiting.
+   waited+=Math.min(Math.max(now-last,0),250);last=now;
+   if(!loaded&&waited<60000){requestAnimationFrame(check);return}
+   panel.remove();window.endOpening?.();
+   toast('Today could not open. Showing Classic.');
+ });
+}
 function launchToday(){
  const url=new URL(location.href);
  let mode='';try{mode=localStorage.getItem('caddie.today.mode')||''}catch{}
@@ -12347,7 +12380,8 @@ if(!S.live && current.view==='live'){
 if(prepResume === 'live')window.CaddieCoursePrep.resumeLiveMap();
 if(typeof document!=='undefined'&&typeof location!=='undefined'&&typeof window.openCaddieToday==='function'&&window.HTMLDialogElement){
  const ready=fetchFeed();
- Promise.race([ready,new Promise(resolve=>setTimeout(resolve,2800))]).then(launchToday,launchToday);
+ window.caddieLaunch=Promise.race([ready,new Promise(resolve=>setTimeout(resolve,2800))]).then(launchToday,launchToday)
+   .finally(()=>{if(!document.getElementById('todayShell'))window.endOpening?.()}); // Not Today after all.
 }else fetchFeed();
 if(S.weather) fetchWeather();  // silent refresh only if previously enabled
 // iOS resumes a suspended PWA without reloading the page — re-check the
