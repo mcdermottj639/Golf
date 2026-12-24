@@ -77,6 +77,14 @@ const LIVE = { date:'2026-12-18', course:'Sterling Farms Golf Course', cur:0, st
       const stage = await p.evaluate(() => { const s = document.querySelector('#cp-map-stage'); return s ? { h: s.clientHeight, view: s.dataset.view,
         bad: [...s.querySelectorAll('circle')].filter(c => +c.getAttribute('r') < 0).length } : null; });
       if(stage && stage.view !== 'guide') assert.ok(stage.h >= 200 && stage.bad === 0, `${tag}: map stage ${JSON.stringify(stage)}`);
+      // LAB Dec 24: on the open fold (960x676) the whole map sits above the tab bar.
+      // Before: the map began at y=478 and 137 of its 260 px were under the bar (601).
+      if(width === 960 && stage && stage.view !== 'guide') {
+        const fit = await p.evaluate(() => { const s = document.querySelector('#cp-map-stage').getBoundingClientRect(), n = document.querySelector('#nav').getBoundingClientRect();
+          const small = [...document.querySelectorAll('#course-prep .cp-map-panel button')].filter(b => b.offsetHeight > 0 && b.getBoundingClientRect().top < s.top && b.offsetHeight < 44).length;
+          return { top: Math.round(s.top + scrollY), bottom: Math.round(s.bottom + scrollY), nav: Math.round(n.top), small }; });
+        assert.ok(fit.bottom <= fit.nav && fit.top <= 400 && fit.small === 0, `${tag}: map fits above the bar ${JSON.stringify(fit)}`);
+      }
 
       assert.equal(await p.evaluate(k => localStorage.getItem(k), KEY), golf, `${tag}: browsing wrote no golf state`);
 

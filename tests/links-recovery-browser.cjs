@@ -84,7 +84,7 @@ async function check(page, origin, mouse) {
       assert(await frame.locator('#swingMode').isEnabled());
     }
   }
-  await frame.locator('#exitHQ').click();
+  await frame.locator('#exitHQ').click();await frame.locator('#lhExit').click(); // lab: arrow returns to Links home, its button leaves
   await page.locator('#lk-window').waitFor({state:'detached'});
   assert.deepEqual(await state(page),before);
   assert.deepEqual(errors,[]);

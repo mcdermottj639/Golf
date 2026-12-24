@@ -1,20 +1,14 @@
-ran_at: 2026-12-23T16:43:18-05:00
+ran_at: 2026-12-24T05:11:15-05:00
 
-Caddie HQ lab (Links), Dec 23: Links home modes start, back arrow returns home
+Caddie HQ lab (App), Dec 24: Course Prep map now fits on the open fold
 
-| Measure | Now (was) |
+| Open fold, 960x676 | Tonight (was) |
 |---|---|
-| Modes that start after a first course pick | 8 of 8 (was 0 of 8) |
-| In-game back arrow | Links home (was: left Play Links) |
-| Links home build tag | v321, the running build (was v319) |
-| Page errors, 6 screen sizes | 0 (was 0) |
+| Map starts at | 379 px down (was 478) |
+| Map visible above the tab bar | all 214 px (was 123 of 260) |
+| Hole guide height (Pound Ridge) | 290 px (was 214) |
+| v322 merged into the lab | yes, 26 checks pass (was 2 conflicts) |
 
-Kept. This was the extra afternoon run; the morning sound changes are still in the lab too.
-
+Kept. Phone and folded layouts measure the same as before.
 Not in your real app yet. Say 'ship it' for the Caddie HQ lab in a Claude chat to put it live.
-
-Waiting on you:
-- Listen to the new strike and cup sounds in the lab preview.
-- Still open: strokes-gained baseline, chip graphic, chip-proximity tap, green-tilt checkbox, real ball flight from TrackMan.
-
-Out of your hands: the yellow sample pill over "To pin" and the "exit disabled" message are in the test wrapper, not this app. ChatGPT owns that wrapper and has not been told yet.
+Waiting on Jack: listen to the new Links sounds; pick a strokes-gained baseline; say yes or no to a chip-distance tap; attach the chip graphic.
