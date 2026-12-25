@@ -1421,6 +1421,7 @@ function clubTag(key){
   return abbr + (/\[KING Forged\]/i.test(raw)?' Forged':'') + phase;
 }
 
+const oneDecimal = v => Math.round(v * 10) / 10;
 function groovePct(club){ return Math.max(0, Math.round(100 - (club.rounds||0)/GROOVE_LIFE*100)); }
 function weekStreak(){
   // Mon..Sun of current week
@@ -1681,7 +1682,7 @@ function numbersCatalog(state){
         value:String(c.meas.cons), prov:'trackman', view:'bag', metric:'cons', i });
     if(c.meas && c.meas.sd != null)
       push({ id:'sd-'+clubKey(c.club), label:`${c.club} SD`,
-        value:'±'+c.meas.sd, unit:'yd', prov:'measured', view:'bag', metric:'sd', i });
+        value:'±'+oneDecimal(c.meas.sd), unit:'yd', prov:'measured', view:'bag', metric:'sd', i });
   });
   const combos = (state.combines || []).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   if(combos.length){
@@ -3441,8 +3442,23 @@ function tipHTML(p){
 // Order the bag the way it sits in real life: driver → woods → hybrids →
 // irons → wedges → putter, then by loft within each category.
 const CAT_RANK = { wood:0, hybrid:1, iron:2, wedge:3, putter:4, ball:5, other:6 };
+// Feeds write a club's own loft either way, 19.5 or "13.5°", and both count.
+function ownLoft(c){
+  const m = /\d+(?:\.\d+)?/.exec(c.loft ?? '');
+  return m ? +m[0] : null;
+}
+const loftText = c => /°/.test(c.loft) ? String(c.loft) : `${c.loft}°`;
+// The spec as written, except for a loft he has corrected since: a feed that changes only
+// `loft` leaves the old figure standing at the front of the sentence.
+function clubSpecText(c){
+  const spec = String(c.spec || ''), own = ownLoft(c);
+  const lead = /^\s*~?(\d+(?:\.\d+)?)\s*°\s*(?:\([^)]*\)\s*)?(?:·\s*|$)/.exec(spec);
+  if(own == null || !lead || +lead[1] === own) return spec;
+  return [loftText(c), spec.slice(lead[0].length)].filter(Boolean).join(' · ');
+}
 function clubLoft(c){
-  if(typeof c.loft === 'number') return c.loft;
+  const own = ownLoft(c);
+  if(own != null) return own;
   const deg = ((c.spec || '') + ' ' + (c.name || '')).match(/(\d+(?:\.\d+)?)\s*°/);
   if(deg) return parseFloat(deg[1]);
   const iron = (c.name || '').match(/(\d+)\s*-?\s*iron/i);   // "2-iron" sorts ahead of the 4–PW set
@@ -3489,7 +3505,7 @@ function clubSpecLine(c){
   const w = wedgeSpec(c);
   if(w) return w;
   if(c.cat === 'putter') return [head() || 'PUTTER', c.length || ''].filter(Boolean).join(' · ');
-  if(typeof c.loft === 'number') return `${c.loft}°`;
+  if(ownLoft(c) != null) return loftText(c);
   const deg = ((c.spec || '') + ' ' + (c.name || '')).match(/(\d+(?:\.\d+)?)\s*°/);
   if(deg && clubType(c) !== 'IRONS') return `${deg[1]}°`;
   const row = carryRow(c);
@@ -3642,7 +3658,7 @@ function soldList(sold){
 // mean, which is knowledge about wedges rather than a claim about his game. The one claim
 // about his game is the closing note, and it says it is UNMEASURED, because it is.
 const GRIND_LORE = {
-  ATS:['All-Terrain Standard', 'TaylorMade’s four-way camber handles square and open-face shots across a range of lies. The slightly wider sole adds forgiveness. Your 58° is the sole high-loft wedge in this bag; test its bunker and partial-shot carry before assigning distances.', 'CHIPS · PITCHES · BUNKERS'],
+  ATS:['All-Terrain Standard', 'TaylorMade’s four-way camber handles square and open-face shots across a range of lies. The slightly wider sole adds forgiveness. Test its bunker and partial-shot carry before assigning distances.', 'CHIPS · PITCHES · BUNKERS'],
   F:['Full sole', 'The sweeper. A full, unrelieved sole with the most material behind the leading edge — it resists digging on a square face and a shallow strike. Built for full swings, which is what this club mostly gets.', 'FULL SWINGS · SQUARE FACE'],
   S:['Sole grind, trailing-edge relief', 'The workhorse. Heel and trailing edge trimmed just enough to sit down on a slightly open face without the leading edge lifting. Mid bounce, so it works on firm and normal turf alike — the reason it can take full shots, half shots and bunker shots all day.', 'DO-EVERYTHING · FULL TO OPEN'],
   M:['Crescent, heel-toe-trailing relief', 'The creative one. Material removed from heel, toe and trailing edge so the face can open wide, lie flat, and slide under the ball without the leading edge rising. Low bounce, so it wants a shallow attack and firm-to-normal turf — it punishes a steep, digging strike.', 'FLOPS · SPLASH · OPEN FACE'],
@@ -3658,7 +3674,12 @@ const BOUNCE_BANDS = [
   ['MID · 8–12°', 'The all-conditions band. Forgiving on both turf types and out of sand.', 8, 12],
   ['HIGH · OVER 12°', 'Soft turf, fluffy sand, a steep attack. Skids rather than digs — and can bounce off firm ground into the middle of the ball.', 12, 99],
 ];
+// "50°→108 · PW→122": the wedges on his ladder with the carry he plays, shortest first.
+const wedgeCarries = () => S.carries.filter(r => r.carry != null && /^(PW|\d+°)$/.test(clubAbbr(r.club)))
+  .sort((a, b) => a.carry - b.carry).map(r => `${clubAbbr(r.club)}→${r.carry}`).join(' · ');
+const wedgeNames = ws => { const l = ws.map(w => `${w.loft}°`); return l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`; };
 function grindsCard(wedges){
+  const benched = S.clubs.filter(c => c.cat === 'wedge' && c.loft && c.status === 'backup').sort((a, b) => a.loft - b.loft);
   const mine = wedges.map(w => {
     const m = /(\d+(?:\.\d+)?)\s*°?\s*bounce\s*·?\s*([A-Z]+)\s*grind/i.exec(w.spec || '');
     return m ? { w, bounce:+m[1], g:m[2].toUpperCase() } : null;
@@ -3667,7 +3688,7 @@ function grindsCard(wedges){
   const band = b => BOUNCE_BANDS.findIndex(([, , lo, hi]) => b >= lo && b <= hi);
   return `
   <p class="sm"><b>Bounce</b> describes how the sole resists digging. <b>Grind</b> describes its shape
-    and how it plays when the face opens. Your active wedges are 50° and 58°.</p>
+    and how it plays when the face opens. Your active ${wedges.length === 1 ? 'wedge is the' : 'wedges are'} ${wedgeNames(wedges)}.</p>
   ${mine.map(x => `<div class="grind">
     <div class="gl">${esc(x.g)}</div>
     <div class="gm">
@@ -3688,9 +3709,8 @@ function grindsCard(wedges){
     </div>`; }).join('')}
   <div class="goldnote">
     <div class="gnl">What this cannot tell you</div>
-    <p class="sm">The 58° ATS replaces the 56° and 60° for play. Its fit from grass and sand,
-      and its carry on full and partial shots, still need to be tested. The old Vokeys and
-      their measured sessions remain in your history.</p>
+    <p class="sm">How ${wedges.length === 1 ? 'this sole fits' : 'these soles fit'} your strike from grass and sand still has to be tested.${
+      benched.length ? ` The ${wedgeNames(benched)} on your bench keep${benched.length === 1 ? 's its' : ' their'} sessions in your history.` : ''}</p>
   </div>`;
 }
 // ----- The carry ladder -----
@@ -3722,7 +3742,7 @@ function ladderBadge(row){
   if(m && m.n) meta.push('n=' + m.n);
   if(m && m.date) meta.push(fmtDate(m.date));
   if(m && m.cons != null) meta.push('Consistency ' + m.cons + ' · not SD');
-  if(m && m.sd != null) meta.push('SD ±' + m.sd);
+  if(m && m.sd != null) meta.push('SD ±' + oneDecimal(m.sd));
   if(m && m.ball) meta.push(m.ball);
   if(m && m.spin === 'estimated') meta.push('spin est.');
   if(m && m.norm && !/\b70\s*°?F/i.test(m.norm)) meta.push('norm unconfirmed');
@@ -3920,7 +3940,7 @@ function compactBag(lineup){
           ${ladderBadge(row)}${ladderOffer(row,i)}` : ''}
           ${row || member ? `<button class="btn ghost tiny" data-action="club-history" data-club="${esc(clubCanon(member || row.club))}" data-from="bag">Full ${esc(label)} history →</button>` : ''}
           ${c.cat==='putter' && !member ? `<button class="btn ghost tiny" data-action="putter-history" data-id="${esc(c.id)}">Full putter history →</button>` : ''}
-          <p class="sm">${esc(c.spec || '')}</p>
+          <p class="sm">${esc(clubSpecText(c))}</p>
           ${clubNote(c)}
           ${c.futureFit ? futureFitReference(c.futureFit) : ''}
           ${c.pingAdapter ? pingHybridReference(c.pingAdapter) : ''}
@@ -4019,7 +4039,7 @@ function bag(){
   ${sessionShortcuts()}
 
   ${wedges.length ? `<div class="card">
-    ${fold('bag-grinds', 'Grinds & bounce', `${wedges.length} WEDGES`, grindsCard(wedges), false)}
+    ${fold('bag-grinds', 'Grinds & bounce', `${wedges.length} WEDGE${wedges.length === 1 ? '' : 'S'}`, grindsCard(wedges), false)}
   </div>` : ''}
 
   ${bullpen.length || wishlist.length || sold.length ? `<div class="card bench">
@@ -4059,7 +4079,7 @@ function bag(){
     return `<h2>Wear</h2>
     <div class="card">
       <p class="sm"><b>Grips</b> — round ${S.settings.gripRounds} of ~${GRIP_LIFE} before a regrip.${
-        w ? ` <b>Grooves</b> — the ${esc(w.name)} is the most worn face in the bag at ${groovePct(w)}% of its ${GROOVE_LIFE}-round life; spin drops noticeably below ~50%.` : ''}</p>
+        w ? ` <b>Grooves</b> — the ${esc(w.name)}${wedges.length > 1 ? ' is the most worn face in the bag, with' : ' has'} ${groovePct(w)}% of its ${GROOVE_LIFE}-round groove life left; spin drops noticeably below ~50%.` : ''}</p>
       ${w ? `<div class="meter grn"><span style="width:${groovePct(w)}%"></span></div>` : ''}
       <p class="sm faint" style="margin-top:8px">Both counters advance automatically every time you log a round, however you logged it.</p>
     </div>`;
@@ -4072,8 +4092,8 @@ function bag(){
   <div class="card">
     <p class="sm">Carries per swing length — fill in from a range session (Lesson: "The clock system").</p>
     <table><tr><th>Club</th><th>½ (9:00)</th><th>¾ (10:30)</th><th>Full</th></tr>
-      ${Object.keys(S.matrix).map(L => `<tr><td><b>${L}°</b></td>
-        ${['h','t','f'].map(k => `<td><input data-matrix="${L}.${k}" inputmode="numeric" style="width:56px;text-align:center;padding:6px 4px" value="${S.matrix[L][k] ?? ''}" placeholder="—"></td>`).join('')}
+      ${matrixLofts(wedges).map(L => `<tr><td><b>${L}°</b>${wedges.length && !wedges.some(w => String(w.loft) === L) ? ' <br><span class="sm faint">on the bench</span>' : ''}</td>
+        ${['h','t','f'].map(k => `<td><input data-matrix="${L}.${k}" inputmode="numeric" style="width:56px;text-align:center;padding:6px 4px" value="${S.matrix[L]?.[k] ?? ''}" placeholder="—"></td>`).join('')}
       </tr>`).join('')}
     </table>
     <button class="btn ghost tiny" data-action="save-matrix">Save carries</button>
@@ -4093,6 +4113,12 @@ function bag(){
 // `clubCard()` — the old boxed club tile — was removed on Aug 27 2026 when the roster
 // became a grouped list. `clubRow()` above replaces it, and nothing else rendered it.
 
+// The wedges in the bag, plus any loft he has saved a number for.
+function matrixLofts(wedges){
+  const has = Object.keys(S.matrix).filter(L => ['h','t','f'].some(k => S.matrix[L][k] != null));
+  const lofts = [...new Set([...wedges.map(w => String(w.loft)), ...has])].sort((a, b) => a - b);
+  return lofts.length ? lofts : Object.keys(S.matrix);
+}
 function ladderHTML(wedges){
   const pw = S.pwLoft;
   const lofts = [pw, ...wedges.map(w=>w.loft)];
@@ -7707,7 +7733,7 @@ function shortgame(){
     ${sessionLog(sessions, 'No short-game film yet. Send chipping, pitching or bunker clips — name the shot in the message and they file themselves here.')}
   </div>
 
-  ${bayBlock('short-game', 'No bay short-game data yet. A launch monitor measures the wedge matrix in one sitting \u2014 50, 56 and 60 at half, three-quarter and full. Six of those nine numbers have never been measured.')}
+  ${bayBlock('short-game', 'No bay short-game data yet. A launch monitor measures the wedge table on your Bag page in one sitting: every wedge you carry at half, three-quarter and full.')}
 
   ${evoFor('short-game') ? `<h2>Short game evolution · batch by batch</h2>${evolutionCard('short-game')}` : ''}
 
@@ -8087,48 +8113,62 @@ function courses(){
 let editingCourse = null;
 
 // ----- Decisions -----
+// The putter he plays: the one in the bag, the newest if there are two.
+function gamingPutter(){
+  return S.clubs.filter(c => c.cat==='putter' && c.status==='gaming')
+    .sort((a, b) => (b.since || '').localeCompare(a.since || ''))[0] || null;
+}
 function decisions(){
   const dl = daysLeft(S.settings.returnDeadline);
-  const idx = estIndex();
-  const decided = S.clubs.find(c => c.cat==='putter' && c.status==='gaming' && c.flow==='zt');
   const pending = pendingReturn();
+  // The putter he plays IS the decision, whatever its balance. This page used to look for a
+  // zero-torque head only, so when the Spider replaced the LINK it went back to July's advice
+  // to exchange it. That advice stays for the case it was written for: a toe-flow head on his
+  // straight stroke, the same test the bag uses for its mismatch note.
+  const putter = gamingPutter();
+  const misfit = !!putter && putter.flow==='toe' && S.profile.stroke==='SBST';
+  const chosen = !!putter && !misfit;
+  const names = [...new Set([...S.clubs.filter(c => c.cat==='putter' && ['gaming','ordered','backup'].includes(c.status))
+    .sort((a, b) => (b===putter) - (a===putter)), ...S.shortlist].map(c => c.name))];
   return `
   <button class="backlink" data-action="go" data-view="home">← Home</button>
   <div class="card">
     <h2>The putter call</h2>
-    ${decided ? `<p class="sm"><b class="good">DECIDED ✓ — ${esc(decided.name)} is in the bag.</b> ${!pending
-        ? 'The equipment half of the left miss is settled. Next: the face-on clip and the 20-ball baseline to confirm the miss is gone.'
-        : pending === decided
+    ${chosen ? `<p class="sm"><b class="good">DECIDED ✓ — ${esc(putter.name)} is in the bag${putter.since ? ` since ${esc(fmtDate(putter.since))}` : ''}.</b> ${!pending
+        ? `${putter.flow==='zt' ? 'The equipment half of the left miss is settled. ' : ''}Next: the face-on clip and the 20-ball baseline to confirm the miss is gone.`
+        : pending === putter
           ? `Not final though — <b>the gamer itself is still inside its return window</b> (${dl===null?'deadline unknown':dl+' days left'}). Grind it on the numbers and decide on purpose, rather than letting the window lapse or sending it back on a feeling.`
-          : `Still open: the return window on the ${esc(pending.name)} (<b>${dl===null?'deadline unknown':dl+' days left'}</b>).`}</p>`
-    : `<p class="sm">Exchange for a <b>zero-torque at 34"</b>. Demo → 10-ball test → decide. <b>${dl===null?'Deadline not set':dl+' days left'}.</b></p>`}
+          : `Still open: the return window on the ${esc(pending.name)} (<b>${dl===null?'deadline unknown':dl+' days left'}</b>).`}</p>
+      <button class="btn ghost tiny" style="margin-top:8px" data-action="putter-history" data-id="${esc(putter.id)}">Full putter history →</button>`
+    : putter ? `<p class="sm">Exchange for a <b>zero-torque at 34"</b>. Demo → 10-ball test → decide. <b>${dl===null?'Deadline not set':dl+' days left'}.</b></p>`
+    : '<p class="sm">No putter in the bag right now.</p>'}
   </div>
 
-  <h2>Shortlist · from your fitted top-10</h2>
   <div class="card">
+    ${fold('dec-shortlist', 'Shortlist · from your fitted top-10', chosen ? 'BEFORE YOU CHOSE' : `${S.shortlist.length} PUTTERS`, `
     <table><tr><th>Putter</th><th>Type</th><th>~$</th><th>Demoed</th></tr>
     ${S.shortlist.map((p,i)=>`<tr>
       <td><b>${esc(p.name)}</b></td><td class="sm">${esc(p.type)}</td><td>${p.price}</td>
       <td><span class="chip ${p.demoed?'grn':''}" data-action="toggle-demo" data-i="${i}">${p.demoed?'✓ yes':'not yet'}</span></td></tr>`).join('')}
-    </table>
+    </table>`, !chosen)}
   </div>
 
   <h2>10-ball 5-footer test</h2>
   <div class="card">
-    <p class="sm">Head-to-head vs. the 7.5 control — same green, same putt, full routine. Log every run:</p>
+    <p class="sm">${chosen ? 'Same green, same putt, full routine. Log every run with the putter you used:' : 'Head-to-head vs. your current putter — same green, same putt, full routine. Log every run:'}</p>
     <div class="formrow g3">
-      <div><label>Putter</label><input id="tePutter" list="testPutters" placeholder="Phantom 7.5 (control)"></div>
+      <div><label>Putter</label><input id="tePutter" list="testPutters" placeholder="${esc(putter ? putter.name : 'Putter')}"></div>
       <div><label>Makes /10</label><input id="teMakes" inputmode="numeric" placeholder="7"></div>
       <div style="align-self:end"><button class="btn" data-action="save-test">Log run</button></div>
     </div>
     <datalist id="testPutters">
-      <option value="Phantom 7.5 (control)">${S.shortlist.map(p=>`<option value="${esc(p.name)}">`).join('')}
+      ${names.map(n=>`<option value="${esc(n)}">`).join('')}
     </datalist>
     <label>Miss pattern / feel notes</label><input id="teNote" placeholder="e.g. both misses right — no more left!">
     ${S.tests.length ? `<table style="margin-top:12px"><tr><th>Date</th><th>Putter</th><th>Makes</th><th>Notes</th></tr>
       ${S.tests.slice().reverse().map(t=>`<tr><td>${fmtDate(t.date)}</td><td><b>${esc(t.putter)}</b></td><td><b>${esc(t.makes)}</b>/10</td><td class="sm">${esc(t.note||'')}</td></tr>`).join('')}</table>` : ''}
-    <div class="tipcard" style="margin-top:12px"><div class="src">Decision rule</div>
-      <p class="sm">The winner needs the left miss to visibly dry up vs. the control — then give it 2–3 weeks before final judgment. Get the lie set flat at pickup.</p></div>
+    ${chosen ? '' : `<div class="tipcard" style="margin-top:12px"><div class="src">Decision rule</div>
+      <p class="sm">The winner needs the left miss to visibly dry up vs. your current putter — then give it 2–3 weeks before final judgment. Get the lie set flat at pickup.</p></div>`}
   </div>`;
 }
 
@@ -8685,7 +8725,7 @@ function holeTips(st, EV){
   if(!bigSampleSaysFine && p3.n >= 6 && p4.n >= 6 && (p3.over / p3.n) >= (p4.over / p4.n) * 0.9) t.push({ key:'par-3s', ev:EV, s:'warn', src:'Where it points', h:'Par 3s are no better than your par 4s',
     b:`+${(p3.over/p3.n).toFixed(2)} a hole on par 3s against +${(p4.over/p4.n).toFixed(2)} on par 4s. There's no driver on a par 3 and no second shot to recover with, so it should be comfortably your best hole type — level with the par 4s means the tee shot itself isn't finding greens. That's iron control, not driving. Club to cover the front edge rather than to reach the pin.` });
   if(p5.n >= 4 && p5.red === 0) t.push({ key:'par-5s', ev:EV, s:'mid', src:'Missing offense', h:'No birdies on par 5s',
-    b:`${p5.n} par-5 holes played, zero under par. The textbook line is that par 5s are where a mid-handicap makes his money — general advice about mid-handicaps, not something read off your holes; the count above is yours. Decide the lay-up off your wedge ladder so the third shot is a NUMBER you own rather than whatever's left — 60°→80 · 56°→95 · 50°→108 · PW→122.` });
+    b:`${p5.n} par-5 holes played, zero under par. The textbook line is that par 5s are where a mid-handicap makes his money — general advice about mid-handicaps, not something read off your holes; the count above is yours. Decide the lay-up off your wedge ladder so the third shot is a NUMBER you own rather than whatever's left${wedgeCarries() && ` — ${wedgeCarries()}`}.` });
   const w = st.worst[0];
   if(w && (w.over / w.n) >= 1.5) t.push({ key:'worst-hole', ev:EV, s:'warn', src:'One hole', h:`${esc(w.course)} hole ${w.hole} is eating you`,
     b:`+${w.over} across ${w.n} plays on a par ${w.par} — ${(w.over/w.n).toFixed(1)} a go. One hole played a handful of times shouldn't cost this much. Next time you see it, play it as a bogey hole on purpose and take the trouble out of the equation.${
@@ -11255,8 +11295,9 @@ const ACTIONS = {
   },
   'save-matrix': () => {
     document.querySelectorAll('[data-matrix]').forEach(inp => {
-      const [L,k] = inp.dataset.matrix.split('.');
-      S.matrix[L][k] = inp.value ? parseInt(inp.value) : null;
+      const [L,k] = inp.dataset.matrix.split('.'), v = inp.value ? parseInt(inp.value) : null;
+      if(!S.matrix[L]){ if(v == null) return; S.matrix[L] = {h:null, t:null, f:null}; } // a wedge added since
+      S.matrix[L][k] = v;
     });
     if(Object.values(S.matrix).some(m => m.f != null)) S.carriesCalibrated = true;
     syncWedgeCarries('matrix');
@@ -11745,7 +11786,7 @@ function carryUpdateLine(club){
   if(!m) return club.carry != null ? `${club.carry} yds · estimated` : 'carry unmeasured';
   const v = club.carry != null ? club.carry : m.carry;
   const bits = [m.n ? `n=${m.n}` : '', m.cons != null ? `cons ${m.cons}` : '',
-    m.sd != null ? `±${m.sd}` : '', m.ball || '',
+    m.sd != null ? `±${oneDecimal(m.sd)}` : '', m.ball || '',
     m.norm && !/\b70\s*°?F/i.test(m.norm) ? 'norm unconfirmed' : ''].filter(Boolean);
   return `${v != null ? v + ' yds · measured' : 'measured'}${bits.length ? ' · ' + bits.join(' · ') : ''}`;
 }
@@ -12313,6 +12354,7 @@ window.todayClubComparison = Object.freeze({
 window.todayModel=function(){
  const model={build:BUILD};
  for(const key of 'profile stats clubs sessions courses carries bagHistory tests bays briefings faults grids mental layouts kit matrix shortlist actions'.split(' ')) model[key]=S[key]??[];
+ model.clubs=model.clubs.map(c=>({...c,spec:clubSpecText(c)}));
  // Keep quick scores separate. Consumers of model.rounds require a hole-by-hole scorecard.
  const detailed=r=>r&&r.date&&Array.isArray(r.holes)&&r.holes.length&&r.holes.every(h=>h&&h.s!=null&&h.par!=null);
  model.rounds=(S.rounds||[]).filter(detailed).map(r=>({...r,par:roundPar(r),course:r.course||'Course'}));
