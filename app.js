@@ -2334,7 +2334,7 @@ function render(view, arg, keepScroll){
   if(view === 'courseprep') window.CaddieCoursePrep?.mount(document.getElementById('course-prep'));
   if(view === 'practicelab') window.CaddiePracticeLab?.mount(document.getElementById('practice-lab'), { state:()=>S, save, toast, playingCarry:practicePlayingCarry });
   if(view === 'links') window.CaddieLinks?.mount(document.getElementById('lk-root'), {
-    state:()=>S, clubCanon, toast, build:BUILD, onExit:()=>{
+    state:()=>S, clubCanon, toast, build:BUILD, planHole:linksPlanHole, onExit:()=>{
       // A pending update reloads Home. Avoid starting a competing iframe
       // navigation in the departing document. launchToday restores the view.
       const fromToday=window.history?.state?.from==='today';
@@ -12522,6 +12522,17 @@ function coursePrepStanding(id){
   const plans=S.briefings.filter(b=>b.course&&!b.date&&(
     window.CaddieCoursePrep.findCourse(b.course)?.id===source.id || courseMatches(b.course,source.name)));
   return preferExact(plans,source.name,b=>b.course)[0] || null;
+}
+// LAB · Play Links "play your plan". One hole of the standing plan, read through briefHole()
+// so his own club call wins exactly as it does on the tee and the plan page. A copy of
+// display text only: the game never receives the briefing or golf state, and writes nothing.
+function linksPlanHole(id, n){
+  const b = coursePrepStanding(id), hn = b ? briefHole(b, n) : null;
+  if(!hn) return null;
+  const keys = Array.isArray(hn.club) ? hn.club : [];
+  const ids = keys.map(k => { const row = (S.carries || []).find(c => clubKey(c.club) === k); return row ? clubCanon(row.club) : ''; }).filter(Boolean);
+  return {course:b.course, n, yours:!!myCall(hn), clubs:keys.map(k => clubName(k)), ids,
+    play:hn.play || '', playAs:hn.playAs || '', leaves:hn.leaves || '', green:hn.green || '', avoid:hn.avoid || ''};
 }
 function coursePrepCallCourse(id){
   return coursePrepStanding(id)?.course || window.CaddieCoursePrep.findCourse(id)?.name;

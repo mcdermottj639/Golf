@@ -55,6 +55,7 @@ function launchLinks(getBag) {
     bag:getBag,
     ready(){if(!active())return;clearTimeout(timer);host.querySelector('.lk-wait').hidden=true;frame.style.visibility='visible';frame.focus()},
     build:String(bridge.build||document.getElementById('buildTag')?.textContent||''),
+    plan(id,n){try{return bridge.planHole?.(id,n)||null}catch{return null}},
     classic,leave,fail
   });
   document.body.append(host);host.showModal();
