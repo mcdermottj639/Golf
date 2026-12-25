@@ -148,6 +148,7 @@ async function entry(name, options, url, check, before) {
     // Classic's night theme, then a round in progress, both made in the app itself.
     await entry('Classic at night, and a round in progress on both settings', {storage: classic}, '', async (page, ctx, open) => {
       await classicDrawn(page);
+      await page.waitForFunction(() => JSON.parse(localStorage.caddiehq_v1 || '{}').feedApplied?.length); // They bring his courses.
       await page.locator('.themebtn').click();
       await page.locator('[data-action="live-new"]').first().click();
       await page.locator('#lvCourse').fill('Sterling');

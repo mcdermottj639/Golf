@@ -7,20 +7,17 @@ const ASSETS = ['./', './index.html', './styles.css', './revamp.css', './practic
 
 const BUILD = CACHE.slice('caddiehq-'.length);
 const urlFor = path => new URL(path, self.location.href).href;
-// Fetch changed entry files with a fresh CDN key, then store them under
-// their normal URLs. Do not let a stale HTTP response replace them on resume.
-const entry = new Set(['./today/model.js','./today/putt.js','./golfplus/index.html','./golfplus/dashboard.js','./golfplus/night.html','./golfplus/weekly.html','./golfplus/stroke.html','./','./index.html','./app.js','./today/index.html',
-  './links-v4/review.js','./links-v4/twin.js','./links-v4/twin.css','./links-v4/overlay.js','./links-v4/cinema.js',
-  './links-game.js','./links-v4/home.js','./links-v4/home.css',
-  './links-v4/index.html','./links-v4/main.js','./links-v4/engine.js',
-  './links-v4/green.js','./links-v4/sound.js','./links-v4/weather.js','./links-v4/world.js','./links-v4/style.css','./links-v4/trainer.js',
-  './today/today.js','./today/compare.css','./today/tools.js',
-  './today/today.css','./today/course-stats.js','./overview.js','./overview.css','./practice-lab.js'].map(urlFor));
+// The app's own files belong to a release: they change only with the version number above. The phone
+// keeps one whole set of them, opens from it on any signal, and gets the next set when the number
+// changes. So it never starts with old and new files mixed, and a signal that hangs can't hold it up.
+// Coach feeds are the exception. They change at any time, so they are always asked for.
+const isFeed = path => /(?:-feed|\/corrections-\d+)\.json$/.test(path);
+const entry = new Set(ASSETS.filter(path => !isFeed(path)).map(urlFor));
 async function installShell(){
   const cache = await caches.open(CACHE);
-  const files = ASSETS.filter(path => !entry.has(urlFor(path)));
   await Promise.all([
-    cache.addAll(files.map(path => new Request(urlFor(path), {cache:'reload'}))),
+    cache.addAll(ASSETS.filter(isFeed).map(path => new Request(urlFor(path), {cache:'reload'}))),
+    // A fresh CDN key for each release. For ten minutes an edge server can still hold the file before it.
     ...Array.from(entry, async url => {
       const res = await fetch(url+'?release='+BUILD, {cache:'no-store'});
       if(!res.ok) throw Error('Shell download failed');
@@ -46,8 +43,6 @@ self.addEventListener('fetch', e => {
   if (new URL(e.request.url).origin !== self.location.origin) return;
   // Pack writes are validated and owned by course-packs.js; never duplicate in the shell cache.
   if (new URL(e.request.url).pathname.includes('/data/course-prep/packs/')) return;
-  // no-store defeats GitHub Pages' 10-minute HTTP cache so updates land
-  // immediately; the SW cache still serves everything offline.
   const url = new URL(e.request.url);
   if(e.request.mode==='navigate' && [urlFor('./'),urlFor('./index.html')].includes(url.origin+url.pathname)){
     url.search='';
@@ -65,15 +60,14 @@ self.addEventListener('fetch', e => {
   }
   e.respondWith(latest(e));
 });
-// Ask the host whether the saved copy is still current before downloading a file again. Opening again
-// used to fetch 3 MB the phone already had, and Today waited in line behind the coach feed. This is as
-// fresh as a full download: the host answers 304 only when its current file is the one saved here.
+// Coach feeds: ask the host whether the saved copy is still current before downloading a file again. This is
+// as fresh as a full download: the host answers 304 only when its current file is the one saved here.
 async function latest(e){
   const cache = await caches.open(CACHE), own = await cache.match(e.request);
   // Feeds are installed under their plain names, then asked for by release number.
   const saved = own || await cache.match(e.request.url.split('?')[0]);
   const tag = saved?.headers.get('etag');
-  const full = () => fetch(e.request, {cache:'no-store'});
+  const full = () => fetch(e.request, {cache:'no-store'}); // Past GitHub Pages' 10-minute HTTP cache.
   let res;
   try {
     // Script, style and image requests may not carry this header in their own mode.
@@ -82,8 +76,8 @@ async function latest(e){
       if(own || await keep(cache, e.request, saved.clone())) return saved;
       res = await full();
     }
-  } catch { return own; }
-  if(!res.ok) return own || res;
+  } catch { return saved; }
+  if(!res.ok) return saved || res;
   // For ten minutes after a release an edge server can still hand out the file from before it.
   if(own && Date.parse(res.headers.get('last-modified')) < Date.parse(own.headers.get('last-modified'))){
     res.body?.cancel();

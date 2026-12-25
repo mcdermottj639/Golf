@@ -1,5 +1,6 @@
 'use strict';
-// Opening again asks the host whether each saved file is still current instead of downloading it all.
+// Opening again asks the host whether each coach feed is still current instead of downloading it all.
+// The app's own files come from the phone until the version changes: see open-any-signal-browser.cjs.
 // The local server answers the way GitHub Pages does: a tag made of time and size, and 304 when the
 // phone's copy is the current one. Real worker, disposable profiles, no live data.
 const assert = require('node:assert/strict');
@@ -95,15 +96,16 @@ const again = () => downloads().filter(name => !['index.html', 'sw.js'].includes
     for (const name of feeds) assert.ok(log.some(x => x.name === name && x.status === 304), name + ' was still checked');
     await p.open(async page => {
       assert.deepEqual(again(), [], 'nothing is downloaded twice');
-      for (const name of ['styles.css', 'today/journal.css', ...feeds])
+      for (const name of feeds)
         assert.ok(log.some(x => x.name === name && x.status === 304), name + ' was still checked');
+      assert.deepEqual(log.map(x => x.name).filter(name => !feeds.includes(name) && !['index.html', 'sw.js'].includes(name)), [], 'and nothing else');
       const got = await page.evaluate(async list => Object.fromEntries(await Promise.all(list.map(async name =>
         [name, await fetch('./' + name).then(r => r.text())]))), feeds.map(name => name + '?build=' + build));
       for (const name of feeds)
         assert.equal(sha(got[name + '?build=' + build]), sha(fs.readFileSync(path.join(root, name), 'utf8')), name + ' reaches the page whole');
       assert.equal(await page.evaluate(() => localStorage.caddiehq_v1), before, 'golf data is unchanged');
     });
-    console.log('PASS nothing new: every file checked, none downloaded again');
+    console.log('PASS nothing new: every feed checked, none downloaded again');
 
     // ---- A new coach entry ----
     push('test-new-20261224');
@@ -165,7 +167,7 @@ const again = () => downloads().filter(name => !['index.html', 'sw.js'].includes
     p = await phone();
     push('test-plain-20261224');
     await p.open(async page => {
-      assert.ok(again().includes('styles.css') && feeds.every(name => again().includes(name)), 'downloads in full, as before');
+      assert.deepEqual(again(), [...feeds].sort(), 'the feeds download in full, as before');
       assert.deepEqual(await applied(page, 'test-plain-20261224'), [1, 1]);
     });
     assert.deepEqual(p.errors, []);
