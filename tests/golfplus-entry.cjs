@@ -16,7 +16,7 @@ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTi
 await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
 const src=fs.readFileSync(require('node:path').resolve(__dirname,'../app.js'),'utf8');
 const open=src.slice(src.indexOf('window.openCaddieToday=function'),src.indexOf('function launchToday()'));
-await page.route(base+'/?today=golfplus',r=>r.fulfill({contentType:'text/html',body:'<body><script>window.todayModel=()=>({profile:{handicap:0},bays:[],build:"v322"});'+open+';openCaddieToday()</script>'}));
+await page.route(base+'/?today=golfplus',r=>r.fulfill({contentType:'text/html',body:'<body><script>window.todayModel=()=>({profile:{handicap:0},bays:[],build:"v323"});'+open+';openCaddieToday()</script>'}));
 await page.route(/\/today\/(?!putt.js|index.html|model.js).*\.js$/,r=>r.fulfill({contentType:'text/javascript',body:'window.CourseStats={clearReturn(){}}'}));
 await page.addInitScript(snapshot=>{localStorage.setItem('caddie_golfplus_v1',JSON.stringify({snapshot,tags:[]}))},sample);
 for(const old of ['index','stroke','weekly','night']){

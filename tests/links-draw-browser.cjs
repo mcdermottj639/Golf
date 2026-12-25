@@ -24,7 +24,7 @@ async function touchFromBall(surface, session) {
   const box = await surface.boundingBox();
   assert.ok(x > 0 && x < box.width && y > 0 && y < box.height && pull > 14,
     'Draw starts on a visible ball with enough room to pull');
-  function send(type, dx, dy) {
+  async function send(type, dx, dy) {
     const touchPoints = [];
     if (dx != null) {
       const u = x + dx * pull, v = y + dy * pull;
@@ -32,7 +32,9 @@ async function touchFromBall(surface, session) {
         'the full stroke fits on the canvas, including the high finish');
       touchPoints.push({x: box.x + u, y: box.y + v, id: 1});
     }
-    return session.send('Input.dispatchTouchEvent', {type, touchPoints});
+    await session.send('Input.dispatchTouchEvent', {type, touchPoints});
+    // Newer Chromium answers before the page has drawn the move.
+    await surface.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   }
   // Aim by physical angle from the bottom of the backswing. Only loft
   // uses the space above the ball. Pull, flick and putt stay in pull units.

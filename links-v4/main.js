@@ -708,8 +708,8 @@ document.addEventListener('click',e=>{
  }
 },true);
 // A mobile swipe can suppress the next click even after a valid tap.
-// Open these menus on release and consume the matching synthetic click.
-for(const button of [$('lab'),$('course')]){
+// Act on release here and consume the matching synthetic click.
+for(const button of [$('lab'),$('course'),$('replay')]){
  let press;
  button.onpointerdown=e=>{
    press=null;
@@ -1319,7 +1319,7 @@ function home(){
  LinksHome.open({courses,current,hole:oldHole,resume:!!game,launch:chooseGame,leave,classic})
 }
 async function init(){
- document.documentElement.dataset.linksVersion='v322';
+ document.documentElement.dataset.linksVersion='v323';
  if(!PACKS.length)throw Error('No playable maps');
  setBook(book);
  const direct=['putt','swing','fly','strategy','trainer','notes','career','bag','conditions','compare','demo','watch','view'].some(k=>params.has(k));

@@ -1,5 +1,5 @@
 // Caddie HQ service worker — offline-first cache of the app shell.
-const CACHE = 'caddiehq-v322';  // bump `BUILD` in app.js to match
+const CACHE = 'caddiehq-v323';  // bump `BUILD` in app.js to match
 const ASSETS = ['./', './index.html', './styles.css', './revamp.css', './practice-lab.js', './practice-lab.css', './overview.js', './overview.css', './golfplus/index.html','./golfplus/night.html','./golfplus/weekly.html','./golfplus/stroke.html','./golfplus/dashboard.js', './data/practice-lab/lower-hands-2026-11-17.json', './explorer.js', './app.js', './lessons.js', './courses-db.js',
   './course-cards.js', './manifest.webmanifest', './icon.svg', './futurefit33-rh.jpg', './coach-feed.json', './front9-feed.json', './path-feed.json', './corrections-20260922.json', './range-20260922-feed.json', './futurefit-feed.json', './range-20260925-feed.json', './bag-20261001-feed.json', './bag-20261024-feed.json', './range-20261001-feed.json', './round-20261001-feed.json', './range-20261104-feed.json', './range-20261111-feed.json', './range-20261114-feed.json', './range-20261117-feed.json', './round-takeaways.js', './bay-takeaways.js', './round-review.js', './round-review.css', './hole-guide.js', './course-prep.js', './course-prep.css', './ux-journey.css', './course-prep-data.js', './course-packs.js', './course-prep-feed.json', './links-game.js', './links-game.css', './links-scene.js', './vendor/three-r186.js', './assets/links/oak.webp',
   './links-v4/review.js', './links-v4/twin.js', './links-v4/twin.css', './links-v4/home.js', './links-v4/home.css', './links-v4/bag.js', './links-v4/career.css', './links-v4/career.js', './links-v4/cinema.js', './links-v4/club.js', './links-v4/courses.js', './links-v4/engine.js', './links-v4/fonts/BarlowCondensed_700Bold.woff', './links-v4/fonts/DMSans_400Regular.woff', './links-v4/fonts/DMSans_700Bold.woff', './links-v4/fonts/barlow-condensed-license.txt', './links-v4/fonts/dm-sans-license.txt', './links-v4/green.js', './links-v4/host.js', './links-v4/index.html', './links-v4/main.js', './links-v4/notebook.css', './links-v4/notebook.js', './links-v4/overlay.js', './links-v4/scout.js', './links-v4/sky.js', './links-v4/sound.js', './links-v4/strategy.css', './links-v4/strategy.js', './links-v4/style.css', './links-v4/tour.css', './links-v4/tour.js', './links-v4/trainer.css', './links-v4/trainer.js', './links-v4/trees.js', './links-v4/weather.js', './links-v4/world.js',
@@ -15,6 +15,7 @@ const entry = new Set(['./today/model.js','./today/putt.js','./golfplus/index.ht
   './links-v4/index.html','./links-v4/main.js','./links-v4/engine.js',
   './links-v4/green.js','./links-v4/sound.js','./links-v4/weather.js','./links-v4/world.js','./links-v4/style.css','./links-v4/trainer.js',
   './today/today.js','./today/compare.css','./today/tools.js',
+  './today/home.js','./today/bag.js','./today/play.js','./today/rounds.js','./today/train.js','./today/studio.html',
   './today/today.css','./today/course-stats.js','./overview.js','./overview.css','./practice-lab.js'].map(urlFor));
 async function installShell(){
   const cache = await caches.open(CACHE);
@@ -63,13 +64,41 @@ self.addEventListener('fetch', e => {
       hit || fetch(e.request, {cache:'no-store'})));
     return;
   }
-  const cached=()=>caches.open(CACHE).then(c=>c.match(e.request));
-  e.respondWith(
-    fetch(e.request, { cache: 'no-store' }).then(res => {
-      if(!res.ok)return cached().then(old=>old||res);
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copy));
-      return res;
-    }).catch(cached)
-  );
+  e.respondWith(latest(e));
 });
+// Ask the host whether the saved copy is still current before downloading a file again. Opening again
+// used to fetch 3 MB the phone already had, and Today waited in line behind the coach feed. This is as
+// fresh as a full download: the host answers 304 only when its current file is the one saved here.
+async function latest(e){
+  const cache = await caches.open(CACHE), own = await cache.match(e.request);
+  // Feeds are installed under their plain names, then asked for by release number.
+  const saved = own || await cache.match(e.request.url.split('?')[0]);
+  const tag = saved?.headers.get('etag');
+  const full = () => fetch(e.request, {cache:'no-store'});
+  let res;
+  try {
+    // Script, style and image requests may not carry this header in their own mode.
+    res = await (tag ? fetch(e.request, {cache:'no-store', mode:'same-origin', headers:{'If-None-Match':tag}}) : full());
+    if(res.status === 304){
+      if(own || await keep(cache, e.request, saved.clone())) return saved;
+      res = await full();
+    }
+  } catch { return own; }
+  if(!res.ok) return own || res;
+  // For ten minutes after a release an edge server can still hand out the file from before it.
+  if(own && Date.parse(res.headers.get('last-modified')) < Date.parse(own.headers.get('last-modified'))){
+    res.body?.cancel();
+    return own;
+  }
+  e.waitUntil(keep(cache, e.request, res.clone()));
+  return res;
+}
+// A saved copy can now be used again and again, and each coach entry applies only once. So a feed is
+// saved only after all of it has arrived and reads as a whole file.
+async function keep(cache, request, copy){
+  try {
+    if(new URL(request.url).pathname.endsWith('.json')) JSON.parse(await copy.clone().text());
+    await cache.put(request, copy);
+    return true;
+  } catch { return false; }
+}
