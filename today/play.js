@@ -1,13 +1,19 @@
 (()=>{
 'use strict';
-const courses=D.prep,clubs=D.carries.filter(x=>Number.isFinite(x.carry)&&x.carry>0).sort((a,b)=>b.carry-a.carry),offTee=clubs.filter(x=>!x.club.toLowerCase().includes('driver'));
+const courses=D.prep;
+let clubs,offTee;
+const stock=()=>{clubs=D.carries.filter(x=>Number.isFinite(x.carry)&&x.carry>0).sort((a,b)=>b.carry-a.carry);offTee=clubs.filter(x=>!x.club.toLowerCase().includes('driver'))};
+stock();window.todayLists?.push(stock);
 const storage='playStateV1';
 const S=load(storage,null)||{course:2,tees:{},drafts:{},saved:[]};
 let editor=null,notice='',volatile=false;
 const course=()=>courses[S.course],tee=()=>course().tees.find(t=>t.id===(S.tees[course().id]||course().defaultTee))||course().tees[0],key=()=>course().id+'@'+tee().id;
 const draft=()=>S.drafts[key()]??={h:0,scores:{},plan:{}},hole=()=>course().holes[draft().h],yards=()=>tee().yards[draft().h],liveRows=()=>Object.values(draft().scores).sort((a,b)=>a.n-b.n);
 const matched=(n,set=clubs)=>set.reduce((a,c)=>Math.abs(c.carry-n)<Math.abs(a.carry-n)?c:a);
-const plan=()=>draft().plan[hole().n]||{id:clubs.indexOf(matched(yards()))},selected=()=>clubs[plan().id]||clubs[0];
+// A plan keeps its club by name: a place in the list belongs to another club once the bag changes.
+const choose=i=>({id:i,club:clubs[i].club}),nearest=n=>clubs.indexOf(matched(n));
+const plan=()=>{const p=draft().plan[hole().n];if(!p)return {id:nearest(yards())};
+ const i=p.club?clubs.findIndex(c=>c.club===p.club):p.id;return {...p,id:clubs[i]?i:nearest(p.target||yards())}},selected=()=>clubs[plan().id]||clubs[0];
 const total=(a,f)=>a.reduce((s,x)=>s+f(x),0),plus=n=>n?fmt(n):'E',sumS=a=>total(a,x=>x.s),diff=a=>total(a,x=>x.s-x.par);
 const dt=v=>new Date(v.slice(0,10)+'T12:00:00').toLocaleDateString('en-US',{day:'numeric',month:'short'}),today=()=>{let d=new Date;return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const last=(n=hole().n)=>[...S.saved.slice().reverse(),...D.rounds.filter(x=>!x.sim).slice().reverse().sort((a,b)=>b.date.localeCompare(a.date))].filter(x=>x.local?x.courseID===course().id&&x.teeID===tee().id:x.course===course().name&&(!x.tees||x.tees===tee().name)).map(r=>({date:r.date,row:r.holes.find(v=>v.n===n),teeName:r.tees})).find(v=>v.row);
@@ -30,7 +36,7 @@ function sheet(head,content,back){
 function refresh(keep=false){close();remember();render(keep)}
 function prefs(i){S.course=i;notice='';refresh()}
 function holePick(i){let len=course().holes.length;draft().h=(i+len)%len;notice='';refresh()}
-function use(i){draft().plan[hole().n]={id:i};refresh()}
+function use(i){draft().plan[hole().n]=choose(i);refresh()}
 function holes(){
  let f=course(),a=draft().scores;
  sheet('Select a hole',f.holes.map((v,i)=>(i%9===0?(i?'</div>':'')+caption(esc(v.sourceNine||('Holes '+v.n+'–'+(v.n+8))))+'<div class="plyGrid">':'')+btn('<b>'+(v.sourceRef||v.n)+'</b><small>'+(a[v.n]?'Score '+a[v.n].s:tee().yards[i]+' yd')+'</small>','holePick('+i+')',(i===draft().h?'isOn':'')+(a[v.n]?' logged':''))).join('')+'</div>'+hint('Select any hole to plan or edit it. Scores stay with the selected course and tee.'))
@@ -57,7 +63,7 @@ function pathData(h){
 }
 function aim(n,keep=false){
  n=Math.min(yards(),Math.max(1,Math.round(n)));
- draft().plan[hole().n]={target:n,id:clubs.indexOf(matched(n))};refresh(keep)
+ draft().plan[hole().n]={target:n,...choose(nearest(n))};refresh(keep)
 }
 function point(ev,el){
  let r=el.getBoundingClientRect();aim(pathData(draft().h).project(390*(ev.clientX-r.left)/r.width,385*(ev.clientY-r.top)/r.height)*yards())
@@ -173,7 +179,7 @@ views.play=arg=>{
   let idx=course().holes.findIndex(h=>h.n===Number(arg.hole));
   if(idx>=0)draft().h=idx;
   let c=clubs.findIndex(x=>x.club.toLowerCase()===String(arg.club||'').toLowerCase());
-  if(c>=0)draft().plan[hole().n]={id:c};
+  if(c>=0)draft().plan[hole().n]=choose(c);
   remember();
  }
  return '<section class="pane plyFirst">'+map()+clubInfo()+'<button class="cc-finder" onclick="parent.todayExit(\'live\')">Full scorecard in Classic '+ico('arrow',16)+'</button><p class="cc-note">For approach clubs, misses and notes. Each view keeps a separate draft.</p>'+'<dialog aria-labelledby="plySheetName" id="plySheet"></dialog></section><section class="pane plySecond">'+planPanel()+'</section>'

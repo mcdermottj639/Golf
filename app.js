@@ -174,13 +174,16 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v322';
+const BUILD = 'v325';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v325', d:'2026-12-25', items:['Decisions knows you chose your Spider. It used to tell you to exchange it.','The club pages follow your bag: the Mini Driver reads 13.5°, and the wedge pages and lay-up yards leave out wedges you do not carry.','The putting test starts from the putter you play. The old shortlist is folded, not gone.'] },
+  { b:'v324', d:'2026-12-24', items:['The app opens when your signal connects but hangs. It used to stay on the launch screen.','On a weak signal the first open after an update is much faster, and everything on screen comes from one version.','A coach note that lands while you are starting a round no longer clears what you typed.'] },
+  { b:'v323', d:'2026-12-24', items:['Today · Back goes to the screen you were on, at the same spot, or closes the open panel. A reload opens the same screen again.','Tapping GOLF+ on Today no longer freezes the app, and a round that arrives while Today is open now shows there.','Opening the app again on a weak signal is much faster, because it keeps the files your phone already has.','The old design no longer flashes when the app opens on Today. The GOLF+ rank history starts fresh each season, with one line a day.'] },
   { b:'v322', d:'2026-12-23', items:['Play Links · On approach shots the camera now keeps the flag in view as the ball lands, and a straight shot leaves a straight line.','A Draw stroke that starts a little off center no longer moves your aim. Cancel a shot and your original line and power come back.','Play Links opens offline right after an update again.','New choice in Putting style: set your line as you cross the ball. It stays off unless you turn it on.'] },
   { b:'v321', d:'2026-12-23', items:['GOLF+ · Your season rank now shows on Today and at the top of the GOLF+ screen, with points, weekly movement and history.'] },
   { b:'v320', d:'2026-12-21', items:['GOLF+ · Compare 18-hole practice and tournament rounds, review matched starts and split first-putt results by green speed in Caddie HQ.'] },
@@ -1494,6 +1497,7 @@ function clubTag(key){
   return abbr + (/\[KING Forged\]/i.test(raw)?' Forged':'') + phase;
 }
 
+const oneDecimal = v => Math.round(v * 10) / 10;
 function groovePct(club){ return Math.max(0, Math.round(100 - (club.rounds||0)/GROOVE_LIFE*100)); }
 function weekStreak(){
   // Mon..Sun of current week
@@ -1754,7 +1758,7 @@ function numbersCatalog(state){
         value:String(c.meas.cons), prov:'trackman', view:'bag', metric:'cons', i });
     if(c.meas && c.meas.sd != null)
       push({ id:'sd-'+clubKey(c.club), label:`${c.club} SD`,
-        value:'±'+c.meas.sd, unit:'yd', prov:'measured', view:'bag', metric:'sd', i });
+        value:'±'+oneDecimal(c.meas.sd), unit:'yd', prov:'measured', view:'bag', metric:'sd', i });
   });
   const combos = (state.combines || []).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   if(combos.length){
@@ -2165,17 +2169,27 @@ let planPick = null;
 const HQ_ROUTE_VIEWS = new Set(['home','rounds','round','courseprep','live','bag','game','coach','sessions',
   'swing','putting','shortgame','mental','positions','clubhistory','putterhistory','bay','session','briefing','decisions',
   'data','drills','shelf','lesson','links','landed','numbers','timeline','practicelab']);
-let hqRouteReady = false, hqRouteRestoring = false;
+let hqRouteReady = false, hqRouteRestoring = false, hqLeavingToday = false;
 function hqHistoryRoute(view, arg, keepScroll, changed) {
   if (!window.history?.replaceState || !HQ_ROUTE_VIEWS.has(view)) return;
   try {
     const prev = window.history.state;
+    // Today was just closed to show this page. Back must return to it, so this is a step even
+    // when the same Classic page was already underneath.
+    const leftToday = hqLeavingToday && !!todayEntry();
     if (!hqRouteReady) {
       hqRouteReady = true;
-      window.history.replaceState({hq:1,view,arg:arg??null,depth:prev?.hq===1?prev.depth||0:0,y:0}, '');
-    } else if (!hqRouteRestoring && !hqGoingBack && !keepScroll && changed) {
-      if (prev?.hq===1) window.history.replaceState({...prev,y:window.scrollY}, '');
-      window.history.pushState({hq:1,view,arg:arg??null,depth:(prev?.hq===1?prev.depth||0:0)+1,y:0}, '');
+      window.history.replaceState({hq:1,view,arg:arg??null,depth:prev?.hq===1?prev.depth||0:0,y:0,
+        ...(prev?.hq===1&&prev.today?{today:prev.today}:{}),...(prev?.hq===1&&prev.from?{from:prev.from}:{})}, '');
+    } else if (!hqRouteRestoring && !hqGoingBack && !keepScroll && (changed || leftToday)) {
+      const depth = prev?.hq===1?prev.depth||0:0, next = {hq:1,view,arg:arg??null,depth:depth+1,y:0};
+      if (leftToday) next.from = 'today';
+      // A page opened from a panel over Today takes the panel's step.
+      if (leftToday && prev.today.over) window.history.replaceState({...next,depth}, '');
+      else {
+        if (prev?.hq===1 && !leftToday) window.history.replaceState({...prev,y:window.scrollY}, '');
+        window.history.pushState(next, '');
+      }
     }
   } catch { /* Sandboxed/private browser history must not block golf. */ }
 }
@@ -2219,10 +2233,21 @@ function hqJourney(view, arg) {
 }
 window.addEventListener('popstate', e => {
   const entry = e.state;
+  todayPanelClosing = false;
   if (entry?.hq !== 1 || !HQ_ROUTE_VIEWS.has(entry.view)) return;
+  const shell = document.getElementById('todayShell');
+  if (shell && entry.today) {
+    if (entry.today.over) window.history.back(); // Forward to a panel that is closed now.
+    else shell.querySelector('iframe')?.contentWindow?.todayShow?.(entry.today);
+    return;
+  }
+  // Back to the Classic page he opened Today from, with the design that was saved then.
+  if (shell) { shell.remove(); window.endOpening?.(); if (typeof entry.mode==='string') savedDesign(entry.mode); }
   hqRouteRestoring = true;
-  try { render(entry.view,entry.arg); }
+  let updating;
+  try { updating = render(entry.view,entry.arg); }
   finally { hqRouteRestoring = false; }
+  if (entry.today) { if (!updating) window.openCaddieToday('back'); return; }
   window.scrollTo(0,Number.isFinite(entry.y)?Math.max(0,entry.y):0);
 });
 function render(view, arg, keepScroll){
@@ -2312,7 +2337,9 @@ function render(view, arg, keepScroll){
     state:()=>S, clubCanon, toast, build:BUILD, onExit:()=>{
       // A pending update reloads Home. Avoid starting a competing iframe
       // navigation in the departing document. launchToday restores the view.
-      const updating=render('home');
+      const fromToday=window.history?.state?.from==='today';
+      if(fromToday)window.history.back(); // To the Today screen it was opened on. popstate shows it.
+      const updating=fromToday||render('home');
       if(arg==='today'&&!updating){
         const resume=active=>{
           if(!active&&current.view==='home'&&!document.getElementById('todayShell'))window.openCaddieToday()
@@ -3492,8 +3519,23 @@ function tipHTML(p){
 // Order the bag the way it sits in real life: driver → woods → hybrids →
 // irons → wedges → putter, then by loft within each category.
 const CAT_RANK = { wood:0, hybrid:1, iron:2, wedge:3, putter:4, ball:5, other:6 };
+// Feeds write a club's own loft either way, 19.5 or "13.5°", and both count.
+function ownLoft(c){
+  const m = /\d+(?:\.\d+)?/.exec(c.loft ?? '');
+  return m ? +m[0] : null;
+}
+const loftText = c => /°/.test(c.loft) ? String(c.loft) : `${c.loft}°`;
+// The spec as written, except for a loft he has corrected since: a feed that changes only
+// `loft` leaves the old figure standing at the front of the sentence.
+function clubSpecText(c){
+  const spec = String(c.spec || ''), own = ownLoft(c);
+  const lead = /^\s*~?(\d+(?:\.\d+)?)\s*°\s*(?:\([^)]*\)\s*)?(?:·\s*|$)/.exec(spec);
+  if(own == null || !lead || +lead[1] === own) return spec;
+  return [loftText(c), spec.slice(lead[0].length)].filter(Boolean).join(' · ');
+}
 function clubLoft(c){
-  if(typeof c.loft === 'number') return c.loft;
+  const own = ownLoft(c);
+  if(own != null) return own;
   const deg = ((c.spec || '') + ' ' + (c.name || '')).match(/(\d+(?:\.\d+)?)\s*°/);
   if(deg) return parseFloat(deg[1]);
   const iron = (c.name || '').match(/(\d+)\s*-?\s*iron/i);   // "2-iron" sorts ahead of the 4–PW set
@@ -3540,7 +3582,7 @@ function clubSpecLine(c){
   const w = wedgeSpec(c);
   if(w) return w;
   if(c.cat === 'putter') return [head() || 'PUTTER', c.length || ''].filter(Boolean).join(' · ');
-  if(typeof c.loft === 'number') return `${c.loft}°`;
+  if(ownLoft(c) != null) return loftText(c);
   const deg = ((c.spec || '') + ' ' + (c.name || '')).match(/(\d+(?:\.\d+)?)\s*°/);
   if(deg && clubType(c) !== 'IRONS') return `${deg[1]}°`;
   const row = carryRow(c);
@@ -3693,7 +3735,7 @@ function soldList(sold){
 // mean, which is knowledge about wedges rather than a claim about his game. The one claim
 // about his game is the closing note, and it says it is UNMEASURED, because it is.
 const GRIND_LORE = {
-  ATS:['All-Terrain Standard', 'TaylorMade’s four-way camber handles square and open-face shots across a range of lies. The slightly wider sole adds forgiveness. Your 58° is the sole high-loft wedge in this bag; test its bunker and partial-shot carry before assigning distances.', 'CHIPS · PITCHES · BUNKERS'],
+  ATS:['All-Terrain Standard', 'TaylorMade’s four-way camber handles square and open-face shots across a range of lies. The slightly wider sole adds forgiveness. Test its bunker and partial-shot carry before assigning distances.', 'CHIPS · PITCHES · BUNKERS'],
   F:['Full sole', 'The sweeper. A full, unrelieved sole with the most material behind the leading edge — it resists digging on a square face and a shallow strike. Built for full swings, which is what this club mostly gets.', 'FULL SWINGS · SQUARE FACE'],
   S:['Sole grind, trailing-edge relief', 'The workhorse. Heel and trailing edge trimmed just enough to sit down on a slightly open face without the leading edge lifting. Mid bounce, so it works on firm and normal turf alike — the reason it can take full shots, half shots and bunker shots all day.', 'DO-EVERYTHING · FULL TO OPEN'],
   M:['Crescent, heel-toe-trailing relief', 'The creative one. Material removed from heel, toe and trailing edge so the face can open wide, lie flat, and slide under the ball without the leading edge rising. Low bounce, so it wants a shallow attack and firm-to-normal turf — it punishes a steep, digging strike.', 'FLOPS · SPLASH · OPEN FACE'],
@@ -3709,7 +3751,12 @@ const BOUNCE_BANDS = [
   ['MID · 8–12°', 'The all-conditions band. Forgiving on both turf types and out of sand.', 8, 12],
   ['HIGH · OVER 12°', 'Soft turf, fluffy sand, a steep attack. Skids rather than digs — and can bounce off firm ground into the middle of the ball.', 12, 99],
 ];
+// "50°→108 · PW→122": the wedges on his ladder with the carry he plays, shortest first.
+const wedgeCarries = () => S.carries.filter(r => r.carry != null && /^(PW|\d+°)$/.test(clubAbbr(r.club)))
+  .sort((a, b) => a.carry - b.carry).map(r => `${clubAbbr(r.club)}→${r.carry}`).join(' · ');
+const wedgeNames = ws => { const l = ws.map(w => `${w.loft}°`); return l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`; };
 function grindsCard(wedges){
+  const benched = S.clubs.filter(c => c.cat === 'wedge' && c.loft && c.status === 'backup').sort((a, b) => a.loft - b.loft);
   const mine = wedges.map(w => {
     const m = /(\d+(?:\.\d+)?)\s*°?\s*bounce\s*·?\s*([A-Z]+)\s*grind/i.exec(w.spec || '');
     return m ? { w, bounce:+m[1], g:m[2].toUpperCase() } : null;
@@ -3718,7 +3765,7 @@ function grindsCard(wedges){
   const band = b => BOUNCE_BANDS.findIndex(([, , lo, hi]) => b >= lo && b <= hi);
   return `
   <p class="sm"><b>Bounce</b> describes how the sole resists digging. <b>Grind</b> describes its shape
-    and how it plays when the face opens. Your active wedges are 50° and 58°.</p>
+    and how it plays when the face opens. Your active ${wedges.length === 1 ? 'wedge is the' : 'wedges are'} ${wedgeNames(wedges)}.</p>
   ${mine.map(x => `<div class="grind">
     <div class="gl">${esc(x.g)}</div>
     <div class="gm">
@@ -3739,9 +3786,8 @@ function grindsCard(wedges){
     </div>`; }).join('')}
   <div class="goldnote">
     <div class="gnl">What this cannot tell you</div>
-    <p class="sm">The 58° ATS replaces the 56° and 60° for play. Its fit from grass and sand,
-      and its carry on full and partial shots, still need to be tested. The old Vokeys and
-      their measured sessions remain in your history.</p>
+    <p class="sm">How ${wedges.length === 1 ? 'this sole fits' : 'these soles fit'} your strike from grass and sand still has to be tested.${
+      benched.length ? ` The ${wedgeNames(benched)} on your bench keep${benched.length === 1 ? 's its' : ' their'} sessions in your history.` : ''}</p>
   </div>`;
 }
 // ----- The carry ladder -----
@@ -3773,7 +3819,7 @@ function ladderBadge(row){
   if(m && m.n) meta.push('n=' + m.n);
   if(m && m.date) meta.push(fmtDate(m.date));
   if(m && m.cons != null) meta.push('Consistency ' + m.cons + ' · not SD');
-  if(m && m.sd != null) meta.push('SD ±' + m.sd);
+  if(m && m.sd != null) meta.push('SD ±' + oneDecimal(m.sd));
   if(m && m.ball) meta.push(m.ball);
   if(m && m.spin === 'estimated') meta.push('spin est.');
   if(m && m.norm && !/\b70\s*°?F/i.test(m.norm)) meta.push('norm unconfirmed');
@@ -3971,7 +4017,7 @@ function compactBag(lineup){
           ${ladderBadge(row)}${ladderOffer(row,i)}` : ''}
           ${row || member ? `<button class="btn ghost tiny" data-action="club-history" data-club="${esc(clubCanon(member || row.club))}" data-from="bag">Full ${esc(label)} history →</button>` : ''}
           ${c.cat==='putter' && !member ? `<button class="btn ghost tiny" data-action="putter-history" data-id="${esc(c.id)}">Full putter history →</button>` : ''}
-          <p class="sm">${esc(c.spec || '')}</p>
+          <p class="sm">${esc(clubSpecText(c))}</p>
           ${clubNote(c)}
           ${c.futureFit ? futureFitReference(c.futureFit) : ''}
           ${c.pingAdapter ? pingHybridReference(c.pingAdapter) : ''}
@@ -4070,7 +4116,7 @@ function bag(){
   ${sessionShortcuts()}
 
   ${wedges.length ? `<div class="card">
-    ${fold('bag-grinds', 'Grinds & bounce', `${wedges.length} WEDGES`, grindsCard(wedges), false)}
+    ${fold('bag-grinds', 'Grinds & bounce', `${wedges.length} WEDGE${wedges.length === 1 ? '' : 'S'}`, grindsCard(wedges), false)}
   </div>` : ''}
 
   ${bullpen.length || wishlist.length || sold.length ? `<div class="card bench">
@@ -4110,7 +4156,7 @@ function bag(){
     return `<h2>Wear</h2>
     <div class="card">
       <p class="sm"><b>Grips</b> — round ${S.settings.gripRounds} of ~${GRIP_LIFE} before a regrip.${
-        w ? ` <b>Grooves</b> — the ${esc(w.name)} is the most worn face in the bag at ${groovePct(w)}% of its ${GROOVE_LIFE}-round life; spin drops noticeably below ~50%.` : ''}</p>
+        w ? ` <b>Grooves</b> — the ${esc(w.name)}${wedges.length > 1 ? ' is the most worn face in the bag, with' : ' has'} ${groovePct(w)}% of its ${GROOVE_LIFE}-round groove life left; spin drops noticeably below ~50%.` : ''}</p>
       ${w ? `<div class="meter grn"><span style="width:${groovePct(w)}%"></span></div>` : ''}
       <p class="sm faint" style="margin-top:8px">Both counters advance automatically every time you log a round, however you logged it.</p>
     </div>`;
@@ -4123,8 +4169,8 @@ function bag(){
   <div class="card">
     <p class="sm">Carries per swing length — fill in from a range session (Lesson: "The clock system").</p>
     <table><tr><th>Club</th><th>½ (9:00)</th><th>¾ (10:30)</th><th>Full</th></tr>
-      ${Object.keys(S.matrix).map(L => `<tr><td><b>${L}°</b></td>
-        ${['h','t','f'].map(k => `<td><input data-matrix="${L}.${k}" inputmode="numeric" style="width:56px;text-align:center;padding:6px 4px" value="${S.matrix[L][k] ?? ''}" placeholder="—"></td>`).join('')}
+      ${matrixLofts(wedges).map(L => `<tr><td><b>${L}°</b>${wedges.length && !wedges.some(w => String(w.loft) === L) ? ' <br><span class="sm faint">on the bench</span>' : ''}</td>
+        ${['h','t','f'].map(k => `<td><input data-matrix="${L}.${k}" inputmode="numeric" style="width:56px;text-align:center;padding:6px 4px" value="${S.matrix[L]?.[k] ?? ''}" placeholder="—"></td>`).join('')}
       </tr>`).join('')}
     </table>
     <button class="btn ghost tiny" data-action="save-matrix">Save carries</button>
@@ -4144,6 +4190,12 @@ function bag(){
 // `clubCard()` — the old boxed club tile — was removed on Aug 27 2026 when the roster
 // became a grouped list. `clubRow()` above replaces it, and nothing else rendered it.
 
+// The wedges in the bag, plus any loft he has saved a number for.
+function matrixLofts(wedges){
+  const has = Object.keys(S.matrix).filter(L => ['h','t','f'].some(k => S.matrix[L][k] != null));
+  const lofts = [...new Set([...wedges.map(w => String(w.loft)), ...has])].sort((a, b) => a - b);
+  return lofts.length ? lofts : Object.keys(S.matrix);
+}
 function ladderHTML(wedges){
   const pw = S.pwLoft;
   const lofts = [pw, ...wedges.map(w=>w.loft)];
@@ -7873,7 +7925,7 @@ function shortgame(){
     ${sessionLog(sessions, 'No short-game film yet. Send chipping, pitching or bunker clips — name the shot in the message and they file themselves here.')}
   </div>
 
-  ${bayBlock('short-game', 'No bay short-game data yet. A launch monitor measures the wedge matrix in one sitting \u2014 50, 56 and 60 at half, three-quarter and full. Six of those nine numbers have never been measured.')}
+  ${bayBlock('short-game', 'No bay short-game data yet. A launch monitor measures the wedge table on your Bag page in one sitting: every wedge you carry at half, three-quarter and full.')}
 
   ${evoFor('short-game') ? `<h2>Short game evolution · batch by batch</h2>${evolutionCard('short-game')}` : ''}
 
@@ -8253,48 +8305,62 @@ function courses(){
 let editingCourse = null;
 
 // ----- Decisions -----
+// The putter he plays: the one in the bag, the newest if there are two.
+function gamingPutter(){
+  return S.clubs.filter(c => c.cat==='putter' && c.status==='gaming')
+    .sort((a, b) => (b.since || '').localeCompare(a.since || ''))[0] || null;
+}
 function decisions(){
   const dl = daysLeft(S.settings.returnDeadline);
-  const idx = estIndex();
-  const decided = S.clubs.find(c => c.cat==='putter' && c.status==='gaming' && c.flow==='zt');
   const pending = pendingReturn();
+  // The putter he plays IS the decision, whatever its balance. This page used to look for a
+  // zero-torque head only, so when the Spider replaced the LINK it went back to July's advice
+  // to exchange it. That advice stays for the case it was written for: a toe-flow head on his
+  // straight stroke, the same test the bag uses for its mismatch note.
+  const putter = gamingPutter();
+  const misfit = !!putter && putter.flow==='toe' && S.profile.stroke==='SBST';
+  const chosen = !!putter && !misfit;
+  const names = [...new Set([...S.clubs.filter(c => c.cat==='putter' && ['gaming','ordered','backup'].includes(c.status))
+    .sort((a, b) => (b===putter) - (a===putter)), ...S.shortlist].map(c => c.name))];
   return `
   <button class="backlink" data-action="go" data-view="home">← Home</button>
   <div class="card">
     <h2>The putter call</h2>
-    ${decided ? `<p class="sm"><b class="good">DECIDED ✓ — ${esc(decided.name)} is in the bag.</b> ${!pending
-        ? 'The equipment half of the left miss is settled. Next: the face-on clip and the 20-ball baseline to confirm the miss is gone.'
-        : pending === decided
+    ${chosen ? `<p class="sm"><b class="good">DECIDED ✓ — ${esc(putter.name)} is in the bag${putter.since ? ` since ${esc(fmtDate(putter.since))}` : ''}.</b> ${!pending
+        ? `${putter.flow==='zt' ? 'The equipment half of the left miss is settled. ' : ''}Next: the face-on clip and the 20-ball baseline to confirm the miss is gone.`
+        : pending === putter
           ? `Not final though — <b>the gamer itself is still inside its return window</b> (${dl===null?'deadline unknown':dl+' days left'}). Grind it on the numbers and decide on purpose, rather than letting the window lapse or sending it back on a feeling.`
-          : `Still open: the return window on the ${esc(pending.name)} (<b>${dl===null?'deadline unknown':dl+' days left'}</b>).`}</p>`
-    : `<p class="sm">Exchange for a <b>zero-torque at 34"</b>. Demo → 10-ball test → decide. <b>${dl===null?'Deadline not set':dl+' days left'}.</b></p>`}
+          : `Still open: the return window on the ${esc(pending.name)} (<b>${dl===null?'deadline unknown':dl+' days left'}</b>).`}</p>
+      <button class="btn ghost tiny" style="margin-top:8px" data-action="putter-history" data-id="${esc(putter.id)}">Full putter history →</button>`
+    : putter ? `<p class="sm">Exchange for a <b>zero-torque at 34"</b>. Demo → 10-ball test → decide. <b>${dl===null?'Deadline not set':dl+' days left'}.</b></p>`
+    : '<p class="sm">No putter in the bag right now.</p>'}
   </div>
 
-  <h2>Shortlist · from your fitted top-10</h2>
   <div class="card">
+    ${fold('dec-shortlist', 'Shortlist · from your fitted top-10', chosen ? 'BEFORE YOU CHOSE' : `${S.shortlist.length} PUTTERS`, `
     <table><tr><th>Putter</th><th>Type</th><th>~$</th><th>Demoed</th></tr>
     ${S.shortlist.map((p,i)=>`<tr>
       <td><b>${esc(p.name)}</b></td><td class="sm">${esc(p.type)}</td><td>${p.price}</td>
       <td><span class="chip ${p.demoed?'grn':''}" data-action="toggle-demo" data-i="${i}">${p.demoed?'✓ yes':'not yet'}</span></td></tr>`).join('')}
-    </table>
+    </table>`, !chosen)}
   </div>
 
   <h2>10-ball 5-footer test</h2>
   <div class="card">
-    <p class="sm">Head-to-head vs. the 7.5 control — same green, same putt, full routine. Log every run:</p>
+    <p class="sm">${chosen ? 'Same green, same putt, full routine. Log every run with the putter you used:' : 'Head-to-head vs. your current putter — same green, same putt, full routine. Log every run:'}</p>
     <div class="formrow g3">
-      <div><label>Putter</label><input id="tePutter" list="testPutters" placeholder="Phantom 7.5 (control)"></div>
+      <div><label>Putter</label><input id="tePutter" list="testPutters" placeholder="${esc(putter ? putter.name : 'Putter')}"></div>
       <div><label>Makes /10</label><input id="teMakes" inputmode="numeric" placeholder="7"></div>
       <div style="align-self:end"><button class="btn" data-action="save-test">Log run</button></div>
     </div>
     <datalist id="testPutters">
-      <option value="Phantom 7.5 (control)">${S.shortlist.map(p=>`<option value="${esc(p.name)}">`).join('')}
+      ${names.map(n=>`<option value="${esc(n)}">`).join('')}
     </datalist>
     <label>Miss pattern / feel notes</label><input id="teNote" placeholder="e.g. both misses right — no more left!">
     ${S.tests.length ? `<table style="margin-top:12px"><tr><th>Date</th><th>Putter</th><th>Makes</th><th>Notes</th></tr>
       ${S.tests.slice().reverse().map(t=>`<tr><td>${fmtDate(t.date)}</td><td><b>${esc(t.putter)}</b></td><td><b>${esc(t.makes)}</b>/10</td><td class="sm">${esc(t.note||'')}</td></tr>`).join('')}</table>` : ''}
-    <div class="tipcard" style="margin-top:12px"><div class="src">Decision rule</div>
-      <p class="sm">The winner needs the left miss to visibly dry up vs. the control — then give it 2–3 weeks before final judgment. Get the lie set flat at pickup.</p></div>
+    ${chosen ? '' : `<div class="tipcard" style="margin-top:12px"><div class="src">Decision rule</div>
+      <p class="sm">The winner needs the left miss to visibly dry up vs. your current putter — then give it 2–3 weeks before final judgment. Get the lie set flat at pickup.</p></div>`}
   </div>`;
 }
 
@@ -8884,7 +8950,7 @@ function holeTips(st, EV){
   if(!bigSampleSaysFine && p3.n >= 6 && p4.n >= 6 && (p3.over / p3.n) >= (p4.over / p4.n) * 0.9) t.push({ key:'par-3s', ev:EV, s:'warn', src:'Where it points', h:'Par 3s are no better than your par 4s',
     b:`+${(p3.over/p3.n).toFixed(2)} a hole on par 3s against +${(p4.over/p4.n).toFixed(2)} on par 4s. There's no driver on a par 3 and no second shot to recover with, so it should be comfortably your best hole type — level with the par 4s means the tee shot itself isn't finding greens. That's iron control, not driving. Club to cover the front edge rather than to reach the pin.` });
   if(p5.n >= 4 && p5.red === 0) t.push({ key:'par-5s', ev:EV, s:'mid', src:'Missing offense', h:'No birdies on par 5s',
-    b:`${p5.n} par-5 holes played, zero under par. The textbook line is that par 5s are where a mid-handicap makes his money — general advice about mid-handicaps, not something read off your holes; the count above is yours. Decide the lay-up off your wedge ladder so the third shot is a NUMBER you own rather than whatever's left — 60°→80 · 56°→95 · 50°→108 · PW→122.` });
+    b:`${p5.n} par-5 holes played, zero under par. The textbook line is that par 5s are where a mid-handicap makes his money — general advice about mid-handicaps, not something read off your holes; the count above is yours. Decide the lay-up off your wedge ladder so the third shot is a NUMBER you own rather than whatever's left${wedgeCarries() && ` — ${wedgeCarries()}`}.` });
   const w = st.worst[0];
   if(w && (w.over / w.n) >= 1.5) t.push({ key:'worst-hole', ev:EV, s:'warn', src:'One hole', h:`${esc(w.course)} hole ${w.hole} is eating you`,
     b:`+${w.over} across ${w.n} plays on a par ${w.par} — ${(w.over/w.n).toFixed(1)} a go. One hole played a handful of times shouldn't cost this much. Next time you see it, play it as a bogey hole on purpose and take the trouble out of the equation.${
@@ -9240,7 +9306,7 @@ function planHeld(r){
     const warned = DIRS.includes(hn.avoidDir) ? hn.avoidDir : null;
     rows.push({ h, hn, lab: hn.playAs || 'Tee', call: hn.play || hn.note || '',
       // Was the call taken? Answerable only where the plan names the clubs it meant.
-      onPlan: Array.isArray(hn.club) && hn.club.length && h.tee ? hn.club.includes(h.tee) : null,
+      onPlan: Array.isArray(hn.club) && hn.club.length && h.tee ? hn.club.includes(clubKey(h.tee)) : null,
       // Did the warned miss actually happen? Only where the plan names a direction.
       // `avoidOn` scopes the warning to the shot it was about — a tree down the right of
       // the fairway and a bunker short of the green are different warnings, and counting
@@ -9350,6 +9416,7 @@ const puttRows = map => PUTT_DIST.map(d => map.get(d.k)).filter(Boolean);
 // except on a par 3, where the tee shot IS the approach. Crediting a driver with the green
 // its 7-iron hit would make every tee-club number meaningless.
 function bagShot(map, key, h, d, own){
+  key = clubKey(key); // cards finished on Today in v306 to v322 hold the club's name instead
   let e = map.get(key);
   if(!e){ e = { key, n:0, over:0, fwN:0, fwHit:0, fwMiss:{}, girN:0, girHit:0, girMiss:{}, noshot:0 }; map.set(key, e); }
   e.n++;
@@ -10248,7 +10315,7 @@ function holeRecord(course, n){
   realRounds().forEach(r => {
     if((r.course || '').trim().toLowerCase() !== key || !Array.isArray(r.holes)) return;
     const h = r.holes.find(x => x && x.n === n && x.s != null && x.par != null);
-    if(h) plays.push({ d:h.s - h.par, s:h.s, tee:h.tee, note:h.note, date:r.date });
+    if(h) plays.push({ d:h.s - h.par, s:h.s, tee:h.tee && clubKey(h.tee), note:h.note, date:r.date });
   });
   if(!plays.length) return null;
   const over = plays.reduce((a, p) => a + p.d, 0);
@@ -10278,7 +10345,7 @@ function priorTee(course, n){
     .sort(newestLiveFirst);
   for(const r of cards){
     const h = r.holes.find(x => x && x.n === n && x.tee);
-    if(h) return h.tee;
+    if(h) return clubKey(h.tee);
   }
   return null;
 }
@@ -11470,8 +11537,9 @@ const ACTIONS = {
   },
   'save-matrix': () => {
     document.querySelectorAll('[data-matrix]').forEach(inp => {
-      const [L,k] = inp.dataset.matrix.split('.');
-      S.matrix[L][k] = inp.value ? parseInt(inp.value) : null;
+      const [L,k] = inp.dataset.matrix.split('.'), v = inp.value ? parseInt(inp.value) : null;
+      if(!S.matrix[L]){ if(v == null) return; S.matrix[L] = {h:null, t:null, f:null}; } // a wedge added since
+      S.matrix[L][k] = v;
     });
     if(Object.values(S.matrix).some(m => m.f != null)) S.carriesCalibrated = true;
     syncWedgeCarries('matrix');
@@ -11960,7 +12028,7 @@ function carryUpdateLine(club){
   if(!m) return club.carry != null ? `${club.carry} yds · estimated` : 'carry unmeasured';
   const v = club.carry != null ? club.carry : m.carry;
   const bits = [m.n ? `n=${m.n}` : '', m.cons != null ? `cons ${m.cons}` : '',
-    m.sd != null ? `±${m.sd}` : '', m.ball || '',
+    m.sd != null ? `±${oneDecimal(m.sd)}` : '', m.ball || '',
     m.norm && !/\b70\s*°?F/i.test(m.norm) ? 'norm unconfirmed' : ''].filter(Boolean);
   return `${v != null ? v + ' yds · measured' : 'measured'}${bits.length ? ' · ' + bits.join(' · ') : ''}`;
 }
@@ -12415,7 +12483,7 @@ function applyFeed(feed){
     recordUpdate(e);
     changed = true;
   });
-  if(changed){ save(); rerender(); toast('Coach update ready ⛳'); }
+  if(changed){ save(); if(!formInUse()) rerender(); toast('Coach update ready ⛳'); }
 }
 function fetchFeed(){
   // GitHub Pages can keep the PREVIOUS coach-feed.json at an edge for ten minutes even
@@ -12423,7 +12491,21 @@ function fetchFeed(){
   // browser cache, but it does not change that CDN cache key. Tie the feed URL to BUILD so
   // every app release gets a fresh edge key and cannot render new code against old data.
   return Promise.all(['coach-feed.json','front9-feed.json','path-feed.json','corrections-20260922.json','range-20260922-feed.json','futurefit-feed.json','range-20260925-feed.json','bag-20261001-feed.json','range-20261001-feed.json','round-20261001-feed.json','course-prep-feed.json','bag-20261024-feed.json','range-20261104-feed.json','range-20261111-feed.json','range-20261114-feed.json','range-20261117-feed.json'].map(name => fetch(`./${name}?build=${encodeURIComponent(BUILD)}`, { cache:'no-store' }).then(r => r.ok ? r.json() : null).catch(()=>null)))
-    .then(feeds => feeds.forEach(f => { if(f) applyFeed(f); })); // offline — try again next open
+    .then(feeds => { // offline — try again next open
+      const had = S.feedApplied.length;
+      feeds.forEach(f => { if(f) applyFeed(f); });
+      if(S.feedApplied.length !== had) refreshToday();
+    });
+}
+// Notes can land while he is filling in a form. A redraw would clear it, so they show on the next page instead.
+function formInUse(){
+  return typeof document !== 'undefined' && [...(document.querySelectorAll?.('#view input, #view textarea') || [])]
+    .some(el => el === document.activeElement || el.value !== el.defaultValue);
+}
+// Today works from a copy made when it opened. Anything that lands later is handed over here.
+function refreshToday(){
+  if(typeof document === 'undefined') return;
+  try { document.querySelector('#todayShell iframe')?.contentWindow?.todayRefresh?.(window.todayModel()); } catch {}
 }
 
 // Course Prep passes narrow read/write callbacks; it never owns or replaces golf state.
@@ -12514,6 +12596,7 @@ window.todayClubComparison = Object.freeze({
 window.todayModel=function(){
  const model={build:BUILD};
  for(const key of 'profile stats clubs sessions courses carries bagHistory tests bays briefings faults grids mental layouts kit matrix shortlist actions'.split(' ')) model[key]=S[key]??[];
+ model.clubs=model.clubs.map(c=>({...c,spec:clubSpecText(c)}));
  // Keep quick scores separate. Consumers of model.rounds require a hole-by-hole scorecard.
  const detailed=r=>r&&r.date&&Array.isArray(r.holes)&&r.holes.length&&r.holes.every(h=>h&&h.s!=null&&h.par!=null);
  model.rounds=(S.rounds||[]).filter(detailed).map(r=>({...r,par:roundPar(r),course:r.course||'Course'}));
@@ -12521,7 +12604,7 @@ window.todayModel=function(){
    .map(r=>({course:r.course||'Course not recorded',date:r.date||'',score:r.score,sim:!!r.sim,
              putts:Number.isFinite(r.putts)?r.putts:null}));
  model.lessons=lessons();model.prep=window.CADDIE_PREP_COURSES||[];
- model.hasLive=!!S.live;
+ model.hasLive=!!S.live;model.bagCount=activeBagCount();
  return JSON.parse(JSON.stringify(model));
 };
 window.todayFinish=function(input){
@@ -12535,6 +12618,7 @@ window.todayFinish=function(input){
    if(JSON.stringify(latest.rounds)!==JSON.stringify(S.rounds)||JSON.stringify(latest.live)!==JSON.stringify(S.live))return false;
    S=latest;
    const card=liveRound(r);
+   card.holes.forEach(h=>{if(h.tee)h.tee=clubKey(h.tee)}); // Today picks clubs by name
    card.todayId=r.todayId;card.tees=r.tees;card.troubles=[];card.note='';
    if(fullCard(card)&&r.rating&&r.slope){card.rating=r.rating;card.slope=r.slope}
    S.rounds.push(card);bumpGearCounters();save();return true;
@@ -12542,31 +12626,130 @@ window.todayFinish=function(input){
 };
 window.todayExit=function(route){
  const el=document.getElementById('todayShell');
+ let place=todayEntry();
+ // Remember where he was reading. Under an open panel that was already noted.
+ if(place&&!place.today.over)try{place={...place,today:{...place.today,...el.querySelector('iframe').contentWindow.todaySpot()}}}catch{}
  if(el)el.remove();
- if(route==='home'){try{localStorage.setItem('caddie.today.mode','classic')}catch{}}
- const u=new URL(location.href);u.searchParams.delete('today');history.replaceState(history.state,'',u);
- render(route||'home',route==='links'?'today':undefined)
+ window.endOpening?.(); // Left while it was still opening.
+ if(route==='home')savedDesign('classic');
+ const u=new URL(location.href);u.searchParams.delete('today');history.replaceState(place||history.state,'',u);
+ hqLeavingToday=true;
+ try{render(route||'home',route==='links'?'today':undefined)}finally{hqLeavingToday=false}
 };
-window.openCaddieToday=function(){
+// how: 'launch' when the app opens on Today, 'back' when Back returns to it, else from a button in Classic.
+window.openCaddieToday=function(how){
  if(document.getElementById('todayShell'))return;
+ const at=window.history?.state,saved=how&&todayEntry()?.today;
+ if(at?.hq===1&&!saved)try{
+   const {today,...classic}=at;
+   if(how)window.history.replaceState({...classic,today:{}},'');
+   else{window.history.replaceState({...classic,y:window.scrollY,mode:savedDesign()},'');window.history.pushState({...classic,depth:(at.depth||0)+1,y:0,today:{}},'')}
+ }catch{}
  const panel=document.createElement('dialog');panel.id='todayShell';panel.setAttribute('aria-label','Caddie HQ Today');
- panel.style.cssText='margin:0;padding:0;border:0;max-width:none;max-height:none;width:100%;height:100%;background:#faf7ed;overflow:hidden';
- const target=new URL(location.href).searchParams.get('today');
+ let dark=false;try{dark=!!JSON.parse(localStorage.getItem('chq2.dark'))}catch{}
+ panel.style.cssText='margin:0;padding:0;border:0;max-width:none;max-height:none;width:100%;height:100%;background:'+(dark?'#071511':'#f6f6ed')+';overflow:hidden';
+ const target=saved?.k?null:new URL(location.href).searchParams.get('today');
  const hash=target==='golfplus'?'#putt':target==='compare'?'#compare':target==='putting'?'#putting':'';
- panel.innerHTML='<iframe src="./today/index.html'+hash+'" title="Caddie HQ Today" style="border:0;display:block;width:100%;height:100%"></iframe>';
+ const fill=()=>{
+   panel.innerHTML='<iframe src="./today/index.html'+hash+'" title="Caddie HQ Today" style="border:0;display:block;width:100%;height:100%"></iframe>';
+   const cover=document.getElementById('opening');
+   if(cover)panel.append(cover);
+   showWhenDrawn(panel);
+ };
  panel.addEventListener('cancel',e=>{e.preventDefault();window.todayExit('home')});
- document.body.append(panel);panel.showModal();
- try{localStorage.setItem('caddie.today.mode','today')}catch{}
+ document.body.append(panel);
+ savedDesign('today');
+ // Back from a Classic page: let a waiting update reload the app first, behind a window in Today's color.
+ if(how==='back'&&window.caddieAfterGame){panel.showModal();window.caddieAfterGame().catch(()=>false).then(updating=>{if(!updating&&panel.isConnected)fill()})}
+ // index.html's opening cover stays on top until Today has drawn its first page.
+ else{fill();panel.showModal()}
+ if(saved?.over)window.history.back(); // Reloaded with a panel open. It is closed now, so drop its step.
 };
+/* Today is a frame drawn over Classic. Steps made inside a frame outlive the frame, so its
+   screens are kept here instead, in one history with Classic's. An entry that carries
+   `today` shows that Today screen:
+     k, arg, journal   which screen, and what it was opened with
+     id                its depth in the history, which tells two visits to one screen apart
+     y, panes, split   where he was reading when he left it
+     over              a panel (Tools, Studio, GOLF+, a sheet) is open on top of it
+   Today calls these through `parent`; its half is in today/index.html. */
+const todayEntry = () => { const e = window.history?.state; return e?.hq===1 && e.today ? e : null; };
+let todayPanelClosing = false;
+window.todayPlace = () => todayEntry()?.today || null;
+// `left` is the place he is leaving. Without it the screen takes over the current step.
+window.todayMove = (left, next) => {
+  const e = todayEntry();
+  if (!e || (!left && e.today.over)) return e?.today || null;
+  todayPanelClosing = false;
+  try {
+    const add = left && !e.today.over, depth = (e.depth||0) + (add?1:0), today = {...next,id:depth};
+    if (add) window.history.replaceState({...e,today:{...e.today,...left}}, '');
+    window.history[add?'pushState':'replaceState']({...e,depth,today}, '');
+    return today;
+  } catch { return null; }
+};
+window.todayPanel = (open, left) => {
+  const e = todayEntry();
+  if (!e || open === !!e.today.over) return;
+  try {
+    if (open) {
+      window.history.replaceState({...e,today:{...e.today,...left}}, '');
+      window.history.pushState({...e,depth:(e.depth||0)+1,today:{...e.today,over:true}}, '');
+    } else if (!todayPanelClosing) { todayPanelClosing = true; window.history.back(); }
+  } catch { /* No history here: panels still open and close. */ }
+};
+window.todayBack = () => {
+  if (!(todayEntry()?.depth>0)) return false;
+  window.history.back(); return true;
+};
+// Which design the app opens with: 'today', 'classic', or '' when he never chose.
+function savedDesign(mode) {
+  try {
+    if (mode===undefined) return localStorage.getItem('caddie.today.mode')||'';
+    if (mode) localStorage.setItem('caddie.today.mode',mode); else localStorage.removeItem('caddie.today.mode');
+  } catch { /* storage blocked */ }
+  return '';
+}
+// Uncover Today once its first page is drawn, never half built or in the wrong theme.
+// If it cannot start (a file is missing, a script fails, a minute passes), take it away
+// so Classic, already drawn underneath, can be used. The saved choice stays as it was.
+function showWhenDrawn(panel){
+ const frame=panel.querySelector('iframe');
+ let loaded=false,waited=0,last=performance.now();
+ // Opened from Classic there is no cover, so show the empty window, in Today's color, until then.
+ if(!panel.querySelector('#opening'))frame.style.opacity='0';
+ frame.addEventListener('load',()=>{loaded=true},{once:true});
+ requestAnimationFrame(function check(now){
+   if(!panel.isConnected)return;
+   // Drawn means a page, or the GOLF+ panel that opens in its place before any putts are saved.
+   let today=null;
+   try{const page=frame.contentDocument;if(page.getElementById('view').dataset.route||page.getElementById('tourBox')?.open)today=page}catch{}
+   if(today){
+     // An update that finished installing before this page was drawn could not restart the app. It can now,
+     // while the cover is still on.
+     const show=()=>{if(window.caddieApplyUpdate?.())return;frame.style.opacity='';window.endOpening?.()};
+     today.body.getBoundingClientRect(); // Lay it out, which is what starts its fonts.
+     Promise.race([today.fonts?.ready,new Promise(done=>setTimeout(done,600))]).then(show,show);
+     return;
+   }
+   // Count time on screen only: a phone that was locked meanwhile has not been waiting.
+   waited+=Math.min(Math.max(now-last,0),250);last=now;
+   if(!loaded&&waited<60000){requestAnimationFrame(check);return}
+   panel.remove();window.endOpening?.();
+   try{const {today,...classic}=todayEntry()||{};if(today)window.history.replaceState(classic,'')}catch{}
+   toast('Today could not open. Showing Classic.');
+ });
+}
 function launchToday(){
  const url=new URL(location.href);
- let mode='';try{mode=localStorage.getItem('caddie.today.mode')||''}catch{}
+ const mode=savedDesign();
+ if(todayEntry()&&!prepResume){window.openCaddieToday('launch');return} // Reloaded on a Today screen: that screen again.
  if(prepResume||current.view!=='home'||url.hash||url.searchParams.has('classic'))return;
  if(url.searchParams.has('links')){
    url.searchParams.delete('links');history.replaceState(history.state,'',url);
    render('links');return;
  }
- if(url.searchParams.has('today')||mode==='today'||(!mode&&!S.live&&(window.navigator.standalone||window.matchMedia?.('(display-mode: standalone)').matches)))window.openCaddieToday();
+ if(url.searchParams.has('today')||mode==='today'||(!mode&&!S.live&&(window.navigator.standalone||window.matchMedia?.('(display-mode: standalone)').matches)))window.openCaddieToday('launch');
 }
 // ---------- Boot ----------
 load(); save();
@@ -12587,8 +12770,11 @@ if(!S.live && current.view==='live'){
 
 if(prepResume === 'live')window.CaddieCoursePrep.resumeLiveMap();
 if(typeof document!=='undefined'&&typeof location!=='undefined'&&typeof window.openCaddieToday==='function'&&window.HTMLDialogElement){
+ // Coach notes take about a second on a good signal, so Today opens with them. On a weak or hanging one
+ // it does not wait: they are handed over when they land (refreshToday).
  const ready=fetchFeed();
- Promise.race([ready,new Promise(resolve=>setTimeout(resolve,2800))]).then(launchToday,launchToday);
+ window.caddieLaunch=Promise.race([ready,new Promise(resolve=>setTimeout(resolve,1500))]).then(launchToday,launchToday)
+   .finally(()=>{if(!document.getElementById('todayShell'))window.endOpening?.()}); // Not Today after all.
 }else fetchFeed();
 if(S.weather) fetchWeather();  // silent refresh only if previously enabled
 // iOS resumes a suspended PWA without reloading the page — re-check the

@@ -142,19 +142,22 @@ def check_courses(p,f):
         for i,tab in enumerate(['Tee','Approach','Putting']):
             f.locator('#csBody').get_by_role('button',name=tab,exact=True).click()
             card=f.locator('.csCard')
-            assert card.locator('[aria-pressed=true]').text_content()==tab
+            assert card.locator('.tdseg [aria-pressed=true]').text_content()==tab
             if i<2: assert counts[i+1] in card.text_content(), (tab,counts,card.text_content())
             else:
-                values=card.locator('.csItem summary strong').all_text_contents()
-                assert sum(int(x.split(' ')[0]) for x in values)==counts[3],(tab,values,counts)
-                if counts[4]:assert str(counts[4])+' given' in values
-            card.locator('summary').first.click()
-            link=card.locator('.csLinks button').first
+                finishes=dict(card.locator('.csBand[data-finish]').evaluate_all('a=>a.map(x=>[x.dataset.finish,+x.querySelector("b").textContent])'))
+                assert sum(finishes.values())==counts[3],(tab,finishes,counts)
+                assert finishes.get('given',0)==counts[4],(tab,finishes,counts)
+            if i<2:
+                card.locator('summary').first.click()
+                link=card.locator('.csLinks button').first
+            else: link=card.locator('.csHoles button').first
             link.wait_for()
             width_check(f,tab)
             if scope=='All':
-                course=link.get_attribute('title').split(' · ')[0].replace(' Golf Course','')
-                hole=re.search(r'H(\d+)',link.evaluate('el=>el.firstChild.textContent')).group(1)
+                where=link.get_attribute('title') if i<2 else link.locator('span').text_content()
+                course=where.split(' · ')[0].replace(' Golf Course','')
+                hole=re.search(r'H(?:ole )?(\d+)',link.evaluate('el=>el.firstChild.textContent')).group(1)
                 link.click()
                 assert f.locator('.rdFocusTitle h3').inner_text().startswith('Hole '+hole+' ')
                 assert f.locator('.rdHeroHead h2').inner_text()==course
@@ -251,7 +254,7 @@ def run(b,url):
     dock(f,'Today')
     f.locator('.tdtools').get_by_text('Tools',exact=True).click()
     f.get_by_label('Find a tool').fill('compare clubs')
-    f.locator('#all-tools .tool-body button').click()
+    f.locator('#all-tools .tool-body').get_by_role('button',name=re.compile('^Compare clubs')).click()
     assert f.locator('.cc-over').is_visible()
     dock(f,'Today')
     f.locator('.tdtools').get_by_text('Tools',exact=True).click()
