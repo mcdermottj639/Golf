@@ -2049,3 +2049,39 @@ body.night .meanbtn{color:var(--green-ink)}
 .wx-panel>summary:focus-visible,.wx-actions button:focus-visible{outline:2px solid var(--green-ink)!important;outline-offset:2px}
 body.night .wx-panel{border:1px solid var(--line)}
 @media(max-width:350px){.wx-panel{padding-left:11px;padding-right:11px}.wx-playing b{font-size:12px}.wx-overview b{font-size:20px}}
+
+/* LAB Dec 18 2026: the optional yards-to-hole chips above the club chips in the live logger. */
+.lvay{margin-bottom:6px}
+.lvay .qhint{margin:0 0 4px}
+.lvay .lvgrid + .qhint{margin-top:8px}
+.lvwrap .chip.big.ay{font-size:12px;padding:0 2px;white-space:nowrap;min-width:0}
+/* LAB Dec 18 2026: at 350px and under the page gutter is 12px (revamp.css), so the logger's
+   full-bleed header at -16px pushed the page 4px sideways on a 320px phone. */
+@media (max-width:350px){ .lvhead{margin-left:-12px;margin-right:-12px} }
+
+/* LAB · real ground (course-elevation.js). Display only; an empty slot takes no room. */
+.elev-card,.elev-chip{--elev-fill:rgba(46,125,82,.22);--elev-line:#2e7d52}
+.elev-card:empty,.elev-chip:empty{display:none}
+.elev-card{margin:0 0 16px;padding:10px 12px;border:1px solid rgba(46,125,82,.35);border-radius:10px}
+.elev-eyebrow{display:block;font-size:11px;letter-spacing:.8px;font-weight:700;opacity:.7}
+.elev-head{margin:2px 0 6px;font-size:15px;line-height:1.35}
+.elev-head b{font-size:17px}
+.elev-svg{display:block;width:100%;height:54px}
+.elev-ends{display:flex;justify-content:space-between;font-size:11px;opacity:.8;margin-top:2px}
+.elev-green{margin:8px 0 0;font-size:13px;line-height:1.4}
+.elev-src{margin:6px 0 0;font-size:11px;line-height:1.4;opacity:.7}
+.elev-chip{white-space:nowrap;font-size:11px;letter-spacing:.3px}
+
+/* LAB (Dec 18 2026): the stroke book — four rows, label · bar · strokes. Bars are neutral;
+   only the largest is burgundy (a fact about the four numbers), a stroke saved is green. */
+.sbk{display:grid;gap:6px;margin:10px 0 8px}
+.sbr{display:grid;grid-template-columns:minmax(0,104px) minmax(0,1fr) 46px;gap:8px;align-items:center;min-width:0}
+.sbl{font-size:12px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbb{height:10px;border-radius:5px;background:var(--line);overflow:hidden;display:block}
+.sbb i{display:block;height:100%;border-radius:5px;background:var(--faint)}
+.sbr.top .sbb i{background:var(--burg)}
+.sbr.top .sbl,.sbr.top .sbv{color:var(--btext);font-weight:700}
+.sbr.gain .sbb i{background:var(--green)}
+.sbr.gain .sbv{color:var(--gtext)}
+.sbv{font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.sbt,.sbu{margin-top:6px}

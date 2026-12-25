@@ -88,7 +88,7 @@ async function waitForWorker(page, expected) {
             return open();
           };
         });
-        await game.locator('#exitHQ').tap();
+        await game.locator('#exitHQ').tap();await game.locator('#lhExit').tap();
       }
       await p.waitForFunction(expected=>document.getElementById('buildTag')?.textContent===expected,future);
       await badge.waitFor();

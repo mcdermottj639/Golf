@@ -57,7 +57,7 @@ async function check(page,origin){
     assert.ok(await writes()>initial,'a deliberate sideways drag above the ball still aims');
     assert.equal(await frame.locator('#score').textContent(),score);
   }
-  await frame.locator('#exitHQ').click();
+  await frame.locator('#exitHQ').click();await frame.locator('#lhExit').click();
   await page.locator('#lk-window').waitFor({state:'detached'});
   assert.deepEqual(await state(page),before);
   assert.deepEqual(errors,[]);

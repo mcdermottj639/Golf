@@ -289,7 +289,7 @@ async function testSize(browser, origin, width, height) {
       assert.equal(await frame.locator('#swing').textContent(), expected, query);
       assert.equal(await frame.locator('#readMode').isVisible(), query.startsWith('putt'), query);
     }
-    await tap('#exitHQ');
+    await tap('#exitHQ');await tap('#lhExit');
     await page.locator('#lk-window').waitFor({state: 'detached'});
     assert.deepEqual(await state(page), before, 'Play Links left saved golf data untouched');
     assert.deepEqual(errors, []);

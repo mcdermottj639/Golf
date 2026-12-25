@@ -391,3 +391,18 @@ body.cpfocus .hq-shell .hq-page-heading h1{font-size:22px;letter-spacing:-.6px}
 .cp-map-canvas.cp-flying .cp-tee-preview { display:none; }
 @media (prefers-reduced-motion: no-preference) { .cp-fly-caption:not([hidden]) { animation:cp-fly-in .25s ease-out; } }
 @keyframes cp-fly-in { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
+
+/* LAB Dec 24: wide but short screens (open fold 960x676, landscape tablets). The phone rule above
+   stops at 760 px wide, so here the header stack kept desktop spacing and pushed the map under the
+   fold. Spacing only: every button keeps its 44 px height and no text shrinks under 11 px. */
+@media(min-width:761px) and (max-height:720px){
+ #view[data-page="courseprep"]>nav.hq-journey{padding:5px 6px;margin-bottom:6px}
+ #view[data-page="courseprep"]>nav.hq-journey .hq-journey-top{display:none}
+ #course-prep .cp-course-picker{margin:0 0 6px}
+ #course-prep .cp-hole-heading{padding:4px 12px;gap:8px}
+ #course-prep .cp-hole-heading h3{font-size:22px;margin:1px 0 0}
+ #course-prep .cp-hole-heading h3 small{margin-top:2px;line-height:1.25}
+ #course-prep .cp-modes{padding:0 8px 4px}
+ #course-prep .cp-map-views{padding:3px 10px}
+ #course-prep .cp-map-view-note{padding:0 12px 3px;line-height:1.3}
+}

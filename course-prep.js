@@ -309,11 +309,12 @@
     const state=clean(bridge.get(source.id),source.id),note=state.holes[state.tee+':'+h.n]?.note;
     dialog.innerHTML='<header><div><p>'+esc(source.shortName)+'</p><h2 id="cp-hole-plan-title">Hole '+h.n+' · Standing plan</h2></div><button type="button" aria-label="Close hole plan" autofocus>×</button></header><div class="cp-hole-plan-body">'+
       (standingPlanMarkup(false,source,h.n)||'<p>No standing plan is saved for this course yet.</p>')+
+      (window.CaddieElevation?.slot(source.id,h.n)||'')+
       (note?'<section class="cp-plan-card"><h3>Your hole note</h3><p>'+esc(note)+'</p></section>':'')+'</div>';
     dialog.querySelector('header button').addEventListener('click',()=>dialog.close());
     dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
     dialog.addEventListener('close',()=>{dialog.remove();if(trigger?.isConnected)trigger.focus({preventScroll:true});},{once:true});
-    document.body.append(dialog);dialog.showModal();
+    document.body.append(dialog);dialog.showModal();window.CaddieElevation?.fill(dialog);
   }
   document.addEventListener('click',e=>{const b=e.target.closest('[data-hole-plan]');if(b){e.preventDefault();openHolePlan(b.dataset.holePlan,+b.dataset.hole);}});
   function mapViews() {
@@ -404,6 +405,7 @@
       '<div class="cp-tee-control"><label for="cp-tees">Explore from</label><select id="cp-tees">' + course.tees.map(x => '<option value="' + x.id + '" ' + (x.id === t.id ? 'selected' : '') + '>' + x.name + ' · ' + yard(x.total) + ' yd</option>').join('') +
       '</select><span>' + (t.rating ? t.rating.toFixed(1) + ' rating · ' + t.slope + ' slope · men' : 'Rating not verified for this tee') + '</span></div></section>' +
       '<section class="cp-plan-card"><span class="cp-eyebrow">HOLE '+hole+' · YOUR SHOT PLAN</span><h3>' + (h.par === 3 ? 'Choose the carry.' : h.par === 5 ? 'Build it shot by shot.' : 'Pick your landing area.') + '</h3><p class="cp-prompt">' + esc(h.prompt) + '</p>' +
+      (window.CaddieElevation?.slot(course.id, hole) || '') +
       '<label for="cp-basis">Distance source</label><select id="cp-basis"><option value="playing" '+(m.basis==='playing'?'selected':'')+'>Saved playing carries</option><option value="range" '+(m.basis==='range'?'selected':'')+'>Latest range measurements</option></select>' +
       '<p class="cp-muted">'+(m.basis==='range'?'Range conditions and club settings may differ from this round. These are planning references; your Bag stays unchanged.':'Switch to range measurements to compare clubs whose playing carry is still unset.')+'</p>' +
       '<label>Your tee club</label><div class="cp-clubs" role="group" aria-label="Choose your tee club">' + bag().map(c => button('club', '<b>' + esc(c.label) + '</b><span>' + (c.carry>0?yard(c.carry)+' yd':'Unset') + '</span>', 'data-club="' + esc(c.key) + '" aria-pressed="' + (selected()?.key === c.key) + '"')).join('') + '</div>' +
@@ -716,7 +718,7 @@
     const projected = points.map(xy), xs = projected.map(p => p[0]), ys = projected.map(p => p[1]);
     const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
     const padTop=!all&&teePreview()?90:65,centerY=(padTop+height-65)/2;
-    const scale = Math.min((width-90)/Math.max(100,right-left), (height-padTop-65)/Math.max(80,bottom-top));
+    const scale = Math.max(.02, Math.min((width-90)/Math.max(100,right-left), (height-padTop-65)/Math.max(80,bottom-top)));
     const mx = (left+right)/2, my = (top+bottom)/2;
     return {scale,width,height,heading,
       to:p=>{const [x,y]=xy(p);return [width/2+(x-mx)*scale,centerY+(y-my)*scale];},
@@ -842,7 +844,9 @@
         const choices=wrap.querySelector('.cp-guide-styles')?.getBoundingClientRect().height || 0;
         wrap.style.setProperty('--guide-height',Math.max(40,available-controls-choices)+'px');
       }
-    } else stage.style.height=available+'px';
+    // LAB Dec 18: a map under ~155 px projects with a negative scale (mirrored hole, invalid
+    // SVG radius). On a short, wide screen keep it usable and let the page scroll instead.
+    } else stage.style.height=(available<200?260:available)+'px';
   }
   async function drawView() {
     if (!root || !packReady()) return;

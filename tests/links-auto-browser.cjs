@@ -97,7 +97,7 @@ async function exercise(page, origin) {
   await page.waitForTimeout(5300);
   assert.equal(await el('#holeNo').textContent(), '2', 'opt-out persists past the deadline');
   assert.equal(await el('#swing').textContent(), 'Next hole');
-  await tap('#exitHQ');
+  await tap('#exitHQ');await tap('#lhExit');
   await page.locator('#lk-window').waitFor({state:'detached'});
   assert.deepEqual(await state(page), before);
   assert.deepEqual(errors, []);
