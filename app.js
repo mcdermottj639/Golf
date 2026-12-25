@@ -99,13 +99,14 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v323';
+const BUILD = 'v324';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v324', d:'2026-12-24', items:['The app opens when your signal connects but hangs. It used to stay on the launch screen.','On a weak signal the first open after an update is much faster, and everything on screen comes from one version.','A coach note that lands while you are starting a round no longer clears what you typed.'] },
   { b:'v323', d:'2026-12-24', items:['Today · Back goes to the screen you were on, at the same spot, or closes the open panel. A reload opens the same screen again.','Tapping GOLF+ on Today no longer freezes the app, and a round that arrives while Today is open now shows there.','Opening the app again on a weak signal is much faster, because it keeps the files your phone already has.','The old design no longer flashes when the app opens on Today. The GOLF+ rank history starts fresh each season, with one line a day.'] },
   { b:'v322', d:'2026-12-23', items:['Play Links · On approach shots the camera now keeps the flag in view as the ball lands, and a straight shot leaves a straight line.','A Draw stroke that starts a little off center no longer moves your aim. Cancel a shot and your original line and power come back.','Play Links opens offline right after an update again.','New choice in Putting style: set your line as you cross the ball. It stays off unless you turn it on.'] },
   { b:'v321', d:'2026-12-23', items:['GOLF+ · Your season rank now shows on Today and at the top of the GOLF+ screen, with points, weekly movement and history.'] },
