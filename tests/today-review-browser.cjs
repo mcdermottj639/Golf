@@ -164,7 +164,8 @@ const tests={
     const page=await phone(null);let f=await today(page);await f.do(()=>go('play'));
     await f.locator('.plyClub').tap();await f.locator('#plySheet .plyRow',{hasText:'7-iron'}).tap();
     assert.match(await f.locator('.plyClub').innerText(),/7-iron/);
-    const out=async button=>{await page.evaluate(()=>window.todayExit('home'));await page.locator('#nav [data-view="bag"]').click();
+    const out=async button=>{await page.waitForFunction(()=>!history.state?.today?.over); // The sheet's own step back is done.
+      await page.evaluate(()=>window.todayExit('home'));await page.locator('#nav [data-view="bag"]').click();
       await page.getByText(button,{exact:true}).evaluate(b=>b.click());const f=await today(page);await f.do(()=>go('play'));return f};
     f=await out('Remove Mini from bag');assert.match(await f.locator('.plyClub').innerText(),/7-iron/);
     // With the planned club itself gone, the nearest carry to the hole stands in.
