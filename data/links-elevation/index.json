@@ -1,0 +1,161 @@
+{
+ "schema": 1,
+ "courses": {
+  "ballys-ferry-point": {
+   "holes": 18,
+   "withElevation": 18,
+   "withGreenFit": 18,
+   "points": 1348
+  },
+  "basin-harbor": {
+   "holes": 18,
+   "withElevation": 18,
+   "withGreenFit": 18,
+   "points": 997
+  },
+  "bass-river": {
+   "holes": 18,
+   "withElevation": 18,
+   "withGreenFit": 18,
+   "points": 993
+  },
+  "beekman": {
+   "holes": 25,
+   "withElevation": 25,
+   "withGreenFit": 25,
+   "points": 1632
+  },
+  "broad-run": {
+   "holes": 18,
+   "withElevation": 18,
+   "withGreenFit": 18,
+   "points": 1571
+  },
+  "fairchild-wheeler-black": {
+   "holes": 18,
+   "withElevation": 18,
+   "withGreenFit": 18,
+   "points": 1130
+  },
+  "fairchild-wheeler-red": {
+   "holes": 18,
+   "withElevation": 18,
+   "withGreenFit": 18,
+   "points": 955
+  },
+  "fox-hollow": {
+   "holes": 18,
+   "withElevation": 18,
+   "withGreenFit": 18,
+   "points": 1008
+  },
+  "granite-links": {
+   "holes": 27,
+   "withElevation": 27,
+   "withGreenFit": 27,
+   "points": 2099
+  },
+  "hudson-hills": {
+   "holes": 18,
+   "withElevation": 18,
+   "withGreenFit": 18,
+   "points": 1281
+  },
+  "lakeside-penn-yan": {
+   "holes": 16,
+   "withElevation": 16,
+   "withGreenFit": 16,
+   "points": 1091
+  },
+  "metedeconk": {
+   "holes": 18,
+   "withElevation": 18,
+   "withGreenFit": 18,
+   "points": 1556
+  },
+  "middletown-country-club": {
+   "holes": 18,
+   "withElevation": 18,
+   "withGreenFit": 18,
+   "points": 1055
+  },
+  "northampton-valley": {
+   "holes": 18,
+   "withElevation": 18,
+   "withGreenFit": 18,
+   "points": 1562
+  },
+  "oak-hills-park": {
+   "holes": 18,
+   "withElevation": 18,
+   "withGreenFit": 18,
+   "points": 1350
+  },
+  "old-corkscrew": {
+   "holes": 18,
+   "withElevation": 18,
+   "withGreenFit": 18,
+   "points": 1129
+  },
+  "pound-ridge": {
+   "holes": 18,
+   "withElevation": 18,
+   "withGreenFit": 18,
+   "points": 1311
+  },
+  "quail-brook": {
+   "holes": 18,
+   "withElevation": 18,
+   "withGreenFit": 18,
+   "points": 1344
+  },
+  "quail-village": {
+   "holes": 13,
+   "withElevation": 13,
+   "withGreenFit": 13,
+   "points": 836
+  },
+  "richter-park": {
+   "holes": 18,
+   "withElevation": 18,
+   "withGreenFit": 18,
+   "points": 1563
+  },
+  "saxon-woods": {
+   "holes": 18,
+   "withElevation": 18,
+   "withGreenFit": 18,
+   "points": 983
+  },
+  "sterling-farms": {
+   "holes": 18,
+   "withElevation": 18,
+   "withGreenFit": 18,
+   "points": 1344
+  },
+  "van-cortlandt": {
+   "holes": 18,
+   "withElevation": 18,
+   "withGreenFit": 18,
+   "points": 1184
+  },
+  "vermont-national": {
+   "holes": 18,
+   "withElevation": 18,
+   "withGreenFit": 18,
+   "points": 1650
+  },
+  "westover-golf-club": {
+   "holes": 18,
+   "withElevation": 18,
+   "withGreenFit": 18,
+   "points": 1246
+  },
+  "wianno": {
+   "holes": 18,
+   "withElevation": 18,
+   "withGreenFit": 18,
+   "points": 1371
+  }
+ }
+}

@@ -34,6 +34,81 @@ const PUTT_DIST = [
   { k:'xxl',lab:'30+',   name:'over 30 ft' },
 ];
 const PD = Object.fromEntries(PUTT_DIST.map(d => [d.k, d]));
+// LAB (Dec 18 2026): how far the shot INTO THE GREEN was struck from, as one optional tap
+// in the live logger — `h.ay`, a key from this ladder. A fixed vocabulary like PUTT_DIST
+// and for the same reason: it can be counted. Changing a `k` orphans every hole logged
+// with it, so add a bucket rather than resplitting. `lo`/`hi` are yards; `hi:null` is open.
+const APP_DIST = [
+  { k:'a', lab:'<50',     lo:0,   hi:50 },
+  { k:'b', lab:'50–75',   lo:50,  hi:75 },
+  { k:'c', lab:'75–100',  lo:75,  hi:100 },
+  { k:'d', lab:'100–125', lo:100, hi:125 },
+  { k:'e', lab:'125–150', lo:125, hi:150 },
+  { k:'f', lab:'150–175', lo:150, hi:175 },
+  { k:'g', lab:'175–200', lo:175, hi:200 },
+  { k:'h', lab:'200+',    lo:200, hi:null },
+];
+const AD = Object.fromEntries(APP_DIST.map(d => [d.k, d]));
+// A READER over hole arrays, never a second tally of anything the page already counts:
+// it only looks at holes that carry a tapped yardage. A hole reaches a row by carrying
+// evidence, never by failing to. Greens the drive took away (`noshot`) stay out of the
+// hit rate — they ask a driving question, not a distance one — and are counted aside.
+// The club is the approach club on a par 4/5 and the tee club on a par 3, where the tee
+// shot IS the approach. `carryOf(key)` is optional: with it, a shot is also filed as
+// short of / inside / past the tapped range by the club's CURRENT ladder carry.
+function approachDist(holes, carryOf){
+  const rows = new Map(APP_DIST.map(d => [d.k, { k:d.k, n:0, hit:0, girN:0, short:0, over:0, sN:0 }]));
+  const fit = { under:{ n:0, short:0 }, inr:{ n:0, short:0 }, past:{ n:0, long:0 }, n:0 };
+  let n = 0, noshot = 0;
+  (holes || []).forEach(h => {
+    const d = h && AD[h.ay]; if(!d) return;
+    if(h.noshot){ noshot++; return; }
+    const e = rows.get(d.k); n++; e.n++;
+    if(h.gir === true || h.gir === false){
+      e.girN++; if(h.gir) e.hit++; else if(h.gmiss === 'S') e.short++;
+    }
+    if(Number.isFinite(h.s) && Number.isFinite(h.par)){ e.sN++; e.over += h.s - h.par; }
+    const key = h.par === 3 ? h.tee : h.app;
+    const c = carryOf && key ? Number(carryOf(key)) : NaN;
+    if(Number.isFinite(c) && c > 0 && (h.gir === true || h.gir === false)){
+      fit.n++;
+      if(c < d.lo){ fit.under.n++; if(h.gir === false && h.gmiss === 'S') fit.under.short++; }
+      else if(d.hi != null && c > d.hi){ fit.past.n++; if(h.gir === false && h.gmiss === 'Lg') fit.past.long++; }
+      else { fit.inr.n++; if(h.gir === false && h.gmiss === 'S') fit.inr.short++; }
+    }
+  });
+  return { n, noshot, fit, rows: APP_DIST.map(d => rows.get(d.k)).filter(e => e.n) };
+}
+function ladderCarry(key){
+  const row = (S.carries || []).find(c => clubKey(c.club) === key);
+  const v = row && row.carry != null && row.carry !== '' ? Number(row.carry) : NaN;
+  return Number.isFinite(v) ? v : null;
+}
+function approachDistTable(holes, note){
+  const A = approachDist(holes, ladderCarry);
+  if(!A.n) return '';
+  const pct = (a, b) => b ? `${Math.round(a / b * 100)}%` : '—';
+  const dash = '<span class="faint">—</span>';
+  const f = A.fit, bits = [];
+  if(f.under.n) bits.push(`<b>${f.under.n}</b> struck with a club whose carry is short of the range you tapped${f.under.short ? ` (<b>${f.under.short}</b> finished short)` : ''}`);
+  if(f.inr.n) bits.push(`<b>${f.inr.n}</b> with a club that fits the range${f.inr.short ? ` (${f.inr.short} still short)` : ''}`);
+  if(f.past.n) bits.push(`<b>${f.past.n}</b> with more club than the range${f.past.long ? ` (${f.past.long} long)` : ''}`);
+  return `
+  <h2>Into the green · by distance</h2>
+  <div class="card" id="appdist">
+    <table><tr><th>From</th><th>Shots</th><th>Green hit</th><th>Short</th><th>Hole vs par</th></tr>
+      ${A.rows.map(e => `<tr>
+        <td class="sm"><b>${esc(AD[e.k].lab)}</b><span class="sm faint"> yd</span></td>
+        <td>${e.n}</td>
+        <td>${e.girN ? `<b>${e.hit}/${e.girN}</b><span class="sm faint"> ${pct(e.hit, e.girN)}</span>` : dash}</td>
+        <td class="sm">${e.short || dash}</td>
+        <td class="sm">${e.sN ? `${e.over > 0 ? '+' : ''}${(e.over / e.sN).toFixed(2)}` : dash}</td></tr>`).join('')}
+    </table>
+    ${bits.length ? `<p class="sm" style="margin-top:8px"><b>Club against yardage</b> — of ${f.n} with a club and a green result: ${bits.join(' · ')}. Carries are today's bag numbers, not the day's.</p>` : ''}
+    ${A.noshot ? `<p class="sm" style="margin-top:8px">${A.noshot} more had no play at the green and ${A.noshot === 1 ? 'is' : 'are'} left out.</p>` : ''}
+    <p class="sm faint" style="margin-top:8px">${note || `Only holes where you tapped the yardage count. <b>Hole vs par</b> is the whole hole's score, so the tee shot is in it. No strokes-gained number yet: that needs a baseline table, which is waiting on your call.`}</p>
+  </div>`;
+}
 // A conceded putt: the last one on the hole was given rather than holed. It still COUNTS
 // — he scores it, everybody does — but it was never struck, and the difference matters in
 // two opposite directions:
@@ -99,13 +174,14 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v325';
+const BUILD = 'v326';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v326', d:'2026-12-25', items:['Real slopes · Course Prep, the live hole and Play Links show how far each hole climbs or drops, from USGS elevation, on 26 courses.','New in the live logger: tap how many yards you had into the green. It is optional, and it builds a hit rate by distance.','Coach shows where your strokes go: off the tee, into the green, short game and putting, against par.','Play Links · Your round plan shows on the tee, a side view appears inside 60 yards, and the back arrow goes to Links home. New sounds.'] },
   { b:'v325', d:'2026-12-25', items:['Decisions knows you chose your Spider. It used to tell you to exchange it.','The club pages follow your bag: the Mini Driver reads 13.5°, and the wedge pages and lay-up yards leave out wedges you do not carry.','The putting test starts from the putter you play. The old shortlist is folded, not gone.'] },
   { b:'v324', d:'2026-12-24', items:['The app opens when your signal connects but hangs. It used to stay on the launch screen.','On a weak signal the first open after an update is much faster, and everything on screen comes from one version.','A coach note that lands while you are starting a round no longer clears what you typed.'] },
   { b:'v323', d:'2026-12-24', items:['Today · Back goes to the screen you were on, at the same spot, or closes the open panel. A reload opens the same screen again.','Tapping GOLF+ on Today no longer freezes the app, and a round that arrives while Today is open now shows there.','Opening the app again on a weak signal is much faster, because it keeps the files your phone already has.','The old design no longer flashes when the app opens on Today. The GOLF+ rank history starts fresh each season, with one line a day.'] },
@@ -2259,7 +2335,7 @@ function render(view, arg, keepScroll){
   if(view === 'courseprep') window.CaddieCoursePrep?.mount(document.getElementById('course-prep'));
   if(view === 'practicelab') window.CaddiePracticeLab?.mount(document.getElementById('practice-lab'), { state:()=>S, save, toast, playingCarry:practicePlayingCarry });
   if(view === 'links') window.CaddieLinks?.mount(document.getElementById('lk-root'), {
-    state:()=>S, clubCanon, toast, onExit:()=>{
+    state:()=>S, clubCanon, toast, build:BUILD, planHole:linksPlanHole, onExit:()=>{
       // A pending update reloads Home. Avoid starting a competing iframe
       // navigation in the departing document. launchToday restores the view.
       const fromToday=window.history?.state?.from==='today';
@@ -2275,6 +2351,7 @@ function render(view, arg, keepScroll){
     }
   });
   if(!keepScroll) window.scrollTo(0,0);
+  window.CaddieElevation?.fill(document.getElementById('view'));  // LAB: real tee-to-green change, display only
   window.CaddieOverview?.after(view);  // v302: Overview glance block + Duo Book (display only)
   if(view==='home') return window.caddieApplyUpdate?.();
 }
@@ -6827,9 +6904,10 @@ function planIdBy(re, disc){
 // which outrank to-dos — a number you can point at beats an opinion.
 function coachSignals(){
   const st = scoreStats();
-  const out = scoreTips(st).map(t => ({ sev:t.s, src:t.src, h:t.h, b:t.b, ev:t.ev, key:t.key, link:null }));
+  const out = scoreTips(st).map(t => ({ sev:t.s, src:t.src, h:t.h, b:t.b, ev:t.ev, key:t.key, tag:t.tag, link:null }));
   out.forEach(t => {
-    if(/opening hole/i.test(t.h)){ const id = planIdBy(/routine/i, 'full-swing'); if(id) t.link = { a:'open-briefing', id, lab:'Open the swing routine' }; }
+    if(t.key === 'app-underclub' || t.key === 'app-range') t.link = { a:'go', view:'scores', lab:'See the by-distance table' };
+    else if(/opening hole/i.test(t.h)){ const id = planIdBy(/routine/i, 'full-swing'); if(id) t.link = { a:'open-briefing', id, lab:'Open the swing routine' }; }
     else if(/par 3/i.test(t.h)) t.link = { a:'go', view:'swing', lab:'Swing lab' };
     else if(/par 5/i.test(t.h)) t.link = { a:'go', view:'bag', lab:'Check the wedge ladder' };
     else if(/double/i.test(t.h)) t.link = { a:'go', view:'scores', lab:'See the full breakdown' };
@@ -6897,6 +6975,7 @@ const AREA_OF = {
   // scoreTips keys
   'tee-club':'tee', 'greens-lost-at-tee':'tee', 'ob':'tee',
   'approach-dir':'app', 'par-3s':'app', 'par-5s':'app',
+  'app-underclub':'app', 'app-range':'app',
   'three-putts':'putt', 'putt-short':'putt', 'putt-lag':'putt', 'putt-tap':'putt',
   // fault + struggle tags
   'off-tee':'tee', 'missing-short':'app', 'approach':'app', 'wedge-distance':'app',
@@ -6984,6 +7063,117 @@ function gameAreas(rounds){
   return { areas:out, st, sg };
 }
 
+// ----- LAB (Dec 18 2026): the stroke book — where the strokes over par were spent -----
+// Not strokes gained: there is no outside baseline on file, so PAR is the yardstick and the
+// useful comparison is one of his rounds against his others (Jack's own rule for bringing a
+// comparison back). It reads fields the card already carries and counts nothing new.
+// Two halves are exact arithmetic: par allows two putts and (par - 2) strokes to reach the
+// green, so `putt` = putts - 2 and the rest of the hole's over-par was spent getting there.
+// The split of that rest between tee, approach and short game is a RULE, stated on the card:
+// OB off the tee 2, a tee shot that left no play 1, OB at the green 2, a green missed from a
+// playable spot 1 to the approach, anything further to the short game. The four always add
+// up to score minus par. A hole with no putt count is left out, never treated as zero.
+function holeBook(h){
+  if(!h || h.s == null || h.par == null || h.putts == null) return null;
+  const s = +h.s, par = +h.par, pu = +h.putts;
+  if(![s, par, pu].every(Number.isFinite)) return null;
+  const b = { tee:0, app:0, short:0, putt:pu - 2 };
+  let rem = (s - par) - b.putt;
+  if(rem <= 0){ b.app = rem; return b; }
+  const take = (k, n) => { const x = Math.min(n, rem); b[k] += x; rem -= x; };
+  const dead = par > 3 && !!h.noshot;
+  if(par > 3 && h.fmiss === 'OB') take('tee', 2);
+  if(dead) take('tee', 1);
+  if(h.gmiss === 'OB') take('app', 2);
+  if(rem > 0 && !dead) take('app', 1);
+  if(rem > 0) take('short', rem);
+  return b;
+}
+function strokeBook(rounds){
+  const zero = () => ({ tee:0, app:0, short:0, putt:0 });
+  const per = (rounds || []).map(r => {
+    const t = zero(); let holes = 0;
+    (Array.isArray(r.holes) ? r.holes : []).forEach(h => { const b = holeBook(h); if(!b) return;
+      holes++; AREAS.forEach(k => { t[k] += b[k]; }); });
+    return { r, holes, t };
+  }).filter(x => x.holes);
+  const tot = zero(); let holes = 0;
+  per.forEach(x => { holes += x.holes; AREAS.forEach(k => { tot[k] += x.t[k]; }); });
+  const per18 = zero(); if(holes) AREAS.forEach(k => { per18[k] = tot[k] / holes * 18; });
+  const max = Math.max(...AREAS.map(k => tot[k]));
+  const tops = AREAS.filter(k => tot[k] === max);
+  return { per, holes, tot, per18, over:AREAS.reduce((a, k) => a + tot[k], 0),
+    top: holes && max > 0 && tops.length === 1 ? tops[0] : null };
+}
+// One round against the others, per 18 holes. Needs two other rounds and 18 other holes.
+function bookVsUsual(x, per){
+  const o = per.filter(y => y !== x);
+  const oh = o.reduce((a, y) => a + y.holes, 0);
+  if(!x || o.length < 2 || oh < 18 || x.holes < 9) return null;
+  const d = {}; AREAS.forEach(k => { d[k] = x.t[k] / x.holes * 18 - o.reduce((a, y) => a + y.t[k], 0) / oh * 18; });
+  const srt = AREAS.slice().sort((a, b) => d[b] - d[a]);
+  return { d, n:o.length, worse: d[srt[0]] >= 1 ? srt[0] : null, better: d[srt[3]] <= -1 ? srt[3] : null };
+}
+const BOOK_LAB = { tee:'Off the tee', app:'Into the green', short:'Short game', putt:'On the green' };
+// The drill that trains each area. Strokes lost on the green are three-putts by arithmetic.
+const BOOK_TAG = { tee:'off-tee', app:'approach', short:'up-and-down', putt:'three-putts' };
+const bookNum = v => { const a = Math.abs(v), t = a >= 9.95 ? a.toFixed(0) : a.toFixed(1);
+  return (+t === 0 ? '' : v > 0 ? '+' : '\u2212') + t; };
+function bookRows(vals, top){
+  const max = Math.max(1, ...AREAS.map(k => Math.abs(vals[k])));
+  return `<div class="sbk">${AREAS.map(k => { const v = vals[k];
+    return `<div class="sbr${k === top ? ' top' : ''}${v < 0 ? ' gain' : ''}" data-area="${k}">
+      <span class="sbl">${esc(BOOK_LAB[k])}</span>
+      <span class="sbb"><i style="width:${Math.round(Math.abs(v) / max * 100)}%"></i></span>
+      <b class="sbv">${bookNum(v)}</b></div>`; }).join('')}</div>`;
+}
+function bookUsualLine(u, who){
+  if(!u) return '';
+  const say = (k, more) => `<b>${esc(BOOK_LAB[k].toLowerCase())}</b> cost ${Math.abs(u.d[k]).toFixed(1)} ${more ? 'more' : 'fewer'}`;
+  const bits = [u.worse ? say(u.worse, true) : '', u.better ? say(u.better, false) : ''].filter(Boolean);
+  return `<p class="sm sbu">${esc(who)} against your other ${u.n} rounds, per 18 holes: ${
+    bits.length ? bits.join(', ') + ' than usual.' : 'within a stroke of usual in all four.'}</p>`;
+}
+const BOOK_HOW = `<details class="more" id="sb-how"><summary>How this is counted</summary>
+  <p class="sm">Against <b>par</b>, not against other golfers, so it is not a strokes-gained number.
+  Par allows two putts a hole: <b>On the green</b> is your putts minus two, and it is exact. The rest of each
+  hole's score over par was spent reaching the green, and is split by rule: out of bounds off the tee 2 and a tee
+  shot that left no play 1 (<b>Off the tee</b>); out of bounds at the green 2 and a green missed from a playable
+  spot 1 (<b>Into the green</b>); anything more before the ball was on (<b>Short game</b>). A chip that leaves a
+  one-putt shows up as a stroke saved on the green, because a card does not record how close the chip finished.
+  Holes with no putt count are left out.</p></details>`;
+function strokeBookCard(sig){
+  const C = areaCards(), B = strokeBook(C.cards);
+  if(B.holes < 9) return '';
+  const last = B.per.filter(x => x.r.date && x.holes >= 9).sort((a, b) => a.r.date.localeCompare(b.r.date)).pop();
+  const u = bookVsUsual(last, B.per);
+  const fArea = areaOf(coachFocus(sig));
+  return `<div class="card" id="strokebook">
+    ${fold('coach-strokes', 'Where the strokes go', `${B.holes} HOLES \u00b7 ${C.ev === 'live' ? 'LIVE' : 'ALL CARDS'}`, `
+      <p class="sm"><b>${bookNum(B.over / B.holes * 18)}</b> over par a round, split by where it was spent.</p>
+      ${bookRows(B.per18, B.top)}
+      ${B.top ? `<p class="sm sbt">Most strokes: <b>${esc(BOOK_LAB[B.top].toLowerCase())}</b>, ${bookNum(B.per18[B.top])} a round${
+        fArea === B.top ? '. Same area as the focus above' : ''}.</p>${faultDrillRow(BOOK_TAG[B.top])}` : ''}
+      ${last ? bookUsualLine(u, `Last round (${fmtDate(last.r.date)})`) : ''}
+      ${BOOK_HOW}`)}
+  </div>`;
+}
+function strokeBookRound(r){
+  if(!r || r.sim) return '';
+  const all = strokeBook(withHoles());
+  const x = all.per.find(y => y.r === r);
+  if(!x || x.holes < 6) return '';
+  const max = Math.max(...AREAS.map(k => x.t[k]));
+  const tops = AREAS.filter(k => x.t[k] === max);
+  const over = AREAS.reduce((a, k) => a + x.t[k], 0);
+  return `<div class="card" id="roundbook">
+    <p class="sm"><b>Where this round's strokes went</b> \u00b7 ${bookNum(over)} to par over ${x.holes} holes</p>
+    ${bookRows(x.t, max > 0 && tops.length === 1 ? tops[0] : null)}
+    ${bookUsualLine(bookVsUsual(x, all.per), 'This round')}
+    ${BOOK_HOW.replace('id="sb-how"', 'id="sb-how-r"')}
+  </div>`;
+}
+
 // ----- The top of Coach: where the game is, and the one thing to work on -----
 // Jack's instruction (Aug 24 2026): the only thing above the drills and the library is a
 // high-level read of where he is and what to focus on right now. So this is deliberately
@@ -7006,6 +7196,7 @@ const FOCUS_TAG = {
   'three-putts':'three-putts', 'putt-lag':'pace-calibration', 'putt-short':'short-putts',
   'putt-tap':'short-putts', 'tee-club':'off-tee', 'greens-lost-at-tee':'off-tee',
   'ob':'off-tee', 'par-5s':'wedge-distance', 'worst-hole':'mental',
+  'app-underclub':'missing-short',   // LAB: a club short of the yardage IS the short-miss fault, stated per shot
 };
 const focusTag = f => f ? (f.tag || FOCUS_TAG[f.key] || null) : null;
 function coachFocus(sig){
@@ -7263,6 +7454,7 @@ function coach(){
   // Scores: the two pages Coach exists to reach were the two furthest from the top.
   return `
   ${coachHero(sig, dr)}
+  ${strokeBookCard(sig)}
   ${simPracticePlanCard()}
 
   <div class="card">
@@ -8674,6 +8866,39 @@ function holeTips(st, EV){
       h:`OB has cost you ${obN * 2} strokes across ${st.holes} holes`,
       b:`${obT ? `${obT} off the tee` : ''}${obT && obG ? ' and ' : ''}${obG ? `${obG} on a shot at the green` : ''}. Out of bounds is stroke and distance — one penalty plus replaying the shot, so every one of these is two strokes before you have a ball in play, and it does not appear anywhere in your fairway or green percentages as anything worse than an ordinary miss. That is ${(obN * 2 / st.holes * 18).toFixed(1)} strokes a round of pure penalty. The fix is never a swing fix on the day: it is the club and the start line on the holes where OB is actually in play, decided on the tee before the swing rather than after it.` });
 
+  // LAB (Dec 20 2026): the two findings the yards-to-hole tap can make WITHOUT a baseline
+  // table. Both read `approachDist()`, the same reader as the by-distance table, so a
+  // finding and that table can never disagree. Neither compares a range against other
+  // golfers, and neither calls the longest range "worst" — a lower hit rate from further
+  // out is the normal shape, not a finding.
+  const AP = approachDist((st.rs || []).flatMap(r => Array.isArray(r.holes) ? r.holes : []), ladderCarry);
+  // 1. Under-clubbing: the club's own ladder carry does not reach the range he tapped.
+  //    Needs a club and a green result on the hole, so a hole reaches it by evidence only.
+  if(AP.fit.n >= 12 && AP.fit.under.n >= 4 && AP.fit.under.n / AP.fit.n >= 0.25){
+    const u = AP.fit.under;
+    t.push({ key:'app-underclub', ev:EV, s:'warn', src:`Into the green · ${AP.fit.n} shots with a yardage, a club and a green result`,
+      h:`${u.n} of ${AP.fit.n} approaches: the club does not carry the yardage you tapped`,
+      b:`On ${u.n} of ${AP.fit.n} the club's bag carry is short of the bottom of the range you tapped${u.short ? `, and <b>${u.short}</b> of those finished short of the green` : ''}. ${AP.fit.inr.n ? `With a club that fits the range, ${AP.fit.inr.short} of ${AP.fit.inr.n} finished short. ` : ''}Carries are today's bag numbers, not the day's, and wind, lie and slope are not on a card. The fix is on the tee of the shot: club to the middle of the range, not its front edge.` });
+  }
+  // 2. An inverted pair: a SHORTER range with a clearly lower hit rate than a LONGER one.
+  //    That needs no outside yardstick — closer should not be worse. Six green results a
+  //    side and a 20-point gap, and the widest such pair is the one stated.
+  {
+    const rs = AP.rows.filter(e => e.girN >= 6);
+    let best = null;
+    for(let i = 0; i < rs.length; i++) for(let j = i + 1; j < rs.length; j++){
+      const gap = rs[j].hit / rs[j].girN - rs[i].hit / rs[i].girN;   // rows are in ladder order: i is closer
+      if(gap >= 0.2 && (!best || gap > best.gap)) best = { near:rs[i], far:rs[j], gap };
+    }
+    if(best){
+      const n = best.near, f = best.far, pc = e => Math.round(e.hit / e.girN * 100);
+      t.push({ key:'app-range', ev:EV, s:'mid', tag: AD[n.k].hi != null && AD[n.k].hi <= 125 ? 'wedge-distance' : 'approach',
+        src:`Into the green · ${n.girN + f.girN} shots with a tapped yardage`,
+        h:`${AD[n.k].lab} yd: ${n.hit}/${n.girN} greens · ${AD[f.k].lab} yd: ${f.hit}/${f.girN}`,
+        b:`You hit ${pc(n)}% of greens from ${AD[n.k].lab} yards and ${pc(f)}% from ${AD[f.k].lab}, which is further out. Closer should not be worse${n.short ? `; ${n.short} of the ${n.girN - n.hit} misses from ${AD[n.k].lab} finished short` : ''}. This is your own two ranges against each other, not a strokes-gained number, and ${n.girN} and ${f.girN} shots are small samples.` });
+    }
+  }
+
   // ---- What the length of the putt he HOLED answers that a putt count never could ----
   // A two-putt hole records where the second putt was struck from, which is where the LAG
   // finished — the only proximity measurement a scorecard can make.
@@ -8981,6 +9206,8 @@ function scores(){
     ${st.putts.holes ? `<p class="sm" style="margin-top:8px"><b>Putting</b> — ${st.putts.one} one-putts and ${st.putts.three} three-putts across ${st.putts.holes} recorded holes · ${(st.putts.total / st.putts.holes).toFixed(2)} a hole, ${(st.putts.total / st.putts.holes * 18).toFixed(1)} a round.</p>` : ''}
     <p class="sm faint" style="margin-top:8px">Counted hole by hole from your own cards — not an average computed somewhere else.</p>
   </div>` : ''}
+
+  ${approachDistTable(withHoles().flatMap(r => r.holes))}
 
   ${puttDistTable(st.putts)}
 
@@ -9778,6 +10005,8 @@ function roundView(i){
   ${a.gir.n || a.fw.n || a.putts.distN ? `
   <h2>Miss map &amp; putting</h2>
   <div class="rdsplit">${missMap(a)}${madeFrom(a.putts)}</div>
+  ${strokeBookRound(r)}
+  ${approachDistTable(Array.isArray(r.holes) ? r.holes : [], 'This round only: the yardage you tapped before the shot into each green. <b>Hole vs par</b> is the whole hole\'s score, so the tee shot is in it.')}
   ${puttDistTable(a.putts, 'How long the putt you holed was, tapped in on each hole as you played. On a hole that took two putts that length is where your lag finished, which is the proximity reading a scorecard can otherwise never give you.')}
   ${(a.gir.n && a.gir.hit < a.gir.n) || (a.fw.n && a.fw.hit < a.fw.n) ? `<div class="card">
     ${a.gir.n ? `<p class="sm"><b>Greens</b> — ${a.gir.hit} of ${a.gir.n} hit${
@@ -10202,6 +10431,7 @@ function liveRound(L){
       if(h.gimme) o.gimme = true;
     }
     if(h.tee) o.tee = h.tee;
+    if(h.ay && AD[h.ay]) o.ay = h.ay;
     if(h.gir != null){ o.gir = h.gir; if(h.gir === false && h.gmiss) o.gmiss = h.gmiss; }
     // A par 3 carries no fairway and no separate approach — the tee shot IS the approach.
     if(h.par !== 3){
@@ -10507,15 +10737,22 @@ function livePlay(L){
 
   // One body per row, shared verbatim by both layouts — same chips, same data-actions,
   // so the full card and quick view can never drift apart on what a tap records.
+  // Yards to the hole for the shot into the green: optional, one tap, and it sits ABOVE
+  // the club chips because the club tap is what answers the row and moves on. Skipping
+  // it costs nothing; it adds no row of its own, so the finished-hole fold is unchanged.
+  const ayRow = `<div class="lvay"><div class="qhint">${par3 ? 'Yards to the hole · optional' : 'Yards to the hole'}</div>
+    <div class="lvgrid g4">${APP_DIST.map(d =>
+      `<span class="chip big ay${h.ay === d.k ? ' on' : ''}" data-action="live-set" data-k="ay" data-v="${d.k}">${d.lab}</span>`).join('')}</div>
+    <div class="qhint">Club</div></div>`;
   const bodies = {
-    tee: clubRow('tee', teeClubs, 4),
+    tee: (par3 ? ayRow : '') + clubRow('tee', teeClubs, 4),
     fw: `<div class="lvgrid g5">
       ${chip('fw', 'hit', 'Hit', h.fw === true)}
       ${chip('fw', 'L', 'Left', h.fw === false && h.fmiss === 'L', 'bad')}
       ${chip('fw', 'R', 'Right', h.fw === false && h.fmiss === 'R', 'bad')}
       ${chip('fw', 'X', 'Other', h.fw === false && !h.fmiss, 'bad')}
       ${chip('fw', 'OB', 'OB', h.fw === false && h.fmiss === 'OB', 'ob')}</div>`,
-    app: clubRow('app', clubs, 5),
+    app: ayRow + clubRow('app', clubs, 5),
     green: `<div class="lvgrid g3">
       ${chip('green', 'hit', 'Hit', h.gir === true)}
       ${chip('green', 'S', 'Short', h.gir === false && h.gmiss === 'S', 'bad')}
@@ -10551,10 +10788,12 @@ function livePlay(L){
     : (MISS_LAB[m] ? MISS_LAB[m][0].toUpperCase() + MISS_LAB[m].slice(1) : m);
   // The value column: what the row already says, so a shut row still reads. Null = blank.
   const qVal = r => {
-    if(r === 'tee') return h.tee ? { txt: esc(clubTag(h.tee)), carry: !!h.teeAuto } : null;
+    const ayTxt = h.ay && AD[h.ay] ? ' · ' + AD[h.ay].lab + ' yd' : '';
+    if(r === 'tee') return h.tee ? { txt: esc(clubTag(h.tee)) + (par3 ? ayTxt : ''), carry: !!h.teeAuto }
+      : (par3 && ayTxt ? { txt: ayTxt.slice(3) } : null);
     if(r === 'fw') return h.fw == null ? null
       : { txt: h.fw ? 'Hit' : (h.fmiss ? dirLab(h.fmiss) : 'Other') };
-    if(r === 'app') return h.app ? { txt: esc(clubTag(h.app)) } : null;
+    if(r === 'app') return h.app ? { txt: esc(clubTag(h.app)) + ayTxt } : (ayTxt ? { txt: ayTxt.slice(3) } : null);
     if(r === 'green') return h.gir == null ? null
       : { txt: (h.gir ? 'Hit' : (h.gmiss ? dirLab(h.gmiss) : 'Miss')) + (h.noshot ? ' · no shot' : '') };
     if(r === 'putts') return h.putts == null ? null : { txt: String(h.putts) };
@@ -10706,6 +10945,7 @@ function livePlay(L){
     </div>
     <div class="lvbars">${L.holes.map(bar).join('')}</div>
     <div class="lvhf"><span>${t.n ? `THRU ${t.n} · ${t.over > 0 ? '+' : ''}${t.over}` : 'NOT STARTED'}</span>
+      ${prepCourse ? (window.CaddieElevation?.slot(prepCourse.id, h.n, 'chip') || '') : ''}
       <span class="lvsaved">● SAVED</span></div>
   </div>
 
@@ -11085,6 +11325,8 @@ const ACTIONS = {
       else h.tee = v;
     }
     else if(k === 'app'){ if(lit) delete h[k]; else h[k] = v; }
+    // Optional and never the row's answer, so it does not advance quick view.
+    else if(k === 'ay'){ if(lit) delete h.ay; else h.ay = v; }
     else if(k === 'fw'){
       if(lit){ delete h.fw; delete h.fmiss; }
       else if(v === 'hit'){ h.fw = true; delete h.fmiss; }
@@ -12281,6 +12523,17 @@ function coursePrepStanding(id){
   const plans=S.briefings.filter(b=>b.course&&!b.date&&(
     window.CaddieCoursePrep.findCourse(b.course)?.id===source.id || courseMatches(b.course,source.name)));
   return preferExact(plans,source.name,b=>b.course)[0] || null;
+}
+// LAB · Play Links "play your plan". One hole of the standing plan, read through briefHole()
+// so his own club call wins exactly as it does on the tee and the plan page. A copy of
+// display text only: the game never receives the briefing or golf state, and writes nothing.
+function linksPlanHole(id, n){
+  const b = coursePrepStanding(id), hn = b ? briefHole(b, n) : null;
+  if(!hn) return null;
+  const keys = Array.isArray(hn.club) ? hn.club : [];
+  const ids = keys.map(k => { const row = (S.carries || []).find(c => clubKey(c.club) === k); return row ? clubCanon(row.club) : ''; }).filter(Boolean);
+  return {course:b.course, n, yours:!!myCall(hn), clubs:keys.map(k => clubName(k)), ids,
+    play:hn.play || '', playAs:hn.playAs || '', leaves:hn.leaves || '', green:hn.green || '', avoid:hn.avoid || ''};
 }
 function coursePrepCallCourse(id){
   return coursePrepStanding(id)?.course || window.CaddieCoursePrep.findCourse(id)?.name;

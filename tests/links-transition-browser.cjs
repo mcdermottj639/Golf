@@ -124,7 +124,7 @@ async function exercise(page, origin) {
   assert.equal(await el('#score').textContent(), score, 'returning retains the completed hole');
   assert.equal(await el('#holeNo').textContent(), '3');
   await nextTee(frame, 4);
-  await tap('#exitHQ');
+  await tap('#exitHQ');await tap('#lhExit');
   await page.locator('#lk-window').waitFor({state: 'detached'});
   assert.deepEqual(await state(page), before, 'Links play must not change saved golf data');
   assert.deepEqual(errors, []);

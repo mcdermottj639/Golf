@@ -160,6 +160,8 @@
         button.onclick=()=>{
           if(chosen!==c){chosen=c;sync()}
           message.textContent='';browse(false);
+          const action=pending;pending=null;
+          if(action)launch(action,c.index,Number(hole.value));
         };
         results.append(button);
       }
@@ -177,15 +179,27 @@
         courseButton.scrollIntoView({block:'nearest'});
       }
     }
-    courseButton.onclick=()=>browse(true);
-    el('#lhCancel').onclick=()=>browse(false);
+    // A mode tapped before any course is chosen waits here, then starts as
+    // soon as a course is picked. Cancelling the picker forgets it.
+    let pending=null;
+    const pickerTitle=el('.lhPickerTitle h2');
+    function ask(action,label){
+      pending=action;
+      pickerTitle.textContent=label?'Choose a course for '+label:'Choose a course';
+      browse(true);
+    }
+    courseButton.onclick=()=>ask(null);
+    el('#lhCancel').onclick=()=>{pending=null;browse(false)};
     search.oninput=filter;
     root.querySelectorAll('[data-action]').forEach(button=>{
       button.onclick=()=>{
         const action=button.dataset.action;
         if(action==='classic'){classic();return}
         if(action==='guide'){launch(action);return}
-        if(!chosen){browse(true);return}
+        if(!chosen){
+          const named=modes.find(m=>m[0]===action);
+          ask(named?action:null,named?.[1]);return
+        }
         launch(action,chosen.index,Number(hole.value));
       };
     });
@@ -193,7 +207,7 @@
       e.stopPropagation();
       if(e.key==='Escape'){
         e.preventDefault();
-        if(!picker.hidden)browse(false);
+        if(!picker.hidden){pending=null;browse(false)}
         else if(resume)el('#lhResume').click();
         else leave();
       }
