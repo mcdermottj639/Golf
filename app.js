@@ -174,13 +174,14 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v325';
+const BUILD = 'v326';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v326', d:'2026-12-25', items:['Real slopes · Course Prep, the live hole and Play Links show how far each hole climbs or drops, from USGS elevation, on 26 courses.','New in the live logger: tap how many yards you had into the green. It is optional, and it builds a hit rate by distance.','Coach shows where your strokes go: off the tee, into the green, short game and putting, against par.','Play Links · Your round plan shows on the tee, a side view appears inside 60 yards, and the back arrow goes to Links home. New sounds.'] },
   { b:'v325', d:'2026-12-25', items:['Decisions knows you chose your Spider. It used to tell you to exchange it.','The club pages follow your bag: the Mini Driver reads 13.5°, and the wedge pages and lay-up yards leave out wedges you do not carry.','The putting test starts from the putter you play. The old shortlist is folded, not gone.'] },
   { b:'v324', d:'2026-12-24', items:['The app opens when your signal connects but hangs. It used to stay on the launch screen.','On a weak signal the first open after an update is much faster, and everything on screen comes from one version.','A coach note that lands while you are starting a round no longer clears what you typed.'] },
   { b:'v323', d:'2026-12-24', items:['Today · Back goes to the screen you were on, at the same spot, or closes the open panel. A reload opens the same screen again.','Tapping GOLF+ on Today no longer freezes the app, and a round that arrives while Today is open now shows there.','Opening the app again on a weak signal is much faster, because it keeps the files your phone already has.','The old design no longer flashes when the app opens on Today. The GOLF+ rank history starts fresh each season, with one line a day.'] },
