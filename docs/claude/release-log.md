@@ -11,7 +11,7 @@
 - What went wrong first: the first trace used the USGS basemap alone, about 2 m per pixel, and Jack called the pictures blurry. At that sharpness South 11's green, 12's tee and green, and 13's tee were placed wrong by 30 to 60 yards while still landing within 8% of the card. A yardage match alone does not prove a tee or green: look at the sharpest photo there is.
 - The USGS NAIP image server timed out all evening and the county's sharper photos belong to a vendor, so the sharp source is NOAA's storm-response viewer, captured as screenshots and matched to the USGS mosaic.
 - Not checked: South's hole numbering on the course, and how the route sits on Google 3D on Jack's phone (the tests run without a Google key).
-- Not done in this release: the file list on the root `CLAUDE.md` does not yet name `today/course-maps.js`, `today/sw/` or the `-trace.json` files. That edit was held for Jack's say-so.
+- Still to do: the file list on the root `CLAUDE.md` does not yet name `today/course-maps.js`, `today/sw/` or the `-trace.json` files. Jack said yes to the edit on December 26, 2026, but the session that shipped v328 was not allowed to write that file. Add under `data/course-prep/`: "`<id>-trace.json` holds routes traced from public aerial photos where OSM has none" and a line "`today/course-maps.js`  Play-screen hole photos and traced lines per course (Shadow Wood); images in `today/sw/`".
 
 ## Shadow Wood North and South (v327)
 
