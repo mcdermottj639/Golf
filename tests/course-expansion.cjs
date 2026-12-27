@@ -20,7 +20,7 @@ assert.ok(read('richter-park').tees.every(t=>t.rating===null&&t.slope===null));
 const ctx={window:{}};vm.runInNewContext(fs.readFileSync(path.join(root,'course-prep-data.js'),'utf8'),ctx);
 assert.ok(ctx.window.CADDIE_PREP_COURSES.filter(c=>ids.includes(c.id)).every(c=>!c.defaultFavorite&&!c.features&&c.holes.every(h=>!h.path)));
 assert.ok(!fs.readFileSync(path.join(root,'sw.js'),'utf8').match(/const ASSETS = ([\s\S]+?);/)[1].includes('data/course-prep/'),'packs are not shell assets');
-const q=read('onboarding-queue');assert.equal(q.entries.length,49);assert.equal(q.entries.filter(e=>e.duplicateOf).length,1);assert.ok(!q.entries.some(e=>/Sand Valley|Mammoth Dunes/.test(e.savedName)));
+const q=read('onboarding-queue');assert.equal(q.entries.length,51);assert.equal(q.entries.filter(e=>e.duplicateOf).length,1);assert.ok(!q.entries.some(e=>/Sand Valley|Mammoth Dunes/.test(e.savedName)));
 assert.ok(q.entries.find(e=>e.savedName==='Springfield Golf Center').identityNote.includes('UNVERIFIED'));
 console.log('PASS expansion: 5 distinct courses, 88 sourced green endpoints, Lakeside 2/6 withheld, exact Red/Black identities, ratings conflicts unset, on-demand packs and played-only queue.');
 

@@ -583,5 +583,171 @@
         "reason": "No verified original numbered route for hole 18 exists inside the exact course boundary."
       }
     ]
+  },
+  {
+    "id": "shadow-wood-north",
+    "verified": "2026-12-26",
+    "source": "https://www.golfpass.com/travel-advisor/courses/1907-north-course-at-shadow-wood-country-club/scorecard-and-layout",
+    "holes": 18,
+    "maps": 0,
+    "guides": 0,
+    "bytes": 7104,
+    "exceptions": [
+      {
+        "hole": 1,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 2,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 3,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 4,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 5,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 6,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 7,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 8,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 9,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 10,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 11,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 12,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 13,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 14,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 15,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 16,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 17,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 18,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      }
+    ]
+  },
+  {
+    "id": "shadow-wood-south",
+    "verified": "2026-12-26",
+    "source": "https://www.golfpass.com/travel-advisor/courses/21460-south-course-at-shadow-wood-country-club",
+    "holes": 18,
+    "maps": 0,
+    "guides": 0,
+    "bytes": 7046,
+    "exceptions": [
+      {
+        "hole": 1,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 2,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 3,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 4,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 5,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 6,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 7,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 8,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 9,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 10,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 11,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 12,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 13,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 14,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 15,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 16,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 17,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      },
+      {
+        "hole": 18,
+        "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      }
+    ]
   }
 ]

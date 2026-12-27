@@ -174,13 +174,14 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v326';
+const BUILD = 'v327';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v327', d:'2026-12-26', items:['Shadow Wood North and South are in Courses, each with its own scorecard. Par and stroke index fill in when you start a live round, and Hole guide shows the yards from the tee.','Hole maps are not available for either course yet. South has tee ratings; for North, enter rating and slope from the card.'] },
   { b:'v326', d:'2026-12-25', items:['Real slopes · Course Prep, the live hole and Play Links show how far each hole climbs or drops, from USGS elevation, on 26 courses.','New in the live logger: tap how many yards you had into the green. It is optional, and it builds a hit rate by distance.','Coach shows where your strokes go: off the tee, into the green, short game and putting, against par.','Play Links · Your round plan shows on the tee, a side view appears inside 60 yards, and the back arrow goes to Links home. New sounds.'] },
   { b:'v325', d:'2026-12-25', items:['Decisions knows you chose your Spider. It used to tell you to exchange it.','The club pages follow your bag: the Mini Driver reads 13.5°, and the wedge pages and lay-up yards leave out wedges you do not carry.','The putting test starts from the putter you play. The old shortlist is folded, not gone.'] },
   { b:'v324', d:'2026-12-24', items:['The app opens when your signal connects but hangs. It used to stay on the launch screen.','On a weak signal the first open after an update is much faster, and everything on screen comes from one version.','A coach note that lands while you are starting a round no longer clears what you typed.'] },

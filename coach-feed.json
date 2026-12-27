@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-13",
+  "updated": "2026-12-26",
   "entries": [
     {
       "id": "s4-session",
@@ -53419,6 +53419,34 @@
       "target": "faceon-action-20260730",
       "src": "drive:1FKxa6YIZGmGiyBfdXMKGNR1q1wQYYyIo",
       "text": "PUTTING — ONE TRUE FACE-ON CLIP, STILL OWED (Dec 13). It now answers one more question: on Dec 13 the head sat higher coming through than going back on all three putts, and from behind a real lift and the head tipping up with forward lean look the same. Face-on at hip height settles which. Phone at HIP HEIGHT, SQUARE to the ball, about SIX FEET away, 1× lens, Slo-mo 240, shoulders and head in frame. On the Spider Tour X.\n\nEarlier: PUTTING — ONE TRUE FACE-ON CLIP, STILL OWED (Dec 11). Two clips were shot from the hole end at ground level; that position sees the face, not the shaft. What settles lean, forward press, hand path and head lift: phone at HIP HEIGHT, SQUARE to the ball, about SIX FEET away, 1× lens, Slo-mo 240, with your shoulders and head in frame. Now on the Spider Tour X.\n\nEarlier: PUTTING — ONE FACE-ON CLIP. It is now the only thing standing between you and a diagnosis: it separates 'face aimed left' from 'face closing through impact', settles shaft lean (angle at ADDRESS against angle at IMPACT — matching is the pass) and closes early-lift. Camera at ball height, square to the target line, 2–3 strokes. NOTE (Aug 25): the press question folded into this one and then closed on its own — the forward press is out, your trigger is a re-grip, and nothing in the routine moves the shaft, so this clip is back to the plain question of whether your hands hold vertical rather than whether a press gave its lean back. Easier to shoot and easier to grade than it was this morning. NOTE (Aug 14): this is the ONLY face-on ask. Two older ones were closed into it — the Session 4 clip request, whose early-lift question film answered on Jul 30, and the Session 5 leftover. Both predate the LINK; this one is on the putter you actually play. NOTE (Aug 25, and it applies before you press record): the phone settings that cost the chipping film a session apply to this clip too, because it is the same phone. AUTO FPS OFF so a dim room cannot silently halve your frame rate mid-stroke, PRESERVE SETTINGS → CAMERA MODE ON so it does not revert to a lower format when you reopen the app, shoot SLO-MO rather than Video (it is the only way this phone reaches 240), SEND THE ORIGINAL rather than an export, and TYPE THE FRAME RATE with the clip. The Aug 25 chipping clip was fine footage that measured nothing because the file claimed a flat 60 fps while actually running about eight times slow. This is the one clip in the project it would hurt most to lose that way."
+    },
+    {
+      "id": "add-shadowwood-north-20261226",
+      "type": "course-add",
+      "course": {
+        "name": "Shadow Wood Country Club — North",
+        "st": "FL"
+      }
+    },
+    {
+      "id": "add-shadowwood-south-20261226",
+      "type": "course-add",
+      "course": {
+        "name": "Shadow Wood Country Club — South",
+        "st": "FL"
+      }
+    },
+    {
+      "id": "loc-shadowwood-20261226",
+      "type": "geo",
+      "geo": {
+        "course": "Shadow Wood Country Club",
+        "lat": 26.408,
+        "lon": -81.7901,
+        "prec": "exact",
+        "place": "Estero, FL",
+        "src": "CLUBHOUSE DRIVE: OpenStreetMap way 523323620, \"Shadow Wood Golf Club\", Estero FL, is at 26.40796, -81.79013. The club address is 22801 Oakwilde Blvd, Estero FL 34135. It replaces the Bonita Springs town-center pin. North and South share this property. The Preserve course is a separate site. Read Dec 26 2026."
+      }
     }
   ]
 }

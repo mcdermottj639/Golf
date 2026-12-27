@@ -250,7 +250,8 @@ seed plus ordered course-add/remove feeds, never the autocomplete database. Pres
 bucket exclusions, explicit removals, simulator separation, exact course/nine identities,
 evidence, source gaps and completion commits. Bonita Bay's umbrella entry is grouped
 with Bay Island for onboarding only; historical records are untouched. Springfield's
-stored PA location is unverified; Shadow Wood's physical course is unresolved.
+stored PA location is unverified; the older umbrella Shadow Wood entry is unresolved (North
+and South have their own entries since v327).
 Five courses per run is a cap. Repairs do not count as new courses. Review capacity
 after two successful batches; do not increase the cap without Jack's instruction.
 
@@ -327,6 +328,16 @@ the published par-4 card. Old Corkscrew is a historical layout: its official sit
 daily operations concluded while the property transitions to Pandion Club. Never present
 that pack as a currently playable course. `tests/course-expansion-5.cjs` protects the 90
 scorecard holes, 85 maps/guides, original route IDs, map gaps and on-demand behavior.
+
+**v327 Shadow Wood (December 26, 2026, Jack's request):** `shadow-wood-north` and
+`shadow-wood-south` are scorecard-only, on-demand nonfavorites: 36 holes, no guides or maps.
+OpenStreetMap draws the club outline and no hole routes, greens or fairways, so every hole is
+`mapReady:false` and both `-osm.json` files have no features. Never trace routes from Google
+imagery. The per-hole rows are GolfPass's, not a club-issued card. South's Blue to Gold rows
+carry the published ratings for those exact lengths; South Black and all North ratings are
+null because the published ratings belong to different lengths. The older saved entry
+"Shadow Wood Country Club" stays: which course it recorded is unresolved, and the Preserve is
+a separate site. `tests/course-expansion-6.cjs` covers both cards.
 
 **Adding courses:** author a `data/course-prep/<id>.json` pack and its corresponding
 `<id>-osm.json` source subset, then add its slug to `catalog.json`. Run

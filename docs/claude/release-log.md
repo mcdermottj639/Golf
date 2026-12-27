@@ -4,6 +4,11 @@
 
 > Open it when: you need to know why something is the way it is, or you touch Play Links, Today, the widget file or installed updates. New release notes go at the top of this file. Newest first down to v292, then v200, then v154 to v291 in the order they were written. Search first (`grep -n "word" docs/claude/release-log.md`), then read those lines.
 
+## Shadow Wood North and South (v327)
+
+- December 26, 2026, Jack's request: two scorecard-only courses at his father's club in Estero, FL. Data only; no screen changed. The rules for them are in `docs/claude/course-prep.md` under v327.
+- `course-prep-data.js` is an app file, so the new courses needed BUILD and CACHE to go up. The feed entries alone would add the two names without the tee yards.
+
 <!-- original lines 1-305 -->
 # CLAUDE.md — Caddie HQ
 

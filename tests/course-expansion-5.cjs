@@ -28,7 +28,7 @@ const added=ctx.window.CADDIE_PREP_COURSES.filter(c=>ids.includes(c.id));assert.
 assert.ok(added.every(c=>!c.defaultFavorite&&!c.features&&c.holes.every(h=>!h.path)),'directory remains geometry-free and courses remain on demand');
 for(const c of added)assert.deepEqual(JSON.parse(JSON.stringify(c.coverage)),c.id==='quail-village'?{holes:18,maps:13,guides:13}:{holes:18,maps:18,guides:18});
 assert.ok(!fs.readFileSync(path.join(root,'sw.js'),'utf8').match(/const ASSETS = ([\s\S]+?);/)[1].includes('data/course-prep/'),'packs are not shell assets');
-const q=read('onboarding-queue');assert.deepEqual(q.progress,{savedPlayedEntries:49,catalogSupportedEntries:29,fullyMappedEntries:22,remainingUniqueEntries:19,duplicateUmbrellaEntries:1});
+const q=read('onboarding-queue');assert.deepEqual(q.progress,{savedPlayedEntries:51,catalogSupportedEntries:31,fullyMappedEntries:22,remainingUniqueEntries:19,duplicateUmbrellaEntries:1});
 assert.ok(ids.every(id=>q.entries.some(e=>e.catalogId===id&&(id==='quail-village'?e.status==='catalog-partial':e.status==='catalog-complete'))));
 const batch=read('batch-2026-11-11');assert.deepEqual(batch.courseIds,ids);assert.equal(batch.mapVerification.mappedRoutes,85);assert.equal(batch.mapVerification.unavailableRoutes,5);assert.equal(batch.teeChecks.length,5);
 assert.deepEqual(batch.nextFive,['bonita-bay-west-bay-island','arrowhead-golf-course-at-heritage-greens','old-head','waterville','hogs-head']);
