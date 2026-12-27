@@ -583,5 +583,25 @@
         "reason": "No verified original numbered route for hole 18 exists inside the exact course boundary."
       }
     ]
+  },
+  {
+    "id": "shadow-wood-north",
+    "verified": "2026-12-26",
+    "source": "https://www.golfpass.com/travel-advisor/courses/1907-north-course-at-shadow-wood-country-club/scorecard-and-layout",
+    "holes": 18,
+    "maps": 18,
+    "guides": 18,
+    "bytes": 6191,
+    "exceptions": []
+  },
+  {
+    "id": "shadow-wood-south",
+    "verified": "2026-12-26",
+    "source": "https://www.golfpass.com/travel-advisor/courses/21460-south-course-at-shadow-wood-country-club",
+    "holes": 18,
+    "maps": 18,
+    "guides": 18,
+    "bytes": 6077,
+    "exceptions": []
   }
 ]

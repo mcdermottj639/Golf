@@ -54,8 +54,10 @@ function ironPicker(){
  let y=yards(),c=selected();sheet('Choose a club',caption('Hole '+hole().n+'  ·  '+y+' yards')+clubs.map((v,i)=>row('<strong>'+esc(v.club)+'</strong><small>'+v.carry+' yd saved carry</small>',balance(y-v.carry),'use('+i+')',v===c)).join('')+hint('Only clubs with a saved playing carry appear here. Check the bag to compare with measured distances.'))
 }
 function balance(x){return x?Math.abs(x)+' yd '+(x<0?'past':'left'):'On target'}
+// A course with its own hole photos (today/course-maps.js). Sterling Farms keeps its illustrations in maps.js.
+const photo=()=>window.COURSE_MAPS?.[course().id];
 function pathData(h){
- const image=course().id==='sterling-farms'?window.MAPS?.[h]:null;
+ const image=course().id==='sterling-farms'?window.MAPS?.[h]:photo()?.[h]||null;
  const p=image?.pts||[[43,315],[326,105]],d=p.slice(1).map(([x,y],i)=>Math.hypot(x-p[i][0],y-p[i][1])),length=total(d,v=>v);
  function part(f){let left=Math.max(0,Math.min(1,f))*length,points=[p[0]];for(let i=0;i<d.length;i++){let k=Math.min(1,left/d[i]);points.push(p[i].map((v,j)=>v+k*(p[i+1][j]-v)));left-=d[i];if(left<=0)break}return points}
  function project(x,y){let best=Infinity,along=0,travel=0;for(let i=0;i<d.length;i++){let [a,b]=p[i],vx=p[i+1][0]-a,vy=p[i+1][1]-b;let frac=Math.max(0,Math.min(1,((x-a)*vx+(y-b)*vy)/(d[i]*d[i]))),off=Math.hypot(x-a-vx*frac,y-b-vy*frac);if(off<best){best=off;along=travel+d[i]*frac}travel+=d[i]}return along/length}
@@ -111,10 +113,10 @@ function planPanel(){
  let p=plan(),y=yards(),v=selected(),target=p.target||Math.min(v.carry,y),prev=last(),score=draft().scores[hole().n],old=prev?.row;
  let marker=p.target?(target===v.carry?'Matches the saved carry':Math.abs(target-v.carry)+' yd '+(target>v.carry?'short':'long')):'Tap the route or move the marker';
  let result=old?'<div class="plyPrior">'+caption('Last time · '+dt(prev.date)+' · Hole '+old.n)+numbers([['Score',old.s],['To par',plus(old.s-old.par)],['Putts',old.putts??'—']])+'<p class="plyAdvice">'+(score?(old.s===score.s?'Matched your last score.':Math.abs(old.s-score.s)+' stroke'+(Math.abs(old.s-score.s)>1?'s':'')+(old.s>score.s?' better than last time.':' above last time.')):old.noshot?'Your tee shot left no clear approach.':old.gir?'You hit this green in regulation.':old.gir===false?'You missed the green in regulation.':'')+'</p></div>':'';
- return caption((course().id==='sterling-farms'?'Shot planner':'Yardage guide')+' · Hole '+hole().n)+'<h2 class="plyHeading">Your route to the pin</h2>'+route()+
+ return caption((course().id==='sterling-farms'||photo()?'Shot planner':'Yardage guide')+' · Hole '+hole().n)+'<h2 class="plyHeading">Your route to the pin</h2>'+route()+
  '<div class="plyAim"><div class="plyBetween"><b>Target carry</b><output id="plyTarget">'+target+' yd</output></div><input aria-label="Target carry in yards" type="range" min="1" max="'+y+'" value="'+target+'" oninput="playX.updateTarget(this)" onchange="playX.aim(+this.value,true)">'+hint('<span id="plyMark">'+marker+'</span>')+'</div>'+result+
  title('Compare tee shots')+clubs.map((x,i)=>row('<strong>'+esc(x.club)+'</strong><small>'+x.carry+' yd carry</small>',balance(y-x.carry),'use('+i+')',x===v)).join('')+
- hint((course().id==='sterling-farms'?'Illustrated route · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL. Trees are illustrative. Blue card via Grassy.':'Yardage schematic from the tee card. No terrain or hazard positions shown.')+' Verify the playing distance on site.')
+ hint((course().id==='sterling-farms'?'Illustrated route · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL. Trees are illustrative. Blue card via Grassy.':photo()?'Aerial photo from fall 2022 · NOAA and USDA/USGS, public domain. The line is traced from the photo, so trees and bunkers may have changed.':'Yardage schematic from the tee card. No terrain or hazard positions shown.')+' Verify the playing distance on site.')
 }
 function updateTarget(el){let n=+el.value,v=matched(n);document.querySelector('#plyTarget').textContent=n+' yd';document.querySelector('#plyMark').textContent=v.club+' · '+v.carry+' yd saved carry'}
 function score(){
@@ -182,7 +184,7 @@ views.play=arg=>{
   if(c>=0)draft().plan[hole().n]=choose(c);
   remember();
  }
- return '<section class="pane plyFirst">'+map()+clubInfo()+'<button class="cc-finder" onclick="parent.todayExit(\'live\')">Full scorecard in Classic '+ico('arrow',16)+'</button><p class="cc-note">For approach clubs, misses and notes. Each view keeps a separate draft.</p>'+'<dialog aria-labelledby="plySheetName" id="plySheet"></dialog></section><section class="pane plySecond">'+planPanel()+'</section>'
+ return '<section class="pane plyFirst">'+map()+clubInfo()+'<button class="cc-finder plyPrep" data-course="'+esc(course().name)+'" onclick="parent.todayPrep(this.dataset.course)">Round prep · '+esc(course().shortName)+' '+ico('arrow',16)+'</button><p class="cc-note">Your hole-by-hole plan for this course. Opens in Classic; a course with no plan opens the Round prep list.</p>'+'<button class="cc-finder" onclick="parent.todayExit(\'live\')">Full scorecard in Classic '+ico('arrow',16)+'</button><p class="cc-note">For approach clubs, misses and notes. Each view keeps a separate draft.</p>'+'<dialog aria-labelledby="plySheetName" id="plySheet"></dialog></section><section class="pane plySecond">'+planPanel()+'</section>'
 };
 document.head.insertAdjacentHTML('beforeend',`<style>
 .plyFirst,.plySecond,#plySheet{font-variant-numeric:tabular-nums;--path:#ffdd7c;--plyWhite:#fffaf0;min-width:0}

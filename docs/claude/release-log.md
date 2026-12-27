@@ -4,6 +4,28 @@
 
 > Open it when: you need to know why something is the way it is, or you touch Play Links, Today, the widget file or installed updates. New release notes go at the top of this file. Newest first down to v292, then v200, then v154 to v291 in the order they were written. Search first (`grep -n "word" docs/claude/release-log.md`), then read those lines.
 
+## Round prep from Play, and South's first plan (v329)
+
+- December 26, 2026. Jack asked whether Round prep was missing from the new Caddie HQ and said it should be there. It was only under All tools. He chose a button on Play.
+- Play has a Round prep row under the scorecard link. `window.todayPrep(course)` in `app.js` opens the plan whose course name is exactly the one on screen (a dated plan still to come first, else the standing one), or the Round prep list when there is none. `todayExit(route, arg)` now passes the plan id through. Exact name only, because `courseMatches()` treats North and South as one facility.
+- Asked whether he wanted a South plan drafted for his OK, he answered "Just merge it", so `briefing-shadowwood-south-standing-20261226` went into `coach-feed.json` without a review. It is built from the card and the fall 2022 aerial photos, not from a round: where water, sand, houses and bends are on each hole, in yards from White. It names no club and describes no slope or green contour, and `tests/course-expansion-6.cjs` holds it to that.
+- How the yards were made: White card yardage minus the distance from the hazard to the green along the traced line, read off ticks drawn every 50 yards on a rotated photo of each hole. An automatic water mask was tried first and thrown away: it marked tree shadow as water on every hole. Sand detection was usable, water was not, so every hazard in the plan was read by eye.
+- Not checked: the plan against the course. North has no plan; nobody asked for one.
+
+## Shadow Wood hole maps (v328)
+
+- December 26, 2026. Jack sent a screenshot of the Play screen's straight yardage line for Shadow Wood South and asked whether that was the best we could do. He chose tracing from public aerial photos, then said to merge it all live.
+- All 36 routes are traced from NOAA and USDA/USGS photos and kept in `-trace.json` files apart from OpenStreetMap data. Play shows a hole photo with the line; Courses and the live hole get Hole guide and Interactive map. The rules are in `docs/claude/course-prep.md` under v327 and v328.
+- What went wrong first: the first trace used the USGS basemap alone, about 2 m per pixel, and Jack called the pictures blurry. At that sharpness South 11's green, 12's tee and green, and 13's tee were placed wrong by 30 to 60 yards while still landing within 8% of the card. A yardage match alone does not prove a tee or green: look at the sharpest photo there is.
+- The USGS NAIP image server timed out all evening and the county's sharper photos belong to a vendor, so the sharp source is NOAA's storm-response viewer, captured as screenshots and matched to the USGS mosaic.
+- Not checked: South's hole numbering on the course, and how the route sits on Google 3D on Jack's phone (the tests run without a Google key).
+- Still to do: the file list on the root `CLAUDE.md` does not yet name `today/course-maps.js`, `today/sw/` or the `-trace.json` files. Jack said yes to the edit on December 26, 2026, but the session that shipped v328 was not allowed to write that file. Add under `data/course-prep/`: "`<id>-trace.json` holds routes traced from public aerial photos where OSM has none" and a line "`today/course-maps.js`  Play-screen hole photos and traced lines per course (Shadow Wood); images in `today/sw/`".
+
+## Shadow Wood North and South (v327)
+
+- December 26, 2026, Jack's request: two scorecard-only courses at his father's club in Estero, FL. Data only; no screen changed. The rules for them are in `docs/claude/course-prep.md` under v327.
+- `course-prep-data.js` is an app file, so the new courses needed BUILD and CACHE to go up. The feed entries alone would add the two names without the tee yards.
+
 <!-- original lines 1-305 -->
 # CLAUDE.md — Caddie HQ
 

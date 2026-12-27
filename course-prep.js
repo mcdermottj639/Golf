@@ -71,7 +71,11 @@
   const hasGuide = (source,h) => !!h && (!!h.guide || h.mappedGuide || canDrawGuide(source,h));
   const usesArt = (source,h) => canDrawGuide(source,h) && (guideStyle==='caddie' || !h.guide || navigator.onLine===false);
   const guideChoices = (source,h) => h.guide && canDrawGuide(source,h) ? '<div class="cp-guide-styles" role="group" aria-label="Guide style">'+button('guide-style','Club illustration','data-style="club" aria-pressed="'+!usesArt(source,h)+'"')+button('guide-style','Caddie HQ guide','data-style="caddie" aria-pressed="'+usesArt(source,h)+'"')+'</div>' : '';
-  const guideCaption = (source,h) => usesArt(source,h) ? 'Illustrated overview · not to scale · incomplete hazard coverage. '+link('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors') : 'Official club illustration · not to scale. '+link(source.tour,'Open course guide ↗');
+  // Route credit: OpenStreetMap, unless the pack carries routes Caddie HQ traced from public aerial photos.
+  const mapCredit = (source,long) => source.trace
+    ? link(source.trace.source, long ? 'Routes traced by Caddie HQ from NOAA and USDA/USGS aerial photos · public domain' : 'Routes traced from NOAA and USDA/USGS aerial photos')
+    : link('https://www.openstreetmap.org/copyright', long ? '© OpenStreetMap contributors · ODbL' : '© OpenStreetMap contributors');
+  const guideCaption = (source,h) => usesArt(source,h) ? 'Illustrated overview · not to scale · '+(source.trace?'route only, hazards are not drawn. ':'incomplete hazard coverage. ')+mapCredit(source) : 'Official club illustration · not to scale. '+link(source.tour,'Open course guide ↗');
   const guideContent = (source,h,live=false) => '<div class="cp-guide-zoom" style="--guide-scale:1"><div class="cp-guide-zoom-tools" role="group" aria-label="Hole guide zoom"><button type="button" data-guide-zoom="out" aria-label="Zoom out hole guide" disabled>−</button><output aria-live="polite">100%</output><button type="button" data-guide-zoom="in" aria-label="Zoom in hole guide">+</button><button type="button" data-guide-zoom="full">Full hole</button>'+holePlanButton(source,h.n)+'<span>Zoom for detail</span></div><div class="cp-guide-viewport" tabindex="0" aria-label="Full hole guide"><div class="cp-guide-zoom-content">'+(usesArt(source,h) ? window.CaddieHoleGuide.render(source,h) : guideFigure(source,h,live))+'</div></div>'+guideChoices(source,h)+'</div>';
   function setupGuideZoom(container) {
     const wrap=container.querySelector('.cp-guide-zoom');if(!wrap)return;
@@ -425,7 +429,7 @@
       downloads() + setup() +
       '<details class="cp-sources" id="cp-sources"><summary>Sources & map accuracy</summary><p>'+esc(course.cardNote)+' Tee selection changes the scorecard yardage; the route starts at an unspecified mapped tee until you set your own tee position.</p>' +
       '<p>Map distances are approximate horizontal measurements, not laser yardages or slope-adjusted plays-like distances. The map is incomplete: unmarked areas may contain hazards. Google 3D detail varies by location; it does not show today’s pins or putting contours.</p>' +
-      '<p>' + link(course.source, course.sourceLabel || 'Scorecard source') + (course.tour ? ' · ' + link(course.tour, 'Official course tour') : '') + ' · ' + link('https://www.openstreetmap.org/copyright', '© OpenStreetMap contributors · ODbL') + ' · <a href="./data/course-prep/'+course.id+'-osm.json" download>Map source data</a></p></details></div>';
+      '<p>' + link(course.source, course.sourceLabel || 'Scorecard source') + (course.tour ? ' · ' + link(course.tour, 'Official course tour') : '') + ' · ' + mapCredit(course,true) + ' · <a href="./data/course-prep/'+course.id+(course.trace?'-trace':'-osm')+'.json" download>Map source data</a></p></details></div>';
   }
   function redraw() {
     rememberView();
@@ -822,7 +826,7 @@
     root.querySelector('#cp-map-caption').innerHTML = mode === 'guide'
       ? 'Official club illustration · not to scale. '+link(course.tour,'Open course guide ↗')
       : ((mode==='3d')?'One finger to move · pinch to zoom. Scroll outside the map to move the page. ':'')+(overview ? mappedHoles().length+' mapped routes. Select a hole to plan a shot.' : 'Tap to set your '+(edit==='target'?'landing target':'tee')+'. '+(liveLocation()?'Distances from your current location.':savedHole().tee?'Distances from your tee position.':'Mapped reference tee; set yours before comparing distances.'))+
-        (teePreview()?'<span>Carry projection only · no rollout or dispersion assumed. Check hazards and actual tee position.</span>':'')+'<span>Approximate routes · incomplete hazard coverage · '+link('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors')+'</span>';
+        (teePreview()?'<span>Carry projection only · no rollout or dispersion assumed. Check hazards and actual tee position.</span>':'')+'<span>Approximate routes · incomplete hazard coverage · '+mapCredit(course)+'</span>';
   }
   // Fit the entire opening visual above the bottom navigation, including iOS safe areas.
   // Use document position so scrolling to the shot plan never grows/shrinks the map.

@@ -3317,7 +3317,7 @@
       "status": "identity-needed",
       "coverageGaps": [],
       "completionCommit": null,
-      "identityNote": "Specific North, South or Preserve course is unresolved. No geometry/card until evidence identifies the physical course."
+      "identityNote": "North and South have their own entries since December 26, 2026. Which course this earlier umbrella entry recorded (North, South or Preserve) is still unresolved. Keep it; do not merge his record into either course."
     },
     {
       "queueId": "old-corkscrew-golf-club",
@@ -3544,6 +3544,182 @@
       "completionCommit": null
     },
     {
+      "queueId": "shadow-wood-country-club-north",
+      "savedName": "Shadow Wood Country Club — North",
+      "canonicalName": "Shadow Wood Country Club — North",
+      "aliases": [
+        "Shadow Wood Country Club — North",
+        "Shadow Wood North",
+        "Shadow Wood North Course",
+        "Shadow Wood Country Club North",
+        "Shadow Wood Country Club - North"
+      ],
+      "region": "FL",
+      "priority": 169,
+      "routing": {
+        "physicalHoles": 18,
+        "nines": [
+          {
+            "name": "Front",
+            "holes": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ]
+          },
+          {
+            "name": "Back",
+            "holes": [
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18
+            ]
+          }
+        ],
+        "playableOrder": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ]
+      },
+      "evidence": [
+        "coach-feed.json#add-shadowwood-north-20261226"
+      ],
+      "status": "catalog-complete",
+      "coverageGaps": [],
+      "completionCommit": null,
+      "catalogId": "shadow-wood-north",
+      "coverage": {
+        "holes": 18,
+        "guides": 18,
+        "maps": 18
+      },
+      "sourceUrls": [
+        "https://www.golfpass.com/travel-advisor/courses/1907-north-course-at-shadow-wood-country-club/scorecard-and-layout",
+        "https://www.openstreetmap.org/#map=16/26.40350/-81.79300",
+        "https://www.shadowwoodcc.com/course-overview",
+        "https://naplesgolfguy.com/shadow-wood-country-club",
+        "https://18birdies.com/golf-courses/club/8ec6d610-86ac-11e4-8c28-020000005b00/shadow-wood-country-club",
+        "https://www.hole19golf.com/courses/shadow-wood-country-club-north"
+      ],
+      "retrieved": "2026-12-26"
+    },
+    {
+      "queueId": "shadow-wood-country-club-south",
+      "savedName": "Shadow Wood Country Club — South",
+      "canonicalName": "Shadow Wood Country Club — South",
+      "aliases": [
+        "Shadow Wood Country Club — South",
+        "Shadow Wood South",
+        "Shadow Wood South Course",
+        "Shadow Wood Country Club South",
+        "Shadow Wood Country Club - South"
+      ],
+      "region": "FL",
+      "priority": 170,
+      "routing": {
+        "physicalHoles": 18,
+        "nines": [
+          {
+            "name": "Front",
+            "holes": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ]
+          },
+          {
+            "name": "Back",
+            "holes": [
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18
+            ]
+          }
+        ],
+        "playableOrder": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ]
+      },
+      "evidence": [
+        "coach-feed.json#add-shadowwood-south-20261226"
+      ],
+      "status": "catalog-complete",
+      "coverageGaps": [],
+      "completionCommit": null,
+      "catalogId": "shadow-wood-south",
+      "coverage": {
+        "holes": 18,
+        "guides": 18,
+        "maps": 18
+      },
+      "sourceUrls": [
+        "https://www.golfpass.com/travel-advisor/courses/21460-south-course-at-shadow-wood-country-club",
+        "https://www.openstreetmap.org/#map=16/26.40350/-81.79300",
+        "https://www.shadowwoodcc.com/course-overview",
+        "https://naplesgolfguy.com/shadow-wood-country-club",
+        "https://www.golfify.io/courses/shadow-wood-country-club-south",
+        "https://www.hole19golf.com/courses/shadow-wood-country-club-south"
+      ],
+      "retrieved": "2026-12-26"
+    },
+    {
       "queueId": "old-head",
       "savedName": "Old Head",
       "canonicalName": "Old Head",
@@ -3663,7 +3839,7 @@
       "completionCommit": null
     }
   ],
-  "reconciled": "2026-11-11",
+  "reconciled": "2026-12-26",
   "sourcePolicy": "Frozen seed courses plus course-add/course-remove entries from the current ordered app feeds. Bucket-list and simulator-only records excluded; autocomplete is not play evidence.",
   "excluded": [
     {
@@ -3693,9 +3869,9 @@
     }
   ],
   "progress": {
-    "savedPlayedEntries": 49,
-    "catalogSupportedEntries": 29,
-    "fullyMappedEntries": 22,
+    "savedPlayedEntries": 51,
+    "catalogSupportedEntries": 31,
+    "fullyMappedEntries": 24,
     "remainingUniqueEntries": 19,
     "duplicateUmbrellaEntries": 1
   },

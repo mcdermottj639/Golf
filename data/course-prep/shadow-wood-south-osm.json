@@ -1,0 +1,8 @@
+{
+  "source": "https://www.openstreetmap.org/#map=16/26.40350/-81.79300",
+  "retrieved": "2026-12-26",
+  "license": "ODbL-1.0",
+  "attribution": "© OpenStreetMap contributors",
+  "note": "The rendered map was inspected at zoom 15 to 17. It draws the course outline only: no golf=hole, green, fairway, tee or bunker shapes. No coordinates were extracted.",
+  "features": []
+}

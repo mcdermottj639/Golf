@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-13",
+  "updated": "2026-12-26",
   "entries": [
     {
       "id": "s4-session",
@@ -53419,6 +53419,306 @@
       "target": "faceon-action-20260730",
       "src": "drive:1FKxa6YIZGmGiyBfdXMKGNR1q1wQYYyIo",
       "text": "PUTTING — ONE TRUE FACE-ON CLIP, STILL OWED (Dec 13). It now answers one more question: on Dec 13 the head sat higher coming through than going back on all three putts, and from behind a real lift and the head tipping up with forward lean look the same. Face-on at hip height settles which. Phone at HIP HEIGHT, SQUARE to the ball, about SIX FEET away, 1× lens, Slo-mo 240, shoulders and head in frame. On the Spider Tour X.\n\nEarlier: PUTTING — ONE TRUE FACE-ON CLIP, STILL OWED (Dec 11). Two clips were shot from the hole end at ground level; that position sees the face, not the shaft. What settles lean, forward press, hand path and head lift: phone at HIP HEIGHT, SQUARE to the ball, about SIX FEET away, 1× lens, Slo-mo 240, with your shoulders and head in frame. Now on the Spider Tour X.\n\nEarlier: PUTTING — ONE FACE-ON CLIP. It is now the only thing standing between you and a diagnosis: it separates 'face aimed left' from 'face closing through impact', settles shaft lean (angle at ADDRESS against angle at IMPACT — matching is the pass) and closes early-lift. Camera at ball height, square to the target line, 2–3 strokes. NOTE (Aug 25): the press question folded into this one and then closed on its own — the forward press is out, your trigger is a re-grip, and nothing in the routine moves the shaft, so this clip is back to the plain question of whether your hands hold vertical rather than whether a press gave its lean back. Easier to shoot and easier to grade than it was this morning. NOTE (Aug 14): this is the ONLY face-on ask. Two older ones were closed into it — the Session 4 clip request, whose early-lift question film answered on Jul 30, and the Session 5 leftover. Both predate the LINK; this one is on the putter you actually play. NOTE (Aug 25, and it applies before you press record): the phone settings that cost the chipping film a session apply to this clip too, because it is the same phone. AUTO FPS OFF so a dim room cannot silently halve your frame rate mid-stroke, PRESERVE SETTINGS → CAMERA MODE ON so it does not revert to a lower format when you reopen the app, shoot SLO-MO rather than Video (it is the only way this phone reaches 240), SEND THE ORIGINAL rather than an export, and TYPE THE FRAME RATE with the clip. The Aug 25 chipping clip was fine footage that measured nothing because the file claimed a flat 60 fps while actually running about eight times slow. This is the one clip in the project it would hurt most to lose that way."
+    },
+    {
+      "id": "add-shadowwood-north-20261226",
+      "type": "course-add",
+      "course": {
+        "name": "Shadow Wood Country Club — North",
+        "st": "FL"
+      }
+    },
+    {
+      "id": "add-shadowwood-south-20261226",
+      "type": "course-add",
+      "course": {
+        "name": "Shadow Wood Country Club — South",
+        "st": "FL"
+      }
+    },
+    {
+      "id": "loc-shadowwood-20261226",
+      "type": "geo",
+      "geo": {
+        "course": "Shadow Wood Country Club",
+        "lat": 26.408,
+        "lon": -81.7901,
+        "prec": "exact",
+        "place": "Estero, FL",
+        "src": "CLUBHOUSE DRIVE: OpenStreetMap way 523323620, \"Shadow Wood Golf Club\", Estero FL, is at 26.40796, -81.79013. The club address is 22801 Oakwilde Blvd, Estero FL 34135. It replaces the Bonita Springs town-center pin. North and South share this property. The Preserve course is a separate site. Read Dec 26 2026."
+      }
+    },
+    {
+      "id": "briefing-shadowwood-south-standing-20261226",
+      "type": "briefing",
+      "src": "prep:2026-12-26-shadow-wood-south-photos",
+      "briefing": {
+        "course": "Shadow Wood Country Club — South",
+        "focus": "A first plan for South, made from the published card and aerial photos, not from a round. Water is in play on most holes and the photos show which side. Yardages are from the White tees and are rough: 10 to 15 yards either way.",
+        "rules": [
+          "Know the wet side before you pull a club",
+          "Yards are from White, good to 10 to 15. Trust the markers",
+          "Photos are from fall 2022: sand and trees may have changed",
+          "Middle of the green: sand or water guards one side on most holes",
+          "Par 5s: 1, 7, 13, 18. Hardest by the card: 7 and 13",
+          "Hole numbers are not checked on the course yet. Tell Claude if one is off"
+        ],
+        "holes": [
+          {
+            "n": 1,
+            "par": 5,
+            "yds": 475,
+            "play": "Tee ball right of the bunker on the left edge at 200. The lay-up zone has sand on both sides from 335 to 370: stay short of it or go past it.",
+            "avoid": "Right of the green: a pond sits beyond it on that side",
+            "why": [
+              "Bunker on the left edge of the fairway, about 190 to 210",
+              "Two bunkers left at 335 to 370, one right-centre near 350",
+              "Bunker short-right of the green, small one back-left",
+              "The practice range runs along the right, behind a tree line"
+            ]
+          },
+          {
+            "n": 2,
+            "par": 4,
+            "yds": 377,
+            "play": "Start it up the right-centre. The straight line from the tee crosses the corner of the pond.",
+            "avoid": "Left off the tee: pond to about 130",
+            "why": [
+              "Pond on the left from the tee to about 130",
+              "Two bunkers at the far end of the pond, 100 to 125, on the line",
+              "Bunker front-left of the green and one right",
+              "Houses on both sides"
+            ]
+          },
+          {
+            "n": 3,
+            "par": 3,
+            "yds": 171,
+            "play": "Middle of the green.",
+            "avoid": "Short-right: the big bunker",
+            "why": [
+              "Large bunker short-right of the green, about 150 to 160",
+              "Second bunker long-left",
+              "Cart path and houses left"
+            ]
+          },
+          {
+            "n": 4,
+            "par": 4,
+            "yds": 404,
+            "play": "The fairway bunkers are staggered: right at 180 to 200, left at 225 to 235. Pick the gap that fits your club.",
+            "avoid": "Left early: pond from the tee to about 150",
+            "why": [
+              "Pond left from the tee to about 150",
+              "Bunker right at 180 to 200, bunker left-centre at 225 to 235",
+              "Bunker right of the green, about 375",
+              "Houses close on the right the whole way"
+            ]
+          },
+          {
+            "n": 5,
+            "par": 3,
+            "yds": 141,
+            "play": "Left half of the green.",
+            "avoid": "Right: the lake runs from tee to green",
+            "why": [
+              "Lake along the right the whole hole, and right of the green",
+              "Bunker behind the green",
+              "Trees left"
+            ]
+          },
+          {
+            "n": 6,
+            "par": 4,
+            "yds": 377,
+            "play": "Aim between the two fairway bunkers. The hole turns left at about 200.",
+            "avoid": "Left on the approach: pond from 250 to the green",
+            "why": [
+              "Lake right near the tee, to about 130; pond left from 30 to 130",
+              "Bunker left at 165 to 185; bunker right at the corner, 200 to 210",
+              "Second pond left of the fairway from 250 to the green",
+              "Two bunkers right of the green"
+            ]
+          },
+          {
+            "n": 7,
+            "par": 5,
+            "yds": 492,
+            "play": "Favour the right side all day. Everything left is wet from 200 in.",
+            "avoid": "Left: a long lake from about 200 to the green",
+            "why": [
+              "Stroke index 1",
+              "Pond left at the tee, then a sandy waste area left from 110 to 170",
+              "Bunker right at about 200 and another right at about 425",
+              "Bunker front-left of the green at 450, two more behind on the left",
+              "Road and trees right"
+            ]
+          },
+          {
+            "n": 8,
+            "par": 4,
+            "yds": 311,
+            "play": "Short par 4. The right side is dry. A tee shot that stops short of 200 keeps the big lake out of play.",
+            "avoid": "Left: pond at the tee, sand from 120 to 190, then lake from 200 to the green",
+            "why": [
+              "311 yards from White",
+              "Lake left from 200 to the green",
+              "Bunker back-right of the green",
+              "Trees and the road right"
+            ]
+          },
+          {
+            "n": 9,
+            "par": 4,
+            "yds": 372,
+            "play": "Right-centre off the tee, short of or past the two bunkers on the right at 175 to 205.",
+            "avoid": "Left: pond from the tee to 110, and water left of the green from 290 in",
+            "why": [
+              "Pond left from the tee to about 110",
+              "Two bunkers right at 175 to 205; one left at 215 to 235",
+              "Water left of the green from about 290",
+              "Bunker left of the green at about 350"
+            ]
+          },
+          {
+            "n": 10,
+            "par": 4,
+            "yds": 405,
+            "play": "Keep it right of centre. Water is on the left twice.",
+            "avoid": "Left: pond from the tee to about 150, then a second pond from 290 to the green",
+            "why": [
+              "Pond left from the tee to about 150",
+              "Second pond left from about 290 to the green",
+              "Bunker left of the green and one behind it on the right",
+              "Trees and the road right"
+            ]
+          },
+          {
+            "n": 11,
+            "par": 3,
+            "yds": 118,
+            "play": "Take enough club to carry the front bunker. Middle of the green.",
+            "avoid": "Short: the bunker in front, on the line, about 85 to 95",
+            "why": [
+              "Shortest hole on the card, stroke index 18",
+              "Bunker short of the green on the line",
+              "Trees both sides"
+            ]
+          },
+          {
+            "n": 12,
+            "par": 4,
+            "yds": 336,
+            "play": "Short par 4 to a green that sticks out into the lake. There is no need to get close: play to a number you like, left-centre.",
+            "avoid": "Right and long at the green: water. Right off the tee: pond from 60 to 130",
+            "why": [
+              "Pond right from about 60 to 130",
+              "Bunker centre-left of the fairway at about 145; bunker right at about 180",
+              "Lake right from 230 to the green and behind it",
+              "Pond left beyond the cart path from 200 to 300",
+              "Bunker left of the green"
+            ]
+          },
+          {
+            "n": 13,
+            "par": 5,
+            "yds": 485,
+            "play": "Tee ball up the left-centre: houses are tight on the right. The hole bends left at about 250, and the second shot stays left of the pond.",
+            "avoid": "Right on the second shot: pond from 200 to 420",
+            "why": [
+              "Stroke index 2",
+              "Pond left at the tee to about 60; bunker left at about 125",
+              "Houses close on the right for the first 150",
+              "Pond right from about 200 to 420",
+              "Bunkers on both sides at 320 to 350",
+              "Bunkers front-left and front-right of the green"
+            ]
+          },
+          {
+            "n": 14,
+            "par": 4,
+            "yds": 358,
+            "play": "The tee shot goes between two ponds. Take the club you hit straightest; the fairway opens to the left past 150.",
+            "avoid": "Both sides off the tee: pond left to 150, pond right to 200",
+            "why": [
+              "Pond left from the tee to about 150; pond right to about 200",
+              "Bunker right at about 200, at the end of the right pond",
+              "Bends slightly right at 250; woods left from 230 in",
+              "Bunker front-left of the green at about 335",
+              "Road right"
+            ]
+          },
+          {
+            "n": 15,
+            "par": 4,
+            "yds": 378,
+            "play": "Aim right of the fairway bunkers, away from the lake. The hole swings right, then back left to the green.",
+            "avoid": "Left: lake from 40 to 350",
+            "why": [
+              "Lake down the whole left side",
+              "Bunkers on the left edge of the fairway at about 215 and 250",
+              "Two bunkers right at 285 to 300",
+              "Bunker front-left of the green, one back-right"
+            ]
+          },
+          {
+            "n": 16,
+            "par": 4,
+            "yds": 341,
+            "play": "Right-centre off the tee. Come into the green from the left half.",
+            "avoid": "Left off the tee: pond to about 115. Right at the green: pond from 250 in",
+            "why": [
+              "Pond left from the tee to about 115",
+              "Bunker right-centre at 215 to 235; bunker left at about 260",
+              "Pond right from 250 to the green",
+              "Bunker right of the green beside the pond"
+            ]
+          },
+          {
+            "n": 17,
+            "par": 3,
+            "yds": 192,
+            "play": "Middle of the green. This is the long par 3.",
+            "avoid": "Short-left and short-right: a bunker on each front corner",
+            "why": [
+              "192 yards from White, stroke index 16",
+              "Large bunker front-left, smaller one front-right",
+              "Water is well right, beyond the cart path"
+            ]
+          },
+          {
+            "n": 18,
+            "par": 5,
+            "yds": 509,
+            "play": "Right side from tee to green. The lake follows the left edge.",
+            "avoid": "Left: lake from the tee to about 250, and again from 400 to the green",
+            "why": [
+              "Lake left from the tee to about 250",
+              "Bunkers on the left edge at about 150 and 220",
+              "Pair of bunkers right-centre at about 310; one left at about 390",
+              "Water left of the green from about 400",
+              "Practice range right, beyond the trees; clubhouse behind the green"
+            ]
+          }
+        ],
+        "sections": [
+          {
+            "t": "How this plan was made",
+            "k": "Card plus aerial photos. Nobody has walked it for this plan.",
+            "b": "Par, stroke index and White yardages are from the published card (GolfPass), read December 26, 2026. Water, sand, houses and bends were read by eye from US government aerial photos: NOAA flights from late September to early October 2022, placed on USDA/USGS photos.\n\nEach yardage is the White card yardage minus the distance from that spot to the green along the traced line, so it is rough: 10 to 15 yards either way, more if the White tee sits off the line."
+          },
+          {
+            "t": "What it cannot tell you",
+            "k": "No slopes, pins, wind, out of bounds, or anything built since 2022.",
+            "b": "The photos are flat and four years old. They do not show how greens tilt, where the pin is, where out of bounds runs, how firm it is, or a bunker added or filled in since. They were taken days after Hurricane Ian, so some trees may be gone.\n\nThe calls here are general ones from where the trouble is. They are not built from your shot pattern on this course, because there is none yet."
+          },
+          {
+            "t": "After you play it",
+            "k": "Your round replaces the guesses.",
+            "b": "Tell Claude which holes looked different, what you hit off each tee and where it finished. The plan gets rewritten around that, hole by hole."
+          }
+        ]
+      }
     }
   ]
 }
