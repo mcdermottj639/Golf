@@ -360,7 +360,12 @@ are null because the published ratings belong to different lengths. The older sa
 "Shadow Wood Country Club" stays: which course it recorded is unresolved, and the Preserve is
 a separate site. `tests/course-expansion-6.cjs` covers the cards, the trace provenance, the yardage
 agreement and the Play photos; `tests/course-expansion-6-browser.cjs` drives prep, the live hole and
-Play at 320 and 390.
+Play at 320 and 390. **v329:** South has a standing plan
+(`briefing-shadowwood-south-standing-20261226`) made from the card and the same photos, not from a
+round. Keep it that way until Jack reports a round there: hazards by side and by yards from White, no
+club named, no slope or green contour, and a rewrite, as a new feed entry, once he says what he saw.
+North has no plan. Play's Round prep row calls `window.todayPrep(course)`, which matches the course
+name exactly so North never opens South's plan.
 
 **Adding courses:** author a `data/course-prep/<id>.json` pack and its corresponding
 `<id>-osm.json` source subset, then add its slug to `catalog.json`. Run

@@ -4,6 +4,14 @@
 
 > Open it when: you need to know why something is the way it is, or you touch Play Links, Today, the widget file or installed updates. New release notes go at the top of this file. Newest first down to v292, then v200, then v154 to v291 in the order they were written. Search first (`grep -n "word" docs/claude/release-log.md`), then read those lines.
 
+## Round prep from Play, and South's first plan (v329)
+
+- December 26, 2026. Jack asked whether Round prep was missing from the new Caddie HQ and said it should be there. It was only under All tools. He chose a button on Play.
+- Play has a Round prep row under the scorecard link. `window.todayPrep(course)` in `app.js` opens the plan whose course name is exactly the one on screen (a dated plan still to come first, else the standing one), or the Round prep list when there is none. `todayExit(route, arg)` now passes the plan id through. Exact name only, because `courseMatches()` treats North and South as one facility.
+- Asked whether he wanted a South plan drafted for his OK, he answered "Just merge it", so `briefing-shadowwood-south-standing-20261226` went into `coach-feed.json` without a review. It is built from the card and the fall 2022 aerial photos, not from a round: where water, sand, houses and bends are on each hole, in yards from White. It names no club and describes no slope or green contour, and `tests/course-expansion-6.cjs` holds it to that.
+- How the yards were made: White card yardage minus the distance from the hazard to the green along the traced line, read off ticks drawn every 50 yards on a rotated photo of each hole. An automatic water mask was tried first and thrown away: it marked tree shadow as water on every hole. Sand detection was usable, water was not, so every hazard in the plan was read by eye.
+- Not checked: the plan against the course. North has no plan; nobody asked for one.
+
 ## Shadow Wood hole maps (v328)
 
 - December 26, 2026. Jack sent a screenshot of the Play screen's straight yardage line for Shadow Wood South and asked whether that was the best we could do. He chose tracing from public aerial photos, then said to merge it all live.

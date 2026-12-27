@@ -174,13 +174,14 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v328';
+const BUILD = 'v329';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v329', d:'2026-12-26', items:['Play has a Round prep button. It opens your plan for the course on screen, or the Round prep list if that course has no plan.','Shadow Wood South has a first plan: where the water and sand are on each hole, in yards from the White tees. It is made from the card and aerial photos from fall 2022, not from a round, so check it against what you see.'] },
   { b:'v328', d:'2026-12-26', items:['Shadow Wood North and South have real hole maps. In Today, Play shows an aerial photo of each hole with the tee-to-green line. In Courses, Interactive map measures from your spot to the green.','The lines are traced from public aerial photos taken in fall 2022, so a tree or bunker may have changed. North matched your round. South has not been checked on the course yet: tell me if a hole number looks wrong.','Only the route is drawn in Hole guide. Bunkers and water are not outlined there.'] },
   { b:'v327', d:'2026-12-26', items:['Shadow Wood North and South are in Courses, each with its own scorecard. Par and stroke index fill in when you start a live round, and Hole guide shows the yards from the tee.','Hole maps are not available for either course yet. South has tee ratings; for North, enter rating and slope from the card.'] },
   { b:'v326', d:'2026-12-25', items:['Real slopes · Course Prep, the live hole and Play Links show how far each hole climbs or drops, from USGS elevation, on 26 courses.','New in the live logger: tap how many yards you had into the green. It is optional, and it builds a hit rate by distance.','Coach shows where your strokes go: off the tee, into the green, short game and putting, against par.','Play Links · Your round plan shows on the tee, a side view appears inside 60 yards, and the back arrow goes to Links home. New sounds.'] },
@@ -12638,7 +12639,15 @@ window.todayFinish=function(input){
    S.rounds.push(card);bumpGearCounters();save();return true;
  }catch{S=JSON.parse(before);return false}
 };
-window.todayExit=function(route){
+// Play's Round prep row: the plan for the course on screen, or the Round prep list when that course has none.
+// A dated plan for a round still to come wins over the standing one. Exact course name only: North is not South.
+window.todayPrep=function(course){
+ const t=today(),same=b=>!!b.course&&!!course&&b.course.toLowerCase()===String(course).toLowerCase();
+ const plan=S.briefings.filter(b=>same(b)&&b.date&&b.date>=t).sort((a,b)=>a.date.localeCompare(b.date))[0]
+   ||S.briefings.find(b=>same(b)&&!b.date&&!b.discipline);
+ window.todayExit(plan?'briefing':'preps',plan?.id);
+};
+window.todayExit=function(route,arg){
  const el=document.getElementById('todayShell');
  let place=todayEntry();
  // Remember where he was reading. Under an open panel that was already noted.
@@ -12648,7 +12657,7 @@ window.todayExit=function(route){
  if(route==='home')savedDesign('classic');
  const u=new URL(location.href);u.searchParams.delete('today');history.replaceState(place||history.state,'',u);
  hqLeavingToday=true;
- try{render(route||'home',route==='links'?'today':undefined)}finally{hqLeavingToday=false}
+ try{render(route||'home',route==='links'?'today':arg)}finally{hqLeavingToday=false}
 };
 // how: 'launch' when the app opens on Today, 'back' when Back returns to it, else from a button in Classic.
 window.openCaddieToday=function(how){

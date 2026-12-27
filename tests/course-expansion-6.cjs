@@ -56,7 +56,27 @@ for(const id of ids){
   assert.ok(m.pts.every(([x,y])=>x>=10&&x<=380&&y>=45&&y<=375),id+' hole '+(i+1)+' line stays on the photo');
  });
 }
+// South's first standing plan: one new feed entry, every hole from the card, and nothing it cannot have a source for.
+const plans=feed.filter(e=>e.type==='briefing'&&/^Shadow Wood/.test(e.briefing.course));assert.equal(plans.length,1,'North has no plan: nobody asked for one');
+const plan=plans[0].briefing,southCard=read('shadow-wood-south'),whiteTee=southCard.tees.find(t=>t.id==='white');
+assert.equal(plans[0].id,'briefing-shadowwood-south-standing-20261226');assert.equal(feed.filter(e=>e.id===plans[0].id).length,1);
+assert.equal(plan.course,want['shadow-wood-south'].name);assert.equal(plan.date,undefined,'a standing plan has no date');
+assert.deepEqual(plan.holes.map(h=>h.n),Array.from({length:18},(_,i)=>i+1));
+assert.deepEqual(plan.holes.map(h=>h.par),want['shadow-wood-south'].par);assert.deepEqual(plan.holes.map(h=>h.yds),whiteTee.yards,'yards are the White card');
+for(const h of plan.holes){
+ assert.ok(h.play&&h.avoid&&h.why.length>=3,'hole '+h.n+' has a call, a miss to refuse and its reasons');
+ const text=[h.play,h.avoid,...h.why].join(' ');
+ // No club or carry is prescribed: the plan does not know his numbers on this course. No slope or green contour: a flat photo cannot show one.
+ assert.ok(!/\b(driver|wood|hybrid|iron|wedge|\d-iron)\b/i.test(text),'hole '+h.n+' names a club');
+ assert.ok(!/uphill|downhill|slope|tier|breaks?\b|elevated/i.test(text),'hole '+h.n+' describes ground the photo cannot show');
+ // Every yardage in the hole text fits inside the hole.
+ for(const m of text.matchAll(/\b(\d{2,3})\b/g))assert.ok(+m[1]<=h.yds||+m[1]===2022,'hole '+h.n+' quotes '+m[1]+' on a '+h.yds+'-yard hole');
+}
+assert.ok(/not from a round/.test(plan.focus)&&plan.rules.some(r=>/not checked on the course/.test(r))&&plan.rules.some(r=>/fall 2022/.test(r)));
+assert.ok(plan.sections.every(x=>x.t&&x.k&&x.b));
 const play=fs.readFileSync(path.join(root,'today/play.js'),'utf8');
 assert.ok(play.includes("window.COURSE_MAPS?.[course().id]")&&play.includes('NOAA and USDA/USGS, public domain'));
+assert.ok(play.includes('parent.todayPrep(this.dataset.course)'),'Play offers Round prep for the course on screen');
+const appJs=fs.readFileSync(path.join(root,'app.js'),'utf8');assert.ok(appJs.includes('window.todayPrep=function(course){')&&appJs.includes("window.todayExit(plan?'briefing':'preps',plan?.id);"));
 assert.ok(fs.readFileSync(path.join(root,'today/index.html'),'utf8').includes('<script src="course-maps.js"></script>'));
-console.log('PASS expansion 6: Shadow Wood North and South, 36 traced routes within 8% of the card, public-domain source kept apart from OSM, 36 Play photos, older entry kept.');
+console.log('PASS expansion 6: Shadow Wood North and South, 36 traced routes within 8% of the card, public-domain source kept apart from OSM, 36 Play photos, the South standing plan, older entry kept.');

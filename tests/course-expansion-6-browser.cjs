@@ -64,9 +64,25 @@ const want={North:{par:[5,4,3,4,4,5,4,3,4,4,4,5,3,4,4,3,4,5],si:[5,13,15,11,9,3,
   await f.locator('.plyMap').tap({position:{x:width/2,y:150}});assert.ok(await run(()=>!!document.querySelector('.plyMap')),'a tap on the photo keeps the planner up');
   await p.screenshot({path:process.env.SHOTS?process.env.SHOTS+'/play-'+k+'-'+width+'.png':undefined}).catch(()=>{});
  }
+ // Round prep from Play: the course on screen opens its own plan in Classic; a course with no plan opens the list.
+ const prep=async(id,name)=>{
+  if(!await p.locator('#todayShell').count()){await p.goto(url+'?today');await f.locator('.tdhero').waitFor();await run(()=>go('play'));}
+  await pick(id);
+  const b=await run(()=>{const e=document.querySelector('.plyPrep'),r=e.getBoundingClientRect();return {course:e.dataset.course,h:r.height,in:r.left>=0&&r.right<=innerWidth,fits:document.documentElement.scrollWidth<=innerWidth}});
+  assert.equal(b.course,name);assert.ok(b.h>=44&&b.in&&b.fits,'Round prep row is a full tap target at '+width);
+  await f.locator('.plyPrep').tap();await p.locator('#todayShell').waitFor({state:'detached'});
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Classic fits '+width);
+ };
+ await prep('shadow-wood-south','Shadow Wood Country Club — South');
+ assert.equal(await p.locator('#view .card h3').first().innerText(),'Shadow Wood Country Club — South');
+ assert.match(await p.locator('#view .card h2').first().innerText(),/Standing plan/i);assert.match(await p.locator('#view .backlink').innerText(),/Round Prep/i);
+ await prep('shadow-wood-north','Shadow Wood Country Club — North');
+ assert.equal(await p.locator('#view .card h3').filter({hasText:'Shadow Wood Country Club — North'}).count(),0,'North has no plan, so no plan page opens');
+ assert.ok(await p.locator('[data-action="open-briefing"]').count()>0,'the Round prep list opens instead');
+ await p.goto(url+'?today');await f.locator('.tdhero').waitFor();await run(()=>go('play'));
  await pick('sterling-farms');let h=await hero();assert.equal(h.href,'hole1.webp');assert.match(h.hint,/OpenStreetMap contributors/);
  await pick('pound-ridge');h=await hero();assert.equal(h.href,null);assert.match(h.hint,/Yardage schematic from the tee card/);assert.match(h.cap,/Yardage guide/i);
  assert.deepEqual(errors,[]);await context.close();
- }console.log('PASS expansion 6 browser: Shadow Wood North and South, traced maps with their own credit, live map button, 36 Play photos, 320 and 390.');
+ }console.log('PASS expansion 6 browser: Shadow Wood North and South, traced maps with their own credit, live map button, 36 Play photos, Round prep from Play, 320 and 390.');
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});
