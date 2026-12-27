@@ -4,6 +4,18 @@
 
 > Open it when: you need to know why something is the way it is, or you touch Play Links, Today, the widget file or installed updates. New release notes go at the top of this file. Newest first down to v292, then v200, then v154 to v291 in the order they were written. Search first (`grep -n "word" docs/claude/release-log.md`), then read those lines.
 
+## One-screen hole logger and a real scorecard on Play (v330)
+
+- December 27, 2026. Jack asked why the live round scorecard was "so much worse than it used to be" and for mockups. Play's Log hole sheet recorded strokes, putts, fairway, green and a tee club with steppers and a dropdown, and nothing about miss sides, OB, the club or yards in, or notes. He was shown three mockups and chose the one-screen logger with the paper-style card.
+- `drawScore()` in `today/play.js` is the logger: score chips from birdie to double with a fifth chip that opens a stepper, putts 0 to 4+, a Tee shot pad and an Into the green pad, a note, and Save. `breakdown()` and `grid()` draw the card as one table per nine. Tapping any cell of a hole's column opens that hole (`cardTap`).
+- It writes the Classic live card's own fields and codes: `fw`/`fmiss` (L, R, OB, or no side for Other), `gir`/`gmiss` (S, L, R, Lg, OB), `noshot`, `tee`, `app`, `ay` and `note`. The yards chips come from `APP_DIST`, handed over as `appDist` by `todayModel()`, so there is one vocabulary. `todayFinish()` turns the `app` club name into a key as it already did for `tee`.
+- The mockup showed Sand and Water chips on the tee shot. They were left out: Classic has no code for them, so they would have counted nowhere. Other and OB are there instead. Add them only with a matching code and readers in `app.js`.
+- Putts start empty. The old sheet started at two, so a hole saved without touching the row was filed as a two-putt. Do not bring a default back. A putt total, on the card and in `toRecord()`, is all or nothing, as it is in `liveRound()`.
+- The plan strip reads `briefings` for the course on screen by exact name, the same pick as `todayPrep()`. It shows the hole's `play` line, and `avoid` and `why` when opened. It writes nothing.
+- Play and Classic still keep separate drafts. That was not part of this change.
+- The logger fills the screen under 680px and fits without scrolling at 390 by 763. Under 375px the two pads stack and the sheet scrolls. `tests/today-scorecard-browser.cjs` drives it at 320 and 390 through the real buttons.
+- Not checked: a physical iPhone, the Duo open or half-folded, and a round on the course.
+
 ## Round prep from Play, and South's first plan (v329)
 
 - December 26, 2026. Jack asked whether Round prep was missing from the new Caddie HQ and said it should be there. It was only under All tools. He chose a button on Play.
