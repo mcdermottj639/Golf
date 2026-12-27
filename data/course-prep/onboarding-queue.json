@@ -3612,87 +3612,14 @@
       "evidence": [
         "coach-feed.json#add-shadowwood-north-20261226"
       ],
-      "status": "catalog-partial",
-      "coverageGaps": [
-        {
-          "hole": 1,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 2,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 3,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 4,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 5,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 6,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 7,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 8,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 9,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 10,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 11,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 12,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 13,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 14,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 15,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 16,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 17,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 18,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        }
-      ],
+      "status": "catalog-complete",
+      "coverageGaps": [],
       "completionCommit": null,
       "catalogId": "shadow-wood-north",
       "coverage": {
         "holes": 18,
-        "guides": 0,
-        "maps": 0
+        "guides": 18,
+        "maps": 18
       },
       "sourceUrls": [
         "https://www.golfpass.com/travel-advisor/courses/1907-north-course-at-shadow-wood-country-club/scorecard-and-layout",
@@ -3773,87 +3700,14 @@
       "evidence": [
         "coach-feed.json#add-shadowwood-south-20261226"
       ],
-      "status": "catalog-partial",
-      "coverageGaps": [
-        {
-          "hole": 1,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 2,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 3,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 4,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 5,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 6,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 7,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 8,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 9,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 10,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 11,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 12,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 13,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 14,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 15,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 16,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 17,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        },
-        {
-          "hole": 18,
-          "reason": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
-        }
-      ],
+      "status": "catalog-complete",
+      "coverageGaps": [],
       "completionCommit": null,
       "catalogId": "shadow-wood-south",
       "coverage": {
         "holes": 18,
-        "guides": 0,
-        "maps": 0
+        "guides": 18,
+        "maps": 18
       },
       "sourceUrls": [
         "https://www.golfpass.com/travel-advisor/courses/21460-south-course-at-shadow-wood-country-club",
@@ -4017,7 +3871,7 @@
   "progress": {
     "savedPlayedEntries": 51,
     "catalogSupportedEntries": 31,
-    "fullyMappedEntries": 22,
+    "fullyMappedEntries": 24,
     "remainingUniqueEntries": 19,
     "duplicateUmbrellaEntries": 1
   },
@@ -4130,56 +3984,6 @@
       ],
       "status": "map-source-needed",
       "note": "Official scorecard and live-round card available; no numbered source routes, so all 18 illustrated guides/maps are unavailable."
-    },
-    {
-      "catalogId": "shadow-wood-north",
-      "physicalHoles": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17,
-        18
-      ],
-      "status": "map-source-needed",
-      "note": "Published scorecard and live-round card available; no hole routes, greens or fairways are drawn in OpenStreetMap, so all 18 illustrated guides/maps are unavailable."
-    },
-    {
-      "catalogId": "shadow-wood-south",
-      "physicalHoles": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17,
-        18
-      ],
-      "status": "map-source-needed",
-      "note": "Published scorecard and live-round card available; no hole routes, greens or fairways are drawn in OpenStreetMap, so all 18 illustrated guides/maps are unavailable."
     }
   ],
   "batchHistory": [

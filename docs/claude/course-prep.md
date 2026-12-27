@@ -329,15 +329,38 @@ daily operations concluded while the property transitions to Pandion Club. Never
 that pack as a currently playable course. `tests/course-expansion-5.cjs` protects the 90
 scorecard holes, 85 maps/guides, original route IDs, map gaps and on-demand behavior.
 
-**v327 Shadow Wood (December 26, 2026, Jack's request):** `shadow-wood-north` and
-`shadow-wood-south` are scorecard-only, on-demand nonfavorites: 36 holes, no guides or maps.
-OpenStreetMap draws the club outline and no hole routes, greens or fairways, so every hole is
-`mapReady:false` and both `-osm.json` files have no features. Never trace routes from Google
-imagery. The per-hole rows are GolfPass's, not a club-issued card. South's Blue to Gold rows
-carry the published ratings for those exact lengths; South Black and all North ratings are
-null because the published ratings belong to different lengths. The older saved entry
+**v327 and v328 Shadow Wood (December 26, 2026, Jack's request):** `shadow-wood-north` and
+`shadow-wood-south` are on-demand nonfavorites: 36 holes. v327 shipped them scorecard-only, because
+OpenStreetMap draws the club outline and no hole routes, greens or fairways; both `-osm.json` files
+still have no features and stay that way. **v328 gives all 36 holes a route traced by Caddie HQ from
+public-domain US government aerial photos** (NOAA's Hurricane Ian response flights, fall 2022, about
+0.5 m per pixel, matched to USDA/USGS NAIP so the coordinates follow the orthoimagery). Never trace
+routes from Google imagery. The routes live in `<id>-trace.json` with source, license, method and
+accuracy; a pack that uses them carries a `trace` block and each hole a `traceId` instead of an
+`osmId`. `scripts/build-course-prep.cjs` refuses a trace that is not public domain, a hole with both
+ids, or a traced id that does not start with `trace-`. **A traced course is never credited to
+OpenStreetMap:** `mapCredit()` in `course-prep.js` writes the guide caption, the map caption and the
+Sources line from `course.trace`, and the Sources download points at the `-trace.json` file.
+Only the tee-to-green line is traced, so Hole guide shows the route band with no fairway, green,
+bunker or water outline; do not add outlines that were not traced from a source. Hole numbers were
+matched to the published card by yardage (every traced length is within 8% of the back-tee card) and
+by the ride from each green to the next tee. North has two real long rides: 2 to 3 (about 440 m) and
+7 to 8 (about 350 m), because holes 3 to 7 are a separate loop to the north. Jack said yes when asked
+whether the North numbering matched the round he played that day; **South has not been checked by a
+player**, so a report of a wrong hole number there is a data fix in the trace file, not a screen bug.
+The first sharp-photo pass moved South 11, 12 and 13: 12's back tee is the small round tee beside 11's
+green, and 12's green is the peninsula one. **The Play screen** (Today) shows a photo per hole:
+`today/course-maps.js` holds `window.COURSE_MAPS[courseId][holeIndex] = {src, pts}` in the same
+390 x 385 view as Sterling Farms' `maps.js`, and the 36 `today/sw/*.webp` files are in the shell so
+they open offline. `photo()` in `today/play.js` reads it; Sterling Farms keeps its own illustrations
+and credit, and a course with neither keeps the yardage schematic. The photos are from fall 2022,
+which the Play hint says. The per-hole card rows are GolfPass's, not a club-issued card. South's Blue
+to Gold rows carry the published ratings for those exact lengths; South Black and all North ratings
+are null because the published ratings belong to different lengths. The older saved entry
 "Shadow Wood Country Club" stays: which course it recorded is unresolved, and the Preserve is
-a separate site. `tests/course-expansion-6.cjs` covers both cards.
+a separate site. `tests/course-expansion-6.cjs` covers the cards, the trace provenance, the yardage
+agreement and the Play photos; `tests/course-expansion-6-browser.cjs` drives prep, the live hole and
+Play at 320 and 390.
 
 **Adding courses:** author a `data/course-prep/<id>.json` pack and its corresponding
 `<id>-osm.json` source subset, then add its slug to `catalog.json`. Run

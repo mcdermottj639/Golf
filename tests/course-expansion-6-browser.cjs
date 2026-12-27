@@ -1,4 +1,5 @@
-// Shadow Wood North and South on a phone: both in Courses, the right card in a live round, no invented map.
+// Shadow Wood North and South on a phone: both in Courses with traced routes and their own credit, the right
+// card and a map button in a live round, and a real hole photo with the route on the Play screen.
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const {server,chromium,state,ready}=require('./course-prep-browser.cjs');
@@ -7,8 +8,9 @@ const want={North:{par:[5,4,3,4,4,5,4,3,4,4,4,5,3,4,4,3,4,5],si:[5,13,15,11,9,3,
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/';
  const browser=await chromium.launch({headless:true,executablePath:process.env.CADDIE_CHROMIUM||(fs.existsSync('/tmp/chromium')?'/tmp/chromium':undefined),args:['--no-sandbox']});
  const shot=(p,n)=>process.env.SHOTS?p.screenshot({path:process.env.SHOTS+'/'+n+'.png'}):null;
- try{for(const width of [320,390])for(const k of ['North','South']){
+ try{for(const width of [320,390]){for(const k of ['North','South']){
   const context=await browser.newContext({viewport:{width,height:844},serviceWorkers:'block'}),p=await context.newPage(),errors=[];
+  await context.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort());
   p.setDefaultTimeout(20000);p.on('pageerror',e=>errors.push(e.message));
   const fits=async n=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),n+' fits '+width);
   await p.goto(url);await ready(p);const s=await state(p);
@@ -16,13 +18,55 @@ const want={North:{par:[5,4,3,4,4,5,4,3,4,4,4,5,3,4,4,3,4,5],si:[5,13,15,11,9,3,
   assert.deepEqual(s.geo.filter(g=>/^Shadow Wood/.test(g.course)).map(g=>g.place),['Estero, FL']);
   await p.locator('#nav [data-view="rounds"]').click();await p.locator('[data-action="open-course-prep"]').first().click();
   const id='shadow-wood-'+k.toLowerCase();await p.locator('#cp-courses').selectOption(id);await p.waitForFunction(id=>CaddieCoursePrep.courseId===id&&CaddieCoursePacks.ready(id),id);
-  assert.match(await p.locator('.cp-map-message h3').innerText(),/Map under review/);assert.equal(await p.locator('.cp-plan-table button').count(),18);assert.equal(await p.locator('#cp-route-map').count(),0);await fits('prep '+k);await shot(p,'prep-'+k+'-'+width);
+  await p.locator('[data-cp="mode"]').first().waitFor();await p.waitForTimeout(400);
+  // No club illustration here, so a mapped hole opens on Interactive map; without a Google key that is the Simple map.
+  assert.equal(await p.locator('[data-cp="mode"][aria-pressed="true"]').first().getAttribute('data-mode'),'map');
+  assert.equal(await p.locator('.cp-map-message').count(),0,'no Map under review');assert.equal(await p.locator('.cp-plan-table button').count(),18);
+  const caption=await p.locator('#cp-map-caption').innerHTML();
+  assert.match(caption,/Routes traced from NOAA and USDA\/USGS aerial photos/);assert.ok(!/OpenStreetMap/.test(caption),'traced routes are not credited to OpenStreetMap');
+  const sources=await p.locator('#cp-sources').innerHTML();
+  assert.ok(sources.includes('./data/course-prep/'+id+'-trace.json')&&/public domain/.test(sources)&&!/OpenStreetMap contributors/.test(sources));
+  await fits('map '+k);await shot(p,'map-'+k+'-'+width);
+  await p.locator('[data-cp="mode"][data-mode="guide"]').first().click();await p.locator('svg.cp-hole-art').first().waitFor();
+  assert.equal(await p.locator('svg.cp-hole-art [data-guide-point]').count(),2,'tee and green markers');
+  assert.equal(await p.locator('svg.cp-hole-art polygon[data-feature]').count(),0,'no outline is drawn that was not traced');
+  assert.match(await p.locator('#cp-map-caption, .cp-guide-caption, figcaption').allInnerTexts().then(a=>a.join(' ')),/not to scale/);
+  await fits('guide '+k);await shot(p,'guide-'+k+'-'+width);
   await p.locator('#nav [data-view="home"]').click();await p.locator('[data-action="live-new"]').first().click();
-  await p.locator('#lvCourse').fill('Shadow Wood Country Club — '+k);await p.locator('#lvCourse').dispatchEvent('input');await shot(p,'setup-'+k+'-'+width);await p.locator('[data-action="live-start"]').click();
+  await p.locator('#lvCourse').fill('Shadow Wood Country Club — '+k);await p.locator('#lvCourse').dispatchEvent('input');await p.locator('[data-action="live-start"]').click();
   const live=(await state(p)).live;assert.equal(live.course,'Shadow Wood Country Club — '+k);assert.deepEqual(live.holes.map(h=>h.par),want[k].par);assert.deepEqual(live.holes.map(h=>h.si),want[k].si);
-  assert.equal(await p.locator('[data-action="live-hole-map"]').count(),0);await fits('live '+k);await shot(p,'live-'+k+'-'+width);
-  await p.locator('[data-action="live-card-play"]').click();await p.waitForTimeout(700);/* the hole card slides in */await fits('hole '+k);await shot(p,'hole-'+k+'-'+width);
+  await fits('live '+k);
+  await p.locator('[data-action="live-card-play"]').click();await p.waitForTimeout(700);/* the hole card slides in */
+  assert.equal(await p.locator('[data-action="live-hole-map"]').count(),1,'the live hole offers its map');
+  assert.equal(await p.locator('[data-action="live-hole-guide"]').count(),1,'and its guide');await fits('hole '+k);await shot(p,'hole-'+k+'-'+width);
+  await p.locator('[data-action="live-hole-map"]').click();await p.locator('dialog[open]').first().waitFor();await p.waitForTimeout(500);
+  assert.match(await p.locator('dialog[open]').first().innerText(),/Hole 1/i);await fits('live map '+k);await shot(p,'livemap-'+k+'-'+width);
   assert.deepEqual(errors,[]);await context.close();
- }console.log('PASS expansion 6 browser: Shadow Wood North and South, exact live cards, no invented maps, 320 and 390.');
+ }
+ // Today → Play: the hole photo and its traced line, kept apart from Sterling Farms' illustrations and from courses with neither.
+ const context=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'}),p=await context.newPage(),errors=[];
+ await context.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort());p.setDefaultTimeout(20000);p.on('pageerror',e=>errors.push(e.message));
+ await p.goto(url+'?classic');await ready(p);await p.goto(url+'?today');
+ const f=p.frameLocator('#todayShell iframe');await f.locator('.tdhero').waitFor();const run=(fn,arg)=>f.locator('body').evaluate(fn,arg);
+ await run(()=>go('play'));
+ const pick=id=>run((_,id)=>{playX.prefs(D.prep.findIndex(c=>c.id===id))},id);
+ const hero=()=>run(()=>{const im=document.querySelector('.plyMap image'),lines=[...document.querySelectorAll('.plyMap polyline')];
+  return {href:im?.getAttribute('href')||null,turns:lines[0]?.getAttribute('points').trim().split(/\s+/).length,title:document.querySelector('.plyMapTitle').innerText,
+   hint:[...document.querySelectorAll('.plyHint')].map(e=>e.innerText).join(' '),cap:[...document.querySelectorAll('.plyCap')].map(e=>e.innerText).join(' '),
+   fits:document.documentElement.scrollWidth<=innerWidth,flag:(()=>{const r=document.querySelector('.plyFlag').getBoundingClientRect(),h=document.querySelector('.plyHero').getBoundingClientRect();return r.left>=h.left&&r.right<=h.right+1&&r.top>=h.top-1})()}});
+ const loads=src=>run((_,src)=>new Promise(done=>{const i=new Image;i.onload=()=>done(i.naturalWidth);i.onerror=()=>done(0);i.src=src}),src);
+ for(const k of ['north','south']){
+  await pick('shadow-wood-'+k);let h=await hero();
+  assert.equal(h.href,'sw/'+k+'-1.webp');assert.equal(await loads(h.href),780,'photo loads');assert.match(h.title,/Shadow Wood/);
+  assert.match(h.hint,/Aerial photo from fall 2022 · NOAA and USDA\/USGS, public domain/);assert.ok(!/OpenStreetMap|Yardage schematic/.test(h.hint));
+  assert.match(h.cap,/Shot planner · Hole 1/i);assert.ok(h.turns>=3,'hole 1 is a par 5 with a bend');assert.ok(h.fits&&h.flag,'Play '+k+' fits '+width);
+  for(let n=2;n<=18;n++){await run((_,n)=>playX.holePick(n-1),n);h=await hero();assert.equal(h.href,'sw/'+k+'-'+n+'.webp');assert.ok(await loads(h.href)===780&&h.fits&&h.flag,k+' hole '+n+' at '+width);}
+  await f.locator('.plyMap').tap({position:{x:width/2,y:150}});assert.ok(await run(()=>!!document.querySelector('.plyMap')),'a tap on the photo keeps the planner up');
+  await p.screenshot({path:process.env.SHOTS?process.env.SHOTS+'/play-'+k+'-'+width+'.png':undefined}).catch(()=>{});
+ }
+ await pick('sterling-farms');let h=await hero();assert.equal(h.href,'hole1.webp');assert.match(h.hint,/OpenStreetMap contributors/);
+ await pick('pound-ridge');h=await hero();assert.equal(h.href,null);assert.match(h.hint,/Yardage schematic from the tee card/);assert.match(h.cap,/Yardage guide/i);
+ assert.deepEqual(errors,[]);await context.close();
+ }console.log('PASS expansion 6 browser: Shadow Wood North and South, traced maps with their own credit, live map button, 36 Play photos, 320 and 390.');
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});

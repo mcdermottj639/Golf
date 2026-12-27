@@ -27,7 +27,14 @@
   "verified": "2026-12-26",
   "sourceLabel": "Published card (GolfPass), par and stroke index cross-checked",
   "osmSource": "https://www.openstreetmap.org/#map=16/26.40350/-81.79300",
-  "cardNote": "GolfPass publishes the per-hole men’s rows, par and stroke indexes, read December 26, 2026; it is not a club-issued card. All five rows add up to their totals. Pars and stroke indexes match a second published card. Rating and slope are left blank: the published ratings belong to slightly different lengths (the club’s site lists the back tees at 7,116, 73.9/131, against 7,101 here). Enter them from the card. The club has ten tee sets, so check the card and markers on arrival. No mapped hole routes exist, so all 18 guide and map views are unavailable.",
+  "trace": {
+    "source": "https://storms.ngs.noaa.gov/storms/ian/index.html",
+    "label": "Routes traced by Caddie HQ from NOAA and USDA/USGS aerial photos",
+    "license": "Public domain (US Government works)",
+    "retrieved": "2026-12-26",
+    "note": "Tee-to-green routes only, traced by eye. Greens roughly 5 to 10 yards, tees 10 to 15 yards."
+  },
+  "cardNote": "GolfPass publishes the per-hole men’s rows, par and stroke indexes, read December 26, 2026; it is not a club-issued card. All five rows add up to their totals. Pars and stroke indexes match a second published card. Rating and slope are left blank: the published ratings belong to slightly different lengths (the club’s site lists the back tees at 7,116, 73.9/131, against 7,101 here). Enter them from the card. The club has ten tee sets, so check the card and markers on arrival. OpenStreetMap has no hole routes here, so all 18 routes were traced by Caddie HQ from public US government aerial photos (NOAA, fall 2022, and USDA/USGS). Hole numbers were matched to this card by yardage; Jack said the North numbering matched his December 26, 2026 round. Only the tee-to-green line is traced: no bunker, water or green outlines.",
   "additionalSources": [
     "https://www.shadowwoodcc.com/course-overview",
     "https://naplesgolfguy.com/shadow-wood-country-club",
@@ -176,127 +183,109 @@
       "n": 1,
       "par": 5,
       "si": 5,
-      "mapReady": false,
-      "mapNote": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      "traceId": "trace-north-1"
     },
     {
       "n": 2,
       "par": 4,
       "si": 13,
-      "mapReady": false,
-      "mapNote": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      "traceId": "trace-north-2"
     },
     {
       "n": 3,
       "par": 3,
       "si": 15,
-      "mapReady": false,
-      "mapNote": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      "traceId": "trace-north-3"
     },
     {
       "n": 4,
       "par": 4,
       "si": 11,
-      "mapReady": false,
-      "mapNote": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      "traceId": "trace-north-4"
     },
     {
       "n": 5,
       "par": 4,
       "si": 9,
-      "mapReady": false,
-      "mapNote": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      "traceId": "trace-north-5"
     },
     {
       "n": 6,
       "par": 5,
       "si": 3,
-      "mapReady": false,
-      "mapNote": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      "traceId": "trace-north-6"
     },
     {
       "n": 7,
       "par": 4,
       "si": 1,
-      "mapReady": false,
-      "mapNote": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      "traceId": "trace-north-7"
     },
     {
       "n": 8,
       "par": 3,
       "si": 17,
-      "mapReady": false,
-      "mapNote": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      "traceId": "trace-north-8"
     },
     {
       "n": 9,
       "par": 4,
       "si": 7,
-      "mapReady": false,
-      "mapNote": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      "traceId": "trace-north-9"
     },
     {
       "n": 10,
       "par": 4,
       "si": 14,
-      "mapReady": false,
-      "mapNote": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      "traceId": "trace-north-10"
     },
     {
       "n": 11,
       "par": 4,
       "si": 2,
-      "mapReady": false,
-      "mapNote": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      "traceId": "trace-north-11"
     },
     {
       "n": 12,
       "par": 5,
       "si": 10,
-      "mapReady": false,
-      "mapNote": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      "traceId": "trace-north-12"
     },
     {
       "n": 13,
       "par": 3,
       "si": 16,
-      "mapReady": false,
-      "mapNote": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      "traceId": "trace-north-13"
     },
     {
       "n": 14,
       "par": 4,
       "si": 12,
-      "mapReady": false,
-      "mapNote": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      "traceId": "trace-north-14"
     },
     {
       "n": 15,
       "par": 4,
       "si": 4,
-      "mapReady": false,
-      "mapNote": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      "traceId": "trace-north-15"
     },
     {
       "n": 16,
       "par": 3,
       "si": 18,
-      "mapReady": false,
-      "mapNote": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      "traceId": "trace-north-16"
     },
     {
       "n": 17,
       "par": 4,
       "si": 8,
-      "mapReady": false,
-      "mapNote": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      "traceId": "trace-north-17"
     },
     {
       "n": 18,
       "par": 5,
       "si": 6,
-      "mapReady": false,
-      "mapNote": "No hole map yet. OpenStreetMap showed this club’s outline but no holes on December 26, 2026, so the map is left out rather than guessed. The scorecard works."
+      "traceId": "trace-north-18"
     }
   ]
 }

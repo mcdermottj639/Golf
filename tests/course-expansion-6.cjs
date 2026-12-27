@@ -1,5 +1,6 @@
 'use strict';
-// Shadow Wood North and South: two scorecard-only courses at one club, never mixed or mapped by inference.
+// Shadow Wood North and South: two courses at one club, never mixed. OpenStreetMap has no holes here, so the 36 routes
+// are traced from public-domain aerial photos and kept in their own source file with their own credit.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),vm=require('node:vm');
 const root=path.join(__dirname,'..'),read=n=>JSON.parse(fs.readFileSync(path.join(root,'data/course-prep',n+'.json')));
 const sum=a=>a.reduce((x,y)=>x+y,0),ids=['shadow-wood-north','shadow-wood-south'];
@@ -12,17 +13,50 @@ for(const id of ids){
  assert.deepEqual(c.holes.map(h=>h.par),w.par);assert.deepEqual(c.holes.map(h=>h.si),w.si);
  assert.deepEqual(c.tees.map(t=>[sum(t.yards.slice(0,9)),sum(t.yards.slice(9))]),w.nines);
  assert.deepEqual(c.tees.filter(t=>t.rating!==null&&t.slope!==null).map(t=>t.id),w.rated);
- assert.ok(c.holes.every(h=>h.mapReady===false&&h.mapNote&&h.osmId===undefined));
- assert.ok(pack.holes.every(h=>h.path.length===0));assert.deepEqual(pack.features,[]);assert.deepEqual(read(id+'-osm').features,[]);
+ const short=id.split('-').pop(),trace=read(id+'-trace');
+ assert.deepEqual(read(id+'-osm').features,[],'the OpenStreetMap file stays empty: nothing traced is filed as OSM');
+ assert.match(trace.license,/^Public domain/);assert.match(trace.source,/^https:\/\/storms\.ngs\.noaa\.gov\//);assert.ok(!/google/i.test(JSON.stringify(trace).replace('No Google imagery was used','')));
+ assert.equal(c.trace.source,trace.source);assert.equal(pack.trace.label,trace.attribution);
+ assert.deepEqual(trace.features.map(f=>f.id),c.holes.map(h=>'trace-'+short+'-'+h.n));
+ assert.ok(c.holes.every(h=>h.traceId==='trace-'+short+'-'+h.n&&h.osmId===undefined&&h.mapReady===undefined&&h.mapNote===undefined));
+ for(const h of pack.holes){
+  const f=trace.features[h.n-1];assert.deepEqual(h.path,f.path);assert.equal(+f.tags.ref,h.n);assert.equal(+f.tags.par,h.par);
+  assert.equal(f.cardYards,c.tees[0].yards[h.n-1],'compared with the back tee');
+  // Length along the traced line, in yards, must agree with the card and with the stored figure.
+  const yd=f.path.slice(1).reduce((s,p,i)=>{const a=f.path[i],m=Math.cos((a[0]+p[0])/2*Math.PI/180);return s+Math.hypot((p[1]-a[1])*111320*m,(p[0]-a[0])*110800)},0)/0.9144;
+  assert.ok(Math.abs(yd-f.tracedYards)<1.5,id+' hole '+h.n+' stored length');
+  assert.ok(Math.abs(yd/f.cardYards-1)<=0.08,id+' hole '+h.n+' is '+Math.round(yd)+' yd against a card of '+f.cardYards);
+  assert.ok(f.path.length>=(h.par===3?2:3)||h.par===4,'a par 5 bends');
+ }
+ // Each hole starts near the green before it: a wrong hole number would leave a long ride. North has two real
+ // long rides (2 to 3 is about 440 m, 7 to 8 about 350 m: holes 3 to 7 are a separate loop to the north); South has none over 220 m.
+ const gap=(a,b)=>Math.hypot((b[1]-a[1])*111320*Math.cos(a[0]*Math.PI/180),(b[0]-a[0])*110800);
+ for(let i=1;i<18;i++)if(i!==9)assert.ok(gap(pack.holes[i-1].path.at(-1),pack.holes[i].path[0])<(short==='north'?460:240),id+' ride to hole '+(i+1));
+ assert.deepEqual(pack.features,[],'routes only: no outlines are drawn from a guess');
 }
 const ctx={window:{}};vm.runInNewContext(fs.readFileSync(path.join(root,'course-prep-data.js'),'utf8'),ctx);
 const added=ctx.window.CADDIE_PREP_COURSES.filter(c=>ids.includes(c.id));assert.equal(added.length,2);
-for(const c of added){assert.ok(!c.defaultFavorite);assert.deepEqual(JSON.parse(JSON.stringify(c.coverage)),{holes:18,maps:0,guides:0});}
+for(const c of added){assert.ok(!c.defaultFavorite);assert.deepEqual(JSON.parse(JSON.stringify(c.coverage)),{holes:18,maps:18,guides:18});}
 const feed=JSON.parse(fs.readFileSync(path.join(root,'coach-feed.json'),'utf8')).entries;
 for(const id of ids)assert.equal(feed.filter(e=>e.type==='course-add'&&e.course.name===want[id].name).length,1);
 assert.ok(feed.some(e=>e.type==='course-add'&&e.course.name==='Shadow Wood Country Club'),'his older entry stays');
 assert.ok(!feed.some(e=>e.type==='course-remove'&&/Shadow Wood/.test(e.target)));
 assert.equal(feed.filter(e=>e.type==='geo'&&/^Shadow Wood/.test(e.geo.course)).pop().geo.place,'Estero, FL');
-const q=read('onboarding-queue');assert.ok(ids.every(id=>q.entries.some(e=>e.catalogId===id&&e.status==='catalog-partial')&&q.exceptions.some(e=>e.catalogId===id&&e.physicalHoles.length===18)));
+const q=read('onboarding-queue');assert.ok(ids.every(id=>q.entries.some(e=>e.catalogId===id&&e.status==='catalog-complete')&&!q.exceptions.some(e=>e.catalogId===id)));
 assert.equal(q.entries.find(e=>e.queueId==='shadow-wood-country-club').status,'identity-needed');
-console.log('PASS expansion 6: Shadow Wood North and South, 36 scorecard holes, no inferred maps, older entry kept.');
+// The Play screen has one photo and one line per hole, and the shell keeps them for offline use.
+const maps={};vm.runInNewContext(fs.readFileSync(path.join(root,'today/course-maps.js'),'utf8'),{window:maps});
+const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');assert.ok(sw.includes("'./today/course-maps.js'")&&sw.includes("'./today/sw/'+c+'-'+(i+1)+'.webp'"));
+assert.deepEqual(Object.keys(maps.COURSE_MAPS),ids);
+for(const id of ids){
+ const list=maps.COURSE_MAPS[id],pack=read('packs/'+id);assert.equal(list.length,18);
+ list.forEach((m,i)=>{
+  assert.equal(m.src,'sw/'+id.split('-').pop()+'-'+(i+1)+'.webp');assert.ok(fs.statSync(path.join(root,'today',m.src)).size>8000);
+  assert.equal(m.pts.length,pack.holes[i].path.length,'the photo line has the same turns as the route');
+  assert.ok(m.pts.every(([x,y])=>x>=10&&x<=380&&y>=45&&y<=375),id+' hole '+(i+1)+' line stays on the photo');
+ });
+}
+const play=fs.readFileSync(path.join(root,'today/play.js'),'utf8');
+assert.ok(play.includes("window.COURSE_MAPS?.[course().id]")&&play.includes('NOAA and USDA/USGS, public domain'));
+assert.ok(fs.readFileSync(path.join(root,'today/index.html'),'utf8').includes('<script src="course-maps.js"></script>'));
+console.log('PASS expansion 6: Shadow Wood North and South, 36 traced routes within 8% of the card, public-domain source kept apart from OSM, 36 Play photos, older entry kept.');

@@ -49,7 +49,8 @@ for(const course of catalog){
   const raw=JSON.parse(read('data/course-prep/'+course.id+'-osm.json'));
   P.openHole(1,course.id);assert.equal(P.courseId,course.id);
   assert.ok(P.render().includes(course.shortName));
-  for(const h of course.holes){if(!h.osmId){assert.equal(h.mapReady,false);assert.ok(h.mapNote);assert.equal(P.hasGuide(course,h),!!h.guide);continue;}const way=raw.features.find(f=>f.id===h.osmId);assert.deepEqual(clone(h.path),way.path);assert.ok(h.path.every(P.geo.pointOK));}
+  const traced=course.trace?JSON.parse(read('data/course-prep/'+course.id+'-trace.json')):null;
+  for(const h of course.holes){if(h.traceId){const way=traced.features.find(f=>f.id===h.traceId);assert.equal(h.osmId,undefined);assert.deepEqual(clone(h.path),way.path);assert.ok(h.path.every(P.geo.pointOK));continue;}if(!h.osmId){assert.equal(h.mapReady,false);assert.ok(h.mapNote);assert.equal(P.hasGuide(course,h),!!h.guide);continue;}const way=raw.features.find(f=>f.id===h.osmId);assert.deepEqual(clone(h.path),way.path);assert.ok(h.path.every(P.geo.pointOK));}
   const other=catalog.find(c=>c.id!==course.id);
   assert.equal(P.geo.pointOK(other.center),false,'course-specific GPS boundary');
   const plan=P.clean({tee:course.defaultTee,holes:{[course.defaultTee+':1']:{note:course.id,target:course.center,tee:other.center}}},course.id);

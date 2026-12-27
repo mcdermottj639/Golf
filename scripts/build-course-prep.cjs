@@ -9,6 +9,17 @@ assert.ok(ids.length);assert.equal(new Set(ids).size,ids.length);
 const courses=ids.map(id=>{
   assert.match(id,/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
   const c=read(id),raw=read(id+'-osm');assert.equal(c.id,id);
+  // A pack may carry routes traced by Caddie HQ from public-domain aerial photos where OpenStreetMap has none.
+  // They live in <id>-trace.json with their own provenance and never mix into the OSM source file.
+  const trace=c.trace?read(id+'-trace'):null;
+  if(trace){
+    assert.match(c.trace.source,/^https:\/\//);assert.equal(c.trace.source,trace.source,id+': trace source mismatch');
+    assert.equal(c.trace.license,trace.license,id+': trace license mismatch');assert.match(trace.license,/^Public domain/,id+': traced routes need a public-domain source');
+    assert.match(trace.retrieved,/^\d{4}-\d{2}-\d{2}$/);assert.ok(c.trace.label&&trace.method&&trace.accuracy,id+': trace requires provenance');
+    assert.ok(trace.features.every(f=>typeof f.id==='string'&&f.id.startsWith('trace-')),id+': trace feature ids must start with trace-');
+    assert.equal(new Set(trace.features.map(f=>f.id)).size,trace.features.length,id+': duplicate trace feature');
+  }
+  const sourceFeatures=trace?[...raw.features,...trace.features]:raw.features;
   for(const name of [c.id,c.name,...(c.aliases||[])]){
     const k=name.trim().toLowerCase().replace(/\s+/g,' ');
     // The slug and a human alias may normalize identically within one course.
@@ -46,8 +57,10 @@ const courses=ids.map(id=>{
   for(const h of c.holes){
     if(h.mapReady===false)assert.ok(h.mapNote,id+': explain unavailable hole map');
     if(h.guide)assert.match(h.guide,/^https:\/\//);
-    if(h.mapReady===false&&!h.osmId){h.path=[];continue;}
-    const way=raw.features.find(f=>f.id===h.osmId);
+    assert.ok(!(h.osmId&&h.traceId),id+': one route source per hole');
+    if(h.traceId)assert.ok(trace,id+': traced hole without a trace file');
+    if(h.mapReady===false&&!h.osmId&&!h.traceId){h.path=[];continue;}
+    const way=h.traceId?trace.features.find(f=>f.id===h.traceId):raw.features.find(f=>f.id===h.osmId);
     assert.ok(way,id+': missing source way for hole '+h.n);
     assert.equal(way.tags.golf,'hole');assert.equal(+way.tags.ref,h.sourceRef||h.n);
     if(h.sourceNine)assert.equal(way.tags[c.sourceNineTag||'golf:course:name'],h.sourceNine,id+': wrong physical nine for hole '+h.n);
@@ -76,7 +89,7 @@ const courses=ids.map(id=>{
     assert.ok(correction.confirmed&&correction.note,id+': correction requires provenance');
     corrections.set(correction.id,correction.to);
   }
-  c.features=raw.features.flatMap(f=>{
+  c.features=sourceFeatures.flatMap(f=>{
     const kind=f.tags.golf==='water_hazard'||f.tags.golf==='lateral_water_hazard'||f.tags.natural==='water'?'water':f.tags.natural==='wood'||f.tags.landuse==='forest'?'wood':corrections.get(f.id)||f.tags.golf;
     return ['fairway','green','bunker','water','tee','rough','wood'].includes(kind)?[{kind,id:f.id,path:f.path}]:[];
   });
