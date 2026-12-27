@@ -12523,8 +12523,15 @@ function coursePrepNote(course, n){
 // Resolve standing research by declared course identity; never copy it into map notes.
 function coursePrepStanding(id){
   const source=window.CaddieCoursePrep?.findCourse(id);if(!source)return null;
-  const plans=S.briefings.filter(b=>b.course&&!b.date&&(
-    window.CaddieCoursePrep.findCourse(b.course)?.id===source.id || courseMatches(b.course,source.name)));
+  // LAB · A plan named for ANOTHER mapped course is never this course's plan. The tolerant
+  // match drops an em-dash suffix, so with no plan of its own Shadow Wood North was handed
+  // South's hole calls. Tolerance is kept only for a name that is no mapped course at all
+  // (an event suffix such as "— Scramble").
+  const plans=S.briefings.filter(b=>{
+    if(!b.course||b.date)return false;
+    const named=window.CaddieCoursePrep.findCourse(b.course);
+    return named ? named.id===source.id : courseMatches(b.course,source.name);
+  });
   return preferExact(plans,source.name,b=>b.course)[0] || null;
 }
 // LAB · Play Links "play your plan". One hole of the standing plan, read through briefHole()

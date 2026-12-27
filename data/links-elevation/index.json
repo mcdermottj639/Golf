@@ -127,6 +127,18 @@
    "withGreenFit": 18,
    "points": 983
   },
+  "shadow-wood-north": {
+   "holes": 18,
+   "withElevation": 18,
+   "withGreenFit": 18,
+   "points": 1315
+  },
+  "shadow-wood-south": {
+   "holes": 18,
+   "withElevation": 18,
+   "withGreenFit": 18,
+   "points": 1325
+  },
   "sterling-farms": {
    "holes": 18,
    "withElevation": 18,
