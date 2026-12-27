@@ -174,13 +174,14 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v332';
+const BUILD = 'v333';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v333', d:'2026-12-27', items:['Today · On the hole screen, tap the hole name to jump to any hole.','Close and Card no longer hide under the clock and signal on your phone, and the hole fits the folded screen.','New: Discard this round, in the hole list and on the scorecard. It clears the card you are filling in and asks first. Finished rounds are not touched.'] },
   { b:'v332', d:'2026-12-27', items:['Today · Play now asks how long the putt you holed was, or Given, once you tap your putts. Classic has always asked. Rounds finished in Play carry it into your putting stats.','Your fairways, greens, putts and up and down show on the hole screen from the second hole on. Tap them for Live stats: where your misses go, your scoring, the putts you holed by length, and how you stand against last time here.','The scorecard shows up and down, a note when an OB cost you strokes, and how you stand against your last round here.','Hole guide on the hole screen opens the photo or drawing of the hole with your plan. Back returns to the hole with your taps kept.','The tee shot box shows the club you hit last time here and where it finished.'] },
   { b:'v331', d:'2026-12-27', items:['Fixed: Shadow Wood North was showing South\'s hole plan in Courses and in Play Links. North has no plan yet, so it now shows none.'] },
   { b:'v330', d:'2026-12-27', items:['Today · Logging a hole is one screen. Tap your score, your putts, and where the tee shot and the shot into the green finished, then Save. Only the score is needed.','The scorecard reads like a paper card: both nines, a circle for a birdie, a square for a bogey, and L, R, S or Lg where you missed. Tap a hole to log or change it.','Your plan for the hole shows at the top when the course has one.','Putts stay blank until you tap a number. A hole you skip no longer counts as two putts.','Rounds finished in Play now carry your misses, OB, the club and yards into the green, and your notes into your stats, the same as Classic.'] },

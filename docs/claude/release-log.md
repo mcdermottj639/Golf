@@ -4,6 +4,16 @@
 
 > Open it when: you need to know why something is the way it is, or you touch Play Links, Today, the widget file or installed updates. New release notes go at the top of this file. Newest first down to v292, then v200, then v154 to v291 in the order they were written. Search first (`grep -n "word" docs/claude/release-log.md`), then read those lines.
 
+## Play hole screen: pick a hole, reach Close on the Duo, discard a round (v333)
+
+- December 27, 2026, from Jack's screenshot of the hole screen on his phone: "Need to be able to pick which hole, need to be able to exit and remove any stay in for for when I'm testing or something don't see how to reset".
+- **Why he could not exit.** The iPhone Duo draws its clock, battery and signal over the top right corner of the page, about 100px wide and 160px tall, and the hole screen had Close, Card and the running score there. v330 and v332 were only driven at 320 and 390 wide, where nothing covers that corner. Now, at 420px wide or more and 720px tall or less (the folded 466 by 677 and the open 960 by 676), the header keeps 100px clear on the right, and so do every sheet's Close button and the scorecard's total. Keyed to the size, never to a device name. `env(safe-area-inset-right)` is in the same `max()` but is not relied on: Today runs in an iframe.
+- **Folded fit.** At 420 to 679 wide and 720 tall or less the course line is hidden and the running score sits beside Card and Close, so the hole fits 466 by 677 without scrolling. With the made-putt row open it still scrolls about 65px; Save stays pinned.
+- **Pick a hole.** The hole name is a button (`holes(true)`): the hole list opens over the hole, a hole there opens its entry (`jump`), and Back returns with the taps kept. If the hole has taps that are not saved, the list says so before they can be lost. Nothing is saved for him on the way out.
+- **Discard this round** (`confirmDiscard`, `discard`) is in the hole list and on the scorecard, only when the draft has a hole. It deletes the draft for this course and tee, which also drops its club picks, exactly as Finish does. It asks first. It never touches a finished round: there is still no way to delete one from the app, in Play or in Classic, and that was not built here.
+- `tests/today-hole-nav-browser.cjs` drives all of it at 320, 390, 466 by 677 and 960 by 676.
+- Not verified: the real phone. The 100px comes from his Nov 12 screenshots and today's; if a control is still covered, the screenshot will show by how much.
+
 ## Play: the putt you holed, live stats and the hole guide (v332)
 
 - December 27, 2026, on Jack's tap after three mockups ("Build it as shown"). All of it is in `today/play.js`; `todayModel()` in `app.js` now hands over `puttDist` (`PUTT_DIST`) beside `appDist`.

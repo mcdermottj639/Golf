@@ -37,10 +37,18 @@ function refresh(keep=false){close();remember();render(keep)}
 function prefs(i){S.course=i;notice='';refresh()}
 function holePick(i){let len=course().holes.length;draft().h=(i+len)%len;notice='';refresh()}
 function use(i){draft().plan[hole().n]=choose(i);refresh()}
-function holes(){
- let f=course(),a=draft().scores;
- sheet('Select a hole',f.holes.map((v,i)=>(i%9===0?(i?'</div>':'')+caption(esc(v.sourceNine||('Holes '+v.n+'–'+(v.n+8))))+'<div class="plyGrid">':'')+btn('<b>'+(v.sourceRef||v.n)+'</b><small>'+(a[v.n]?'Score '+a[v.n].s:tee().yards[i]+' yd')+'</small>','holePick('+i+')',(i===draft().h?'isOn':'')+(a[v.n]?' logged':''))).join('')+'</div>'+hint('Select any hole to plan or edit it. Scores stay with the selected course and tee.'))
+// The hole list. From the hole screen it jumps straight to another hole's entry, and Back keeps the taps.
+// Either way it carries the one way to throw a draft card away.
+function holes(here){
+ let f=course(),a=draft().scores,inLog=here===true&&!!editor,dirty=inLog&&ui.start!==JSON.stringify(editor),n=Object.keys(a).length;
+ sheet('Select a hole',f.holes.map((v,i)=>(i%9===0?(i?'</div>':'')+caption(esc(v.sourceNine||('Holes '+v.n+'–'+(v.n+8))))+'<div class="plyGrid">':'')+btn('<b>'+(v.sourceRef||v.n)+'</b><small>'+(a[v.n]?'Score '+a[v.n].s:tee().yards[i]+' yd')+'</small>',(inLog?'jump(':'holePick(')+i+')',((inLog?v.n===editor.n:i===draft().h)?'isOn':'')+(a[v.n]?' logged':''))).join('')+'</div>'+
+  hint(inLog?(dirty?'Hole '+editor.n+' has taps that are not saved. Choosing another hole drops them. Back keeps them.':'Choose any hole to log or change it.'):'Select any hole to plan or edit it. Scores stay with the selected course and tee.')+
+  (n?btn('Discard this round','confirmDiscard()','plyLink'):''),inLog?'drawScore()':null)
 }
+function jump(i){edit(course().holes[i].n)}
+// Throws the draft card away: its holes and its club picks. A finished round is a record and is never touched here.
+function confirmDiscard(){let n=liveRows().length;sheet('Discard this round?',caption(esc(course().shortName)+' · '+esc(tee().name)+' tees')+hint('This removes the '+n+' hole'+(n===1?'':'s')+' logged on this card and its club picks, and starts a blank card for this course and tee. Finished rounds are not touched. It cannot be undone.')+btn('Discard round','discard()','btn plyWide lgDanger')+btn('Keep it','card()','btn alt plyWide'),'card()')}
+function discard(){delete S.drafts[key()];editor=null;notice='Round discarded. The card is blank.';refresh()}
 function chooseCourse(){
  const specs=courses.map((f,i)=>({f,i})).sort((a,b)=>(b.i===S.course)-(a.i===S.course)||rowsForSet(b.f)-rowsForSet(a.f)||a.f.name.localeCompare(b.f.name));
  sheet('Choose a course','<input class="plyFind" type="search" placeholder="Search courses or towns" aria-label="Search courses or towns" oninput="playX.search(this)"><div class="plyResults">'+specs.map(({f,i})=>row('<strong>'+esc(f.name)+'</strong><small>'+esc(f.place)+' · '+f.holes.length+' holes</small>',rowsForSet(f)?rowsForSet(f)+' logged':f.tees.length+' tee'+(f.tees.length>1?'s':''),'prefs('+i+')',S.course===i)).join('')+'</div><p hidden id="plyNone">No courses match.</p>')
@@ -151,13 +159,13 @@ function lastLine(n,par){
 function score(){
  let h=hole(),existing=draft().scores[h.n];editor={n:h.n,par:h.par,s:h.par,putts:null,fw:null,gir:null,tee:'',yards:yards(),...existing};
  if(h.par===3){editor.fw=null;delete editor.fmiss;delete editor.app;delete editor.noshot}
- ui={more:false,note:!!editor.note};drawScore()
+ ui={more:false,note:!!editor.note,start:JSON.stringify(editor)};drawScore()
 }
 function drawScore(){
  let e=editor,f=course(),at=f.holes.findIndex(h=>h.n===e.n),h=f.holes[at],lastIn=at===f.holes.length-1,logged=draft().scores[e.n],rows=liveRows(),par3=e.par===3,p=brief()?.holes.find(x=>x.n===e.n),d=e.s-e.par,t=tally(rows);
  const names=D.carries.map(x=>x.club),quick=[e.tee,selected().club,'Driver','Mini Driver'].filter((c,i,a)=>c&&a.indexOf(c)===i&&(c===e.tee||names.includes(c))).slice(0,2);
  const ay=(D.appDist||[]).find(x=>x.k===e.ay),yardBtn=chip(ay?esc(ay.lab):'Yards','pickYards()',!!ay,'','Yards to the hole'+(ay?', '+ay.lab:''));
- const top='<div class="lgTop"><div class="lgTopRow"><div class="lgTitle"><div class="lgEye">'+esc(f.shortName)+' · '+esc(tee().name)+'</div><h2 id="plySheetName">Hole '+esc(h.sourceRef||e.n)+'</h2><div class="lgSub">Par '+e.par+' · '+e.yards+' yd'+(h.si?' · Index '+h.si:'')+'</div></div>'+
+ const top='<div class="lgTop"><div class="lgTopRow"><div class="lgTitle"><div class="lgEye">'+esc(f.shortName)+' · '+esc(tee().name)+'</div><h2 id="plySheetName"><button type="button" class="plyBtn lgHole" aria-label="Hole '+esc(h.sourceRef||e.n)+', choose another hole" onclick="playX.holes(true)">Hole '+esc(h.sourceRef||e.n)+ico('down',18)+'</button></h2><div class="lgSub">Par '+e.par+' · '+e.yards+' yd'+(h.si?' · Index '+h.si:'')+'</div></div>'+
   '<div class="lgTopSide">'+(rows.length?'<span class="lgRun"><b>'+plus(diff(rows))+'</b>thru '+rows.length+'</span>':'')+'<div class="lgTopBtns">'+btn('Card','card(true)','','Scorecard')+btn(ico('close',19),'close()','lgX','Close')+'</div></div></div>'+
   '<div class="lgProg" aria-hidden="true">'+f.holes.map(x=>'<i class="'+(draft().scores[x.n]?'done':'')+(x.n===e.n?' now':'')+'"></i>').join('')+'</div>'+
   (rows.length?btn([['Fairways',frac(t.fw)],['Greens',frac(t.gir)],['Putts',t.putts??'—'],['Up &amp; down',frac(t.ud)]].map(([k,v])=>'<span><small>'+k+'</small><b>'+v+'</b></span>').join('')+ico('chevron',16),'stats(true)','lgStrip','Live stats. Fairways '+frac(t.fw)+', greens '+frac(t.gir)+', putts '+(t.putts??'not complete')+', up and down '+frac(t.ud)):'')+'</div>';
@@ -302,7 +310,7 @@ function edit(n){draft().h=course().holes.findIndex(h=>h.n===n);refresh();score(
 // Opened from the hole logger, Back returns to the hole with its taps intact.
 function card(fromHole){
  let a=toRecord(),n=hole().n,back=fromHole===true&&editor&&editor.n===n?'drawScore()':'',done=a.holes.length>=course().holes.length;
- sheet('Scorecard',breakdown(a,true)+(S.saved.length?row('Saved rounds',S.saved.length,'archive()'):'')+hint(volatile?'Scores are available in this tab only.':'Drafts and finished rounds stay in this browser.')+
+ sheet('Scorecard',breakdown(a,true)+(S.saved.length?row('Saved rounds',S.saved.length,'archive()'):'')+hint(volatile?'Scores are available in this tab only.':'Drafts and finished rounds stay in this browser.')+(a.holes.length?btn('Discard this round','confirmDiscard()','plyLink'):'')+
   '<div class="scActs'+(a.holes.length?done?' scTwo':' scThree':'')+'">'+(a.holes.length?btn('Live stats','stats('+(back?'true':'')+')','btn alt'):'')+(done?btn('Finish & save round','confirmFinish()','btn'):btn((draft().scores[n]?'Edit hole ':'Log hole ')+esc(hole().sourceRef||n),back||'score()','btn')+(a.holes.length?btn('Finish','confirmFinish()','btn alt','Finish and save round'):btn('Choose a hole','holes()','btn alt')))+'</div>',back,{cls:'scTall'})
 }
 function confirmFinish(){
@@ -316,7 +324,7 @@ function finish(){let r=toRecord();if(!r.holes.length)return;
  S.saved.push(r);delete S.drafts[key()];notice='Round saved · '+r.score+' strokes · '+plus(r.score-r.par);refresh();viewSaved(S.saved.length-1)}
 function archive(){sheet('Saved rounds',hint(volatile?'Current tab only':'Stored only in this browser.')+S.saved.map((r,i)=>row('<strong>'+esc(r.course)+'</strong><small>'+dt(r.date)+' · '+r.holes.length+' holes · '+esc(r.tees)+'</small>',r.score+' ('+plus(r.score-r.par)+')','viewSaved('+i+')')).reverse().join(''))}
 function viewSaved(i){let r=S.saved[i];sheet('Round · '+dt(r.date),breakdown(r)+btn('All saved rounds','archive()','btn alt plyWide'),'archive()',{cls:'scTall'})}
-window.playX={close,tees,changeTee,search,chooseCourse,prefs,holePick,holes,ironPicker,use,aim,point,score,change,commit,tick,card,drawScore,edit,archive,viewSaved,finish,confirmFinish,updateTarget,clearScore,remove,setScore,more,setPutts,fwSet,grSet,noShot,club,pick,pickYards,setAy,noteOpen,cardTap,setPm,setGimme,guide,stats,note:v=>editor.note=v,teeClub:v=>editor.tee=v,bag:n=>go('bag',{target:n})};
+window.playX={close,tees,changeTee,search,chooseCourse,prefs,holePick,holes,ironPicker,use,aim,point,score,change,commit,tick,card,drawScore,edit,archive,viewSaved,finish,confirmFinish,updateTarget,clearScore,remove,setScore,more,setPutts,fwSet,grSet,noShot,club,pick,pickYards,setAy,noteOpen,cardTap,setPm,setGimme,guide,stats,jump,confirmDiscard,discard,note:v=>editor.note=v,teeClub:v=>editor.tee=v,bag:n=>go('bag',{target:n})};
 views.play=arg=>{
  if(arg){
   let i=typeof arg.course==='number'?arg.course:courses.findIndex(c=>[c.id,c.name,c.shortName].includes(arg.course));
@@ -416,6 +424,13 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 @media(max-height:800px) and (max-width:679px){.lgFull .plySheetContent{gap:8px;padding-top:9px}.plyBtn.lgScore{min-height:54px}.plyBtn.lgPutt{min-height:44px}.plyBtn.lgChip.lgTall{min-height:44px}.lgTop{padding-bottom:9px}.lgTop h2{font-size:29px}.lgProg{margin-top:7px}.lgTop .plyBtn.lgStrip{margin-top:7px;min-height:44px}.lgFull .lgLab{margin-bottom:4px}.lgPad{padding:8px;gap:5px}.lgPads{gap:8px}.lgFoot{padding-top:6px}#plySheet .lgSaveRow .plyBtn.btn{min-height:50px}}
 .scActs.scOne{grid-template-columns:1fr}.scActs{display:grid;grid-template-columns:1fr 116px;gap:8px;margin-top:6px;padding:8px 0 calc(14px + var(--low));position:sticky;bottom:0;background:var(--bg)}#plySheet .scActs .plyBtn.btn{min-height:52px}
 @media(min-width:680px){#plySheet.lgFull,#plySheet.scTall{max-height:calc(100dvh - 20px)}.lgTop{position:static}}
+.lgTop h2 .plyBtn.lgHole{border:0;border-radius:8px;padding:0;margin:-4px 0;gap:5px;font:inherit;letter-spacing:inherit;text-align:left}.lgHole svg{opacity:.85}
+#plySheet .plyBtn.btn.lgDanger{background:var(--bad);border-color:var(--bad);color:var(--bg)}
+/* The iPhone Duo draws its clock and signal over the top right corner, about 100px wide, on both screens (466 by 677 folded,
+   960 by 676 open). Nothing to tap may sit there: the first build put Close and Card under it. Keyed to the size, never a name. */
+@media(min-width:420px) and (max-height:720px){.lgTop{padding-right:max(var(--pad),100px,env(safe-area-inset-right,0px))}#plySheet .plySheetHead,#plySheet .scTop{padding-right:78px}}
+/* Folded, the screen is 677 tall. Without the course line and with the score beside the buttons the hole fits it; the made-putt row still scrolls. */
+@media(min-width:420px) and (max-width:679px) and (max-height:720px){.lgTop .lgEye{display:none}.lgTopSide{flex-direction:row;align-items:center;gap:6px}.lgTop h2{font-size:27px;white-space:nowrap}.lgRun{padding:2px 9px}.lgRun b{font-size:19px}}
 @media(max-width:374px){.lgPads{grid-template-columns:1fr}.scM{width:21px;height:21px;font-size:14px}.scCard th:first-child{padding-left:5px}.lgTop h2{font-size:29px}}
 .plyTable>div,.plyTable>button{display:grid;grid-template-columns:repeat(6,1fr);width:100%;font-size:14px;gap:0;text-align:center;border-bottom:1px solid var(--line);padding:9px 0}.plyTable b{font-size:12px;color:var(--muted)}.plyTable>button span:first-child{color:var(--accent)}
 @media(min-width:680px){#plySheet{max-width:min(510px,calc(50vw - 24px));margin-right:max(12px,calc(50vw - 535px))}.plyHero{height:clamp(310px,calc(100dvh - 310px),610px)}.plySecond.pane{padding-top:22px}.plyMapTitle .plyCourse{font-size:26px}.plyHeading{max-width:calc(100% - 75px)}}
