@@ -1,0 +1,474 @@
+{
+ "status": "draft: hole numbers inferred from card yardages, not yet confirmed by the player or a club map",
+ "source": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer",
+ "sourceLabel": "USDA, USGS The National Map: Orthoimagery (NAIP). Data refreshed June 2024. Public domain.",
+ "retrieved": "2026-12-26",
+ "license": "Public domain (US Government work)",
+ "method": "Tee, turn and green points picked by eye from export images at 0.0000065 degrees per pixel. The service cache is about 2 m per pixel here, so green centres are good to roughly 5 m and tees to 10-15 m. No Google or OpenStreetMap geometry was used. First point is an approximate back tee, last point is the green centre.",
+ "features": [
+  {
+   "id": "sw-south-1",
+   "tags": {
+    "golf": "hole",
+    "ref": "1",
+    "par": "5"
+   },
+   "cardYards": 486,
+   "tracedYards": 474,
+   "path": [
+    [
+     26.4060325,
+     -81.7887725
+    ],
+    [
+     26.404375,
+     -81.78926
+    ],
+    [
+     26.403075,
+     -81.78991
+    ],
+    [
+     26.402373,
+     -81.7902675
+    ]
+   ]
+  },
+  {
+   "id": "sw-south-2",
+   "tags": {
+    "golf": "hole",
+    "ref": "2",
+    "par": "4"
+   },
+   "cardYards": 458,
+   "tracedYards": 465,
+   "path": [
+    [
+     26.4016775,
+     -81.78939
+    ],
+    [
+     26.4008,
+     -81.7877
+    ],
+    [
+     26.4001825,
+     -81.78549
+    ]
+   ]
+  },
+  {
+   "id": "sw-south-3",
+   "tags": {
+    "golf": "hole",
+    "ref": "3",
+    "par": "3"
+   },
+   "cardYards": 201,
+   "tracedYards": 214,
+   "path": [
+    [
+     26.4005725,
+     -81.785022
+    ],
+    [
+     26.402308,
+     -81.784658
+    ]
+   ]
+  },
+  {
+   "id": "sw-south-4",
+   "tags": {
+    "golf": "hole",
+    "ref": "4",
+    "par": "4"
+   },
+   "cardYards": 442,
+   "tracedYards": 442,
+   "path": [
+    [
+     26.4029125,
+     -81.7842875
+    ],
+    [
+     26.403322,
+     -81.785165
+    ],
+    [
+     26.404063,
+     -81.7864
+    ],
+    [
+     26.404843,
+     -81.7877195
+    ]
+   ]
+  },
+  {
+   "id": "sw-south-5",
+   "tags": {
+    "golf": "hole",
+    "ref": "5",
+    "par": "3"
+   },
+   "cardYards": 169,
+   "tracedYards": 167,
+   "path": [
+    [
+     26.406442,
+     -81.787895
+    ],
+    [
+     26.407365,
+     -81.7867575
+    ]
+   ]
+  },
+  {
+   "id": "sw-south-6",
+   "tags": {
+    "golf": "hole",
+    "ref": "6",
+    "par": "4"
+   },
+   "cardYards": 423,
+   "tracedYards": 428,
+   "path": [
+    [
+     26.407118,
+     -81.786088
+    ],
+    [
+     26.40652,
+     -81.7856525
+    ],
+    [
+     26.4059025,
+     -81.7852625
+    ],
+    [
+     26.40535,
+     -81.78484
+    ],
+    [
+     26.405025,
+     -81.78419
+    ],
+    [
+     26.404622,
+     -81.783462
+    ]
+   ]
+  },
+  {
+   "id": "sw-south-7",
+   "tags": {
+    "golf": "hole",
+    "ref": "7",
+    "par": "5"
+   },
+   "cardYards": 587,
+   "tracedYards": 582,
+   "path": [
+    [
+     26.404583,
+     -81.782903
+    ],
+    [
+     26.40535,
+     -81.78276
+    ],
+    [
+     26.4073,
+     -81.782825
+    ],
+    [
+     26.408665,
+     -81.7829875
+    ],
+    [
+     26.4093475,
+     -81.78315
+    ]
+   ]
+  },
+  {
+   "id": "sw-south-8",
+   "tags": {
+    "golf": "hole",
+    "ref": "8",
+    "par": "4"
+   },
+   "cardYards": 338,
+   "tracedYards": 344,
+   "path": [
+    [
+     26.409965,
+     -81.7833125
+    ],
+    [
+     26.410875,
+     -81.784255
+    ],
+    [
+     26.411993,
+     -81.7855225
+    ]
+   ]
+  },
+  {
+   "id": "sw-south-9",
+   "tags": {
+    "golf": "hole",
+    "ref": "9",
+    "par": "4"
+   },
+   "cardYards": 461,
+   "tracedYards": 459,
+   "path": [
+    [
+     26.412318,
+     -81.7858475
+    ],
+    [
+     26.4112,
+     -81.78679
+    ],
+    [
+     26.41016,
+     -81.78744
+    ],
+    [
+     26.409107,
+     -81.7880575
+    ]
+   ]
+  },
+  {
+   "id": "sw-south-10",
+   "tags": {
+    "golf": "hole",
+    "ref": "10",
+    "par": "4"
+   },
+   "cardYards": 447,
+   "tracedYards": 464,
+   "path": [
+    [
+     26.4075275,
+     -81.7927375
+    ],
+    [
+     26.406,
+     -81.793875
+    ],
+    [
+     26.4045505,
+     -81.7953895
+    ]
+   ]
+  },
+  {
+   "id": "sw-south-11",
+   "tags": {
+    "golf": "hole",
+    "ref": "11",
+    "par": "3"
+   },
+   "cardYards": 135,
+   "tracedYards": 128,
+   "path": [
+    [
+     26.403855,
+     -81.7974175
+    ],
+    [
+     26.403868,
+     -81.7985875
+    ]
+   ]
+  },
+  {
+   "id": "sw-south-12",
+   "tags": {
+    "golf": "hole",
+    "ref": "12",
+    "par": "4"
+   },
+   "cardYards": 427,
+   "tracedYards": 394,
+   "path": [
+    [
+     26.404011,
+     -81.798932
+    ],
+    [
+     26.4044075,
+     -81.8007
+    ],
+    [
+     26.404843,
+     -81.8024225
+    ]
+   ]
+  },
+  {
+   "id": "sw-south-13",
+   "tags": {
+    "golf": "hole",
+    "ref": "13",
+    "par": "5"
+   },
+   "cardYards": 608,
+   "tracedYards": 599,
+   "path": [
+    [
+     26.4047,
+     -81.802975
+    ],
+    [
+     26.4034,
+     -81.803092
+    ],
+    [
+     26.401775,
+     -81.80265
+    ],
+    [
+     26.40106,
+     -81.802
+    ],
+    [
+     26.400202,
+     -81.80135
+    ]
+   ]
+  },
+  {
+   "id": "sw-south-14",
+   "tags": {
+    "golf": "hole",
+    "ref": "14",
+    "par": "4"
+   },
+   "cardYards": 436,
+   "tracedYards": 445,
+   "path": [
+    [
+     26.399968,
+     -81.7994975
+    ],
+    [
+     26.40132,
+     -81.7991725
+    ],
+    [
+     26.40249,
+     -81.798555
+    ],
+    [
+     26.403452,
+     -81.798282
+    ]
+   ]
+  },
+  {
+   "id": "sw-south-15",
+   "tags": {
+    "golf": "hole",
+    "ref": "15",
+    "par": "4"
+   },
+   "cardYards": 415,
+   "tracedYards": 404,
+   "path": [
+    [
+     26.4034325,
+     -81.7967025
+    ],
+    [
+     26.4021,
+     -81.797125
+    ],
+    [
+     26.400163,
+     -81.79693
+    ]
+   ]
+  },
+  {
+   "id": "sw-south-16",
+   "tags": {
+    "golf": "hole",
+    "ref": "16",
+    "par": "4"
+   },
+   "cardYards": 379,
+   "tracedYards": 375,
+   "path": [
+    [
+     26.3986225,
+     -81.7975475
+    ],
+    [
+     26.399045,
+     -81.795955
+    ],
+    [
+     26.39963,
+     -81.7942975
+    ]
+   ]
+  },
+  {
+   "id": "sw-south-17",
+   "tags": {
+    "golf": "hole",
+    "ref": "17",
+    "par": "3"
+   },
+   "cardYards": 236,
+   "tracedYards": 238,
+   "path": [
+    [
+     26.39989,
+     -81.7921525
+    ],
+    [
+     26.4016125,
+     -81.7931925
+    ]
+   ]
+  },
+  {
+   "id": "sw-south-18",
+   "tags": {
+    "golf": "hole",
+    "ref": "18",
+    "par": "5"
+   },
+   "cardYards": 563,
+   "tracedYards": 550,
+   "path": [
+    [
+     26.402815,
+     -81.792315
+    ],
+    [
+     26.40418,
+     -81.792055
+    ],
+    [
+     26.405675,
+     -81.79134
+    ],
+    [
+     26.4071375,
+     -81.7908525
+    ]
+   ]
+  }
+ ]
+}
