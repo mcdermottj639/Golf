@@ -116,8 +116,9 @@ function planPanel(){
  return caption((course().id==='sterling-farms'||photo()?'Shot planner':'Yardage guide')+' · Hole '+hole().n)+'<h2 class="plyHeading">Your route to the pin</h2>'+route()+
  '<div class="plyAim"><div class="plyBetween"><b>Target carry</b><output id="plyTarget">'+target+' yd</output></div><input aria-label="Target carry in yards" type="range" min="1" max="'+y+'" value="'+target+'" oninput="playX.updateTarget(this)" onchange="playX.aim(+this.value,true)">'+hint('<span id="plyMark">'+marker+'</span>')+'</div>'+result+
  title('Compare tee shots')+clubs.map((x,i)=>row('<strong>'+esc(x.club)+'</strong><small>'+x.carry+' yd carry</small>',balance(y-x.carry),'use('+i+')',x===v)).join('')+
- hint((course().id==='sterling-farms'?'Illustrated route · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL. Trees are illustrative. Blue card via Grassy.':photo()?'Aerial photo from fall 2022 · NOAA and USDA/USGS, public domain. The line is traced from the photo, so trees and bunkers may have changed.':'Yardage schematic from the tee card. No terrain or hazard positions shown.')+' Verify the playing distance on site.')
+ hint(mapNote()+' Verify the playing distance on site.')
 }
+const mapNote=()=>course().id==='sterling-farms'?'Illustrated route · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL. Trees are illustrative. Blue card via Grassy.':photo()?'Aerial photo from fall 2022 · NOAA and USDA/USGS, public domain. The line is traced from the photo, so trees and bunkers may have changed.':'Yardage schematic from the tee card. No terrain or hazard positions shown.';
 function updateTarget(el){let n=+el.value,v=matched(n);document.querySelector('#plyTarget').textContent=n+' yd';document.querySelector('#plyMark').textContent=v.club+' · '+v.carry+' yd saved carry'}
 // The hole logger is one screen. Every row is one tap and only the score is needed. It writes the fields and
 // codes of the Classic live card (fw/fmiss, gir/gmiss, noshot, tee, app, ay, note), so a round finished here
@@ -131,18 +132,35 @@ const brief=()=>{const t=today(),n=course().name.toLowerCase(),same=b=>b.course&
 const puttSum=rows=>rows.length&&rows.every(x=>x.putts!=null)?total(rows,x=>x.putts):null;
 const chip=(label,js,on,cls='',aria='',off=false)=>'<button type="button" class="plyBtn lgChip '+cls+(on?' isOn':'')+'" aria-pressed="'+!!on+'" '+(aria?'aria-label="'+esc(aria)+'" ':'')+(off?'disabled ':'')+'onclick="playX.'+js+'">'+label+'</button>';
 let ui={};
+// What the round says so far, counted the way Classic counts it: a missed green is an up-and-down chance, and par or better saves it.
+// A blank stays out of both halves of a fraction. OB is a count of taps, so it is only meaningful once a result has been tapped.
+const tally=rows=>{const of=k=>{const z=rows.filter(x=>x[k]!=null);return {n:z.length,hit:z.filter(x=>x[k]).length}},miss=rows.filter(x=>x.gir===false);
+ return {fw:of('fw'),gir:of('gir'),ud:{n:miss.length,hit:miss.filter(x=>x.s<=x.par).length},putts:puttSum(rows),ob:rows.filter(x=>x.fmiss==='OB').length+rows.filter(x=>x.gmiss==='OB').length}},
+ frac=o=>o.n?o.hit+'/'+o.n:'—',plain=x=>esc(String(x??'').replace(/\*/g,'')),many=(n,word)=>n+' '+word+(n===1?'':'s');
+// Rounds from Classic name a club by key and rounds saved here by name, so both are matched the same way.
+const clubId=x=>String(x).toLowerCase().replace(/\(.*?\)|°/g,'').trim().replace(/[^a-z0-9]+/g,'-'),clubLabel=k=>D.carries.find(c=>clubId(c.club)===clubId(k))?.club||k;
+const SIDE={L:'left',R:'right',S:'short',Lg:'long'};
+// The last card on this hole, in words: the club and where it finished. Nothing is shown for a part that was not tapped.
+function lastLine(n,par){
+ const w=last(n)?.row;if(!w)return '';
+ const res=par===3?(w.gir==null?'':w.gir?'green hit':w.gmiss==='OB'?'out of bounds':SIDE[w.gmiss]?'missed '+SIDE[w.gmiss]:'missed the green')
+  :(w.fw==null?'':w.fw?'fairway hit':w.fmiss==='OB'?'out of bounds':SIDE[w.fmiss]?'missed '+SIDE[w.fmiss]:'missed the fairway');
+ const txt=[w.tee?clubLabel(w.tee):'',res].filter(Boolean).join(' · ');
+ return txt?'<div class="lgWas"><span>Last time here</span><b>'+esc(txt)+'</b></div>':''
+}
 function score(){
  let h=hole(),existing=draft().scores[h.n];editor={n:h.n,par:h.par,s:h.par,putts:null,fw:null,gir:null,tee:'',yards:yards(),...existing};
  if(h.par===3){editor.fw=null;delete editor.fmiss;delete editor.app;delete editor.noshot}
  ui={more:false,note:!!editor.note};drawScore()
 }
 function drawScore(){
- let e=editor,f=course(),at=f.holes.findIndex(h=>h.n===e.n),h=f.holes[at],lastIn=at===f.holes.length-1,logged=draft().scores[e.n],rows=liveRows(),par3=e.par===3,p=brief()?.holes.find(x=>x.n===e.n),d=e.s-e.par;
+ let e=editor,f=course(),at=f.holes.findIndex(h=>h.n===e.n),h=f.holes[at],lastIn=at===f.holes.length-1,logged=draft().scores[e.n],rows=liveRows(),par3=e.par===3,p=brief()?.holes.find(x=>x.n===e.n),d=e.s-e.par,t=tally(rows);
  const names=D.carries.map(x=>x.club),quick=[e.tee,selected().club,'Driver','Mini Driver'].filter((c,i,a)=>c&&a.indexOf(c)===i&&(c===e.tee||names.includes(c))).slice(0,2);
  const ay=(D.appDist||[]).find(x=>x.k===e.ay),yardBtn=chip(ay?esc(ay.lab):'Yards','pickYards()',!!ay,'','Yards to the hole'+(ay?', '+ay.lab:''));
  const top='<div class="lgTop"><div class="lgTopRow"><div class="lgTitle"><div class="lgEye">'+esc(f.shortName)+' · '+esc(tee().name)+'</div><h2 id="plySheetName">Hole '+esc(h.sourceRef||e.n)+'</h2><div class="lgSub">Par '+e.par+' · '+e.yards+' yd'+(h.si?' · Index '+h.si:'')+'</div></div>'+
   '<div class="lgTopSide">'+(rows.length?'<span class="lgRun"><b>'+plus(diff(rows))+'</b>thru '+rows.length+'</span>':'')+'<div class="lgTopBtns">'+btn('Card','card(true)','','Scorecard')+btn(ico('close',19),'close()','lgX','Close')+'</div></div></div>'+
-  '<div class="lgProg" aria-hidden="true">'+f.holes.map(x=>'<i class="'+(draft().scores[x.n]?'done':'')+(x.n===e.n?' now':'')+'"></i>').join('')+'</div></div>';
+  '<div class="lgProg" aria-hidden="true">'+f.holes.map(x=>'<i class="'+(draft().scores[x.n]?'done':'')+(x.n===e.n?' now':'')+'"></i>').join('')+'</div>'+
+  (rows.length?btn([['Fairways',frac(t.fw)],['Greens',frac(t.gir)],['Putts',t.putts??'—'],['Up &amp; down',frac(t.ud)]].map(([k,v])=>'<span><small>'+k+'</small><b>'+v+'</b></span>').join('')+ico('chevron',16),'stats(true)','lgStrip','Live stats. Fairways '+frac(t.fw)+', greens '+frac(t.gir)+', putts '+(t.putts??'not complete')+', up and down '+frac(t.ud)):'')+'</div>';
  const scores=[-1,0,1,2].map(k=>chip('<b>'+(e.par+k)+'</b><small>'+NAMES[k]+'</small>','setScore('+(e.par+k)+')',d===k,'lgScore',(e.par+k)+', '+NAMES[k])).join('')+
   (d<-1||d>2?chip('<b>'+e.s+'</b><small>'+(NAMES[d]||fmt(d))+'</small>','more()',true,'lgScore',e.s+' strokes, change it'):chip('<b>'+(e.par+3)+'+</b><small>More</small>','more()',false,'lgScore','Another score'));
  const stepper='<div class="lgStep">'+btn(ico('minus',17),"change('s',-1)",'plyI','One stroke fewer')+'<strong>'+e.s+'</strong>'+btn(ico('plus',17),"change('s',1)",'plyI','One stroke more')+'</div>';
@@ -151,30 +169,47 @@ function drawScore(){
  const teePad='<div class="lgPad"><div class="lgLab">Tee shot</div><div class="lgRow lg3">'+quick.map(c=>chip(esc(shortClub(c)),"club('tee',"+names.indexOf(c)+')',e.tee===c,'',c+' off the tee')).join('')+chip('More',"pick('tee')",false,'','Choose another tee club')+'</div>'+
   (par3?'<div class="lgRow">'+yardBtn+'</div>'+hint('This tee shot is your shot into the green.'):
    '<div class="lgRow lg3">'+fw('L','Left','Fairway missed left')+fw('hit','Hit','Fairway hit','lgGood lgTall')+fw('R','Right','Fairway missed right')+'</div>'+
-   '<div class="lgRow lg2">'+fw('X','Other','Fairway missed, side not recorded')+fw('OB','OB','Tee shot out of bounds','lgOb')+'</div>')+'</div>';
+   '<div class="lgRow lg2">'+fw('X','Other','Fairway missed, side not recorded')+fw('OB','OB','Tee shot out of bounds','lgOb')+'</div>')+lastLine(e.n,e.par)+'</div>';
  const gOn=v=>v==='hit'?e.gir===true:e.gir===false&&e.gmiss===v,g=(v,label,aria,cls='')=>chip(label,"grSet('"+v+"')",gOn(v),cls,aria),gap='<span></span>';
  const greenPad='<div class="lgPad"><div class="lgLab">'+(par3?'Green':'Into the green')+'</div>'+(par3?'':'<div class="lgRow lg2">'+chip(e.app?esc(shortClub(e.app)):'Club',"pick('app')",!!e.app,'','Club into the green'+(e.app?', '+e.app:''))+yardBtn+'</div>')+
   '<div class="lgRow lg3">'+gap+g('Lg','Long','Green missed long')+g('OB','OB','Shot at the green out of bounds','lgOb')+g('L','Left','Green missed left')+g('hit','Hit','Green hit','lgGood')+g('R','Right','Green missed right')+
   (par3?gap:chip('No<br>shot','noShot()',!!e.noshot,'lgNs','No shot at the green'))+g('S','Short','Green missed short')+gap+'</div></div>';
  const next=lastIn?'':f.holes[at+1].sourceRef||f.holes[at+1].n;
  sheet('Hole '+e.n,
-  (p?.play?'<details class="lgPlan"><summary><b>Your plan</b><span>'+esc(p.play)+'</span></summary>'+(p.avoid?'<p>Avoid · '+esc(p.avoid)+'</p>':'')+(p.why||[]).map(w=>'<p>'+esc(w)+'</p>').join('')+'</details>':'')+
+  '<div class="lgPlan"><div class="lgPlanText">'+(p?.play?'<b>Your plan</b><span>'+plain(p.play)+'</span>':'<b>Hole map</b><span>Tee to green · '+e.yards+' yd</span>')+'</div>'+btn('Hole guide'+ico('chevron',15),'guide()','lgGuide','Hole guide for hole '+e.n)+'</div>'+
   '<div><div class="lgLab">Score</div><div class="lgRow lg5">'+scores+'</div>'+(ui.more?stepper:'')+'</div>'+
   '<div><div class="lgLab">Putts</div><div class="lgRow lg5">'+putts+'</div></div>'+
+  (e.putts>0&&D.puttDist?'<div><div class="lgLab">Putt you holed · feet</div><div class="lgRow lg7">'+D.puttDist.map(x=>chip(esc(x.lab),"setPm('"+x.k+"')",e.pm===x.k&&!e.gimme,'lgMade','Holed from '+x.name)).join('')+chip('Given','setGimme()',!!e.gimme,'lgMade','The last putt was given')+'</div></div>':'')+
   '<div class="lgPads">'+teePad+greenPad+'</div>'+
   (ui.note?'<textarea class="lgNote" rows="2" maxlength="400" placeholder="Note for this hole" aria-label="Note for hole '+e.n+'" oninput="playX.note(this.value)">'+esc(e.note||'')+'</textarea>':'')+
   '<div class="lgFoot"><div class="lgSaveRow">'+btn((e.note?.trim()?ico('check',16):'')+'Note','noteOpen()','btn alt',e.note?.trim()?'Note for this hole, written':'Add a note for this hole')+btn(ico('check',18)+(logged?'Update hole':lastIn?'Save & review':'Save · Hole '+esc(next)),'commit()','btn')+'</div></div>'+
-  '<div class="lgAfter">'+hint('One tap per row. Only the score is needed. Anything you skip stays blank.')+(logged?btn('Clear this hole','clearScore()','plyLink'):'')+'</div>',null,{top,cls:'lgFull'})
+  (rows.length&&!logged?'':'<div class="lgAfter">'+(rows.length?'':hint('One tap per row. Only the score is needed. Anything you skip stays blank.'))+(logged?btn('Clear this hole','clearScore()','plyLink'):'')+'</div>'),null,{top,cls:'lgFull'})
 }
-function setScore(v){const e=editor;e.s=v;ui.more=false;if(e.putts!=null)e.putts=Math.min(e.putts,Math.max(0,e.s-1));drawScore()}
+// No putt means nothing was holed and nothing could be given, so the made-putt answer goes with it, as in Classic.
+const tidy=()=>{const e=editor;if(!e.putts){delete e.pm;delete e.gimme}};
+function setScore(v){const e=editor;e.s=v;ui.more=false;if(e.putts!=null)e.putts=Math.min(e.putts,Math.max(0,e.s-1));tidy();drawScore()}
 // The fifth chip starts at par plus three and opens the stepper, which also reaches an eagle.
 function more(){const e=editor,d=e.s-e.par;if(d>=-1&&d<=2){e.s=e.par+3;ui.more=true}else ui.more=!ui.more;drawScore()}
-function setPutts(v){const e=editor;e.putts=e.putts===v||(v===4&&e.putts>4)?null:v;drawScore()}
+function setPutts(v){const e=editor;e.putts=e.putts===v||(v===4&&e.putts>4)?null:v;tidy();drawScore()}
+// The length of the putt that went in, or Given when nobody made him hit it. One slot: picking either clears the other.
+function setPm(k){const e=editor;if(e.pm===k&&!e.gimme)delete e.pm;else{e.pm=k;delete e.gimme}drawScore()}
+function setGimme(){const e=editor;if(e.gimme)delete e.gimme;else{e.gimme=true;delete e.pm}drawScore()}
+// The hole on one sheet: the photo or drawing with the tee-to-green line, the card's numbers and the plan. Back returns to the hole with its taps intact.
+function guide(){
+ const e=editor,i=course().holes.findIndex(h=>h.n===e.n),h=course().holes[i],d=pathData(i),y=tee().yards[i],p=brief()?.holes.find(x=>x.n===e.n),mark=q=>q.map(x=>x.join(',')).join(' '),[fx,fy]=d.p.at(-1),[tx,ty]=d.p[0];
+ const line=(k,v)=>v?'<div class="lgGRow"><small>'+k+'</small><span>'+plain(v)+'</span></div>':'';
+ sheet('Hole '+esc(h.sourceRef||e.n)+' guide',
+  '<svg class="lgMap" viewBox="0 0 390 385" role="img" aria-label="Tee to green, '+y+' yards">'+(d.image?'<image width="390" height="385" href="'+d.image.src+'" preserveAspectRatio="none"/>':'<rect width="390" height="385" fill="#0c3229"/>'+blueprint(d,y))+
+  '<g fill="none"><polyline points="'+mark(d.p)+'" stroke="#183615" stroke-width="6" opacity=".74"/><polyline points="'+mark(d.p)+'" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="'+tx+'" cy="'+ty+'" r="7" fill="white"/><circle cx="'+fx+'" cy="'+fy+'" r="7" fill="var(--path)" stroke="#081912" stroke-width="2"/></g></svg>'+
+  numbers([['Par',e.par],['Yards',y],['Index',h.si??'—']])+
+  (p&&(p.play||p.leaves||p.avoid||p.note||(p.why||[]).length)?'<div class="lgGPlan">'+line('Play',p.play)+line('Leaves',p.leaves)+line('Avoid',p.avoid)+line('Note',p.play?'':p.note)+(p.why||[]).map(w=>line('Why',w)).join('')+'</div>':hint('No plan on file for this hole.'))+
+  hint(mapNote()+' Verify the playing distance on site.'),'drawScore()')
+}
 function change(k,delta){
  const e=editor;
  if(k==='s')e.s=Math.min(99,Math.max(1,e.s+delta));
  if(k==='putts')e.putts=(e.putts??0)+delta;
- if(e.putts!=null)e.putts=Math.max(0,Math.min(e.s-1,e.putts));drawScore()
+ if(e.putts!=null)e.putts=Math.max(0,Math.min(e.s-1,e.putts));tidy();drawScore()
 }
 function tick(k,v){const e=editor;e[k]=v;if(k==='fw'&&v!==false)delete e.fmiss;if(k==='gir'&&v!==false){delete e.gmiss;if(v)delete e.noshot}drawScore()}
 // A second tap on a lit chip clears it. Other is a miss with no side, as in Classic.
@@ -227,15 +262,40 @@ function grid(r,active){
 }
 function breakdown(r,active=false){
  let rows=r.holes,prior=active?rows.map(s=>[s,last(s.n)?.row]).filter(([,p])=>p):[],gap=total(prior,([s,p])=>s.s-p.s);
- const fraction=k=>{let z=rows.filter(s=>s[k]!==null&&s[k]!==undefined);return z.length?z.filter(s=>s[k]).length+'/'+z.length:'—'};
- // OB is counted only once a fairway or green result has been tapped. Before that the count is unknown, not zero.
- const seen=rows.some(x=>x.fw!=null||x.gir!=null),ob=rows.filter(x=>x.fmiss==='OB').length+rows.filter(x=>x.gmiss==='OB').length,ps=puttSum(rows);
- const tile=(k,v)=>'<div><small>'+k+'</small><b>'+v+'</b></div>';
+ const t=tally(rows),tile=(k,v)=>'<div><small>'+k+'</small><b>'+v+'</b></div>';
+ // An OB costs two strokes, as on the Classic finish screen. The pill appears only when one was tapped.
+ const pills=(prior.length?'<span class="scPill'+(gap>0?' warn':'')+'">'+(gap===0?'Even with last time here':many(Math.abs(gap),(gap>0?'more':'fewer')+' stroke')+' than last time here')+'</span>':'')+(t.ob?'<span class="scPill warn">'+t.ob+' OB · '+t.ob*2+' penalty strokes</span>':'');
  return '<div class="scTop"><div>'+caption(esc(r.course)+' · '+esc(r.tees)+' tees')+(rows.length?'<p class="scThru">'+plus(diff(rows))+' to par · '+rows.length+' hole'+(rows.length>1?'s':'')+' played</p>':'')+'</div>'+(rows.length?'<strong class="scBig" aria-label="'+r.score+' strokes">'+r.score+'</strong>':'')+'</div>'+
- (rows.length?'<div class="scTiles">'+tile('Fairways',fraction('fw'))+tile('Greens',fraction('gir'))+tile('Putts',ps??'—')+tile('OB',seen?ob:'—')+'</div>'+
-  (prior.length?hint('Against your last scores on '+prior.length+' matched hole'+(prior.length>1?'s':'')+' · '+(gap===0?'even':Math.abs(gap)+(gap>0?' more':' fewer')+' strokes')):''):'')+
+ (rows.length?'<div class="scTiles">'+tile('Fairways',frac(t.fw))+tile('Greens',frac(t.gir))+tile('Putts',t.putts??'—')+tile('Up &amp; down',frac(t.ud))+'</div>'+(pills?'<div class="scPills'+(prior.length&&t.ob?' scPair':'')+'">'+pills+'</div>':''):'')+
  (rows.length||active?grid(r,active):'')+
  (active?hint(rows.length?'Tap a hole to log or edit it. Fairways and greens count only the holes where you tapped them. Putts total once every played hole has a putt count.':'No holes scored yet. Tap a hole to log it.'):'')
+}
+// Live stats: the same taps, counted. Nothing here is a rate over putts or shots that were not recorded.
+function stats(fromHole){
+ const r=toRecord(),rows=r.holes,t=tally(rows),n=hole().n,inHole=fromHole===true&&editor&&editor.n===n,back=inHole?'drawScore()':'card()';
+ const tile=(k,v,cls='')=>'<div class="'+cls+'"><small>'+k+'</small><b>'+v+'</b></div>',cell=(v,k,cls='')=>'<div class="stK '+cls+'"><b>'+v+'</b>'+k+'</div>',gapEl='<span></span>';
+ // Where a green was missed from a playable spot. A green the tee shot took away is set aside, as in Classic, and said so.
+ const playable=rows.filter(x=>x.gir===false&&!x.noshot),g=k=>playable.filter(x=>x.gmiss===k).length,ns=rows.filter(x=>x.gir===false&&x.noshot).length,order=Object.keys(SIDE).sort((a,b)=>g(b)-g(a)),lead=g(order[0]);
+ const verdict=lead>=2&&lead>g(order[1])?'<div class="stVerdict"><b>'+SIDE[order[0]][0].toUpperCase()+SIDE[order[0]].slice(1)+' is today’s miss</b><span>'+lead+' of your '+many(playable.length,'missed green')+' finished '+SIDE[order[0]]+'.'+(ns?' '+ns+' more had no shot.':'')+'</span></div>':'';
+ const mix=[['Birdie',x=>x<0,'var(--good)'],['Par',x=>x===0,'#9cc3a6'],['Bogey',x=>x===1,'#e3a85c'],['Double+',x=>x>1,'var(--bad)']].map(([k,f,c])=>[k,rows.filter(x=>f(x.s-x.par)).length,c]);
+ const f=k=>rows.filter(x=>x.fw===false&&x.fmiss===k).length,fOther=rows.filter(x=>x.fw===false&&!x.fmiss).length,gOther=playable.filter(x=>!SIDE[x.gmiss]&&x.gmiss!=='OB').length,gOb=g('OB');
+ const extra=[gOb?gOb+' out of bounds':'',ns?ns+' with no shot':'',gOther?gOther+' with no side tapped':''].filter(Boolean).join(' · ');
+ const misses=t.fw.n||t.gir.n?'<div class="stCard"><div class="lgLab">Where the misses go</div>'+
+  (t.fw.n?'<p class="stSub">Off the tee · '+many(t.fw.n,'hole')+'</p><div class="lgRow lg4">'+cell(f('L'),'Left')+cell(t.fw.hit,'Fairway','hit')+cell(f('R'),'Right')+cell(f('OB'),'OB',f('OB')?'bad dash':'')+'</div>'+(fOther?hint(fOther+' missed with no side tapped.'):''):'')+
+  (t.gir.n?'<p class="stSub">Into the green · '+many(t.gir.n,'hole')+'</p><div class="lgRow lg3">'+gapEl+cell(g('Lg'),'Long',lead&&order[0]==='Lg'&&verdict?'bad':'')+gapEl+cell(g('L'),'Left',order[0]==='L'&&verdict?'bad':'')+cell(t.gir.hit,'Hit','hit')+cell(g('R'),'Right',order[0]==='R'&&verdict?'bad':'')+gapEl+cell(g('S'),'Short',order[0]==='S'&&verdict?'bad':'')+gapEl+'</div>'+(extra?hint(extra+'.'):''):'')+'</div>':'';
+ // Putting counts only the holes where a putt total was tapped. "Holed from" is a count of putts that went in, never a make rate.
+ const pr=rows.filter(x=>x.putts!=null),pt=total(pr,x=>x.putts),one=pr.filter(x=>x.putts===1).length,three=pr.filter(x=>x.putts>=3).length;
+ const made=(D.puttDist||[]).map(x=>[x.lab+' ft',pr.filter(h=>h.putts>0&&h.pm===x.k&&!h.gimme).length,'']).concat([['Given',pr.filter(h=>h.putts>0&&h.gimme).length,'given']]).filter(x=>x[1]),top=Math.max(1,...made.map(x=>x[1]));
+ const putting=pr.length?'<div class="stCard"><div class="stHead"><span class="lgLab">Putting</span><b>'+(t.putts!=null?many(pt,'putt')+' · '+(pt/pr.length).toFixed(1)+' a hole':many(pt,'putt')+' on '+pr.length+' of '+many(rows.length,'hole'))+'</b></div>'+
+  '<div class="scPills">'+(one?'<span class="scPill">'+many(one,'one-putt')+'</span>':'')+(three?'<span class="scPill warn">'+many(three,'three-putt')+'</span>':'<span class="scPill">No three-putts</span>')+'</div>'+
+  (made.length?'<p class="stSub">Holed from</p>'+made.map(([k,v,cls])=>'<div class="stBar '+cls+'"><span>'+k+'</span><i><em style="width:'+Math.round(100*v/top)+'%"></em></i><b>'+v+'</b></div>').join(''):hint('Tap the length of the putt you holed and it shows here.'))+'</div>':'';
+ const prior=rows.map(s=>[s,last(s.n)?.row]).filter(([,p])=>p),then=total(prior,([,p])=>p.s),now=total(prior,([s])=>s.s),gap=now-then;
+ const versus=prior.length?'<div class="stCard stVs"><div><div class="lgLab">Against last time here</div><p class="stSub">Same '+many(prior.length,'hole')+' · '+then+' then, '+now+' today</p></div><div class="stDiff'+(gap>0?' warn':'')+'"><b>'+(gap===0?'E':(gap>0?'+':'−')+Math.abs(gap))+'</b>'+(Math.abs(gap)===1?'stroke':'strokes')+'</div></div>':'';
+ sheet('Live stats',caption('Thru '+rows.length+' · '+esc(r.course)+' · '+esc(r.tees))+
+  (rows.length?verdict+'<div class="scTiles">'+tile('To par',plus(diff(rows)),'stLead')+tile('Fairways',frac(t.fw))+tile('Greens',frac(t.gir))+tile('Up &amp; down',frac(t.ud))+'</div>'+
+   '<div class="stCard"><div class="lgLab">Scoring</div><div class="stMix" role="img" aria-label="'+mix.map(([k,v])=>v+' '+k).join(', ')+'">'+mix.filter(x=>x[1]).map(([,v,c])=>'<i style="flex:'+v+';background:'+c+'"></i>').join('')+'</div><div class="stLegend">'+mix.map(([k,v,c])=>'<span><i style="background:'+c+'"></i>'+k+' <b>'+v+'</b></span>').join('')+'</div></div>'+
+   misses+putting+versus:hint('No holes scored yet. Log a hole and your stats build here.'))+
+  '<div class="scActs scTwo">'+btn('Scorecard','card('+(inHole?'true':'')+')','btn alt')+(inHole?btn('Back to hole '+esc(hole().sourceRef||n),'drawScore()','btn'):btn((draft().scores[n]?'Edit hole ':'Log hole ')+esc(hole().sourceRef||n),'score()','btn'))+'</div>',back,{cls:'scTall'})
 }
 function cardTap(ev){let n=ev.target.closest('[data-n]')?.dataset.n;if(n)edit(+n)}
 function edit(n){draft().h=course().holes.findIndex(h=>h.n===n);refresh();score()}
@@ -243,7 +303,7 @@ function edit(n){draft().h=course().holes.findIndex(h=>h.n===n);refresh();score(
 function card(fromHole){
  let a=toRecord(),n=hole().n,back=fromHole===true&&editor&&editor.n===n?'drawScore()':'',done=a.holes.length>=course().holes.length;
  sheet('Scorecard',breakdown(a,true)+(S.saved.length?row('Saved rounds',S.saved.length,'archive()'):'')+hint(volatile?'Scores are available in this tab only.':'Drafts and finished rounds stay in this browser.')+
-  '<div class="scActs'+(done?' scOne':'')+'">'+(done?btn('Finish & save round','confirmFinish()','btn'):btn((draft().scores[n]?'Edit hole ':'Log hole ')+esc(hole().sourceRef||n),back||'score()','btn')+(a.holes.length?btn('Finish','confirmFinish()','btn alt','Finish and save round'):btn('Choose a hole','holes()','btn alt')))+'</div>',back,{cls:'scTall'})
+  '<div class="scActs'+(a.holes.length?done?' scTwo':' scThree':'')+'">'+(a.holes.length?btn('Live stats','stats('+(back?'true':'')+')','btn alt'):'')+(done?btn('Finish & save round','confirmFinish()','btn'):btn((draft().scores[n]?'Edit hole ':'Log hole ')+esc(hole().sourceRef||n),back||'score()','btn')+(a.holes.length?btn('Finish','confirmFinish()','btn alt','Finish and save round'):btn('Choose a hole','holes()','btn alt')))+'</div>',back,{cls:'scTall'})
 }
 function confirmFinish(){
  let a=toRecord();
@@ -256,7 +316,7 @@ function finish(){let r=toRecord();if(!r.holes.length)return;
  S.saved.push(r);delete S.drafts[key()];notice='Round saved · '+r.score+' strokes · '+plus(r.score-r.par);refresh();viewSaved(S.saved.length-1)}
 function archive(){sheet('Saved rounds',hint(volatile?'Current tab only':'Stored only in this browser.')+S.saved.map((r,i)=>row('<strong>'+esc(r.course)+'</strong><small>'+dt(r.date)+' · '+r.holes.length+' holes · '+esc(r.tees)+'</small>',r.score+' ('+plus(r.score-r.par)+')','viewSaved('+i+')')).reverse().join(''))}
 function viewSaved(i){let r=S.saved[i];sheet('Round · '+dt(r.date),breakdown(r)+btn('All saved rounds','archive()','btn alt plyWide'),'archive()',{cls:'scTall'})}
-window.playX={close,tees,changeTee,search,chooseCourse,prefs,holePick,holes,ironPicker,use,aim,point,score,change,commit,tick,card,drawScore,edit,archive,viewSaved,finish,confirmFinish,updateTarget,clearScore,remove,setScore,more,setPutts,fwSet,grSet,noShot,club,pick,pickYards,setAy,noteOpen,cardTap,note:v=>editor.note=v,teeClub:v=>editor.tee=v,bag:n=>go('bag',{target:n})};
+window.playX={close,tees,changeTee,search,chooseCourse,prefs,holePick,holes,ironPicker,use,aim,point,score,change,commit,tick,card,drawScore,edit,archive,viewSaved,finish,confirmFinish,updateTarget,clearScore,remove,setScore,more,setPutts,fwSet,grSet,noShot,club,pick,pickYards,setAy,noteOpen,cardTap,setPm,setGimme,guide,stats,note:v=>editor.note=v,teeClub:v=>editor.tee=v,bag:n=>go('bag',{target:n})};
 views.play=arg=>{
  if(arg){
   let i=typeof arg.course==='number'?arg.course:courses.findIndex(c=>[c.id,c.name,c.shortName].includes(arg.course));
@@ -267,7 +327,7 @@ views.play=arg=>{
   if(c>=0)draft().plan[hole().n]=choose(c);
   remember();
  }
- return '<section class="pane plyFirst">'+map()+clubInfo()+'<button class="cc-finder plyPrep" data-course="'+esc(course().name)+'" onclick="parent.todayPrep(this.dataset.course)">Round prep · '+esc(course().shortName)+' '+ico('arrow',16)+'</button><p class="cc-note">Your hole-by-hole plan for this course. Opens in Classic; a course with no plan opens the Round prep list.</p>'+'<button class="cc-finder" onclick="parent.todayExit(\'live\')">Full scorecard in Classic '+ico('arrow',16)+'</button><p class="cc-note">Classic also tracks putt length and given putts. Each view keeps a separate draft.</p>'+'<dialog aria-labelledby="plySheetName" id="plySheet"></dialog></section><section class="pane plySecond">'+planPanel()+'</section>'
+ return '<section class="pane plyFirst">'+map()+clubInfo()+'<button class="cc-finder plyPrep" data-course="'+esc(course().name)+'" onclick="parent.todayPrep(this.dataset.course)">Round prep · '+esc(course().shortName)+' '+ico('arrow',16)+'</button><p class="cc-note">Your hole-by-hole plan for this course. Opens in Classic; a course with no plan opens the Round prep list.</p>'+'<button class="cc-finder" onclick="parent.todayExit(\'live\')">Full scorecard in Classic '+ico('arrow',16)+'</button><p class="cc-note">Classic keeps its own separate draft.</p>'+'<dialog aria-labelledby="plySheetName" id="plySheet"></dialog></section><section class="pane plySecond">'+planPanel()+'</section>'
 };
 document.head.insertAdjacentHTML('beforeend',`<style>
 .plyFirst,.plySecond,#plySheet{font-variant-numeric:tabular-nums;--path:#ffdd7c;--plyWhite:#fffaf0;min-width:0}
@@ -301,6 +361,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .plyAim input{display:block;width:100%;margin:0;height:38px;accent-color:var(--accent);cursor:pointer}.plyAim .plyHint{margin:0}
 .plyRow.plyBtn{width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--line);gap:7px;justify-content:space-between}.plyRow>span{flex:1;min-width:0}.plyRow small{display:block;font-size:13px;color:var(--muted);margin-top:2px}.plyRow>b{font-weight:500;font-size:14px}.plyRow.isOn{color:var(--accent)}
 #plySheet{background:var(--bg);color:var(--ink);border-radius:24px 24px 0 0;border:1px solid var(--line);padding:0 var(--pad) 22px;margin:auto auto 0;width:100%;max-width:510px;max-height:calc(100dvh - 120px);overflow:auto;overscroll-behavior:contain}
+#plySheet{--wash:#e5efdf;--alert:#fbe6dc;--tint:#136647;--warn:#9c3413}.dark #plySheet{--wash:#213828;--alert:#42281f;--tint:var(--good);--warn:var(--bad)}
 #plySheet::backdrop{background:#03130fa1;backdrop-filter:blur(4px)}.plySheetHead{position:sticky;top:0;z-index:3;background:var(--bg);padding:9px 0;border-bottom:1px solid var(--line)}.plySheetContent{padding-top:13px}.plySheetHead h2{flex:1;min-width:0;font:400 24px/1.1 var(--serif);letter-spacing:-.03em}
 .plyI.plyBtn{background:var(--sub);border-radius:50%;width:44px;flex:none}
 .plyAdjust,.plyToggle{min-height:57px;border-bottom:1px solid var(--line);font:600 14px var(--sans)}.plyAdjust b{flex:1}.plyAdjust strong{text-align:center;width:33px;font:400 24px var(--serif)}
@@ -315,8 +376,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .lgTopSide{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex:none}.lgRun{background:#c9e265;color:#123c31;border-radius:11px;padding:3px 11px;font:700 12px var(--sans);white-space:nowrap}.lgRun b{font:600 21px/1.2 var(--serif);margin-right:5px}
 .lgTopBtns{display:flex;gap:6px}.lgTop .plyBtn{border:1.5px solid #ffffff59;border-radius:12px;padding:0 13px;font:700 14px var(--sans)}.lgTop .plyBtn.lgX{width:44px;padding:0}
 .lgProg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;margin-top:10px}.lgProg i{height:5px;border-radius:3px;background:#ffffff38}.lgProg .done{background:#c9e265}.lgProg .now{background:#fff}
-.lgPlan{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:8px 12px}.lgPlan summary{list-style:none;cursor:pointer;min-height:44px;display:flex;flex-direction:column;justify-content:center}.lgPlan summary::-webkit-details-marker{display:none}
-.lgPlan b{font:700 11px/1.4 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--accent)}.lgPlan summary span{font:500 14px/1.35 var(--sans);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.lgPlan[open] summary span{display:block}.lgPlan p{font:400 13px/1.4 var(--sans);color:var(--muted);margin-top:5px}
+.lgPlan{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:3px 4px 3px 12px}.lgPlanText{min-width:0;display:flex;flex-direction:column}.plyBtn.lgGuide{flex:none;gap:2px;padding:0 6px;font:700 13px var(--sans);color:var(--accent);white-space:nowrap}
+.lgPlan b{font:700 11px/1.4 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--accent)}.lgPlan span{font:500 14px/1.3 var(--sans);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .lgLab{font:700 11px/1.3 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
 .lgRow{display:grid;gap:8px}.lg5{grid-template-columns:repeat(5,minmax(0,1fr))}.lg3{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.lg2{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .plyBtn.lgChip{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;min-height:44px;min-width:0;font:600 14px/1.15 var(--sans);text-align:center}
@@ -338,6 +399,21 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .scM{display:inline-grid;place-items:center;box-sizing:border-box;width:24px;height:24px;font:600 15px/1 var(--serif)}.scM.u1,.scM.u2{border:1.5px solid var(--good);border-radius:50%;color:var(--good)}.scM.u2{outline:1.5px solid var(--good);outline-offset:1px}.scM.o1{border:1.5px solid var(--bad);border-radius:3px;color:var(--bad)}.scM.o2{border:4px double var(--bad);border-radius:3px;color:var(--bad)}
 .scDot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--good)}.scMiss{font:700 11px var(--sans);color:var(--bad)}
 .scKey{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;margin:9px 0 2px;font:400 12px/1.3 var(--sans);color:var(--muted)}.scKey span{display:inline-flex;align-items:center;gap:5px}.scKey .scM{width:13px;height:13px}.scKey .scM.o2{border-width:3px}
+.lgTop .plyBtn.lgStrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 16px;align-items:center;width:100%;min-height:46px;margin-top:10px;padding:0 6px 0 2px;border:0;border-radius:12px;background:#ffffff1c;font:inherit;text-align:center}.lgStrip span{display:flex;flex-direction:column;min-width:0}.lgStrip small{font:600 11px/1.25 var(--sans);opacity:.88}.lgStrip b{font:600 17px/1.15 var(--serif)}
+.lg7{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.lg4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.plyBtn.lgChip.lgMade{font-size:12px}
+.lgWas{margin-top:auto;min-height:40px;display:flex;flex-direction:column;justify-content:center;border-top:1px solid var(--line);padding-top:4px;font:400 12px/1.3 var(--sans);color:var(--muted)}.lgWas b{color:var(--ink);font-weight:700}
+.lgMap{display:block;width:100%;height:auto;border-radius:14px;--path:#ffdd7c}.lgGPlan{display:grid;gap:7px;margin:10px 0}.lgGRow{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;font:400 14px/1.35 var(--sans)}.lgGRow small{font:700 11px/1.7 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.scPills{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0}.scPill{background:var(--wash);color:var(--tint);border-radius:10px;padding:6px 10px;font:600 12px/1.25 var(--sans)}.scPill.warn{background:var(--alert);color:var(--warn)}.scPair .scPill{flex:1 1 0;min-width:0}
+.stVerdict{background:var(--alert);border:1px solid var(--bad);border-radius:14px;padding:9px 12px;color:var(--warn);margin-top:8px}.stVerdict b{display:block;font:600 18px/1.2 var(--serif)}.stVerdict span{font:500 13px/1.3 var(--sans)}
+.scTiles .stLead{background:var(--solid);border-color:var(--solid);color:var(--on)}.scTiles .stLead small{color:inherit}
+.stCard{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px}.stSub{font:600 12px/1.3 var(--sans);color:var(--muted);margin:8px 0 6px}.stHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.stHead b{font:600 13px var(--sans)}.stHead .lgLab{margin:0}
+.stMix{display:flex;gap:2px;height:14px;margin:8px 0;border-radius:8px;overflow:hidden}.stLegend{display:flex;flex-wrap:wrap;gap:3px 14px;font:400 12px/1.3 var(--sans);color:var(--muted)}.stLegend span{white-space:nowrap}.stLegend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}.stLegend b{color:var(--ink)}
+.stK{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;font:600 12px/1.2 var(--sans);color:var(--muted)}.stK b{font:600 18px/1.1 var(--serif);color:var(--ink)}.stK.hit{background:var(--wash);color:var(--tint)}.stK.hit b{color:var(--tint)}.stK.bad{background:var(--alert);border-color:var(--bad);color:var(--warn)}.stK.bad b{color:var(--warn)}.stK.dash{border-style:dashed}
+.stBar{display:grid;grid-template-columns:58px minmax(0,1fr) 18px;align-items:center;gap:8px;min-height:24px;font:400 13px var(--sans)}.stBar i{display:block}.stBar em{display:block;height:10px;border-radius:6px;background:var(--good)}.stBar.given em{background:var(--muted);opacity:.45}.stBar b{text-align:right}
+.stVs{display:flex;align-items:center;justify-content:space-between;gap:10px}.stVs .lgLab{margin:0}.stVs .stSub{margin:2px 0 0;font-weight:500}.stDiff{flex:none;background:var(--wash);color:var(--tint);border-radius:12px;padding:6px 12px;text-align:center;font:600 11px var(--sans)}.stDiff b{display:block;font:600 20px/1.1 var(--serif)}.stDiff.warn{background:var(--alert);color:var(--warn)}
+.scActs.scThree{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 84px}.scActs.scTwo{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+@media(max-width:384px){.lg7{grid-template-columns:repeat(4,minmax(0,1fr))}#plySheet .scActs.scThree .plyBtn.btn{font-size:14px}}
+@media(max-height:800px) and (max-width:679px){.lgFull .plySheetContent{gap:8px;padding-top:9px}.plyBtn.lgScore{min-height:54px}.plyBtn.lgPutt{min-height:44px}.plyBtn.lgChip.lgTall{min-height:44px}.lgTop{padding-bottom:9px}.lgTop h2{font-size:29px}.lgProg{margin-top:7px}.lgTop .plyBtn.lgStrip{margin-top:7px;min-height:44px}.lgFull .lgLab{margin-bottom:4px}.lgPad{padding:8px;gap:5px}.lgPads{gap:8px}.lgFoot{padding-top:6px}#plySheet .lgSaveRow .plyBtn.btn{min-height:50px}}
 .scActs.scOne{grid-template-columns:1fr}.scActs{display:grid;grid-template-columns:1fr 116px;gap:8px;margin-top:6px;padding:8px 0 calc(14px + var(--low));position:sticky;bottom:0;background:var(--bg)}#plySheet .scActs .plyBtn.btn{min-height:52px}
 @media(min-width:680px){#plySheet.lgFull,#plySheet.scTall{max-height:calc(100dvh - 20px)}.lgTop{position:static}}
 @media(max-width:374px){.lgPads{grid-template-columns:1fr}.scM{width:21px;height:21px;font-size:14px}.scCard th:first-child{padding-left:5px}.lgTop h2{font-size:29px}}
