@@ -22,6 +22,10 @@ const want={North:{par:[5,4,3,4,4,5,4,3,4,4,4,5,3,4,4,3,4,5],si:[5,13,15,11,9,3,
   // No club illustration here, so a mapped hole opens on Interactive map; without a Google key that is the Simple map.
   assert.equal(await p.locator('[data-cp="mode"][aria-pressed="true"]').first().getAttribute('data-mode'),'map');
   assert.equal(await p.locator('.cp-map-message').count(),0,'no Map under review');assert.equal(await p.locator('.cp-plan-table button').count(),18);
+  // A plan belongs to the course it names. North has none of its own and must not be shown South's hole calls.
+  const standing=await p.locator('.cp-standing-hole').count();
+  if(k==='North')assert.equal(standing,0,'North is not handed South\'s plan');
+  else{assert.ok(standing>=1,'South shows its standing plan');assert.match(await p.locator('.cp-standing-hole').first().innerText(),/HOLE 1 · STANDING PLAN/i);}
   const caption=await p.locator('#cp-map-caption').innerHTML();
   assert.match(caption,/Routes traced from NOAA and USDA\/USGS aerial photos/);assert.ok(!/OpenStreetMap/.test(caption),'traced routes are not credited to OpenStreetMap');
   const sources=await p.locator('#cp-sources').innerHTML();

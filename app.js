@@ -174,13 +174,14 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v330';
+const BUILD = 'v331';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v331', d:'2026-12-27', items:['Fixed: Shadow Wood North was showing South\'s hole plan in Courses and in Play Links. North has no plan yet, so it now shows none.'] },
   { b:'v330', d:'2026-12-27', items:['Today · Logging a hole is one screen. Tap your score, your putts, and where the tee shot and the shot into the green finished, then Save. Only the score is needed.','The scorecard reads like a paper card: both nines, a circle for a birdie, a square for a bogey, and L, R, S or Lg where you missed. Tap a hole to log or change it.','Your plan for the hole shows at the top when the course has one.','Putts stay blank until you tap a number. A hole you skip no longer counts as two putts.','Rounds finished in Play now carry your misses, OB, the club and yards into the green, and your notes into your stats, the same as Classic.'] },
   { b:'v329', d:'2026-12-26', items:['Play has a Round prep button. It opens your plan for the course on screen, or the Round prep list if that course has no plan.','Shadow Wood South has a first plan: where the water and sand are on each hole, in yards from the White tees. It is made from the card and aerial photos from fall 2022, not from a round, so check it against what you see.'] },
   { b:'v328', d:'2026-12-26', items:['Shadow Wood North and South have real hole maps. In Today, Play shows an aerial photo of each hole with the tee-to-green line. In Courses, Interactive map measures from your spot to the green.','The lines are traced from public aerial photos taken in fall 2022, so a tree or bunker may have changed. North matched your round. South has not been checked on the course yet: tell me if a hole number looks wrong.','Only the route is drawn in Hole guide. Bunkers and water are not outlined there.'] },
@@ -12524,8 +12525,15 @@ function coursePrepNote(course, n){
 // Resolve standing research by declared course identity; never copy it into map notes.
 function coursePrepStanding(id){
   const source=window.CaddieCoursePrep?.findCourse(id);if(!source)return null;
-  const plans=S.briefings.filter(b=>b.course&&!b.date&&(
-    window.CaddieCoursePrep.findCourse(b.course)?.id===source.id || courseMatches(b.course,source.name)));
+  // A plan named for ANOTHER mapped course is never this course's plan. The tolerant match drops
+  // an em-dash suffix, so with no plan of its own Shadow Wood North was handed South's hole calls
+  // (v329). Tolerance is kept only for a name that is no mapped course at all, such as an event
+  // suffix ("— Scramble").
+  const plans=S.briefings.filter(b=>{
+    if(!b.course||b.date)return false;
+    const named=window.CaddieCoursePrep.findCourse(b.course);
+    return named ? named.id===source.id : courseMatches(b.course,source.name);
+  });
   return preferExact(plans,source.name,b=>b.course)[0] || null;
 }
 // LAB · Play Links "play your plan". One hole of the standing plan, read through briefHole()

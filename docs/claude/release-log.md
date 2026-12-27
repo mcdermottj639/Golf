@@ -4,6 +4,13 @@
 
 > Open it when: you need to know why something is the way it is, or you touch Play Links, Today, the widget file or installed updates. New release notes go at the top of this file. Newest first down to v292, then v200, then v154 to v291 in the order they were written. Search first (`grep -n "word" docs/claude/release-log.md`), then read those lines.
 
+## North no longer borrows South's plan (v331)
+
+- December 27, 2026. Found by the nightly Links lab: since v329, `coursePrepStanding()` handed Shadow Wood North the South plan, because North has no plan of its own and the tolerant name match drops the em-dash suffix. Course Prep's standing plan, its plan club and the Play Links plan card all read it. Play's Round prep row and the v330 plan strip were not affected: both match the exact name.
+- The fix is the lab's one function, taken as written: a plan whose course name is itself a mapped course belongs to that course only. The tolerant match stays for names that are no mapped course, such as "Beekman Golf Course — Scramble".
+- `tests/course-expansion-6-browser.cjs` now fails if North shows a standing plan. It failed on v330 before the fix.
+- Nothing else from `lab/nightly` was taken. Its USGS ground files for Shadow Wood still wait on Jack.
+
 ## One-screen hole logger and a real scorecard on Play (v330)
 
 - December 27, 2026. Jack asked why the live round scorecard was "so much worse than it used to be" and for mockups. Play's Log hole sheet recorded strokes, putts, fairway, green and a tee club with steppers and a dropdown, and nothing about miss sides, OB, the club or yards in, or notes. He was shown three mockups and chose the one-screen logger with the paper-style card.
