@@ -197,7 +197,8 @@ const tests={
       ...Object.entries(localStorage).filter(([k])=>k.startsWith('chq2.')&&k!=='chq2.dark')]));
     const log=async n=>{await frame(p).locator('#view').getByRole('button',{name:'Log hole '+n}).first().tap();await at(p,'today play + plySheet')};
     const sheet=name=>frame(p).locator('#plySheet').getByRole('button',{name}).first();
-    await log(1);await sheet('Hit').tap();await sheet('Save & advance').tap();await at(p,'today play');
+    await log(1);await sheet('Hit').tap();await sheet('Save · Hole 2').tap();await at(p,'today play + plySheet');
+    await sheet('Close').tap();await at(p,'today play'); // Save goes on to hole 2's entry; Close returns to the map
     const now=await stored(),kept=async()=>{assert.equal(await stored(),now);await frame(p).locator('#view').getByRole('button',{name:'Log hole 2'}).first().waitFor()};
     assert.match(now,/scores[^a-z]+1[^a-z]+n[^a-z]+1/,'hole 1 is stored');await kept();
     await log(2);await back(p,'today play');await kept();

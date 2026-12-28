@@ -6,6 +6,36 @@ const root=path.join(__dirname,'..'),dir=path.join(root,'data/course-prep');
 const read=name=>JSON.parse(fs.readFileSync(path.join(dir,name+'.json'),'utf8'));
 const ids=read('catalog'),names=new Set(),storage=new Set();
 assert.ok(ids.length);assert.equal(new Set(ids).size,ids.length);
+// Register the photo with the same back tee and green as its source route.
+// Photo y increases downwards. Rotate and scale in the local east/north plane.
+const photos={};
+function photoFeatures(id,h,way,inside){
+  const {src,pts,outlines}=way.photo, geo=way.path;
+  assert.match(src,/^sw\/[a-z]+-\d+\.webp$/);
+  assert.ok(fs.existsSync(path.join(root,'today',src)));
+  assert.equal(pts.length,geo.length);
+  const pixel=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]>=0&&p[0]<=390&&p[1]>=0&&p[1]<=385;
+  assert.ok(pts.every(pixel));
+  const [lat,lon]=geo[0],cos=Math.cos(lat*Math.PI/180);
+  const [x0,y0]=pts[0],dx=pts.at(-1)[0]-x0,dy=y0-pts.at(-1)[1],den=dx*dx+dy*dy;
+  const east=(geo.at(-1)[1]-lon)*cos,north=geo.at(-1)[0]-lat;
+  const a=(east*dx+north*dy)/den,b=(north*dx-east*dy)/den;
+  const project=([x,y])=>[lat+b*(x-x0)+a*(y0-y),lon+(a*(x-x0)-b*(y0-y))/cos].map(v=>+v.toFixed(7));
+  pts.forEach((p,i)=>{
+    const [y,x]=project(p);
+    assert.ok(111320*Math.hypot(y-geo[i][0],(x-geo[i][1])*cos)<1,way.id+': photo registration drift');
+  });
+  assert.equal(outlines.filter(o=>o.kind==='green').length,1);
+  (photos[id]??=[])[h.n-1]={src,pts,outlines,geo,yardsPerUnit:way.photo.yardsPerUnit};
+  return outlines.map((o,i)=>{
+    assert.ok(['fairway','green','bunker','water'].includes(o.kind));
+    assert.ok(o.pts.length>=3&&o.pts.every(pixel),way.id+': invalid outline');
+    const path=o.pts.map(project);
+    assert.ok(path.every(inside),way.id+': outline outside bounds');
+    return {kind:o.kind,id:way.id+'-'+o.kind+'-'+i,hole:h.n,path};
+  });
+}
+
 const courses=ids.map(id=>{
   assert.match(id,/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
   const c=read(id),raw=read(id+'-osm');assert.equal(c.id,id);
@@ -19,6 +49,7 @@ const courses=ids.map(id=>{
     assert.ok(trace.features.every(f=>typeof f.id==='string'&&f.id.startsWith('trace-')),id+': trace feature ids must start with trace-');
     assert.equal(new Set(trace.features.map(f=>f.id)).size,trace.features.length,id+': duplicate trace feature');
   }
+  const outlines=[];
   const sourceFeatures=trace?[...raw.features,...trace.features]:raw.features;
   for(const name of [c.id,c.name,...(c.aliases||[])]){
     const k=name.trim().toLowerCase().replace(/\s+/g,' ');
@@ -79,6 +110,7 @@ const courses=ids.map(id=>{
     assert.ok(way.path.length>=2&&way.path.every(inside),id+': route outside bounds');
     if(h.guide)assert.match(h.guide,/^https:\/\//);
     h.path=way.path;
+    if(h.traceId&&way.photo)outlines.push(...photoFeatures(id,h,way,inside));
   }
   const corrections=new Map();
   for(const correction of c.featureCorrections||[]){
@@ -93,6 +125,7 @@ const courses=ids.map(id=>{
     const kind=f.tags.golf==='water_hazard'||f.tags.golf==='lateral_water_hazard'||f.tags.natural==='water'?'water':f.tags.natural==='wood'||f.tags.landuse==='forest'?'wood':corrections.get(f.id)||f.tags.golf;
     return ['fairway','green','bunker','water','tee','rough','wood'].includes(kind)?[{kind,id:f.id,path:f.path}]:[];
   });
+  c.features.push(...outlines);
   return c;
 });
 const crypto=require('node:crypto');
@@ -108,7 +141,8 @@ const directory=courses.map(c=>{
     pack:{url:packPath,version,bytes:Buffer.byteLength(body),schemaVersion:1},defaultFavorite:defaults.has(c.id),
     coverage:{holes:c.holes.length,maps:c.holes.filter(h=>h.mapReady!==false).length,guides:c.holes.filter(h=>h.guide||(h.mapReady!==false&&h.path.length>1)).length}};
 });
-outputs.set('course-prep-data.js','// Generated directory only; geometry loads per course.\nwindow.CADDIE_PREP_COURSES = '+JSON.stringify(directory)+';\n');
+outputs.set('today/course-maps.js','// Generated from public-domain aerial traces by scripts/build-course-prep.cjs.\nwindow.COURSE_MAPS='+JSON.stringify(photos)+';\n');
+outputs.set('course-prep-data.js' ,'// Generated directory only; geometry loads per course.\nwindow.CADDIE_PREP_COURSES = '+JSON.stringify(directory)+';\n');
 outputs.set('data/course-prep/coverage.json',JSON.stringify(directory.map(c=>({id:c.id,verified:c.verified,source:c.source,...c.coverage,bytes:c.pack.bytes,exceptions:c.holes.filter(h=>h.mapReady===false).map(h=>({hole:h.n,reason:h.mapNote}))})),null,2)+'\n');
 for(const [relative,body] of outputs){
  const file=path.join(root,relative);

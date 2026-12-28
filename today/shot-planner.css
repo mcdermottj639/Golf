@@ -1,0 +1,111 @@
+.spLaunch{display:flex;align-items:center;gap:7px;margin:5px 0}
+.spLaunch .spOpen{flex:1.06;min-height:44px;background:var(--button);color:var(--btnink);border-radius:11px;font:700 14px var(--sans)}
+.spLaunch .swSatellite{flex:1.6;margin:0}
+.spLaunch .swSatellite>span{display:none}
+.spLaunch .swSatellite a{background:var(--sub);color:var(--ink);border:1px solid var(--line);font-size:13px}
+#view .plyFirst .rngHero:has(+ .spLaunch){height:clamp(228px,calc(100dvh - 348px),540px)}
+#spDialog{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:var(--top) 0 var(--low);background:var(--bg);color:var(--ink);border:0;overflow:hidden;font-family:var(--sans);font-variant-numeric:tabular-nums}
+#spDialog[open]{display:flex;flex-direction:column}
+#spDialog header{display:flex;align-items:center;gap:4px;min-height:55px;padding:3px 10px 3px 5px;border-bottom:1px solid var(--line)}
+#spDialog header div{flex:1;min-width:0}
+#spDialog header strong{display:block;font:400 clamp(17px,4.8vw,23px)/1.2 var(--serif);letter-spacing:-.045em}
+#spDialog small{display:block;color:var(--muted);font-size:12px;font-weight:600}
+#spDialog button{border:0;background:none;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;font:700 14px var(--sans);padding:0 5px;border-radius:11px}
+#spDialog button:disabled{opacity:.47;cursor:default}
+#spDialog button:focus-visible,.spClub:focus-within{outline:3px solid var(--accent);outline-offset:-3px}
+.spWorkspace{display:grid;flex:1;min-height:0;grid-template-rows:minmax(0,1fr) auto}
+.spScene{position:relative;background:#123b2e;isolation:isolate;min-height:0;min-width:0;color:white;overflow:hidden;user-select:none;-webkit-user-select:none}
+.spScene:after{position:absolute;inset:0;content:'';box-shadow:inset 0 -43px 50px -21px #032117b5,inset 0 40px 45px -30px #032117b5;pointer-events:none}
+.spMap{position:absolute;width:100%;height:100%;inset:0;cursor:crosshair;touch-action:none}
+.spMarks text{font:700 14px var(--sans)}
+.spViews,.spZoom,.spHint,.spRuler{position:absolute;z-index:1;display:flex;align-items:center}
+.spZoom,.spViews,.spHint{background:#092a22ed;color:#fffefa;border:1px solid #ffffff40;box-shadow:0 2px 12px #021b1738;backdrop-filter:blur(9px)}
+.spViews{bottom:9px;left:50%;transform:translateX(-50%);border-radius:25px;padding:0 3px}
+#spDialog .spViews button{padding:0 13px;font-size:13px;border-radius:22px;min-width:55px}
+#spDialog .spViews [aria-pressed=true]{background:#ddf5a9;color:#133929}
+.spZoom{right:10px;top:47%;transform:translateY(-50%);flex-direction:column;border-radius:23px}
+#spDialog .spZoom button{font:400 26px var(--sans)}
+#spDialog .spZoom button+button{border-top:1px solid #ffffff44;border-radius:0 0 22px 22px}
+.spHint{top:10px;left:11px;padding:6px 11px;border-radius:16px;font:650 12px var(--sans);pointer-events:none}
+.spRuler{right:14px;top:10px;flex-direction:column-reverse;font-weight:bold;font-size:12px;text-shadow:0 1px 3px #00130e;pointer-events:none}
+.spRuler span{border:2px solid white;border-top:none;height:6px;filter:drop-shadow(0 1px 2px #00130e)}
+#spDialog aside{min-width:0;overflow:auto;max-height:52dvh;padding:0 14px 9px}
+.spStrip{position:relative;display:flex;overflow:auto;gap:6px;border-bottom:1px solid var(--line);padding:4px 0}
+#spDialog .spStrip button{flex-shrink:0;justify-content:flex-start;background:var(--sub);padding:0 10px;gap:7px;white-space:nowrap;font-size:13px}
+#spDialog .spStrip .spActive{background:#113f34;color:white}
+.spStrip b{border-radius:50%;width:23px;height:23px;background:#d9f4a5;color:#14382a;display:grid;place-items:center}
+.spStrip strong{margin-left:auto;font-weight:550}
+.spNums,.spEdges,.spActions,.spBag,.spClub{display:flex;align-items:center;gap:7px}
+.spNums{padding:8px 0 5px}
+.spNums>div{flex:1;min-width:0}
+.spNums strong,.spClub strong{font:400 clamp(23px,6.5vw,31px)/1.15 var(--serif);letter-spacing:-.035em}
+.spNums em{font:600 13px var(--sans);letter-spacing:0}
+.spNums .spLie{flex:.65;text-align:right}
+.spLie b{font-size:14px}
+.spEdges{color:var(--muted);font:600 13px var(--sans);justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:7px}
+.spEdges b{color:var(--ink);font-size:15px}
+.spBag{flex-wrap:wrap;margin:7px 0 8px}
+.spClub{position:relative;flex:1;justify-content:space-between;min-height:50px;cursor:pointer}
+.spClub strong{display:flex;align-items:center;gap:3px;font-size:21px;color:var(--accent)}
+.spClub span+span{text-align:right;white-space:nowrap}
+.spClub select{position:absolute;width:100%;height:100%;inset:0;opacity:0;font-size:16px}
+#spDialog .spSecondary{background:var(--sub);padding:0 12px;border:1px solid var(--line)}
+#spDialog .spActions button{flex:1;background:var(--sub);white-space:nowrap}
+#spDialog .spActions .spPrimary{flex:1.35;background:var(--button);color:var(--btnink)}
+.spNote,.spExplain{color:var(--muted);font-size:12px;display:none}
+.spSummary{margin:8px auto;font-weight:600}
+@media(min-width:680px){
+ .spWorkspace{grid-template-columns:minmax(0,1fr) clamp(324px,43%,512px);grid-template-rows:minmax(0,1fr)}
+ #spDialog aside{max-height:none;padding:12px 20px}
+ #spDialog header{padding:7px 16px}
+ .spStrip{display:grid;max-height:29dvh;padding:0 0 14px}
+ .spNums{padding:17px 0 9px}.spEdges{padding:0 0 16px}.spBag{margin:16px 0}
+ .spNote,.spExplain{display:block;width:100%;margin-top:10px}
+ .spExplain{font-weight:600}
+}
+@media(max-width:367px),(min-width:680px) and (max-width:790px){
+ .spLaunch .spOpen svg{display:none}
+ #spDialog aside{padding:0 9px 7px}
+ #spDialog header{gap:0;padding-right:4px}
+ #spDialog button{font-size:13px}
+ .spNums .spLie{flex:.85}.spClub strong{font-size:18px}
+ .spLaunch .swSatellite a{font-size:12px;padding:0 3px;gap:3px}
+}
+.spArc text{font-size:12px;stroke:#103525;stroke-width:3px;stroke-linejoin:round;paint-order:stroke}
+#spDialog .spStrip button small{color:inherit;font-size:11px;font-weight:500}
+.spMini,.spChoices{display:none}
+#spDialog .spExpand{position:absolute;z-index:1;top:53px;right:10px;background:#092a22ed;border:1px solid #ffffff40;border-radius:24px}
+#spDialog.spBig .spWorkspace{grid-template-columns:1fr;grid-template-rows:1fr}
+#spDialog.spBig aside{display:none}
+#spDialog.spBig .spMini{display:block;position:absolute;top:48px;left:12px;font-weight:700;font-size:14px;color:white;text-shadow:0 1px 4px #062117,0 0 4px #123b2e;pointer-events:none}
+#spDialog.spBig .spExpand{padding:0 12px}
+@media(min-width:680px){
+ .spChoices{display:flex;gap:5px;flex:1 0 100%;padding:7px 0 0}
+ #spDialog .spChoices button{flex:1;flex-direction:column;align-items:flex-start;gap:1px;padding:10px 8px;background:var(--sub);font-size:13px;text-align:left}
+ #spDialog .spChoices .spMatch{box-shadow:inset 0 0 0 2px var(--good)}
+ #spDialog .spChoices span{font:400 17px var(--serif)}
+}
+@media(max-height:690px) and (max-width:679px){
+ #spDialog .spExpand{top:46px}
+ .spZoom{top:53%}
+}
+@media(max-height:605px) and (max-width:679px){
+ #spDialog .spExpand{right:auto;left:9px;top:49%}
+ #spDialog.spBig .spExpand{left:11px;top:77px}
+}
+/* Keep a complete drive, layup and approach visible on a folded phone. */
+@media(max-width:679px){
+ #spDialog .spStrip:has(button:nth-child(2)) button{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;flex:1 0 29%;min-width:0;gap:0 4px;text-align:left;padding:3px 5px;line-height:1.15}
+ #spDialog .spStrip:has(button:nth-child(2)) b{grid-row:1/3;width:20px;height:20px}
+ #spDialog .spStrip:has(button:nth-child(2)) span{overflow:hidden;text-overflow:ellipsis}
+ #spDialog .spStrip:has(button:nth-child(2)) strong{margin:0;font-size:12px}
+ #spDialog .spStrip:has(button:nth-child(2)) small{display:none}
+ #spDialog .spReview .spStrip{display:grid;grid-template-columns:1fr;max-height:158px}
+ #spDialog .spReview .spStrip:has(button:nth-child(2)) button{display:flex;gap:8px;min-height:44px}
+ #spDialog .spReview .spStrip:has(button:nth-child(2)) strong{margin-left:auto;text-align:right}
+ #spDialog .spReview .spStrip:has(button:nth-child(2)) small{display:block}
+}
+@media(max-width:360px){
+ #spDialog .spStrip:has(button:nth-child(3)) button{font-size:12px}
+ .rngHero .plyDistance span{font-size:12px}
+}

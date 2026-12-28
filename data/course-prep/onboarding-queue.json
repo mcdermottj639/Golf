@@ -3622,14 +3622,16 @@
         "maps": 18
       },
       "sourceUrls": [
-        "https://www.golfpass.com/travel-advisor/courses/1907-north-course-at-shadow-wood-country-club/scorecard-and-layout",
+        "https://greenchipgolf.com/golf/fl/bonita-springs/shadow-wood-country-club",
         "https://www.openstreetmap.org/#map=16/26.40350/-81.79300",
+        "https://www.fsga.org/Club/Detail/54ec21d5-0a8e-4773-8af2-6f156d90c10a",
+        "https://www.golfpass.com/travel-advisor/courses/1907-north-course-at-shadow-wood-country-club/scorecard-and-layout",
         "https://www.shadowwoodcc.com/course-overview",
         "https://naplesgolfguy.com/shadow-wood-country-club",
         "https://18birdies.com/golf-courses/club/8ec6d610-86ac-11e4-8c28-020000005b00/shadow-wood-country-club",
         "https://www.hole19golf.com/courses/shadow-wood-country-club-north"
       ],
-      "retrieved": "2026-12-26"
+      "retrieved": "2026-12-27"
     },
     {
       "queueId": "shadow-wood-country-club-south",
@@ -3710,14 +3712,16 @@
         "maps": 18
       },
       "sourceUrls": [
-        "https://www.golfpass.com/travel-advisor/courses/21460-south-course-at-shadow-wood-country-club",
+        "https://greenchipgolf.com/golf/fl/bonita-springs/shadow-wood-country-club",
         "https://www.openstreetmap.org/#map=16/26.40350/-81.79300",
+        "https://www.fsga.org/Club/Detail/54ec21d5-0a8e-4773-8af2-6f156d90c10a",
+        "https://www.golfpass.com/travel-advisor/courses/21460-south-course-at-shadow-wood-country-club",
         "https://www.shadowwoodcc.com/course-overview",
         "https://naplesgolfguy.com/shadow-wood-country-club",
         "https://www.golfify.io/courses/shadow-wood-country-club-south",
         "https://www.hole19golf.com/courses/shadow-wood-country-club-south"
       ],
-      "retrieved": "2026-12-26"
+      "retrieved": "2026-12-27"
     },
     {
       "queueId": "old-head",
@@ -3839,7 +3843,7 @@
       "completionCommit": null
     }
   ],
-  "reconciled": "2026-12-26",
+  "reconciled": "2026-12-27",
   "sourcePolicy": "Frozen seed courses plus course-add/course-remove entries from the current ordered app feeds. Bucket-list and simulator-only records excluded; autocomplete is not play evidence.",
   "excluded": [
     {

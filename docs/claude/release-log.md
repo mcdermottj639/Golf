@@ -4,6 +4,107 @@
 
 > Open it when: you need to know why something is the way it is, or you touch Play Links, Today, the widget file or installed updates. New release notes go at the top of this file. Newest first down to v292, then v200, then v154 to v291 in the order they were written. Search first (`grep -n "word" docs/claude/release-log.md`), then read those lines.
 
+## Shadow Wood shot planning (v340)
+
+- December 28, 2026. Play keeps the overhead and adds Plan shots on all 36 holes. Hole, Shot, Target and Green frame the same aerial at different scales. Use pinch, drag, the zoom buttons or Expand map.
+- Each shot starts at the last landing point. The dotted arcs measure from that ball. The cyan arc marks the selected carry. Next shot previews an approach or layup. Editing a landing point recalculates the next distance. Automatic comparisons use saved carries, excluding driver after the tee shot.
+- Keep these plans in memory, separate from scores, bag changes and recorded rounds. On a phone, the shot strip lists the club and planned yardage. The expanded Duo layout also offers three quick comparisons.
+- Run `tests/shadow-shots-browser.cjs` with Playwright for 36 holes at four widths, including pinpoint taps, pinching, panning and an editable three-shot plan.
+
+## Shadow Wood yardage maps (v339)
+
+- December 27, 2026. Updated all 36 Play photos to USDA NAIP from April 13, 2025. The two courses share a georeferenced overview for offline use in Course Prep. Illustrated guides include a green inset, compass and measured references along the route.
+- Play uses the same scale horizontally and vertically. Set ball and target taps are temporary. The two yardages measure separate straight lines from the estimated back tee or the placed ball, then from the target to the green center. Green edges are estimates along the approach. No GPS is requested here.
+- The five existing tee IDs on each course now use GreenChip I–V yardages and FSGA men's 18-hole ratings and slopes. South 17 is 215 yards on I. North keeps the par-5 start, with the two nines swapped from GreenChip. Do not reorder saved cards.
+- The previous centerline ended outside the redrawn green on seven holes. All 36 now end at the mapped area centroid. This is a geometry check, not a field survey. The back tee on North 16 is particularly uncertain.
+
+## Shadow Wood satellite links and outlines (v338)
+
+- December 27, 2026. Play, its scoring guide, Course Prep and live maps offer Full hole and Green links to Google Maps. Those links require an internet connection. The in-app 3D setup is unchanged.
+- The 2022 NOAA and USDA/USGS photos supplied 36 approximate green outlines, 28 fairway corridors on the par 4s and 5s, 134 sand outlines and 60 water areas. These are per-hole shapes, so adjacent holes can show different portions of one lake. No new imagery, personal data or changes to measured routes.
+- `tests/course-expansion-6.cjs` checks both sources, geometry and all 72 links. The browser suite checks physical holes and Play navigation.
+
+## The fairway row says what it is (v337)
+
+- December 27, 2026. Jack circled the empty space under the tee shot chips: "Feels like in this zone we could have hit fairway or missed for tee shot stats", then "I didn't even notice the left right stuff". The Left, Hit, Right, Other and OB chips had recorded the fairway since v330; nothing on the pad said so.
+- `fairwayLine()` in `today/play.js` puts one short block over that row, in the space the taller green pad left empty: "Fairway" and "Tap Hit, or where it missed." before a tap, then what he tapped ("Fairway missed left", "Tee shot out of bounds") and the round's fairway count with this hole in it ("1 of 2 with this hole"). It reads `fw` and `fmiss` only, counts only holes where he tapped, and is not drawn on a par 3. No new field and no new stat.
+- The header strip's Fairways number counts saved holes only, so the pad says "with this hole" to explain why the two can differ by one until Save.
+- It fits: both pads are the same height as before at 390 by 763 and 466 by 677.
+- On the Duo the plan strip's Hole guide link was under the clock and signal when the header is short (hole 1, before the stats strip). The plan strip now keeps 78px clear on the right at those sizes.
+- Not verified: the real phone.
+
+## Classic chrome clear of the Duo's corner (v336)
+
+- December 27, 2026, from Jack's screenshot of Course Prep with Locate and the hole arrows under his clock and signal; asked by tap, he said fix it.
+- Layout only, at the end of `revamp.css`: at 420px wide or more and 720px tall or less, the header (`.hero.hq-shell`), the Course to Recap steps (`.hq-journey-steps`) and the course row (`.cp-course-picker`) keep 100px clear on the right. That is the chrome that sits in the corner when a page is at rest. The header rule covers every Classic page. Hole guide wraps to two lines in its step at 466 wide.
+- **Not changed, on purpose:** cards run full width and pass under the corner while they scroll. That is why the hole arrows were covered in his screenshot (the page was scrolled about 60px); at rest they sit below it. Padding the whole page would give up 100px of every card for its full height.
+- `tests/duo-corner-browser.cjs` checks Course Prep at 466 by 677 and 960 by 676 (nothing to tap in the corner at scroll 0) and that 390 by 763 is unchanged.
+- Not verified: the real phone. The corner's size (100 by 160) comes from his screenshots.
+
+## One round: Play logs it, Classic shows it (v335)
+
+- December 27, 2026. Asked how a shared round should work, Jack chose "Play logs, Classic shows it" over both screens editing one card.
+- Classic's live page, when it has no live card of its own, opens with **Round in progress in Play**: `playRoundCard()` in `app.js` reads Play's draft straight from Play's storage (`chq2.playStateV1`) and draws the course, tees, strokes, to par and a hole, par, score and putts table per nine, with a Continue in Play button (`play-continue`, which opens Today on Play). Play's "Full scorecard in Classic" row lands there.
+- **Classic never writes to that card.** One writer is the whole design: the draft stays in Play's storage, Classic only reads it at draw time, and nothing is copied into `S.live`. Do not add an edit path on the Classic side; that is the option Jack turned down.
+- Classic's own live card is unchanged and sits below it, because Play can only log a course that has a pack. A round already open on Classic's live card still wins: the live page shows that one, and Today's Play tab still hands over to it (`hasLive`).
+- A putt total on the Classic card is all or nothing, like every other card.
+- `tests/today-hole-nav-browser.cjs` reads the Classic card after a hole is saved in Play, checks Classic started no live card, and follows Continue in Play back, at 320, 390, 466 by 677 and 960 by 676.
+- Not verified: the real phone. Not built: showing the Play round on Classic's Home.
+
+## Play: Save goes on to the next hole, Undo, and deleting a round finished in Play (v334)
+
+- December 27, 2026, on Jack's taps. Asked what to improve next he picked all four offered: delete a finished round, Save opens the next hole, Undo after Save, and one draft for Play and Classic. The first three are here. The fourth is v335.
+- **Save goes on.** `commit()` saves a new hole and opens the next hole's entry. It stops at the map when the next hole already has a score, when the save was an update to a hole already on the card, and at the scorecard after the last hole. Close on the hole screen is how he gets back to the map.
+- **Undo.** The next hole opens with a bar in the pinned footer: the hole just saved, its score, and Undo. The first tap on the new hole clears it (the `playX` wrappers at the bottom of the file). `undo()` removes that one saved hole from the draft and reopens it with every tap as it was, unsaved. There is no Undo after an update or after the last hole.
+- **Deleting a round.** Card, Saved rounds, a round, Delete this round, then a confirm. `deleteSaved()` calls `window.todayDeleteRound(todayId)` in `app.js`, which removes the one card carrying that id from `S.rounds`, takes the grip and wedge round counters back down by the one that saving added, and hands Today a fresh model. Only then does Play drop its own copy. If Classic refuses (another window saved since), nothing is removed and the sheet says so.
+- **What cannot be deleted, on purpose.** `todayDeleteRound` is the only code that removes a finished round, and it can only name a card by `todayId`. A round logged on Classic's live card, an imported card and a feed card have none, so nothing in the app can remove them. Do not widen it without Jack asking.
+- On the folded Duo the header is now a two-row grid (name and buttons, then the par line across) so a wider score pill no longer wraps the par line.
+- Tests: `tests/today-hole-nav-browser.cjs` covers Undo and the delete at 320, 390, 466 by 677 and 960 by 676; `today-scorecard-browser` and `today-back-browser` follow the new Save.
+- The fourth pick, one round for Play and Classic, shipped next as v335.
+- Not verified: the real phone.
+
+## Play hole screen: pick a hole, reach Close on the Duo, discard a round (v333)
+
+- December 27, 2026, from Jack's screenshot of the hole screen on his phone: "Need to be able to pick which hole, need to be able to exit and remove any stay in for for when I'm testing or something don't see how to reset".
+- **Why he could not exit.** The iPhone Duo draws its clock, battery and signal over the top right corner of the page, about 100px wide and 160px tall, and the hole screen had Close, Card and the running score there. v330 and v332 were only driven at 320 and 390 wide, where nothing covers that corner. Now, at 420px wide or more and 720px tall or less (the folded 466 by 677 and the open 960 by 676), the header keeps 100px clear on the right, and so do every sheet's Close button and the scorecard's total. Keyed to the size, never to a device name. `env(safe-area-inset-right)` is in the same `max()` but is not relied on: Today runs in an iframe.
+- **Folded fit.** At 420 to 679 wide and 720 tall or less the course line is hidden and the running score sits beside Card and Close, so the hole fits 466 by 677 without scrolling. With the made-putt row open it still scrolls about 65px; Save stays pinned.
+- **Pick a hole.** The hole name is a button (`holes(true)`): the hole list opens over the hole, a hole there opens its entry (`jump`), and Back returns with the taps kept. If the hole has taps that are not saved, the list says so before they can be lost. Nothing is saved for him on the way out.
+- **Discard this round** (`confirmDiscard`, `discard`) is in the hole list and on the scorecard, only when the draft has a hole. It deletes the draft for this course and tee, which also drops its club picks, exactly as Finish does. It asks first. It never touches a finished round: there is still no way to delete one from the app, in Play or in Classic, and that was not built here.
+- `tests/today-hole-nav-browser.cjs` drives all of it at 320, 390, 466 by 677 and 960 by 676.
+- Not verified: the real phone. The 100px comes from his Nov 12 screenshots and today's; if a control is still covered, the screenshot will show by how much.
+
+## Play: the putt you holed, live stats and the hole guide (v332)
+
+- December 27, 2026, on Jack's tap after three mockups ("Build it as shown"). All of it is in `today/play.js`; `todayModel()` in `app.js` now hands over `puttDist` (`PUTT_DIST`) beside `appDist`.
+- **The made-putt row.** Once a putt count of one or more is tapped, the hole screen asks "Putt you holed · feet": the six `PUTT_DIST` lengths and Given. It writes Classic's own fields, `pm` and `gimme`, and keeps Classic's rule that they are one slot: picking either clears the other, and no putts (or a cleared count) clears both. `todayFinish()` already passes rows through `liveRound()`, so a round finished in Play reaches the putting tables with them. This closes the gap v330 left: Play no longer lacks anything the Classic hole screen records.
+- **The stats strip.** From the second hole on, the header shows Fairways, Greens, Putts and Up & down for the SAVED holes, the same holes as the "thru" pill. `tally()` counts them once for the strip, the card and Live stats. Up & down is Classic's definition: every missed green is a chance and par or better saves it. A blank stays out of both halves of a fraction, and Putts stays a dash until every saved hole has a count.
+- **Live stats** (`stats()`), from the strip or the card's new button: to par, the three fractions, a scoring bar, where the misses go off the tee and into the green, putting, and the round against the last card on the same holes. Rules it keeps: "Holed from" is a COUNT of putts that went in, never a make rate (see live-rounds.md, "there is no longer a make rate by distance"); a given putt has its own row and is never folded into a length; a green the tee shot took away (`noshot`) is set aside from the miss directions and said so in a line under them. The "X is today's miss" line shows only when one side has at least two misses and more than any other side.
+- **The scorecard** swaps the OB tile for Up & down. An OB now shows as a pill with its penalty (two strokes each, as on the Classic finish screen), only when one was tapped. The "against your last scores" hint is a pill too.
+- **Hole guide** (`guide()`) on the plan row opens the hole's photo or drawing with the tee-to-green line, par, yards, index and the plan's play, leaves, avoid and why. It is a sheet over the hole, so Back returns with every tap kept. The plan row no longer unfolds; its avoid and why lines moved to this sheet. A hole with no plan shows "Hole map" and still opens the guide.
+- **Last time here** in the tee-shot box reads the last card on this hole: the club and where it finished. A part that was not tapped is left out, and with neither there is no line.
+- The hole screen tightens its spacing on a screen 800px tall or less so that a hole with the strip and the made-putt row still fits 390 by 763 without scrolling. Tap sizes stay at 44px or more. The first-hole hint shows only before a hole is saved.
+- `tests/today-scorecard-browser.cjs` covers all of it at 320 and 390: the one-slot rule, the strip's four numbers, the guide and its Back, the card tiles, Live stats (tiles, holed-from rows, putt line, no verdict off one miss), and the finished card's `pm` and `gimme`.
+- Not changed: Classic's live card, the separate drafts, the finish screen. Not verified: a real phone, the Duo open or half-folded.
+
+## North no longer borrows South's plan (v331)
+
+- December 27, 2026. Found by the nightly Links lab: since v329, `coursePrepStanding()` handed Shadow Wood North the South plan, because North has no plan of its own and the tolerant name match drops the em-dash suffix. Course Prep's standing plan, its plan club and the Play Links plan card all read it. Play's Round prep row and the v330 plan strip were not affected: both match the exact name.
+- The fix is the lab's one function, taken as written: a plan whose course name is itself a mapped course belongs to that course only. The tolerant match stays for names that are no mapped course, such as "Beekman Golf Course — Scramble".
+- `tests/course-expansion-6-browser.cjs` now fails if North shows a standing plan. It failed on v330 before the fix.
+- Nothing else from `lab/nightly` was taken. Its USGS ground files for Shadow Wood still wait on Jack.
+
+## One-screen hole logger and a real scorecard on Play (v330)
+
+- December 27, 2026. Jack asked why the live round scorecard was "so much worse than it used to be" and for mockups. Play's Log hole sheet recorded strokes, putts, fairway, green and a tee club with steppers and a dropdown, and nothing about miss sides, OB, the club or yards in, or notes. He was shown three mockups and chose the one-screen logger with the paper-style card.
+- `drawScore()` in `today/play.js` is the logger: score chips from birdie to double with a fifth chip that opens a stepper, putts 0 to 4+, a Tee shot pad and an Into the green pad, a note, and Save. `breakdown()` and `grid()` draw the card as one table per nine. Tapping any cell of a hole's column opens that hole (`cardTap`).
+- It writes the Classic live card's own fields and codes: `fw`/`fmiss` (L, R, OB, or no side for Other), `gir`/`gmiss` (S, L, R, Lg, OB), `noshot`, `tee`, `app`, `ay` and `note`. The yards chips come from `APP_DIST`, handed over as `appDist` by `todayModel()`, so there is one vocabulary. `todayFinish()` turns the `app` club name into a key as it already did for `tee`.
+- The mockup showed Sand and Water chips on the tee shot. They were left out: Classic has no code for them, so they would have counted nowhere. Other and OB are there instead. Add them only with a matching code and readers in `app.js`.
+- Putts start empty. The old sheet started at two, so a hole saved without touching the row was filed as a two-putt. Do not bring a default back. A putt total, on the card and in `toRecord()`, is all or nothing, as it is in `liveRound()`.
+- The plan strip reads `briefings` for the course on screen by exact name, the same pick as `todayPrep()`. It shows the hole's `play` line, and `avoid` and `why` when opened. It writes nothing.
+- Play and Classic still keep separate drafts. That was not part of this change.
+- The logger fills the screen under 680px and fits without scrolling at 390 by 763. Under 375px the two pads stack and the sheet scrolls. `tests/today-scorecard-browser.cjs` drives it at 320 and 390 through the real buttons.
+- Not checked: a physical iPhone, the Duo open or half-folded, and a round on the course.
+
 ## Round prep from Play, and South's first plan (v329)
 
 - December 26, 2026. Jack asked whether Round prep was missing from the new Caddie HQ and said it should be there. It was only under All tools. He chose a button on Play.

@@ -174,13 +174,24 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v329';
+const BUILD = 'v340';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v340', d:'2026-12-28', items:['Shadow Wood · Open Plan shots in Play. Pinch or drag to inspect any landing area, compare saved club carries and build your hole one shot at a time. Plans last until reload and stay separate from scores.'] },
+  { b:'v339', d:'2026-12-27', items:['Shadow Wood · New April 2025 aerials and illustrated guides for all 36 holes. Tap to measure anywhere, set your ball or zoom to the green. The map uses estimated positions. The tee card shows the published yardage.'] },
+  { b:'v338', d:'2026-12-27', items:['Shadow Wood · All 36 holes now have satellite links for the full hole and green. See approximate fairway, green, bunker and water outlines from 2022 aerials in Play, Course Prep and live guides. Check conditions on the course.'] },
+  { b:'v337', d:'2026-12-27', items:['Today · The tee shot pad now says what Left, Hit and Right are for: your fairway. It shows what you tapped and your fairway count for the round.','On your phone, the Hole guide link no longer sits under the clock and signal.'] },
+  { b:'v336', d:'2026-12-27', items:['On your phone, the search and theme buttons, the Course to Recap steps and the Locate button no longer sit under the clock and signal.'] },
+  { b:'v335', d:'2026-12-27', items:['One round now: you log it in Play, and Classic shows that same card. Full scorecard in Classic opens it, with a Continue in Play button.','Classic\'s own live card is still there for a course Play does not have.'] },
+  { b:'v334', d:'2026-12-27', items:['Today · Save now goes straight to the next hole. Close takes you back to the map.','After each save an Undo bar shows until your next tap. Undo reopens the hole you just saved with your taps still there.','You can delete a round you finished in Play: Card, Saved rounds, the round, Delete this round. It asks first and comes out of your stats.'] },
+  { b:'v333', d:'2026-12-27', items:['Today · On the hole screen, tap the hole name to jump to any hole.','Close and Card no longer hide under the clock and signal on your phone, and the hole fits the folded screen.','New: Discard this round, in the hole list and on the scorecard. It clears the card you are filling in and asks first. Finished rounds are not touched.'] },
+  { b:'v332', d:'2026-12-27', items:['Today · Play now asks how long the putt you holed was, or Given, once you tap your putts. Classic has always asked. Rounds finished in Play carry it into your putting stats.','Your fairways, greens, putts and up and down show on the hole screen from the second hole on. Tap them for Live stats: where your misses go, your scoring, the putts you holed by length, and how you stand against last time here.','The scorecard shows up and down, a note when an OB cost you strokes, and how you stand against your last round here.','Hole guide on the hole screen opens the photo or drawing of the hole with your plan. Back returns to the hole with your taps kept.','The tee shot box shows the club you hit last time here and where it finished.'] },
+  { b:'v331', d:'2026-12-27', items:['Fixed: Shadow Wood North was showing South\'s hole plan in Courses and in Play Links. North has no plan yet, so it now shows none.'] },
+  { b:'v330', d:'2026-12-27', items:['Today · Logging a hole is one screen. Tap your score, your putts, and where the tee shot and the shot into the green finished, then Save. Only the score is needed.','The scorecard reads like a paper card: both nines, a circle for a birdie, a square for a bogey, and L, R, S or Lg where you missed. Tap a hole to log or change it.','Your plan for the hole shows at the top when the course has one.','Putts stay blank until you tap a number. A hole you skip no longer counts as two putts.','Rounds finished in Play now carry your misses, OB, the club and yards into the green, and your notes into your stats, the same as Classic.'] },
   { b:'v329', d:'2026-12-26', items:['Play has a Round prep button. It opens your plan for the course on screen, or the Round prep list if that course has no plan.','Shadow Wood South has a first plan: where the water and sand are on each hole, in yards from the White tees. It is made from the card and aerial photos from fall 2022, not from a round, so check it against what you see.'] },
   { b:'v328', d:'2026-12-26', items:['Shadow Wood North and South have real hole maps. In Today, Play shows an aerial photo of each hole with the tee-to-green line. In Courses, Interactive map measures from your spot to the green.','The lines are traced from public aerial photos taken in fall 2022, so a tree or bunker may have changed. North matched your round. South has not been checked on the course yet: tell me if a hole number looks wrong.','Only the route is drawn in Hole guide. Bunkers and water are not outlined there.'] },
   { b:'v327', d:'2026-12-26', items:['Shadow Wood North and South are in Courses, each with its own scorecard. Par and stroke index fill in when you start a live round, and Hole guide shows the yards from the tee.','Hole maps are not available for either course yet. South has tee ratings; for North, enter rating and slope from the card.'] },
@@ -10630,12 +10641,54 @@ function syncLiveRouting(){
   const routes=source?.routings;wrap.hidden=!routes;nine.closest('div').hidden=!!routes;
   if(routes && select.dataset.course!==source.id){select.innerHTML=routes.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.name)+'</option>').join('');select.dataset.course=source.id;}
 }
+// ----- The round in progress in Play -----
+// Play (Today) is where a round is logged now (Jack, Dec 27 2026: "Play logs, Classic shows it"). Classic shows
+// that same card and never writes to it. The draft stays in Play's own storage with one writer, because two
+// screens editing one card is how a round gets lost. A course Play has no pack for is still logged below.
+function playDrafts(){
+  if(typeof localStorage === 'undefined') return [];
+  let st; try { st = JSON.parse(localStorage.getItem('chq2.playStateV1')); } catch { return []; }
+  const packs = window.CADDIE_PREP_COURSES || [];
+  return Object.entries(st?.drafts || {}).map(([k, d]) => {
+    const [id, teeId] = k.split('@'), pack = packs.find(c => c.id === id);
+    const holes = Object.values(d?.scores || {}).filter(h => Number.isInteger(h.s) && Number.isInteger(h.par)).sort((a, b) => a.n - b.n);
+    if(!pack || !holes.length) return null;
+    return { course: pack.name, short: pack.shortName || pack.name, tees: pack.tees.find(t => t.id === teeId)?.name || '',
+      date: d.date || '', holes, layout: pack.holes };
+  }).filter(Boolean).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+}
+function playRoundCard(){
+  const cell = 'height:30px;padding:0;border-bottom:1px solid rgba(128,128,128,.28);text-align:center;font-size:13px';
+  return playDrafts().map(d => {
+    const by = new Map(d.holes.map(h => [h.n, h])), sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
+    const score = sum(d.holes, h => h.s), diff = score - sum(d.holes, h => h.par);
+    const nines = [];
+    for(let i = 0; i < d.layout.length; i += 9){
+      const part = d.layout.slice(i, i + 9), rows = part.map(h => by.get(h.n)).filter(Boolean);
+      if(!rows.length) continue;
+      // A putt total is all or nothing, as on every other card.
+      const putts = rows.every(h => h.putts != null) ? sum(rows, h => h.putts) : '';
+      const line = (label, fn, total, bold) => `<tr><th scope="row" style="${cell};width:22%;text-align:left;padding-left:6px;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none">${label}</th>${
+        part.map(h => `<td style="${cell}${bold ? ';font-weight:700' : ''}">${fn(h, by.get(h.n))}</td>`).join('')}<td style="${cell};font-weight:700">${total}</td></tr>`;
+      nines.push(`<table class="play-round-card" style="width:100%;table-layout:fixed;border-collapse:collapse;margin-top:10px">
+        <tbody>${line('Hole', h => esc(String(h.sourceRef || h.n)), '', true)}${line('Par', h => h.par, sum(part, h => h.par))}${
+        line('Score', (h, x) => x ? x.s : '', sum(rows, h => h.s), true)}${line('Putts', (h, x) => x?.putts ?? '', putts)}</tbody></table>`);
+    }
+    return `<div class="card play-round">
+    <h2 data-no-fold>Round in progress in Play</h2>
+    <p class="play-round-head"><b>${esc(d.short)}</b>${d.tees ? ' · ' + esc(d.tees) + ' tees' : ''}${d.date ? ' · ' + fmtDate(d.date) : ''}<br>
+      <b class="play-round-score">${score}</b> strokes · ${diff ? (diff > 0 ? '+' : '−') + Math.abs(diff) : 'E'} to par · ${d.holes.length} hole${d.holes.length === 1 ? '' : 's'} played</p>
+    ${nines.join('')}
+    <p class="sm faint" style="margin-top:10px">This is the card you are filling in on Play. To log or change a hole, continue there.</p>
+    <button class="btn" data-action="play-continue" style="margin-top:6px">Continue in Play</button></div>`;
+  }).join('');
+}
 function liveStart(){
   const d = today();
   const soon = S.briefings.filter(b => b.date && b.date >= d)
     .sort((a, b) => (a.date || '').localeCompare(b.date || '')).slice(0, 3);
   const known = coursesWithLayout();
-  return `<section class="live-start-setup">
+  return `${playRoundCard()}<section class="live-start-setup">
   <div class="card live-start-panel">
     <h2 data-no-fold>Start a live round</h2>
     <p class="sm faint">Choose your course, check the card, then play. Saves after every tap.</p>
@@ -11222,6 +11275,8 @@ const ACTIONS = {
 
   // ----- Live round -----
   'live-new': () => render('live'),
+  // Opens Today on Play, where the round in progress is logged.
+  'play-continue': () => { window.todayOpenAt = '#play'; window.openCaddieToday(); },
   'live-pick': el => { const i = $('#lvCourse'); if(i) i.value = el.dataset.course; syncLiveRouting(); showPicks(false); },
   'live-start': () => {
     const typed = $('#lvCourse').value.trim();
@@ -12523,10 +12578,10 @@ function coursePrepNote(course, n){
 // Resolve standing research by declared course identity; never copy it into map notes.
 function coursePrepStanding(id){
   const source=window.CaddieCoursePrep?.findCourse(id);if(!source)return null;
-  // LAB · A plan named for ANOTHER mapped course is never this course's plan. The tolerant
-  // match drops an em-dash suffix, so with no plan of its own Shadow Wood North was handed
-  // South's hole calls. Tolerance is kept only for a name that is no mapped course at all
-  // (an event suffix such as "— Scramble").
+  // A plan named for ANOTHER mapped course is never this course's plan. The tolerant match drops
+  // an em-dash suffix, so with no plan of its own Shadow Wood North was handed South's hole calls
+  // (v329). Tolerance is kept only for a name that is no mapped course at all, such as an event
+  // suffix ("— Scramble").
   const plans=S.briefings.filter(b=>{
     if(!b.course||b.date)return false;
     const named=window.CaddieCoursePrep.findCourse(b.course);
@@ -12626,6 +12681,10 @@ window.todayModel=function(){
    .map(r=>({course:r.course||'Course not recorded',date:r.date||'',score:r.score,sim:!!r.sim,
              putts:Number.isFinite(r.putts)?r.putts:null}));
  model.lessons=lessons();model.prep=window.CADDIE_PREP_COURSES||[];
+ // Play's hole logger taps the same yards-to-the-hole buckets as the live card, so there is one vocabulary.
+ model.appDist=APP_DIST;
+ // The made-putt lengths are the live card's own ladder too, so a putt holed in Play lands on the same row as one holed in Classic.
+ model.puttDist=PUTT_DIST;
  model.hasLive=!!S.live;model.bagCount=activeBagCount();
  return JSON.parse(JSON.stringify(model));
 };
@@ -12640,10 +12699,30 @@ window.todayFinish=function(input){
    if(JSON.stringify(latest.rounds)!==JSON.stringify(S.rounds)||JSON.stringify(latest.live)!==JSON.stringify(S.live))return false;
    S=latest;
    const card=liveRound(r);
-   card.holes.forEach(h=>{if(h.tee)h.tee=clubKey(h.tee)}); // Today picks clubs by name
+   card.holes.forEach(h=>{if(h.tee)h.tee=clubKey(h.tee);if(h.app)h.app=clubKey(h.app)}); // Today picks clubs by name
    card.todayId=r.todayId;card.tees=r.tees;card.troubles=[];card.note='';
    if(fullCard(card)&&r.rating&&r.slope){card.rating=r.rating;card.slope=r.slope}
    S.rounds.push(card);bumpGearCounters();save();return true;
+ }catch{S=JSON.parse(before);return false}
+};
+// Removes one round that was finished in Play, named by the id Play gave it, when he deletes it in Play's
+// Saved rounds and confirms. This is the only code that removes a finished round. A card with no todayId
+// (Classic's live card, an import, the feed) cannot be named here, so it cannot be removed here.
+// The grip and wedge counters went up by one when it was saved, so they come back down by one.
+window.todayDeleteRound=function(id){
+ if(!id||typeof id!=='string')return false;
+ const before=JSON.stringify(S);
+ try{
+   // Never overwrite a more recent save from another window.
+   const latest=JSON.parse(localStorage.getItem(LS_KEY));
+   if(JSON.stringify(latest.rounds)!==JSON.stringify(S.rounds)||JSON.stringify(latest.live)!==JSON.stringify(S.live))return false;
+   S=latest;
+   const at=S.rounds.findIndex(x=>x.todayId===id);
+   if(at<0)return true;
+   S.rounds.splice(at,1);
+   S.settings.gripRounds=Math.max(0,(S.settings.gripRounds||0)-1);
+   S.clubs.forEach(c=>{if(c.cat==='wedge'&&c.status==='gaming')c.rounds=Math.max(0,(c.rounds||0)-1)});
+   save();refreshToday();return true;
  }catch{S=JSON.parse(before);return false}
 };
 // Play's Round prep row: the plan for the course on screen, or the Round prep list when that course has none.
@@ -12679,7 +12758,8 @@ window.openCaddieToday=function(how){
  let dark=false;try{dark=!!JSON.parse(localStorage.getItem('chq2.dark'))}catch{}
  panel.style.cssText='margin:0;padding:0;border:0;max-width:none;max-height:none;width:100%;height:100%;background:'+(dark?'#071511':'#f6f6ed')+';overflow:hidden';
  const target=saved?.k?null:new URL(location.href).searchParams.get('today');
- const hash=target==='golfplus'?'#putt':target==='compare'?'#compare':target==='putting'?'#putting':'';
+ // window.todayOpenAt is set by a Classic button that opens Today on one screen (Continue in Play).
+ const hash=window.todayOpenAt||(target==='golfplus'?'#putt':target==='compare'?'#compare':target==='putting'?'#putting':'');window.todayOpenAt='';
  const fill=()=>{
    panel.innerHTML='<iframe src="./today/index.html'+hash+'" title="Caddie HQ Today" style="border:0;display:block;width:100%;height:100%"></iframe>';
    const cover=document.getElementById('opening');
