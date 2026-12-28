@@ -829,3 +829,14 @@ details.more>summary::after{content:"";position:absolute;inset:-10px 0}
 .putter-change{padding:8px 0;border-bottom:1px dotted var(--dot)}
 .putter-change:last-child{border-bottom:none}
 .putter-change b{font-family:var(--mono,monospace);font-size:12px;color:var(--gtext);margin-right:6px}
+
+/* iPhone Duo: the clock and signal cover about 100px of the top right corner on both screens (466 by 677 folded,
+   960 by 676 open). The chrome that sits in that corner at rest (the header buttons, the Course to Recap steps and
+   the course row with Locate) keeps clear of it. Cards below run full width and pass under it while they scroll.
+   Keyed to the size, never to a device name. The margins are 100px less the body's own side padding. */
+@media (min-width: 420px) and (max-height: 720px) {
+  .hero.hq-shell, .hq-journey-steps, #view #course-prep .cp-course-picker { margin-right: 84px; }
+}
+@media (min-width: 740px) and (max-height: 720px) {
+  .hero.hq-shell, .hq-journey-steps, #view #course-prep .cp-course-picker { margin-right: 52px; }
+}

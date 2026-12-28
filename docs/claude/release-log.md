@@ -4,6 +4,14 @@
 
 > Open it when: you need to know why something is the way it is, or you touch Play Links, Today, the widget file or installed updates. New release notes go at the top of this file. Newest first down to v292, then v200, then v154 to v291 in the order they were written. Search first (`grep -n "word" docs/claude/release-log.md`), then read those lines.
 
+## Classic chrome clear of the Duo's corner (v336)
+
+- December 27, 2026, from Jack's screenshot of Course Prep with Locate and the hole arrows under his clock and signal; asked by tap, he said fix it.
+- Layout only, at the end of `revamp.css`: at 420px wide or more and 720px tall or less, the header (`.hero.hq-shell`), the Course to Recap steps (`.hq-journey-steps`) and the course row (`.cp-course-picker`) keep 100px clear on the right. That is the chrome that sits in the corner when a page is at rest. The header rule covers every Classic page. Hole guide wraps to two lines in its step at 466 wide.
+- **Not changed, on purpose:** cards run full width and pass under the corner while they scroll. That is why the hole arrows were covered in his screenshot (the page was scrolled about 60px); at rest they sit below it. Padding the whole page would give up 100px of every card for its full height.
+- `tests/duo-corner-browser.cjs` checks Course Prep at 466 by 677 and 960 by 676 (nothing to tap in the corner at scroll 0) and that 390 by 763 is unchanged.
+- Not verified: the real phone. The corner's size (100 by 160) comes from his screenshots.
+
 ## One round: Play logs it, Classic shows it (v335)
 
 - December 27, 2026. Asked how a shared round should work, Jack chose "Play logs, Classic shows it" over both screens editing one card.

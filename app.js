@@ -174,13 +174,14 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v335';
+const BUILD = 'v336';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v336', d:'2026-12-27', items:['On your phone, the search and theme buttons, the Course to Recap steps and the Locate button no longer sit under the clock and signal.'] },
   { b:'v335', d:'2026-12-27', items:['One round now: you log it in Play, and Classic shows that same card. Full scorecard in Classic opens it, with a Continue in Play button.','Classic\'s own live card is still there for a course Play does not have.'] },
   { b:'v334', d:'2026-12-27', items:['Today · Save now goes straight to the next hole. Close takes you back to the map.','After each save an Undo bar shows until your next tap. Undo reopens the hole you just saved with your taps still there.','You can delete a round you finished in Play: Card, Saved rounds, the round, Delete this round. It asks first and comes out of your stats.'] },
   { b:'v333', d:'2026-12-27', items:['Today · On the hole screen, tap the hole name to jump to any hole.','Close and Card no longer hide under the clock and signal on your phone, and the hole fits the folded screen.','New: Discard this round, in the hole list and on the scorecard. It clears the card you are filling in and asks first. Finished rounds are not touched.'] },
