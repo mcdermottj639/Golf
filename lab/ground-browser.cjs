@@ -66,6 +66,18 @@ const LIVE = { date:'2026-12-18', course:'Sterling Farms Golf Course', cur:0, st
         await p.locator('#cp-hole-plan-dialog header button').click();
       } else console.log(`  ${tag}: Hole plan button not visible on this view (dialog not exercised)`);
 
+      // LAB Dec 28: Shadow Wood South, retraced on main v339 with outlined greens. The card states
+      // the rebuilt file's number, and a green tilt only where the fit is good enough to show.
+      const SW = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/links-elevation/shadow-wood-south.json'), 'utf8'));
+      const swN = Object.keys(SW.holes).sort((x, y) => Math.abs(SW.holes[y].change) - Math.abs(SW.holes[x].change))[0], sw = SW.holes[swN];
+      const swHead = Math.abs(Math.round(sw.change)) < 3 ? 'About level' : Math.abs(Math.round(sw.change)) + ' ft ' + (sw.change > 0 ? 'uphill' : 'downhill');
+      await open('shadow-wood-south', swN);
+      await p.waitForFunction(t => document.querySelector('#view .elev-card .elev-head b')?.textContent === t, swHead, { timeout: 15000 });
+      assert.match(await card.locator('.elev-ends').innerText(), new RegExp('Tee ' + Math.round(sw.tee) + ' ft[\\s\\S]*Green ' + Math.round(sw.pin) + ' ft'), `${tag}: South ends`);
+      if(sw.green.mapped && sw.green.rmsIn <= 6) assert.match(await card.locator('.elev-green').innerText(), new RegExp('\\(' + sw.green.tiltPct.toFixed(1).replace('.', '\\.') + '%\\)'), `${tag}: South green tilt`);
+      else assert.equal(await card.locator('.elev-green').count(), 0, `${tag}: no tilt shown for a rough fit`);
+      await noSide('course prep, Shadow Wood South');
+
       // A course with no elevation file, or a failed fetch, leaves no card and no error.
       await p.route('**/data/links-elevation/wianno.json', r => r.abort());
       await open('wianno', 1);

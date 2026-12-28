@@ -11,17 +11,27 @@ const ctx = vm.createContext({window: {}, console, Math, performance: {now: () =
 ctx.window = ctx;
 for (const f of ['engine.js', 'elevation.js']) vm.runInContext(fs.readFileSync(path.join(root, 'links-v4', f), 'utf8'), ctx);
 const E = ctx.LinksElevation;
+// Staleness guard (added Dec 28 after main v339 retraced Shadow Wood and left both files describing
+// the old routes): the stored profile must have exactly the samples the CURRENT route gives at 25 yd.
+// A course whose map is redrawn fails here until `node lab/build-elevation.cjs <id> --force` is run.
+const samples = pts => { let n = 1, carry = 0; for (let i = 1; i < pts.length; i++) { const L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); let d = 25 - carry; while (d < L) { n++; d += 25; } carry = (carry + L) % 25; } return n + 1; };
+const stale = [];
 for (const [id, cov] of Object.entries(index.courses)) {
   const d = JSON.parse(fs.readFileSync(path.join(dir, id + '.json'), 'utf8'));
   assert.equal(d.id, id); assert.equal(d.schema, 1); assert.match(d.source.dataset, /USGS/); assert.match(d.source.fetched, /^\d{4}-\d\d-\d\d$/);
   holes += cov.holes; withElev += cov.withElevation; fits += cov.withGreenFit;
+  const pack = JSON.parse(fs.readFileSync(path.join(root, 'data/course-prep/packs', id + '.json'), 'utf8'));
   for (const [n, h] of Object.entries(d.holes)) {
+    const eh = new ctx.LinksEngine(pack, +n).hole;
+    if (samples(eh.path.slice(0, -1).concat([eh.pin])) !== h.profile.length) stale.push(id + ' ' + n);
+    if (h.green) assert.equal(h.green.mapped, !eh.green.drawn, id + ' ' + n + ': the file and the map agree on whether the green is outlined');
     assert.ok(Number.isFinite(h.tee) && Number.isFinite(h.pin) && h.profile.length >= 2, id + ' ' + n);
     assert.ok(Math.abs(h.change - (h.pin - h.tee)) < .11 && Math.abs(h.change) < 400, id + ' ' + n + ' change');
     if (h.green) { assert.ok(h.green.n >= 12 && h.green.falls >= 0 && h.green.falls < 360); if (E.tilt(h)) usable++; }
   }
 }
 assert.ok(withElev / holes > .9, 'elevation coverage');
+assert.deepEqual(stale, [], 'every profile matches the route in the current map');
 (async () => {
   // Known hole: Sterling Farms 1 plays downhill (the standing plan says so).
   const pack = JSON.parse(fs.readFileSync(path.join(root, 'data/course-prep/packs/sterling-farms.json'), 'utf8'));

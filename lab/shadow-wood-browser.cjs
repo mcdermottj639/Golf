@@ -24,8 +24,9 @@ for (const id of ['shadow-wood-north', 'shadow-wood-south']) {
   assert.match(d.source.license, /public domain/); assert.match(d.source.dataset, /3DEP/);
   // Flat Florida ground: every reading sits between sea level and 40 ft, and no hole changes 15 ft.
   for (const h of hs) { assert.ok(h.low > -5 && h.high < 40, id + ' height range'); assert.ok(Math.abs(h.change) < 15, id + ' change'); assert.equal(h.res, 1, '1 m data'); }
-  // The greens there are not mapped (routes only), so no measured tilt may reach the game or the app.
-  assert.ok(hs.every(h => !h.green || h.green.mapped === false), id + ': no green is marked as mapped');
+  // Since main v338/v339 the greens are outlined from the 2025 aerials, so each carries a measured
+  // whole-green tilt. Florida greens: none may read steeper than the game's 4% cap.
+  assert.ok(hs.every(h => h.green && h.green.mapped === true && h.green.tiltPct > 0 && h.green.tiltPct < 4), id + ': every green outlined, tilt under 4%');
 }
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
@@ -55,7 +56,7 @@ for (const id of ['shadow-wood-north', 'shadow-wood-south']) {
       await line.getByText(/^Real /).waitFor();
       assert.equal(await line.textContent(), want(c.id, c.hole), 'the line states the file\'s number, ' + tag);
       const title = await line.getAttribute('title');
-      assert.match(title, /USGS 3DEP/); assert.doesNotMatch(title, /green falls/, 'no tilt claimed for an unmapped green, ' + tag);
+      assert.match(title, /USGS 3DEP/); assert.match(title, /green falls/, 'the outlined green states its measured tilt, ' + tag);
       if (c.plan) await frame.locator('#planCard').waitFor({state: 'visible'});
       else await p.waitForTimeout(700);
       const lay = await f.evaluate(() => {
