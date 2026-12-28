@@ -32,9 +32,9 @@
     "label": "Routes traced by Caddie HQ from NOAA and USDA/USGS aerial photos",
     "license": "Public domain (US Government works)",
     "retrieved": "2026-12-26",
-    "note": "Tee-to-green routes only, traced by eye. Greens roughly 5 to 10 yards, tees 10 to 15 yards."
+    "note": "Routes and approximate outlines traced by eye from fall 2022 aerials. Greens roughly 5 to 10 yards, tees 10 to 15 yards."
   },
-  "cardNote": "GolfPass publishes the per-hole men’s rows, par and stroke indexes, read December 26, 2026; it is not a club-issued card. All five rows add up to their totals. Pars and stroke indexes match a second published card. Rating and slope are left blank: the published ratings belong to slightly different lengths (the club’s site lists the back tees at 7,116, 73.9/131, against 7,101 here). Enter them from the card. The club has ten tee sets, so check the card and markers on arrival. OpenStreetMap has no hole routes here, so all 18 routes were traced by Caddie HQ from public US government aerial photos (NOAA, fall 2022, and USDA/USGS). Hole numbers were matched to this card by yardage; Jack said the North numbering matched his December 26, 2026 round. Only the tee-to-green line is traced: no bunker, water or green outlines.",
+  "cardNote": "GolfPass publishes the per-hole men’s rows, par and stroke indexes, read December 26, 2026; it is not a club-issued card. All five rows add up to their totals. Pars and stroke indexes match a second published card. Rating and slope are left blank: the published ratings belong to slightly different lengths (the club’s site lists the back tees at 7,116, 73.9/131, against 7,101 here). Enter them from the card. The club has ten tee sets, so check the card and markers on arrival. OpenStreetMap has no hole routes here, so all 18 routes were traced by Caddie HQ from public US government aerial photos (NOAA, fall 2022, and USDA/USGS). Hole numbers were matched to this card by yardage; Jack said the North numbering matched his December 26, 2026 round. Outlines are estimates. Mowing lines may be faint, and hazards may be missing or changed.",
   "additionalSources": [
     "https://www.shadowwoodcc.com/course-overview",
     "https://naplesgolfguy.com/shadow-wood-country-club",

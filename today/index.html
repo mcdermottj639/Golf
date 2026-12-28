@@ -16,7 +16,7 @@
 </style><link rel="stylesheet" href="today.css"><link rel="stylesheet" href="compare.css"></head><body>
 <div id="shell"><header id="mast"></header><main id="view" tabindex="-1"></main><nav id="dock" aria-label="Caddie HQ"></nav></div>
 <div role="status" id="toast" hidden></div>
-<script src="maps.js"></script><script src="course-maps.js"></script><script src="model.js"></script><script>
+<script src="maps.js"></script><script src="../course-satellite.js"></script><script src="course-maps.js"></script><script src="model.js"></script><script>
 const D=window.CADDIE,views={},$=s=>document.querySelector(s),view=$('#view'),wide=matchMedia('(min-width:680px)')
 const book={get matches(){return wide.matches && document.documentElement.classList.contains('td-book')}}
 function setLayout(split){

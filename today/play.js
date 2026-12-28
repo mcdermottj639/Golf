@@ -86,17 +86,22 @@ function blueprint(d,y){
  }
  return '<defs><pattern id="plyGridLines" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(-36.5)"><path d="M24 0H0V24" stroke="#d8f6c540" fill="none"/></pattern></defs><rect width="390" height="385" fill="url(#plyGridLines)"/><g fill="none" stroke="#d8f6c54a">'+[72,106,150,187].map(v=>'<circle cx="326" cy="105" r="'+v+'"/>').join('')+'</g>'+ticks
 }
+function outlines(image){
+ const colors={fairway:'#80efab',green:'#d4ff5e',bunker:'#ffdb85',water:'#66dcff'};
+ return (image?.outlines||[]).map(({kind,pts})=>'<polygon data-terrain="'+kind+'" points="'+pts.join(' ')+'" fill="'+colors[kind]+'" fill-opacity=".24" stroke="'+colors[kind]+'" stroke-width="1.15" stroke-linejoin="round" pointer-events="none"/>').join('');
+}
+const satellite=image=>image?.geo?(window.CaddieSatellite?.(image.geo)||''):'';
 function map(){
  let n=hole(),y=yards(),z=selected().carry,d=pathData(draft().h),t=d.part(z/y),[x,b]=t.at(-1),target=plan().target,[fx,fy]=d.p.at(-1),[tx,ty]=d.p[0],mark=p=>p.map(x=>x.join(',')).join(' ');
  let label=n.sourceNine?n.sourceNine+' '+n.sourceRef:'Hole '+n.n;
  return '<div class="plyHero"><svg class="plyMap" viewBox="0 0 390 385" preserveAspectRatio="none" role="img" aria-label="Tee to green, '+y+' yards. Tap to set a carry target." onclick="playX.point(event,this)">'+
- (d.image?'<image width="390" height="385" href="'+d.image.src+'" preserveAspectRatio="none"/>':blueprint(d,y))+
+ (d.image?'<image width="390" height="385" href="'+d.image.src+'" preserveAspectRatio="none"/>'+outlines(d.image):blueprint(d,y))+
  '<g fill="none"><polyline points="'+mark(d.p)+'" stroke="#183615" stroke-width="6" opacity=".74"/><polyline points="'+mark(d.p)+'" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 5"/><polyline points="'+mark(t)+'" stroke="var(--path)" stroke-width="4"/><circle cx="'+tx+'" cy="'+ty+'" r="13" stroke="white"/><circle cx="'+tx+'" cy="'+ty+'" r="7" fill="white"/><ellipse cx="'+x+'" cy="'+b+'" rx="20" ry="17" stroke="white" stroke-width="2"/><circle cx="'+x+'" cy="'+b+'" r="8" fill="#10241c" stroke="var(--path)" stroke-width="4"/>'+
  (target&&target!==z?'<g transform="translate('+d.part(target/y).at(-1).join(' ')+')" stroke="#fff" stroke-width="2.8"><path d="M-9 0H9M0 -9V9"/></g>':'')+'</g></svg>'+
  '<svg class="plyFlag" style="left:'+100*fx/390+'%;top:'+100*fy/385+'%" width="31" height="38" viewBox="0 0 31 38"><path d="M3 36V3" stroke="#081912" stroke-width="4"/><path d="M3 36V3" stroke="white" stroke-width="1.8"/><path d="M3 2L29 9 3 18Z" fill="var(--path)"/></svg>'+
  '<div class="plyMapTitle">'+btn(esc(course().shortName)+ico('down',16),'chooseCourse()','plyCourse','Change course')+btn('Par '+n.par+' &nbsp;·&nbsp; '+esc(tee().name)+ico('down',14),'tees()','plyMapSub','Change tees')+'<div class="plyDistance">'+y+'<span>yd</span></div></div>'+
  '<div class="plyStep">'+btn(ico('back',18),'holePick('+(draft().h-1)+')','','Previous hole')+btn(esc(label),'holes()','plyJump','Select hole')+btn(ico('chevron',18),'holePick('+(draft().h+1)+')','','Next hole')+'</div>'+
- '</div>'
+ '</div>'+satellite(d.image)
 }
 function clubInfo(){
  let c=selected(),y=yards(),z=y-c.carry,seen=draft().scores[hole().n],a=liveRows();
@@ -126,7 +131,7 @@ function planPanel(){
  title('Compare tee shots')+clubs.map((x,i)=>row('<strong>'+esc(x.club)+'</strong><small>'+x.carry+' yd carry</small>',balance(y-x.carry),'use('+i+')',x===v)).join('')+
  hint(mapNote()+' Verify the playing distance on site.')
 }
-const mapNote=()=>course().id==='sterling-farms'?'Illustrated route · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL. Trees are illustrative. Blue card via Grassy.':photo()?'Aerial photo from fall 2022 · NOAA and USDA/USGS, public domain. The line is traced from the photo, so trees and bunkers may have changed.':'Yardage schematic from the tee card. No terrain or hazard positions shown.';
+const mapNote=()=>course().id==='sterling-farms'?'Illustrated route · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL. Trees are illustrative. Blue card via Grassy.':photo()?'Aerial photo from fall 2022 · NOAA and USDA/USGS, public domain. Lines are approximate. Mowing and hazards may have changed or be missing.':'Yardage schematic from the tee card. No terrain or hazard positions shown.';
 function updateTarget(el){let n=+el.value,v=matched(n);document.querySelector('#plyTarget').textContent=n+' yd';document.querySelector('#plyMark').textContent=v.club+' · '+v.carry+' yd saved carry'}
 // The hole logger is one screen. Every row is one tap and only the score is needed. It writes the fields and
 // codes of the Classic live card (fw/fmiss, gir/gmiss, noshot, tee, app, ay, note), so a round finished here
@@ -216,9 +221,9 @@ function guide(){
  const e=editor,i=course().holes.findIndex(h=>h.n===e.n),h=course().holes[i],d=pathData(i),y=tee().yards[i],p=brief()?.holes.find(x=>x.n===e.n),mark=q=>q.map(x=>x.join(',')).join(' '),[fx,fy]=d.p.at(-1),[tx,ty]=d.p[0];
  const line=(k,v)=>v?'<div class="lgGRow"><small>'+k+'</small><span>'+plain(v)+'</span></div>':'';
  sheet('Hole '+esc(h.sourceRef||e.n)+' guide',
-  '<svg class="lgMap" viewBox="0 0 390 385" role="img" aria-label="Tee to green, '+y+' yards">'+(d.image?'<image width="390" height="385" href="'+d.image.src+'" preserveAspectRatio="none"/>':'<rect width="390" height="385" fill="#0c3229"/>'+blueprint(d,y))+
+  '<svg class="lgMap" viewBox="0 0 390 385" role="img" aria-label="Tee to green, '+y+' yards">'+(d.image?'<image width="390" height="385" href="'+d.image.src+'" preserveAspectRatio="none"/>'+outlines(d.image):'<rect width="390" height="385" fill="#0c3229"/>'+blueprint(d,y))+
   '<g fill="none"><polyline points="'+mark(d.p)+'" stroke="#183615" stroke-width="6" opacity=".74"/><polyline points="'+mark(d.p)+'" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="'+tx+'" cy="'+ty+'" r="7" fill="white"/><circle cx="'+fx+'" cy="'+fy+'" r="7" fill="var(--path)" stroke="#081912" stroke-width="2"/></g></svg>'+
-  numbers([['Par',e.par],['Yards',y],['Index',h.si??'—']])+
+  satellite(d.image)+numbers([['Par',e.par],['Yards',y],['Index',h.si??'—']])+
   (p&&(p.play||p.leaves||p.avoid||p.note||(p.why||[]).length)?'<div class="lgGPlan">'+line('Play',p.play)+line('Leaves',p.leaves)+line('Avoid',p.avoid)+line('Note',p.play?'':p.note)+(p.why||[]).map(w=>line('Why',w)).join('')+'</div>':hint('No plan on file for this hole.'))+
   hint(mapNote()+' Verify the playing distance on site.'),'drawScore()')
 }
@@ -371,7 +376,14 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #view .pane.plyFirst{padding-top:0}
 .plyBtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;gap:6px;cursor:pointer;color:inherit;line-height:1.25;font:inherit;padding:0;background:transparent;border:none;touch-action:manipulation}
 .plyBtn[hidden]{display:none!important}.plyBtn svg,.plyRoute>svg{flex:none}.plyBtn:focus-visible,.plyAim input:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+
+.swSatellite{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:5px 0;font:600 13px/1.2 system-ui,sans-serif;color:inherit}
+.swSatellite a{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;flex:1;padding:0 5px;border-radius:10px;background:#124539;color:#fff;text-decoration:none;white-space:nowrap}
+.swSatellite a:last-child{background:#dcefd8;color:#133d30}
+.swSatellite a:focus-visible{outline:3px solid #769eef;outline-offset:1px}
 .plyHero{position:relative;isolation:isolate;margin:0 calc(-1 * var(--pad));height:clamp(217px,calc(100dvh - 263px),495px);background:radial-gradient(ellipse at 25% 25%,#1f573f,#082b24);overflow:hidden;color:#fffdf5}
+/* Reserve the satellite row without pushing Log hole under the bottom bar. */
+#view .plyFirst .plyHero:has(+ .swSatellite){height:clamp(234px,calc(100dvh - 327px),540px)}
 .plyHero:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 75% 82% at 0% 0%,#071f19f7 5%,#0b281f9b 47%,transparent 90%),linear-gradient(180deg,#0516108c,transparent 32%,transparent 68%,#03161282);pointer-events:none}
 .plyHero .plyMap{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:manipulation}
 .plyFlag{position:absolute;transform:translate(-3px,-95%);z-index:1;pointer-events:none;filter:drop-shadow(0 1px 2px #12220cc9)}

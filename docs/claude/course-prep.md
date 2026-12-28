@@ -341,8 +341,12 @@ accuracy; a pack that uses them carries a `trace` block and each hole a `traceId
 ids, or a traced id that does not start with `trace-`. **A traced course is never credited to
 OpenStreetMap:** `mapCredit()` in `course-prep.js` writes the guide caption, the map caption and the
 Sources line from `course.trace`, and the Sources download points at the `-trace.json` file.
-Only the tee-to-green line is traced, so Hole guide shows the route band with no fairway, green,
-bunker or water outline; do not add outlines that were not traced from a source. Hole numbers were
+**v338** adds photo outlines for both courses. The source for each hole is `photo` on its trace feature.
+Store points in the 390 × 385 photo frame. Rebuild the packs and Play overlays together with
+`node scripts/build-course-prep.cjs`. Registration uses the original tee and green, then checks each
+route bend. Keep each polygon tied to its physical hole. Water is cropped, fairways are approximate
+and hazards can be missing. Never use these outlines as measured carry requirements. The external
+satellite links use only the published route, never a player's tee, location or target. Hole numbers were
 matched to the published card by yardage (every traced length is within 8% of the back-tee card) and
 by the ride from each green to the next tee. North has two real long rides: 2 to 3 (about 440 m) and
 7 to 8 (about 350 m), because holes 3 to 7 are a separate loop to the north. Jack said yes when asked
@@ -350,7 +354,7 @@ whether the North numbering matched the round he played that day; **South has no
 player**, so a report of a wrong hole number there is a data fix in the trace file, not a screen bug.
 The first sharp-photo pass moved South 11, 12 and 13: 12's back tee is the small round tee beside 11's
 green, and 12's green is the peninsula one. **The Play screen** (Today) shows a photo per hole:
-`today/course-maps.js` holds `window.COURSE_MAPS[courseId][holeIndex] = {src, pts}` in the same
+`today/course-maps.js` holds `window.COURSE_MAPS[courseId][holeIndex] = {src, pts, outlines, geo}` in the same
 390 x 385 view as Sterling Farms' `maps.js`, and the 36 `today/sw/*.webp` files are in the shell so
 they open offline. `photo()` in `today/play.js` reads it; Sterling Farms keeps its own illustrations
 and credit, and a course with neither keeps the yardage schematic. The photos are from fall 2022,

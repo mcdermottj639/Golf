@@ -32,7 +32,20 @@ for(const id of ids){
  // long rides (2 to 3 is about 440 m, 7 to 8 about 350 m: holes 3 to 7 are a separate loop to the north); South has none over 220 m.
  const gap=(a,b)=>Math.hypot((b[1]-a[1])*111320*Math.cos(a[0]*Math.PI/180),(b[0]-a[0])*110800);
  for(let i=1;i<18;i++)if(i!==9)assert.ok(gap(pack.holes[i-1].path.at(-1),pack.holes[i].path[0])<(short==='north'?460:240),id+' ride to hole '+(i+1));
- assert.deepEqual(pack.features,[],'routes only: no outlines are drawn from a guess');
+ assert.match(trace.outlineMethod,/2022/);
+ assert.equal(new Set(pack.features.map(f=>f.id)).size,pack.features.length);
+ for(const h of pack.holes){
+  const drawn=pack.features.filter(f=>f.hole===h.n),source=trace.features[h.n-1].photo;
+  assert.deepEqual(drawn.map(f=>f.kind),source.outlines.map(o=>o.kind));
+  assert.equal(drawn.filter(f=>f.kind==='green').length,1);
+  assert.equal(drawn.filter(f=>f.kind==='fairway').length,h.par===3?0:1);
+  assert.ok(drawn.some(f=>f.kind==='bunker'));
+  for(const f of drawn){
+   assert.ok(f.id.startsWith(h.traceId+'-')&&f.path.length>=3);
+   assert.ok(f.path.every(([a,b])=>Number.isFinite(a)&&Number.isFinite(b)));
+  }
+ }
+ assert.equal(pack.features.length,trace.features.reduce((n,f)=>n+f.photo.outlines.length,0));
 }
 const ctx={window:{}};vm.runInNewContext(fs.readFileSync(path.join(root,'course-prep-data.js'),'utf8'),ctx);
 const added=ctx.window.CADDIE_PREP_COURSES.filter(c=>ids.includes(c.id));assert.equal(added.length,2);
@@ -46,16 +59,36 @@ const q=read('onboarding-queue');assert.ok(ids.every(id=>q.entries.some(e=>e.cat
 assert.equal(q.entries.find(e=>e.queueId==='shadow-wood-country-club').status,'identity-needed');
 // The Play screen has one photo and one line per hole, and the shell keeps them for offline use.
 const maps={};vm.runInNewContext(fs.readFileSync(path.join(root,'today/course-maps.js'),'utf8'),{window:maps});
-const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');assert.ok(sw.includes("'./today/course-maps.js'")&&sw.includes("'./today/sw/'+c+'-'+(i+1)+'.webp'"));
+vm.runInNewContext(fs.readFileSync(path.join(root,'course-satellite.js'),'utf8'),{window:maps});
+const links=new Set();
+const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');assert.ok(sw.includes("'./course-satellite.js'")&&sw.includes("'./today/course-maps.js'")&&sw.includes("'./today/sw/'+c+'-'+(i+1)+'.webp'"));
 assert.deepEqual(Object.keys(maps.COURSE_MAPS),ids);
 for(const id of ids){
  const list=maps.COURSE_MAPS[id],pack=read('packs/'+id);assert.equal(list.length,18);
  list.forEach((m,i)=>{
+  const h=pack.holes[i];
+  assert.deepEqual(JSON.parse(JSON.stringify(m.geo)),h.path);
+  assert.deepEqual(Array.from(m.outlines,o=>o.kind),pack.features.filter(f=>f.hole===h.n).map(f=>f.kind));
+  const views=[...maps.CaddieSatellite(m.geo).matchAll(/href="([^"]+)"/g)].map(x=>new URL(x[1].replaceAll('&amp;','&')));
+  assert.equal(views.length,2);
+  views.forEach((url,j)=>{
+   links.add(url.href);
+   assert.equal(url.origin+url.pathname,'https://www.google.com/maps/@');
+   const q=url.searchParams;
+   assert.equal(q.get('basemap'),'satellite');assert.equal(q.get('map_action'),'map');assert.equal(q.get('api'),'1');
+   const center=q.get('center').split(',').map(Number);
+   for(const axis of [0,1]){
+    const values=h.path.map(p=>p[axis]);
+    assert.ok(Math.abs(center[axis]-(j?values.at(-1):(Math.max(...values)+Math.min(...values))/2))<1e-6);
+   }
+   assert.ok(j?+q.get('zoom')===19:+q.get('zoom')<=18);
+  });
   assert.equal(m.src,'sw/'+id.split('-').pop()+'-'+(i+1)+'.webp');assert.ok(fs.statSync(path.join(root,'today',m.src)).size>8000);
   assert.equal(m.pts.length,pack.holes[i].path.length,'the photo line has the same turns as the route');
   assert.ok(m.pts.every(([x,y])=>x>=10&&x<=380&&y>=45&&y<=375),id+' hole '+(i+1)+' line stays on the photo');
  });
 }
+assert.equal(links.size,72);
 // South's first standing plan: one new feed entry, every hole from the card, and nothing it cannot have a source for.
 const plans=feed.filter(e=>e.type==='briefing'&&/^Shadow Wood/.test(e.briefing.course));assert.equal(plans.length,1,'North has no plan: nobody asked for one');
 const plan=plans[0].briefing,southCard=read('shadow-wood-south'),whiteTee=southCard.tees.find(t=>t.id==='white');
@@ -79,4 +112,4 @@ assert.ok(play.includes("window.COURSE_MAPS?.[course().id]")&&play.includes('NOA
 assert.ok(play.includes('parent.todayPrep(this.dataset.course)'),'Play offers Round prep for the course on screen');
 const appJs=fs.readFileSync(path.join(root,'app.js'),'utf8');assert.ok(appJs.includes('window.todayPrep=function(course){')&&appJs.includes("window.todayExit(plan?'briefing':'preps',plan?.id);"));
 assert.ok(fs.readFileSync(path.join(root,'today/index.html'),'utf8').includes('<script src="course-maps.js"></script>'));
-console.log('PASS expansion 6: Shadow Wood North and South, 36 traced routes within 8% of the card, public-domain source kept apart from OSM, 36 Play photos, the South standing plan, older entry kept.');
+console.log('PASS expansion 6: Shadow Wood North and South, 36 traced routes within 8% of the card, public-domain source kept apart from OSM, 36 Play photos with outlines, 72 satellite URLs, the South standing plan, older entry kept.');

@@ -75,7 +75,8 @@
   const mapCredit = (source,long) => source.trace
     ? link(source.trace.source, long ? 'Routes traced by Caddie HQ from NOAA and USDA/USGS aerial photos · public domain' : 'Routes traced from NOAA and USDA/USGS aerial photos')
     : link('https://www.openstreetmap.org/copyright', long ? '© OpenStreetMap contributors · ODbL' : '© OpenStreetMap contributors');
-  const guideCaption = (source,h) => usesArt(source,h) ? 'Illustrated overview · not to scale · '+(source.trace?'route only, hazards are not drawn. ':'incomplete hazard coverage. ')+mapCredit(source) : 'Official club illustration · not to scale. '+link(source.tour,'Open course guide ↗');
+  const satellite = (source,h) => source.trace && h.traceId ? (window.CaddieSatellite?.(h.path)||'') : '';
+  const guideCaption = (source,h) => usesArt(source,h) ? 'Illustrated overview · not to scale · '+(source.trace?(source.features?.length?'2022 outlines are approximate. Hazards may be missing. ':'Route only. '):'incomplete hazard coverage. ')+mapCredit(source) : 'Official club illustration · not to scale. '+link(source.tour,'Open course guide ↗');
   const guideContent = (source,h,live=false) => '<div class="cp-guide-zoom" style="--guide-scale:1"><div class="cp-guide-zoom-tools" role="group" aria-label="Hole guide zoom"><button type="button" data-guide-zoom="out" aria-label="Zoom out hole guide" disabled>−</button><output aria-live="polite">100%</output><button type="button" data-guide-zoom="in" aria-label="Zoom in hole guide">+</button><button type="button" data-guide-zoom="full">Full hole</button>'+holePlanButton(source,h.n)+'<span>Zoom for detail</span></div><div class="cp-guide-viewport" tabindex="0" aria-label="Full hole guide"><div class="cp-guide-zoom-content">'+(usesArt(source,h) ? window.CaddieHoleGuide.render(source,h) : guideFigure(source,h,live))+'</div></div>'+guideChoices(source,h)+'</div>';
   function setupGuideZoom(container) {
     const wrap=container.querySelector('.cp-guide-zoom');if(!wrap)return;
@@ -333,7 +334,7 @@
 
     return '<div class="cp-modes'+(hasGuide(course,currentHole())?'':' cp-map-only')+'" role="group" aria-label="Hole view">'+
       (hasGuide(course,currentHole()) ? button('mode','Hole guide','data-mode="guide" aria-pressed="'+(mode==='guide')+'"') : '')+
-      button('mode','Interactive map','data-mode="map" aria-pressed="'+(mode!=='guide')+'"')+'</div>'+mapViews()+
+      button('mode','Interactive map','data-mode="map" aria-pressed="'+(mode!=='guide')+'"')+'</div>'+(overview?'':satellite(course,currentHole()))+mapViews()+
       '<div class="cp-map-canvas"><div class="cp-map-stage" id="cp-map-stage"></div><div id="cp-tee-preview" class="cp-tee-preview" hidden></div><div id="cp-fly-caption" class="cp-fly-caption" role="status" aria-live="polite" hidden></div></div><div class="cp-reference" id="cp-reference" hidden></div><div id="cp-map-controls"></div><div class="cp-map-caption" id="cp-map-caption"></div>';
   }
   function nearbyCourses() {
@@ -543,7 +544,7 @@
     if(!h)return false;
     const dialog = holeDialog(source,h,'cp-live-guide','Close hole guide',
       (h.mapReady!==false?'<div class="cp-workspace"><div class="cp-modes" role="group" aria-label="Hole view"><button type="button" aria-pressed="true">Hole guide</button><button type="button" data-live-map aria-pressed="false">Interactive map</button></div></div>':'')+
-      '<div class="cp-live-guide-body cp-workspace">'+guideContent(source,h,true)+'</div>'+
+      satellite(source,h)+'<div class="cp-live-guide-body cp-workspace">'+guideContent(source,h,true)+'</div>'+
       '<footer>'+guideCaption(source,h)+'</footer>');
     dialog.querySelector('[data-live-map]')?.addEventListener('click',()=>openLiveMap(source.id,h.n));
     dialog.querySelectorAll('[data-cp="guide-style"]').forEach(el=>el.addEventListener('click',()=>{guideStyle=el.dataset.style;openGuide(source.id,h.n);}));
@@ -721,7 +722,7 @@
     const stage = root.querySelector('#cp-map-stage'), width = stage.clientWidth || 400, height = stage.clientHeight || 500;
     const projected = points.map(xy), xs = projected.map(p => p[0]), ys = projected.map(p => p[1]);
     const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
-    const padTop=!all&&teePreview()?90:65,centerY=(padTop+height-65)/2;
+    const padTop=!all&&teePreview()?(course.trace?106:90):65,centerY=(padTop+height-65)/2;
     const scale = Math.max(.02, Math.min((width-90)/Math.max(100,right-left), (height-padTop-65)/Math.max(80,bottom-top)));
     const mx = (left+right)/2, my = (top+bottom)/2;
     return {scale,width,height,heading,
@@ -765,7 +766,7 @@
         : '<path d="M0 0C-3-5-10-12-10-19a10 10 0 1 1 20 0C10-12 3-5 0 0Z" transform="translate('+x+','+y+')" fill="#e53935" stroke="#fff" stroke-width="1.5"/>';
       return '<g class="cp-map-point cp-point-'+kind+'" data-point="'+kind+'"><circle cx="'+x+'" cy="'+y+'" r="7" style="fill:transparent;stroke:none"/>'+icon+'<text x="'+labelX+'" y="'+Math.max(45,Math.min(h-40,y+dy))+'" text-anchor="middle" class="cp-map-label">'+label+'</text></g>';
     };
-    const polys = course.features.filter(f=>['fairway','green','bunker','water'].includes(f.kind)).map(f => '<polygon points="'+path(f.path)+'" class="cp-feature cp-feature-'+f.kind+'"/>').join('');
+    const polys = course.features.filter(f=>(overview||!f.hole||f.hole===hole)&&['fairway','green','bunker','water'].includes(f.kind)).map(f => '<polygon points="'+path(f.path)+'" class="cp-feature cp-feature-'+f.kind+'"/>').join('');
     const lines = (overview ? mappedHoles() : [currentHole()]).map(holeData => {
       const [x,y]=projection.to(holeData.path[0]);
       return '<g data-cp="map-hole" data-n="'+holeData.n+'"'+(overview?' tabindex="0" role="button" aria-label="Explore hole '+holeData.n+'"':'')+'><polyline points="'+path(holeData.path)+'" class="cp-route-line '+(holeData.n===hole?'selected':'')+'"/>'+
@@ -826,7 +827,7 @@
     root.querySelector('#cp-map-caption').innerHTML = mode === 'guide'
       ? 'Official club illustration · not to scale. '+link(course.tour,'Open course guide ↗')
       : ((mode==='3d')?'One finger to move · pinch to zoom. Scroll outside the map to move the page. ':'')+(overview ? mappedHoles().length+' mapped routes. Select a hole to plan a shot.' : 'Tap to set your '+(edit==='target'?'landing target':'tee')+'. '+(liveLocation()?'Distances from your current location.':savedHole().tee?'Distances from your tee position.':'Mapped reference tee; set yours before comparing distances.'))+
-        (teePreview()?'<span>Carry projection only · no rollout or dispersion assumed. Check hazards and actual tee position.</span>':'')+'<span>Approximate routes · incomplete hazard coverage · '+mapCredit(course)+'</span>';
+        (teePreview()?'<span>Carry projection only · no rollout or dispersion assumed. Check hazards and actual tee position.</span>':'')+'<span>'+(course.trace?'2022 aerials · ':'')+'Approximate routes · incomplete hazard coverage · '+mapCredit(course)+'</span>';
   }
   // Fit the entire opening visual above the bottom navigation, including iOS safe areas.
   // Use document position so scrolling to the shot plan never grows/shrinks the map.
@@ -850,7 +851,11 @@
       }
     // LAB Dec 18: a map under ~155 px projects with a negative scale (mirrored hole, invalid
     // SVG radius). On a short, wide screen keep it usable and let the page scroll instead.
-    } else stage.style.height=(available<200?260:available)+'px';
+    } else {
+      // Leave room between the green, carry label and tee on short folded screens.
+      const minRoute=course.trace&&mode==='route'?360:0;
+      stage.style.height=Math.max(minRoute,available<200?260:available)+'px';
+    }
   }
   async function drawView() {
     if (!root || !packReady()) return;

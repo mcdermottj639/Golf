@@ -4,7 +4,7 @@ const root=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'
 const dummy={addEventListener(){},querySelectorAll(){return []},classList:{add(){},remove(){},toggle(){}},style:{},dataset:{}};
 const storage={},ctx={console,setTimeout(){},clearTimeout(){},setInterval(){},document:{addEventListener(){},querySelector(){return dummy},querySelectorAll(){return []},getElementById(){return dummy},body:dummy},navigator:{},localStorage:{getItem:k=>storage[k]||null,setItem:(k,v)=>storage[k]=v},window:{addEventListener(){},matchMedia:()=>({matches:false,addEventListener(){}})}};
 vm.createContext(ctx);
-for(const f of ['lessons.js','courses-db.js','course-cards.js','course-prep-data.js','hole-guide.js','course-prep.js'])vm.runInContext(read(f),ctx);
+for(const f of ['lessons.js','courses-db.js','course-cards.js','course-prep-data.js','hole-guide.js','course-satellite.js','course-prep.js'])vm.runInContext(read(f),ctx);
 for(const c of ctx.window.CADDIE_PREP_COURSES)Object.assign(c,JSON.parse(read(c.pack.url)));
 let app=read('app.js');
 vm.runInContext(app.slice(0,app.indexOf('// ---------- Boot ----------'))+`
@@ -49,6 +49,7 @@ for(const course of catalog){
   const raw=JSON.parse(read('data/course-prep/'+course.id+'-osm.json'));
   P.openHole(1,course.id);assert.equal(P.courseId,course.id);
   assert.ok(P.render().includes(course.shortName));
+  assert.equal(P.render().includes('class="swSatellite"'),!!course.trace,'satellite controls scoped to aerial courses');
   const traced=course.trace?JSON.parse(read('data/course-prep/'+course.id+'-trace.json')):null;
   for(const h of course.holes){if(h.traceId){const way=traced.features.find(f=>f.id===h.traceId);assert.equal(h.osmId,undefined);assert.deepEqual(clone(h.path),way.path);assert.ok(h.path.every(P.geo.pointOK));continue;}if(!h.osmId){assert.equal(h.mapReady,false);assert.ok(h.mapNote);assert.equal(P.hasGuide(course,h),!!h.guide);continue;}const way=raw.features.find(f=>f.id===h.osmId);assert.deepEqual(clone(h.path),way.path);assert.ok(h.path.every(P.geo.pointOK));}
   const other=catalog.find(c=>c.id!==course.id);

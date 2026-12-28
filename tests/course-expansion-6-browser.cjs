@@ -33,7 +33,9 @@ const want={North:{par:[5,4,3,4,4,5,4,3,4,4,4,5,3,4,4,3,4,5],si:[5,13,15,11,9,3,
   await fits('map '+k);await shot(p,'map-'+k+'-'+width);
   await p.locator('[data-cp="mode"][data-mode="guide"]').first().click();await p.locator('svg.cp-hole-art').first().waitFor();
   assert.equal(await p.locator('svg.cp-hole-art [data-guide-point]').count(),2,'tee and green markers');
-  assert.equal(await p.locator('svg.cp-hole-art polygon[data-feature]').count(),0,'no outline is drawn that was not traced');
+  assert.equal(await p.locator('svg.cp-hole-art polygon[data-feature="green"]').count(),1);
+  assert.equal(await p.locator('#course-prep .swSatellite a').count(),2);
+  assert.equal(await p.locator('svg.cp-hole-art polygon[data-feature]:not([data-source-id^="trace-'+k.toLowerCase()+'-1-"])').count(),0);
   assert.match(await p.locator('#cp-map-caption, .cp-guide-caption, figcaption').allInnerTexts().then(a=>a.join(' ')),/not to scale/);
   await fits('guide '+k);await shot(p,'guide-'+k+'-'+width);
   await p.locator('#nav [data-view="home"]').click();await p.locator('[data-action="live-new"]').first().click();
@@ -44,7 +46,7 @@ const want={North:{par:[5,4,3,4,4,5,4,3,4,4,4,5,3,4,4,3,4,5],si:[5,13,15,11,9,3,
   assert.equal(await p.locator('[data-action="live-hole-map"]').count(),1,'the live hole offers its map');
   assert.equal(await p.locator('[data-action="live-hole-guide"]').count(),1,'and its guide');await fits('hole '+k);await shot(p,'hole-'+k+'-'+width);
   await p.locator('[data-action="live-hole-map"]').click();await p.locator('dialog[open]').first().waitFor();await p.waitForTimeout(500);
-  assert.match(await p.locator('dialog[open]').first().innerText(),/Hole 1/i);await fits('live map '+k);await shot(p,'livemap-'+k+'-'+width);
+  assert.match(await p.locator('dialog[open]').first().innerText(),/Hole 1/i);assert.equal(await p.locator('dialog[open] .swSatellite a').count(),2);await fits('live map '+k);await shot(p,'livemap-'+k+'-'+width);
   assert.deepEqual(errors,[]);await context.close();
  }
  // Today → Play: the hole photo and its traced line, kept apart from Sterling Farms' illustrations and from courses with neither.
@@ -55,6 +57,11 @@ const want={North:{par:[5,4,3,4,4,5,4,3,4,4,4,5,3,4,4,3,4,5],si:[5,13,15,11,9,3,
  await run(()=>go('play'));
  const pick=id=>run((_,id)=>{playX.prefs(D.prep.findIndex(c=>c.id===id))},id);
  const hero=()=>run(()=>{const im=document.querySelector('.plyMap image'),lines=[...document.querySelectorAll('.plyMap polyline')];
+  const views=[...document.querySelectorAll('.plyFirst .swSatellite a')];
+  if(im?.getAttribute('href').startsWith('sw/')){
+   const [side,n]=im.getAttribute('href').slice(3,-5).split('-'),src=COURSE_MAPS['shadow-wood-'+side][+n-1];
+   if(document.querySelectorAll('.plyMap polygon[data-terrain]').length!==src.outlines.length||views.length!==2||views.some(a=>a.getBoundingClientRect().height<44)||new URL(views[1].href).searchParams.get('center')!==src.geo.at(-1).map(v=>v.toFixed(7)).join(','))throw Error('Wrong terrain or satellite links on '+side+' '+n);
+  }
   return {href:im?.getAttribute('href')||null,turns:lines[0]?.getAttribute('points').trim().split(/\s+/).length,title:document.querySelector('.plyMapTitle').innerText,
    hint:[...document.querySelectorAll('.plyHint')].map(e=>e.innerText).join(' '),cap:[...document.querySelectorAll('.plyCap')].map(e=>e.innerText).join(' '),
    fits:document.documentElement.scrollWidth<=innerWidth,flag:(()=>{const r=document.querySelector('.plyFlag').getBoundingClientRect(),h=document.querySelector('.plyHero').getBoundingClientRect();return r.left>=h.left&&r.right<=h.right+1&&r.top>=h.top-1})()}});

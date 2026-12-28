@@ -25,7 +25,8 @@
     if(length<1)return null;
     const project=p=>{const [x,y]=local(p);return [(x*end[1]-y*end[0])/length,-(x*end[0]+y*end[1])/length];};
     const route=hole.path.map(project),other=course.holes.filter(h=>h!==hole&&h.mapReady!==false).map(h=>h.path.map(project));
-    const features=(course.features||[]).map(f=>({...f,points:f.path.map(project)})).filter(f=> {
+    const features=(course.features||[]).filter(f=>!f.hole||f.hole===hole.n).map(f=>({...f,points:f.path.map(project)})).filter(f=> {
+      if(f.hole)return true; // Explicitly scoped aerial outlines already belong to this hole.
       const close=f.points.some(p=>near(p,route)<75)||route.some(p=>inside(p,f.points));
       if(!close)return false;
       if(['wood','rough','water'].includes(f.kind))return true;

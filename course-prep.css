@@ -406,3 +406,8 @@ body.cpfocus .hq-shell .hq-page-heading h1{font-size:22px;letter-spacing:-.6px}
  #course-prep .cp-map-views{padding:3px 10px}
  #course-prep .cp-map-view-note{padding:0 12px 3px;line-height:1.3}
 }
+
+.swSatellite{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:0 9px 6px;font:600 13px/1.2 system-ui,sans-serif;color:inherit}
+.cp-workspace .swSatellite a,.cp-guide-dialog .swSatellite a{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;flex:1;padding:0 5px;border-radius:10px;background:#124539;color:#fff;text-decoration:none;white-space:nowrap}
+.cp-workspace .swSatellite a:last-child,.cp-guide-dialog .swSatellite a:last-child{background:#dcefd8;color:#133d30}
+.cp-workspace .swSatellite a:focus-visible,.cp-guide-dialog .swSatellite a:focus-visible{outline:3px solid #769eef;outline-offset:1px}

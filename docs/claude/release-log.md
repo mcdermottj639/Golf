@@ -4,6 +4,12 @@
 
 > Open it when: you need to know why something is the way it is, or you touch Play Links, Today, the widget file or installed updates. New release notes go at the top of this file. Newest first down to v292, then v200, then v154 to v291 in the order they were written. Search first (`grep -n "word" docs/claude/release-log.md`), then read those lines.
 
+## Shadow Wood satellite links and outlines (v338)
+
+- December 27, 2026. Play, its scoring guide, Course Prep and live maps offer Full hole and Green links to Google Maps. Those links require an internet connection. The in-app 3D setup is unchanged.
+- The 2022 NOAA and USDA/USGS photos supplied 36 approximate green outlines, 28 fairway corridors on the par 4s and 5s, 134 sand outlines and 60 water areas. These are per-hole shapes, so adjacent holes can show different portions of one lake. No new imagery, personal data or changes to measured routes.
+- `tests/course-expansion-6.cjs` checks both sources, geometry and all 72 links. The browser suite checks physical holes and Play navigation.
+
 ## The fairway row says what it is (v337)
 
 - December 27, 2026. Jack circled the empty space under the tee shot chips: "Feels like in this zone we could have hit fairway or missed for tee shot stats", then "I didn't even notice the left right stuff". The Left, Hit, Right, Other and OB chips had recorded the fairway since v330; nothing on the pad said so.
