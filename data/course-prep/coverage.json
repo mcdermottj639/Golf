@@ -586,22 +586,22 @@
   },
   {
     "id": "shadow-wood-north",
-    "verified": "2026-12-26",
-    "source": "https://www.golfpass.com/travel-advisor/courses/1907-north-course-at-shadow-wood-country-club/scorecard-and-layout",
+    "verified": "2026-12-27",
+    "source": "https://greenchipgolf.com/golf/fl/bonita-springs/shadow-wood-country-club",
     "holes": 18,
     "maps": 18,
     "guides": 18,
-    "bytes": 55439,
+    "bytes": 142562,
     "exceptions": []
   },
   {
     "id": "shadow-wood-south",
-    "verified": "2026-12-26",
-    "source": "https://www.golfpass.com/travel-advisor/courses/21460-south-course-at-shadow-wood-country-club",
+    "verified": "2026-12-27",
+    "source": "https://greenchipgolf.com/golf/fl/bonita-springs/shadow-wood-country-club",
     "holes": 18,
     "maps": 18,
     "guides": 18,
-    "bytes": 50836,
+    "bytes": 93657,
     "exceptions": []
   }
 ]

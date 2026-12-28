@@ -26,7 +26,7 @@ function photoFeatures(id,h,way,inside){
     assert.ok(111320*Math.hypot(y-geo[i][0],(x-geo[i][1])*cos)<1,way.id+': photo registration drift');
   });
   assert.equal(outlines.filter(o=>o.kind==='green').length,1);
-  (photos[id]??=[])[h.n-1]={src,pts,outlines,geo};
+  (photos[id]??=[])[h.n-1]={src,pts,outlines,geo,yardsPerUnit:way.photo.yardsPerUnit};
   return outlines.map((o,i)=>{
     assert.ok(['fairway','green','bunker','water'].includes(o.kind));
     assert.ok(o.pts.length>=3&&o.pts.every(pixel),way.id+': invalid outline');

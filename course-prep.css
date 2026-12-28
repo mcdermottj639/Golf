@@ -411,3 +411,15 @@ body.cpfocus .hq-shell .hq-page-heading h1{font-size:22px;letter-spacing:-.6px}
 .cp-workspace .swSatellite a,.cp-guide-dialog .swSatellite a{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;flex:1;padding:0 5px;border-radius:10px;background:#124539;color:#fff;text-decoration:none;white-space:nowrap}
 .cp-workspace .swSatellite a:last-child,.cp-guide-dialog .swSatellite a:last-child{background:#dcefd8;color:#133d30}
 .cp-workspace .swSatellite a:focus-visible,.cp-guide-dialog .swSatellite a:focus-visible{outline:3px solid #769eef;outline-offset:1px}
+
+/* Shadow Wood's local NAIP basemap sits behind the same interactive vectors. */
+.cp-naip .cp-feature-water{fill:#0c7b96;stroke:#73d9eb;fill-opacity:.65}
+.cp-naip .cp-feature-fairway{fill:#59b966;stroke:#d0ffc2;fill-opacity:.67}
+.cp-naip .cp-feature-bunker{fill:#f6d393;stroke:#fff1d1}
+.cp-naip .cp-feature-green{fill:#b5e864;stroke:#ecffaa}
+.cp-naip .cp-route-line,.cp-naip .cp-route-line.selected{stroke:white;stroke-width:1.8;stroke-dasharray:5 4}
+.cp-naip .cp-map-label,.cp-naip .cp-yardage-label,.cp-naip .cp-map-scale text,.cp-naip .cp-map-compass text{fill:white;stroke:#0c3026;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}
+.cp-naip .cp-point-target text,.cp-naip .cp-point-landing text{fill:#ffe28e}
+.cp-naip .cp-map-compass,.cp-naip .cp-map-scale{color:white;fill:white}
+.cp-naip .cp-yardage-arc,.cp-naip .cp-carry-ring{stroke:#f2ffdc}
+.cp-naip .cp-aim-line,.cp-naip .cp-tee-line{stroke:#ffdd79}

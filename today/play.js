@@ -34,8 +34,8 @@ function sheet(head,content,back,o={}){
  if(!d.open)d.showModal();d.scrollTop=restore
 }
 function refresh(keep=false){close();remember();render(keep)}
-function prefs(i){S.course=i;notice='';refresh()}
-function holePick(i){let len=course().holes.length;draft().h=(i+len)%len;notice='';refresh()}
+function prefs(i){pins={};S.course=i;notice='';refresh()}
+function holePick(i){pins={};let len=course().holes.length;draft().h=(i+len)%len;notice='';refresh()}
 function use(i){draft().plan[hole().n]=choose(i);refresh()}
 // The hole list. From the hole screen it jumps straight to another hole's entry, and Back keeps the taps.
 // Either way it carries the one way to throw a draft card away.
@@ -48,7 +48,7 @@ function holes(here){
 function jump(i){edit(course().holes[i].n)}
 // Throws the draft card away: its holes and its club picks. A finished round is a record and is never touched here.
 function confirmDiscard(){let n=liveRows().length;sheet('Discard this round?',caption(esc(course().shortName)+' · '+esc(tee().name)+' tees')+hint('This removes the '+n+' hole'+(n===1?'':'s')+' logged on this card and its club picks, and starts a blank card for this course and tee. Finished rounds are not touched. It cannot be undone.')+btn('Discard round','discard()','btn plyWide lgDanger')+btn('Keep it','card()','btn alt plyWide'),'card()')}
-function discard(){delete S.drafts[key()];editor=null;notice='Round discarded. The card is blank.';refresh()}
+function discard(){pins={};delete S.drafts[key()];editor=null;notice='Round discarded. The card is blank.';refresh()}
 function chooseCourse(){
  const specs=courses.map((f,i)=>({f,i})).sort((a,b)=>(b.i===S.course)-(a.i===S.course)||rowsForSet(b.f)-rowsForSet(a.f)||a.f.name.localeCompare(b.f.name));
  sheet('Choose a course','<input class="plyFind" type="search" placeholder="Search courses or towns" aria-label="Search courses or towns" oninput="playX.search(this)"><div class="plyResults">'+specs.map(({f,i})=>row('<strong>'+esc(f.name)+'</strong><small>'+esc(f.place)+' · '+f.holes.length+' holes</small>',rowsForSet(f)?rowsForSet(f)+' logged':f.tees.length+' tee'+(f.tees.length>1?'s':''),'prefs('+i+')',S.course===i)).join('')+'</div><p hidden id="plyNone">No courses match.</p>')
@@ -57,9 +57,11 @@ function search(input){let n=0;document.querySelectorAll('.plyResults .plyRow').
 function tees(){
  sheet('Select tees',title(esc(course().shortName))+course().tees.map((v,i)=>{let howMany=Object.keys(S.drafts[course().id+'@'+v.id]?.scores||{}).length;return row('<strong>'+esc(v.name)+'</strong><small>'+v.total.toLocaleString('en-US')+' yd · '+v.yards.length+' holes'+(v.rating?' · '+v.rating+' / '+v.slope:'')+'</small>',howMany?howMany+' logged':'','changeTee('+i+')',v.id===tee().id)}).join('')+hint('Each tee set keeps its own scores. Switch back to resume.'))
 }
-function changeTee(i){let old=draft().h;S.tees[course().id]=course().tees[i].id;if(!S.drafts[key()])draft().h=old;notice='';refresh()}
+function changeTee(i){pins={};let old=draft().h;S.tees[course().id]=course().tees[i].id;if(!S.drafts[key()])draft().h=old;notice='';refresh()}
 function ironPicker(){
- let y=yards(),c=selected();sheet('Choose a club',caption('Hole '+hole().n+'  ·  '+y+' yards')+clubs.map((v,i)=>row('<strong>'+esc(v.club)+'</strong><small>'+v.carry+' yd saved carry</small>',balance(y-v.carry),'use('+i+')',v===c)).join('')+hint('Only clubs with a saved playing carry appear here. Check the bag to compare with measured distances.'))
+ const mapped=measured()&&(rangeState().ball||rangeState().target);
+ const y=mapped?measuredShot().toTarget:yards(),c=selected();
+ sheet('Choose a club',caption('Hole '+hole().n+' · '+y+' yd '+(mapped?(rangeState().target?'to target':'to center'):'on card'))+clubs.map((v,i)=>row('<strong>'+esc(v.club)+'</strong><small>'+v.carry+' yd saved carry</small>',balance(y-v.carry),'use('+i+')',v===c)).join('')+hint('Only clubs with a saved playing carry appear here. Check the bag to compare with measured distances.'))
 }
 function balance(x){return x?Math.abs(x)+' yd '+(x<0?'past':'left'):'On target'}
 // A course with its own hole photos (today/course-maps.js). Sterling Farms keeps its illustrations in maps.js.
@@ -91,9 +93,69 @@ function outlines(image){
  return (image?.outlines||[]).map(({kind,pts})=>'<polygon data-terrain="'+kind+'" points="'+pts.join(' ')+'" fill="'+colors[kind]+'" fill-opacity=".24" stroke="'+colors[kind]+'" stroke-width="1.15" stroke-linejoin="round" pointer-events="none"/>').join('');
 }
 const satellite=image=>image?.geo?(window.CaddieSatellite?.(image.geo)||''):'';
+// Map pins live only in this view. They never enter a draft, saved round or external link.
+let pins={};
+function measured(){return photo()?.[draft().h]?.yardsPerUnit&&window.CaddieRange}
+function rangeState(){
+ const id=key()+'#'+draft().h;
+ if(pins.id!==id)pins={id};
+ return pins
+}
+const measuredShot=()=>CaddieRange.measure(photo()[draft().h],rangeState(),selected().carry);
+function rangeTap(event,svg){
+ const ctm=svg.getScreenCTM();if(!ctm)return;
+ const {x,y}=new DOMPoint(event.clientX,event.clientY).matrixTransform(ctm.inverse());
+ if(!Number.isFinite(x+y))return;
+ const p=rangeState();
+ if(p.placing){p.ball=[x,y];p.placing=false;p.target=null}
+ else p.target=[x,y];
+ render(true)
+}
+function rangeAction(action){
+ const p=rangeState();
+ if(action==='reset')pins={};
+ else if(['zoom','placing','raw'].includes(action))p[action]=!p[action];
+ render(true)
+}
+function rangeMap(image,label){
+ const p=rangeState(),m=measuredShot(),h=hole(),n=draft().h;
+ const control=(action,text,aria,cls='')=>btn(text,"rangeAction('"+action+"')",'rngTool '+cls,aria);
+ const magnify='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5L21 21M7 10h6'+(p.zoom?'':'M10 7v6')+'"/></svg>';
+ const layers='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3L2 9l10 6 10-6zM2 13l10 6 10-6M2 17l10 6 10-6"/></svg>';
+ const mode=p.placing?'Tap ball location':p.target?m.lie+' · '+m.toTarget+' yd':p.ball?'From ball · '+m.toCenter+' yd':p.zoom?'Green detail':'Est. back tee · tap to aim';
+ return '<div class="plyHero rngHero">'+CaddieRange.graphic(image,p,m)+
+  '<div class="plyMapTitle">'+btn(esc(course().shortName)+ico('down',15),'chooseCourse()','plyCourse','Change course')+
+  btn('Par '+h.par+' &nbsp;·&nbsp; '+esc(tee().name)+ico('down',14),'tees()','plyMapSub','Change tees')+
+  '<div class="plyDistance">'+yards()+'<span>yd · card</span></div><div class="rngMode" aria-live="polite">'+mode+'</div></div>'+
+  '<div class="rngSwitch">'+control('zoom',magnify,p.zoom?'Show full hole':'Zoom to green',p.zoom?'lit':'')+
+  control('raw',layers,p.raw?'Show terrain outlines':'Show plain aerial',p.raw?'lit':'')+'</div>'+
+  '<div class="rngFoot"><div class="rngCommands">'+
+  control('placing',p.placing?'Cancel':p.ball?'Move ball':'Set ball',p.placing?'Cancel ball placement':'Set ball position',p.placing?'lit':'')+
+  (p.ball||p.target?control('reset','Reset','Reset measurements'):'')+'</div></div>'+
+  '<div class="plyStep">'+btn(ico('back',18),'holePick('+(n-1)+')','','Previous hole')+btn(esc(label),'holes()','plyJump','Select hole')+btn(ico('chevron',18),'holePick('+(n+1)+')','','Next hole')+'</div></div>'+satellite(image)
+}
+function rangePanel(result){
+ const p=rangeState(),m=measuredShot(),image=photo()[draft().h];
+ const from=p.ball?'your ball':'estimated back tee';
+ const dist=m.distances,club=selected(),delta=club.carry-m.toTarget;
+ const compare=delta?Math.abs(delta)+' yd '+(delta>0?'long':'short'):'Matches carry';
+ const warning=course().id==='shadow-wood-north'&&hole().n===16?'The back tee is indistinct here. ':'';
+ return caption('Shot planner · Hole '+hole().n)+'<h2 class="plyHeading">'+(p.target?'From target to green':p.ball?'From ball to green':'From back tee to green')+'</h2>'+
+  '<div class="rngDetail">'+CaddieRange.inset(image,m)+'<div class="rngNumbers">'+
+  (dist&&!m.onGreen?['Back','Center','Front'].map((label,i)=>'<div><span>'+label+'</span><b>'+dist[2-i]+'<small> yd</small></b></div>').join(''):'<div>On green</div><div>Center <b>'+(dist?.[1]??m.left)+' yd</b></div>')+'</div></div>'+
+  hint(warning+(p.ball?'Distances start at the ball you placed.':'Set ball to measure from today’s tee or lie. The map starts at the estimated back tee.'))+
+  '<div class="rngCompare">'+caption(p.target?'Target from '+from:m.preview?'Carry from '+from:'Center from '+from)+
+  '<div class="plyBetween"><b>'+esc(club.club)+(p.target?' · '+club.carry+' yd':'')+'</b><strong>'+m.toTarget+' yd</strong></div>'+
+  hint(p.target?m.lie+' · '+compare+' · '+m.left+' yd to center from target.':m.preview?m.lie+' · '+m.left+' yd to center after this carry.':club.carry+' yd saved carry · '+compare+'.')+
+  btn('Compare clubs '+ico('arrow',17),'ironPicker()','plyLink')+'</div>'+
+  hint(mapNote()+' Verify distances on site.')+result+
+  title('Scorecard plan · '+esc(tee().name))+route()+
+  title('Compare tee shots')+clubs.map((x,i)=>row('<strong>'+esc(x.club)+'</strong><small>'+x.carry+' yd carry</small>',balance(yards()-x.carry),'use('+i+')',x===club)).join('')
+}
 function map(){
  let n=hole(),y=yards(),z=selected().carry,d=pathData(draft().h),t=d.part(z/y),[x,b]=t.at(-1),target=plan().target,[fx,fy]=d.p.at(-1),[tx,ty]=d.p[0],mark=p=>p.map(x=>x.join(',')).join(' ');
  let label=n.sourceNine?n.sourceNine+' '+n.sourceRef:'Hole '+n.n;
+ if(measured())return rangeMap(d.image,label);
  return '<div class="plyHero"><svg class="plyMap" viewBox="0 0 390 385" preserveAspectRatio="none" role="img" aria-label="Tee to green, '+y+' yards. Tap to set a carry target." onclick="playX.point(event,this)">'+
  (d.image?'<image width="390" height="385" href="'+d.image.src+'" preserveAspectRatio="none"/>'+outlines(d.image):blueprint(d,y))+
  '<g fill="none"><polyline points="'+mark(d.p)+'" stroke="#183615" stroke-width="6" opacity=".74"/><polyline points="'+mark(d.p)+'" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 5"/><polyline points="'+mark(t)+'" stroke="var(--path)" stroke-width="4"/><circle cx="'+tx+'" cy="'+ty+'" r="13" stroke="white"/><circle cx="'+tx+'" cy="'+ty+'" r="7" fill="white"/><ellipse cx="'+x+'" cy="'+b+'" rx="20" ry="17" stroke="white" stroke-width="2"/><circle cx="'+x+'" cy="'+b+'" r="8" fill="#10241c" stroke="var(--path)" stroke-width="4"/>'+
@@ -105,7 +167,9 @@ function map(){
 }
 function clubInfo(){
  let c=selected(),y=yards(),z=y-c.carry,seen=draft().scores[hole().n],a=liveRows();
- return btn('<span><small>Tee club</small><strong>'+esc(c.club)+ico('down',15)+'</strong></span><span><small>Carry</small><strong>'+c.carry+'<small>yd</small></strong></span><span><small>'+(z>=0?'Left':'Past')+'</small><strong>'+Math.abs(z)+'<small>yd</small></strong></span>','ironPicker()','plyClub','Change tee club, '+c.club+', '+c.carry+' yards')+
+ const m=measured()?measuredShot():null,p=m?rangeState():{},aimed=!!p.target;
+ if(m)z=aimed||m.preview?m.left:m.toCenter;
+ return btn('<span><small>'+(m&&p.ball?'Club':'Tee club')+'</small><strong>'+esc(c.club)+ico('down',15)+'</strong></span><span><small>'+(aimed?'To target':'Carry')+'</small><strong>'+(aimed?m.toTarget:c.carry)+'<small>yd</small></strong></span><span><small>'+(m?(aimed||m.preview?'To green':'To center'):(z>=0?'Left':'Past'))+'</small><strong>'+Math.abs(z)+'<small>yd</small></strong></span>','ironPicker()','plyClub','Change tee club, '+c.club+', '+c.carry+' yards')+
  '<div class="plyActions">'+btn(ico('edit',17)+(seen?'Edit hole '+hole().n+' · '+seen.s:'Log hole '+hole().n),'score()','btn')+btn(ico('book',17)+(a.length?'Card · '+plus(diff(a)):'Scorecard'),'card()','btn alt')+'</div>'+
  (notice?'<div class="plyStatus" role="status">'+notice+'</div>':'')+
  (volatile?hint('Device storage is unavailable. These scores will last only until you close this tab.'):hint(a.length?a.length+' played · '+sumS(a)+' strokes'+(puttSum(a)==null?'':' · '+puttSum(a)+' putts')+' · Saved on this device':'Scores stay on this device.'))+
@@ -126,12 +190,13 @@ function planPanel(){
  let p=plan(),y=yards(),v=selected(),target=p.target||Math.min(v.carry,y),prev=last(),score=draft().scores[hole().n],old=prev?.row;
  let marker=p.target?(target===v.carry?'Matches the saved carry':Math.abs(target-v.carry)+' yd '+(target>v.carry?'short':'long')):'Tap the route or move the marker';
  let result=old?'<div class="plyPrior">'+caption('Last time · '+dt(prev.date)+' · Hole '+old.n)+numbers([['Score',old.s],['To par',plus(old.s-old.par)],['Putts',old.putts??'—']])+'<p class="plyAdvice">'+(score?(old.s===score.s?'Matched your last score.':Math.abs(old.s-score.s)+' stroke'+(Math.abs(old.s-score.s)>1?'s':'')+(old.s>score.s?' better than last time.':' above last time.')):old.noshot?'Your tee shot left no clear approach.':old.gir?'You hit this green in regulation.':old.gir===false?'You missed the green in regulation.':'')+'</p></div>':'';
+ if(measured())return rangePanel(result);
  return caption((course().id==='sterling-farms'||photo()?'Shot planner':'Yardage guide')+' · Hole '+hole().n)+'<h2 class="plyHeading">Your route to the pin</h2>'+route()+
  '<div class="plyAim"><div class="plyBetween"><b>Target carry</b><output id="plyTarget">'+target+' yd</output></div><input aria-label="Target carry in yards" type="range" min="1" max="'+y+'" value="'+target+'" oninput="playX.updateTarget(this)" onchange="playX.aim(+this.value,true)">'+hint('<span id="plyMark">'+marker+'</span>')+'</div>'+result+
  title('Compare tee shots')+clubs.map((x,i)=>row('<strong>'+esc(x.club)+'</strong><small>'+x.carry+' yd carry</small>',balance(y-x.carry),'use('+i+')',x===v)).join('')+
  hint(mapNote()+' Verify the playing distance on site.')
 }
-const mapNote=()=>course().id==='sterling-farms'?'Illustrated route · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL. Trees are illustrative. Blue card via Grassy.':photo()?'Aerial photo from fall 2022 · NOAA and USDA/USGS, public domain. Lines are approximate. Mowing and hazards may have changed or be missing.':'Yardage schematic from the tee card. No terrain or hazard positions shown.';
+const mapNote=()=>course().id==='sterling-farms'?'Illustrated route · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL. Trees are illustrative. Blue card via Grassy.':photo()?'April 2025 · NAIP imagery provided by USDA Farm Service Agency. Approximate outlines. Sand may include waste areas.':'Yardage schematic from the tee card. No terrain or hazard positions shown.';
 function updateTarget(el){let n=+el.value,v=matched(n);document.querySelector('#plyTarget').textContent=n+' yd';document.querySelector('#plyMark').textContent=v.club+' · '+v.carry+' yd saved carry'}
 // The hole logger is one screen. Every row is one tap and only the score is needed. It writes the fields and
 // codes of the Classic live card (fw/fmiss, gir/gmiss, noshot, tee, app, ay, note), so a round finished here
@@ -221,7 +286,7 @@ function guide(){
  const e=editor,i=course().holes.findIndex(h=>h.n===e.n),h=course().holes[i],d=pathData(i),y=tee().yards[i],p=brief()?.holes.find(x=>x.n===e.n),mark=q=>q.map(x=>x.join(',')).join(' '),[fx,fy]=d.p.at(-1),[tx,ty]=d.p[0];
  const line=(k,v)=>v?'<div class="lgGRow"><small>'+k+'</small><span>'+plain(v)+'</span></div>':'';
  sheet('Hole '+esc(h.sourceRef||e.n)+' guide',
-  '<svg class="lgMap" viewBox="0 0 390 385" role="img" aria-label="Tee to green, '+y+' yards">'+(d.image?'<image width="390" height="385" href="'+d.image.src+'" preserveAspectRatio="none"/>'+outlines(d.image):'<rect width="390" height="385" fill="#0c3229"/>'+blueprint(d,y))+
+  '<svg class="lgMap" viewBox="0 0 390 385" role="img" aria-label="Tee to green, '+y+' yards">'+(d.image?.yardsPerUnit?CaddieRange.ground(d.image,'logGrass'):d.image?'<image width="390" height="385" href="'+d.image.src+'" preserveAspectRatio="none"/>'+outlines(d.image):'<rect width="390" height="385" fill="#0c3229"/>'+blueprint(d,y))+
   '<g fill="none"><polyline points="'+mark(d.p)+'" stroke="#183615" stroke-width="6" opacity=".74"/><polyline points="'+mark(d.p)+'" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="'+tx+'" cy="'+ty+'" r="7" fill="white"/><circle cx="'+fx+'" cy="'+fy+'" r="7" fill="var(--path)" stroke="#081912" stroke-width="2"/></g></svg>'+
   satellite(d.image)+numbers([['Par',e.par],['Yards',y],['Index',h.si??'—']])+
   (p&&(p.play||p.leaves||p.avoid||p.note||(p.why||[]).length)?'<div class="lgGPlan">'+line('Play',p.play)+line('Leaves',p.leaves)+line('Avoid',p.avoid)+line('Note',p.play?'':p.note)+(p.why||[]).map(w=>line('Why',w)).join('')+'</div>':hint('No plan on file for this hole.'))+
@@ -347,7 +412,7 @@ function finish(){let r=toRecord();if(!r.holes.length)return;
  const a=draft();a.todayId=a.todayId||crypto.randomUUID();remember();
  Object.assign(r,{todayId:a.todayId,live:true,rating:tee().rating,slope:tee().slope});
  if(!parent.todayFinish(r)){toast('Draft kept. Reopen Today to check the latest saved cards.');return}
- S.saved.push(r);delete S.drafts[key()];notice='Round saved · '+r.score+' strokes · '+plus(r.score-r.par);refresh();viewSaved(S.saved.length-1)}
+ S.saved.push(r);pins={};delete S.drafts[key()];notice='Round saved · '+r.score+' strokes · '+plus(r.score-r.par);refresh();viewSaved(S.saved.length-1)}
 function archive(){sheet('Saved rounds',hint(volatile?'Current tab only':'Stored only in this browser.')+S.saved.map((r,i)=>row('<strong>'+esc(r.course)+'</strong><small>'+dt(r.date)+' · '+r.holes.length+' holes · '+esc(r.tees)+'</small>',r.score+' ('+plus(r.score-r.par)+')','viewSaved('+i+')')).reverse().join(''))}
 function viewSaved(i){let r=S.saved[i];sheet('Round · '+dt(r.date),breakdown(r)+btn('All saved rounds','archive()','btn alt plyWide')+btn('Delete this round','confirmDelete('+i+')','plyLink'),'archive()',{cls:'scTall'})}
 // Deleting a finished round is his call alone, asked for here and confirmed. It comes out of Classic's cards by the
@@ -356,7 +421,7 @@ function confirmDelete(i){let r=S.saved[i];sheet('Delete this round?',caption(es
 function deleteSaved(i){let r=S.saved[i];if(!r)return;
  if(r.todayId&&!parent.todayDeleteRound?.(r.todayId)){sheet('Not deleted',hint('The round is still saved. Close Today, open it again and try once more.')+btn('Back to the round','viewSaved('+i+')','btn plyWide'),'viewSaved('+i+')');return}
  S.saved.splice(i,1);notice='Round deleted';refresh();if(S.saved.length)archive()}
-window.playX={close,tees,changeTee,search,chooseCourse,prefs,holePick,holes,ironPicker,use,aim,point,score,change,commit,tick,card,drawScore,edit,archive,viewSaved,finish,confirmFinish,updateTarget,clearScore,remove,setScore,more,setPutts,fwSet,grSet,noShot,club,pick,pickYards,setAy,noteOpen,cardTap,setPm,setGimme,guide,stats,jump,confirmDiscard,discard,undo,confirmDelete,deleteSaved,note:v=>editor.note=v,teeClub:v=>editor.tee=v,bag:n=>go('bag',{target:n})};
+window.playX={rangeAction,rangeTap,close,tees,changeTee,search,chooseCourse,prefs,holePick,holes,ironPicker,use,aim,point,score,change,commit,tick,card,drawScore,edit,archive,viewSaved,finish,confirmFinish,updateTarget,clearScore,remove,setScore,more,setPutts,fwSet,grSet,noShot,club,pick,pickYards,setAy,noteOpen,cardTap,setPm,setGimme,guide,stats,jump,confirmDiscard,discard,undo,confirmDelete,deleteSaved,note:v=>editor.note=v,teeClub:v=>editor.tee=v,bag:n=>go('bag',{target:n})};
 for(const k of ['setScore','more','setPutts','fwSet','grSet','noShot','club','pick','pickYards','setAy','noteOpen','setPm','setGimme','change','tick','guide','holes','card','stats']){const f=playX[k];playX[k]=(...a)=>{if(ui.undo)ui.undo=null;return f(...a)}}
 views.play=arg=>{
  if(arg){
@@ -477,5 +542,41 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 @media(min-width:680px){#plySheet{max-width:min(510px,calc(50vw - 24px));margin-right:max(12px,calc(50vw - 535px))}.plyHero{height:clamp(310px,calc(100dvh - 310px),610px)}.plySecond.pane{padding-top:22px}.plyMapTitle .plyCourse{font-size:26px}.plyHeading{max-width:calc(100% - 75px)}}
 @media(max-height:575px) and (max-width:679px){.plyFirst .plyClub{padding:8px 0}.plyHero{height:clamp(199px,calc(100dvh - 268px),316px)}.plyMapTitle{top:0}.plyDistance{font-size:48px;margin-top:3px}.plyFlag{width:25px;height:31px}.plyStep{bottom:7px}}
 @media(max-width:360px){.plyClub strong{font-size:20px}.plyRoute strong{font-size:18px}.plyFirst .plyBtn.btn{font-size:14px}.plyRoute{padding:13px 5px}.plySheetHead h2{font-size:22px}}
+/* Keep the photo and every measuring mark in one uniformly scaled SVG. */
+.rngBase{position:absolute;inset:0;width:100%;height:100%;filter:brightness(.78);pointer-events:none}
+.plyHero.rngHero:after{background:radial-gradient(ellipse 70% 70% at 0 0,#04251dfa 6%,#082b20d6 42%,transparent 88%),linear-gradient(0deg,#061f19de 0%,transparent 27%)}
+.rngHero .plyMap{isolation:isolate}
+.plyHero.rngHero .plyFlag{transform:none;position:static}
+.rngHero .plyMapTitle{top:3px;left:14px}
+.rngHero .plyCourse.plyBtn{font-size:clamp(19px,5.4vw,24px);max-width:none;letter-spacing:-.028em}
+.rngHero .plyMapSub.plyBtn{margin:-7px 0 0;min-height:35px}
+.rngHero .plyDistance{margin:0;font-size:clamp(36px,7.7dvh,55px);letter-spacing:-.045em}
+.rngHero .plyDistance span{font:600 13px var(--sans);color:#fff0a9}
+.rngSwitch,.rngFoot{position:absolute;z-index:1;display:flex;gap:5px}
+.rngSwitch{right:10px;top:50%;transform:translateY(-50%);flex-direction:column}
+.rngTool.plyBtn,.rngHero .plyStep{border:1px solid #ffffff52;background:#0a261ee0;box-shadow:0 2px 10px #011b1336;backdrop-filter:blur(9px);color:white}
+.rngTool.plyBtn{font:650 13px var(--sans);border-radius:24px;padding:0 12px}
+.rngSwitch .rngTool{width:44px;padding:0;border-radius:50%}
+.rngTool.plyBtn.lit{color:#062418;background:#dcfa9b}
+.rngFoot{left:12px;bottom:8px;flex-direction:column;pointer-events:none}
+.rngCommands{display:flex;gap:4px;pointer-events:auto}
+.rngHero .plyStep{right:10px;bottom:8px}
+.rngMode{margin-top:6px;font:600 12px var(--sans);white-space:nowrap;color:#fff;text-shadow:0 1px 4px #011b13,0 1px 3px black}
+.rngDetail{background:#0c382d;color:#fff;border-radius:18px;display:flex;align-items:stretch;overflow:hidden}
+.rngInset{width:56%;min-width:0;display:block;object-fit:cover;background:#0b382d}
+.rngNumbers{flex:1;padding:6px 13px;display:flex;flex-direction:column;justify-content:center}
+.rngNumbers>div{display:flex;align-items:center;justify-content:space-between;gap:4px;flex:1;padding:6px 0;font:500 13px var(--sans)}
+.rngNumbers>div+div{border-top:1px solid #ffffff36}
+.rngNumbers b,.rngCompare strong{font:400 25px var(--serif);letter-spacing:-.035em}
+.rngNumbers small{font:500 12px var(--sans)}
+.rngNumbers>div:nth-child(2){color:#e0ff98}
+.rngCompare{margin-top:15px;padding:14px 16px 2px;border-radius:16px;background:var(--sub)}
+.rngCompare .plyBetween{margin-top:8px}
+.rngCompare .plyHint{margin:2px 0}
+@media(max-width:365px),(min-width:680px) and (max-width:780px){
+ .rngFoot{left:6px}.rngCommands .rngTool{padding:0 9px}
+ .rngHero .plyStep{right:6px}.rngHero .plyStep .plyJump{min-width:48px;font-size:13px}
+ .rngNumbers{padding:4px 8px}.rngNumbers b{font-size:21px}.rngInset{width:50%}
+}
 </style>`);
 })();

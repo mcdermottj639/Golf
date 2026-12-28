@@ -9,7 +9,7 @@
     "Shadow Wood Country Club South",
     "Shadow Wood Country Club - South"
   ],
-  "source": "https://www.golfpass.com/travel-advisor/courses/21460-south-course-at-shadow-wood-country-club",
+  "source": "https://greenchipgolf.com/golf/fl/bonita-springs/shadow-wood-country-club",
   "tour": "https://www.shadowwoodcc.com/course-overview",
   "storageKey": "shadow_wood_south",
   "bounds": [
@@ -24,18 +24,21 @@
   ],
   "par": 72,
   "defaultTee": "white",
-  "verified": "2026-12-26",
-  "sourceLabel": "Published card (GolfPass), par and stroke index cross-checked",
+  "verified": "2026-12-27",
+  "sourceLabel": "Published yardages · GreenChip",
   "osmSource": "https://www.openstreetmap.org/#map=16/26.40350/-81.79300",
   "trace": {
-    "source": "https://storms.ngs.noaa.gov/storms/ian/index.html",
-    "label": "Routes traced by Caddie HQ from NOAA and USDA/USGS aerial photos",
+    "source": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/fl_m_2608134_se_17_030_20250413",
+    "label": "NAIP imagery provided by USDA Farm Service Agency",
     "license": "Public domain (US Government works)",
-    "retrieved": "2026-12-26",
-    "note": "Routes and approximate outlines traced by eye from fall 2022 aerials. Greens roughly 5 to 10 yards, tees 10 to 15 yards."
+    "retrieved": "2026-12-27",
+    "note": "April 2025 USDA aerials. Tee areas, green centers and terrain are approximate. Check markers on site.",
+    "year": 2025
   },
-  "cardNote": "GolfPass publishes the per-hole men’s rows, par and stroke indexes, read December 26, 2026; it is not a club-issued card. All five rows add up to their totals. Pars and stroke indexes match a second published card. Blue, White, White/Gold and Gold carry the published men’s rating and slope for exactly those lengths. Black has none here because its holes add to 7,211 while the club’s site lists 7,190 (74.7/130). The club has ten tee sets, so check the card and markers on arrival. OpenStreetMap has no hole routes here, so all 18 routes were traced by Caddie HQ from public US government aerial photos (NOAA, fall 2022, and USDA/USGS). Hole numbers were matched to this card by yardage and have not been checked by a player. Outlines are estimates. Mowing lines may be faint, and hazards may be missing or changed.",
+  "cardNote": "Men’s I–V yardages from GreenChip. Ratings and slopes match the Florida State Golf Association. Tee I on 17 is 215 yd. Confirm the routing on site. April 2025 aerial estimates. Sand may include waste areas. Check local markings.",
   "additionalSources": [
+    "https://www.fsga.org/Club/Detail/54ec21d5-0a8e-4773-8af2-6f156d90c10a",
+    "https://www.golfpass.com/travel-advisor/courses/21460-south-course-at-shadow-wood-country-club",
     "https://www.shadowwoodcc.com/course-overview",
     "https://naplesgolfguy.com/shadow-wood-country-club",
     "https://www.golfify.io/courses/shadow-wood-country-club-south",
@@ -45,9 +48,9 @@
     {
       "id": "black",
       "name": "Black (I)",
-      "total": 7211,
-      "rating": null,
-      "slope": null,
+      "total": 7190,
+      "rating": 74.7,
+      "slope": 130,
       "yards": [
         486,
         458,
@@ -65,7 +68,7 @@
         436,
         415,
         379,
-        236,
+        215,
         563
       ]
     },

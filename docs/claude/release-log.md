@@ -4,6 +4,13 @@
 
 > Open it when: you need to know why something is the way it is, or you touch Play Links, Today, the widget file or installed updates. New release notes go at the top of this file. Newest first down to v292, then v200, then v154 to v291 in the order they were written. Search first (`grep -n "word" docs/claude/release-log.md`), then read those lines.
 
+## Shadow Wood yardage maps (v339)
+
+- December 27, 2026. Updated all 36 Play photos to USDA NAIP from April 13, 2025. The two courses share a georeferenced overview for offline use in Course Prep. Illustrated guides include a green inset, compass and measured references along the route.
+- Play uses the same scale horizontally and vertically. Set ball and target taps are temporary. The two yardages measure separate straight lines from the estimated back tee or the placed ball, then from the target to the green center. Green edges are estimates along the approach. No GPS is requested here.
+- The five existing tee IDs on each course now use GreenChip I–V yardages and FSGA men's 18-hole ratings and slopes. South 17 is 215 yards on I. North keeps the par-5 start, with the two nines swapped from GreenChip. Do not reorder saved cards.
+- The previous centerline ended outside the redrawn green on seven holes. All 36 now end at the mapped area centroid. This is a geometry check, not a field survey. The back tee on North 16 is particularly uncertain.
+
 ## Shadow Wood satellite links and outlines (v338)
 
 - December 27, 2026. Play, its scoring guide, Course Prep and live maps offer Full hole and Green links to Google Maps. Those links require an internet connection. The in-app 3D setup is unchanged.

@@ -341,26 +341,28 @@ accuracy; a pack that uses them carries a `trace` block and each hole a `traceId
 ids, or a traced id that does not start with `trace-`. **A traced course is never credited to
 OpenStreetMap:** `mapCredit()` in `course-prep.js` writes the guide caption, the map caption and the
 Sources line from `course.trace`, and the Sources download points at the `-trace.json` file.
-**v338** adds photo outlines for both courses. The source for each hole is `photo` on its trace feature.
-Store points in the 390 × 385 photo frame. Rebuild the packs and Play overlays together with
-`node scripts/build-course-prep.cjs`. Registration uses the original tee and green, then checks each
-route bend. Keep each polygon tied to its physical hole. Water is cropped, fairways are approximate
-and hazards can be missing. Never use these outlines as measured carry requirements. The external
-satellite links use only the published route, never a player's tee, location or target. Hole numbers were
-matched to the published card by yardage (every traced length is within 8% of the back-tee card) and
-by the ride from each green to the next tee. North has two real long rides: 2 to 3 (about 440 m) and
-7 to 8 (about 350 m), because holes 3 to 7 are a separate loop to the north. Jack said yes when asked
-whether the North numbering matched the round he played that day; **South has not been checked by a
-player**, so a report of a wrong hole number there is a data fix in the trace file, not a screen bug.
-The first sharp-photo pass moved South 11, 12 and 13: 12's back tee is the small round tee beside 11's
-green, and 12's green is the peninsula one. **The Play screen** (Today) shows a photo per hole:
-`today/course-maps.js` holds `window.COURSE_MAPS[courseId][holeIndex] = {src, pts, outlines, geo}` in the same
-390 x 385 view as Sterling Farms' `maps.js`, and the 36 `today/sw/*.webp` files are in the shell so
-they open offline. `photo()` in `today/play.js` reads it; Sterling Farms keeps its own illustrations
-and credit, and a course with neither keeps the yardage schematic. The photos are from fall 2022,
-which the Play hint says. The per-hole card rows are GolfPass's, not a club-issued card. South's Blue
-to Gold rows carry the published ratings for those exact lengths; South Black and all North ratings
-are null because the published ratings belong to different lengths. The older saved entry
+**v339** supersedes the v338 imagery and outlines. Each trace feature carries a `photo` with its
+local source, route points, outlines and `yardsPerUnit` in the 390 × 385 photo frame. The files are
+1170 × 1155 crops from 30 cm USDA NAIP (April 13, 2025). The 2023 flight provides a second green
+check and helps identify faint North mowing lines. Sand can include waste areas. Neither sand nor
+water outlines establish local rules. Keep every feature scoped to one physical hole.
+
+Rebuild with `node scripts/build-course-prep.cjs`, then `node scripts/reconcile-course-queue.cjs`
+if card sources changed. The generator checks the image registration at every bend. The scale is
+the ellipsoidal endpoint distance divided by the image endpoint separation. Keep the NAIP overview
+at `today/sw/grounds.webp` and its three geographic anchors in `course-satellite.js` together.
+The service worker installs that layer and the 36 detail photos. Google links use only the public
+route. The illustrated guide uses straight-line distances from route points to green center.
+`today/range-map.js` uses a straight carry radius and the inverse SVG transform for taps. Back,
+center and front are taken along the approach through the mapped centroid. Estimated rear tees
+are unrelated to the selected scorecard row. Never infer an actual tee marker or pin from the card.
+Set ball and target coordinates stay in memory. Sterling Farms and card-only courses keep their
+existing renderers.
+
+North keeps the confirmed par-5 opening and the GolfPass stroke indexes. GreenChip's I–V yardage
+rows have the opposite nine first, so swap nines to preserve physical hole IDs. South uses its
+published order, still awaiting field confirmation. FSGA confirms men's full-round ratings and
+slopes. Keep the existing tee and score keys. The older saved entry
 "Shadow Wood Country Club" stays: which course it recorded is unresolved, and the Preserve is
 a separate site. `tests/course-expansion-6.cjs` covers the cards, the trace provenance, the yardage
 agreement and the Play photos; `tests/course-expansion-6-browser.cjs` drives prep, the live hole and

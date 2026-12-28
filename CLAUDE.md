@@ -31,8 +31,9 @@ courses-db.js         Course autocomplete database
 round-takeaways.js    Shared scoring and club-data insight selection + compact visual cards
 bay-takeaways.js      Full-day range insight selection, explanations, source links and practice tests
 course-prep.js/.css   Shared course planner and live maps; lazy Google 3D views
-course-satellite.js  External hole and green links from public course routes only
-today/course-maps.js Generated photo overlays from the course trace files
+course-satellite.js  External links from public routes and local NAIP overview registration
+today/course-maps.js Generated photo overlays and distance scales from the course trace files
+today/range-map.js   Shadow Wood aerial rendering, shot geometry and green intersections
 hole-guide.js        Sourced illustrated hole renderer; offline, tee-to-green
 course-prep-data.js   Generated lightweight directory; scorecards and coverage, no geometry
 course-packs.js       Versioned downloads, offline cache, favorites and recent-course limits
