@@ -4,6 +4,13 @@
 
 > Open it when: you need to know why something is the way it is, or you touch Play Links, Today, the widget file or installed updates. New release notes go at the top of this file. Newest first down to v292, then v200, then v154 to v291 in the order they were written. Search first (`grep -n "word" docs/claude/release-log.md`), then read those lines.
 
+## Shadow Wood shot planning (v340)
+
+- December 28, 2026. Play keeps the overhead and adds Plan shots on all 36 holes. Hole, Shot, Target and Green frame the same aerial at different scales. Use pinch, drag, the zoom buttons or Expand map.
+- Each shot starts at the last landing point. The dotted arcs measure from that ball. The cyan arc marks the selected carry. Next shot previews an approach or layup. Editing a landing point recalculates the next distance. Automatic comparisons use saved carries, excluding driver after the tee shot.
+- Keep these plans in memory, separate from scores, bag changes and recorded rounds. On a phone, the shot strip lists the club and planned yardage. The expanded Duo layout also offers three quick comparisons.
+- Run `tests/shadow-shots-browser.cjs` with Playwright for 36 holes at four widths, including pinpoint taps, pinching, panning and an editable three-shot plan.
+
 ## Shadow Wood yardage maps (v339)
 
 - December 27, 2026. Updated all 36 Play photos to USDA NAIP from April 13, 2025. The two courses share a georeferenced overview for offline use in Course Prep. Illustrated guides include a green inset, compass and measured references along the route.

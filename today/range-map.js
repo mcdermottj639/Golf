@@ -81,13 +81,16 @@ window.CaddieRange=(()=>{
  }
  // Convert lon/lat to the local orthophoto coordinates with a similarity
  // transform fixed by this hole's two endpoints. Only used behind the crop.
- function backdrop(image,v){
+ function surrounding(image){
   const {pts,geo}=image,[lat,lon]=geo[0],k=Math.cos(lat*Math.PI/180)*1.0054;
   const delta=([y,x])=>[(x-lon)*k,lat-y];
   const [dx,dy]=delta(geo.at(-1)),[u,w]=sub(pts.at(-1),pts[0]),den=dx*dx+dy*dy;
   const a=(dx*u+dy*w)/den,b=(dx*w-dy*u)/den;
   const to=p=>{const [x,y]=delta(p);return add(pts[0],[x*a-y*b,x*b+y*a])};
-  return '<svg class="rngBase" aria-hidden="true" viewBox="'+v.join(' ')+'">'+window.CaddieGrounds(to,'')+'</svg>'
+  return window.CaddieGrounds(to,'')
+ }
+ function backdrop(image,v){
+  return '<svg class="rngBase" aria-hidden="true" viewBox="'+v.join(' ')+'">'+surrounding(image)+'</svg>'
  }
  function graphic(image,state,m){
   const {center,origin,target,preview}=m,z=state.zoom,v=z?zoomBox(image):[0,14,390,404];
@@ -100,9 +103,9 @@ window.CaddieRange=(()=>{
   const ball=marker(origin,dot([0,0],9,'#0c231ac9','#ffffff',1.6)+dot([0,0],4.5,'white','none',0));
   const flag='<g transform="translate('+gx+' '+gy+') scale('+scale+')"><g class="plyFlag">'+dot([0,0],4,'#fff','#0d2c1f',2)+'<path d="M0 -1V-33" stroke="#12271c" stroke-width="4"/><path d="M0 -2V-32" stroke="#fff" stroke-width="2"/><path d="M1 -33L26 -26L1 -18Z" fill="#ffdf72" stroke="#3b331b" stroke-width=".9"/></g></g>';
   const focus=active?marker(target,dot([0,0],12,'#061f1b70','#fff',1.8)+dot([0,0],6,'#0b3026','#ffde65',3)+'<path d="M0 -18v7M0 18v-7M-18 0h7M18 0h-7" stroke="#fff" stroke-width="1.7"/>'):'';
-  const label=far&&!z&&target[1]>155&&target[1]<285&&target[0]>50&&target[0]<340?marker(target,'<g transform="translate('+(target[0]>124?-91:19)+' -15)"><rect width="72" height="30" rx="15" fill="#082e23" stroke="#ffde76"/><text x="36" y="20" text-anchor="middle" fill="#fff8dc" font-size="16" font-family="system-ui" font-weight="700">'+m.toTarget+' yd</text></g>'):'';
+  const label=far&&!z&&target[1]>155&&target[1]<285&&target[0]>50&&target[0]<340?marker(target,'<g transform="translate('+(target[0]>212?-91:19)+' -15)"><rect width="72" height="30" rx="15" fill="#082e23" stroke="#ffde76"/><text x="36" y="20" text-anchor="middle" fill="#fff8dc" font-size="16" font-family="system-ui" font-weight="700">'+m.toTarget+' yd</text></g>'):'';
   return backdrop(image,v)+'<svg class="plyMap" role="img" aria-label="Aerial map. Tap to '+(state.placing?'place your ball':'measure a target')+'" viewBox="'+v.join(' ')+'" preserveAspectRatio="xMidYMid meet" onclick="playX.rangeTap(event,this)">'+
    ground(image,'rangeGrass',state.raw)+'<g fill="none" stroke-linejoin="round" stroke-linecap="round">'+(z?path.replace(/stroke-width="([0-9.]+)"/g,(_,w)=>'stroke-width="'+w*scale+'"'):path)+'</g>'+ball+flag+focus+label+'</svg>'
  }
- return {graphic,inset,ground,measure,landing,greenSpan}
+ return {graphic,inset,ground,measure,landing,greenSpan,surrounding}
 })();

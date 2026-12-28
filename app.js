@@ -174,13 +174,14 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v339';
+const BUILD = 'v340';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v340', d:'2026-12-28', items:['Shadow Wood · Open Plan shots in Play. Pinch or drag to inspect any landing area, compare saved club carries and build your hole one shot at a time. Plans last until reload and stay separate from scores.'] },
   { b:'v339', d:'2026-12-27', items:['Shadow Wood · New April 2025 aerials and illustrated guides for all 36 holes. Tap to measure anywhere, set your ball or zoom to the green. The map uses estimated positions. The tee card shows the published yardage.'] },
   { b:'v338', d:'2026-12-27', items:['Shadow Wood · All 36 holes now have satellite links for the full hole and green. See approximate fairway, green, bunker and water outlines from 2022 aerials in Play, Course Prep and live guides. Check conditions on the course.'] },
   { b:'v337', d:'2026-12-27', items:['Today · The tee shot pad now says what Left, Hit and Right are for: your fairway. It shows what you tapped and your fairway count for the round.','On your phone, the Hole guide link no longer sits under the clock and signal.'] },

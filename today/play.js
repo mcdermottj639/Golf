@@ -117,6 +117,12 @@ function rangeAction(action){
  else if(['zoom','placing','raw'].includes(action))p[action]=!p[action];
  render(true)
 }
+function openShotPlan(){
+ if(!measured())return;
+ const p=rangeState();
+ CaddieShots.open({image:photo()[draft().h],id:p.id,course:course().shortName,tee:tee().name,
+  hole:hole().n,par:hole().par,card:yards(),clubs,selected:selected().club,ball:p.ball,target:p.target})
+}
 function rangeMap(image,label){
  const p=rangeState(),m=measuredShot(),h=hole(),n=draft().h;
  const control=(action,text,aria,cls='')=>btn(text,"rangeAction('"+action+"')",'rngTool '+cls,aria);
@@ -132,7 +138,7 @@ function rangeMap(image,label){
   '<div class="rngFoot"><div class="rngCommands">'+
   control('placing',p.placing?'Cancel':p.ball?'Move ball':'Set ball',p.placing?'Cancel ball placement':'Set ball position',p.placing?'lit':'')+
   (p.ball||p.target?control('reset','Reset','Reset measurements'):'')+'</div></div>'+
-  '<div class="plyStep">'+btn(ico('back',18),'holePick('+(n-1)+')','','Previous hole')+btn(esc(label),'holes()','plyJump','Select hole')+btn(ico('chevron',18),'holePick('+(n+1)+')','','Next hole')+'</div></div>'+satellite(image)
+  '<div class="plyStep">'+btn(ico('back',18),'holePick('+(n-1)+')','','Previous hole')+btn(esc(label),'holes()','plyJump','Select hole')+btn(ico('chevron',18),'holePick('+(n+1)+')','','Next hole')+'</div></div><div class="spLaunch">'+btn('Plan shots '+ico('arrow',16),'openShotPlan()','spOpen')+satellite(image)+'</div>'
 }
 function rangePanel(result){
  const p=rangeState(),m=measuredShot(),image=photo()[draft().h];
@@ -421,7 +427,7 @@ function confirmDelete(i){let r=S.saved[i];sheet('Delete this round?',caption(es
 function deleteSaved(i){let r=S.saved[i];if(!r)return;
  if(r.todayId&&!parent.todayDeleteRound?.(r.todayId)){sheet('Not deleted',hint('The round is still saved. Close Today, open it again and try once more.')+btn('Back to the round','viewSaved('+i+')','btn plyWide'),'viewSaved('+i+')');return}
  S.saved.splice(i,1);notice='Round deleted';refresh();if(S.saved.length)archive()}
-window.playX={rangeAction,rangeTap,close,tees,changeTee,search,chooseCourse,prefs,holePick,holes,ironPicker,use,aim,point,score,change,commit,tick,card,drawScore,edit,archive,viewSaved,finish,confirmFinish,updateTarget,clearScore,remove,setScore,more,setPutts,fwSet,grSet,noShot,club,pick,pickYards,setAy,noteOpen,cardTap,setPm,setGimme,guide,stats,jump,confirmDiscard,discard,undo,confirmDelete,deleteSaved,note:v=>editor.note=v,teeClub:v=>editor.tee=v,bag:n=>go('bag',{target:n})};
+window.playX={openShotPlan,rangeAction,rangeTap,close,tees,changeTee,search,chooseCourse,prefs,holePick,holes,ironPicker,use,aim,point,score,change,commit,tick,card,drawScore,edit,archive,viewSaved,finish,confirmFinish,updateTarget,clearScore,remove,setScore,more,setPutts,fwSet,grSet,noShot,club,pick,pickYards,setAy,noteOpen,cardTap,setPm,setGimme,guide,stats,jump,confirmDiscard,discard,undo,confirmDelete,deleteSaved,note:v=>editor.note=v,teeClub:v=>editor.tee=v,bag:n=>go('bag',{target:n})};
 for(const k of ['setScore','more','setPutts','fwSet','grSet','noShot','club','pick','pickYards','setAy','noteOpen','setPm','setGimme','change','tick','guide','holes','card','stats']){const f=playX[k];playX[k]=(...a)=>{if(ui.undo)ui.undo=null;return f(...a)}}
 views.play=arg=>{
  if(arg){

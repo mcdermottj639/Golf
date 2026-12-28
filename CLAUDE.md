@@ -34,6 +34,7 @@ course-prep.js/.css   Shared course planner and live maps; lazy Google 3D views
 course-satellite.js  External links from public routes and local NAIP overview registration
 today/course-maps.js Generated photo overlays and distance scales from the course trace files
 today/range-map.js   Shadow Wood aerial rendering, shot geometry and green intersections
+today/shot-planner.js/.css  Zoomable multi-shot plans in Play, in memory only
 hole-guide.js        Sourced illustrated hole renderer; offline, tee-to-green
 course-prep-data.js   Generated lightweight directory; scorecards and coverage, no geometry
 course-packs.js       Versioned downloads, offline cache, favorites and recent-course limits

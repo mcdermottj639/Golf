@@ -356,7 +356,11 @@ route. The illustrated guide uses straight-line distances from route points to g
 `today/range-map.js` uses a straight carry radius and the inverse SVG transform for taps. Back,
 center and front are taken along the approach through the mapped centroid. Estimated rear tees
 are unrelated to the selected scorecard row. Never infer an actual tee marker or pin from the card.
-Set ball and target coordinates stay in memory. Sterling Farms and card-only courses keep their
+Set ball and target coordinates stay in memory. In v340 `today/shot-planner.js` keeps an editable
+sequence keyed by course, tee and hole in the Today frame. Plan shots uses the same photo scale,
+rotates the course upright and maps screen taps through the inverse camera before measuring. The
+shot strip shows distances to the chosen targets. Full carries are compared independently. A reload
+clears the sequence. No data from this view goes into scores or Google links. Sterling Farms and card-only courses keep their
 existing renderers.
 
 North keeps the confirmed par-5 opening and the GolfPass stroke indexes. GreenChip's I–V yardage

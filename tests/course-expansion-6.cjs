@@ -82,7 +82,7 @@ vm.runInNewContext(fs.readFileSync(path.join(root,'course-satellite.js'),'utf8')
 vm.runInNewContext(fs.readFileSync(path.join(root,'today/range-map.js'),'utf8'),{window:maps});
 const links=new Set();
 const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');assert.ok(sw.includes("'./course-satellite.js'")&&sw.includes("'./today/course-maps.js'")&&sw.includes("'./today/sw/'+c+'-'+(i+1)+'.webp'"));
-for(const asset of ['today/range-map.js','today/sw/grounds.webp']){
+for(const asset of ['today/range-map.js','today/shot-planner.js','today/shot-planner.css','today/sw/grounds.webp']){
  assert.ok(sw.includes("'./"+asset+"'")&&fs.existsSync(path.join(root,asset)),'offline map asset '+asset);
 }
 assert.deepEqual(Object.keys(maps.COURSE_MAPS),ids);
