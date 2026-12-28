@@ -24,6 +24,7 @@ const {server,chromium,state,ready}=require('./course-prep-browser.cjs');
   const edges=await sheet.evaluate(d=>['[aria-label="Close"]','[aria-label="Scorecard"]','.lgRun','.lgStrip'].map(q=>{const r=d.querySelector('.lgTop '+q).getBoundingClientRect(),dr=d.getBoundingClientRect();return [q,Math.round(dr.right-r.right),r.width>=44||q==='.lgRun',r.height>=44||q==='.lgRun']}));
   for(const [q,gap,wide,tall] of edges){assert.ok(gap>=(duo?100:0),q+' keeps '+(duo?'100px':'inside the sheet')+tag+', gap '+gap);assert.ok(wide&&tall,q+' is a full tap target'+tag)}
   assert.equal(await run(()=>document.documentElement.scrollWidth>innerWidth),false,'no sideways scroll'+tag);
+  if(duo)assert.ok(await sheet.evaluate(d=>d.getBoundingClientRect().right-d.querySelector('.lgPlan .lgGuide').getBoundingClientRect().right>=100),'Hole guide keeps clear of the clock and signal'+tag);
 
 
   // Undo takes the save back: hole 1 reopens with its score, unsaved, and the card is empty again.

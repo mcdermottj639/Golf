@@ -148,6 +148,15 @@ const tally=rows=>{const of=k=>{const z=rows.filter(x=>x[k]!=null);return {n:z.l
 // Rounds from Classic name a club by key and rounds saved here by name, so both are matched the same way.
 const clubId=x=>String(x).toLowerCase().replace(/\(.*?\)|°/g,'').trim().replace(/[^a-z0-9]+/g,'-'),clubLabel=k=>D.carries.find(c=>clubId(c.club)===clubId(k))?.club||k;
 const SIDE={L:'left',R:'right',S:'short',Lg:'long'};
+// Over the Left, Hit and Right chips: what that row records, in words, and the fairway count for the round so far
+// with this hole's tap in it. Jack saw empty space in the pad and had not noticed the row was his fairway stat (Dec 27 2026).
+// It only reads what he tapped; a hole with no tap is not counted either way.
+function fairwayLine(e,rows){
+ const seen=rows.filter(x=>x.n!==e.n&&x.par>3&&x.fw!=null).concat(e.fw==null?[]:[e]),hit=seen.filter(x=>x.fw).length;
+ const now=e.fw==null?'':e.fw?'hit':e.fmiss==='OB'?'out of bounds':SIDE[e.fmiss]?'missed '+SIDE[e.fmiss]:'missed';
+ return '<div class="lgFw'+(e.fw?' isHit':e.fw===false?' isMiss':'')+'" role="status"><b>'+(now==='out of bounds'?'Tee shot out of bounds':'Fairway'+(now?' '+now:''))+'</b><span>'+
+  (now?hit+' of '+seen.length+' with this hole':'Tap Hit, or where it missed.')+'</span></div>'
+}
 // The last card on this hole, in words: the club and where it finished. Nothing is shown for a part that was not tapped.
 function lastLine(n,par){
  const w=last(n)?.row;if(!w)return '';
@@ -176,7 +185,7 @@ function drawScore(){
  const fwOn=v=>v==='hit'?e.fw===true:e.fw===false&&(v==='X'?!e.fmiss:e.fmiss===v),fw=(v,label,aria,cls='')=>chip(label,"fwSet('"+v+"')",fwOn(v),cls,aria);
  const teePad='<div class="lgPad"><div class="lgLab">Tee shot</div><div class="lgRow lg3">'+quick.map(c=>chip(esc(shortClub(c)),"club('tee',"+names.indexOf(c)+')',e.tee===c,'',c+' off the tee')).join('')+chip('More',"pick('tee')",false,'','Choose another tee club')+'</div>'+
   (par3?'<div class="lgRow">'+yardBtn+'</div>'+hint('This tee shot is your shot into the green.'):
-   '<div class="lgRow lg3">'+fw('L','Left','Fairway missed left')+fw('hit','Hit','Fairway hit','lgGood lgTall')+fw('R','Right','Fairway missed right')+'</div>'+
+   fairwayLine(e,rows)+'<div class="lgRow lg3">'+fw('L','Left','Fairway missed left')+fw('hit','Hit','Fairway hit','lgGood lgTall')+fw('R','Right','Fairway missed right')+'</div>'+
    '<div class="lgRow lg2">'+fw('X','Other','Fairway missed, side not recorded')+fw('OB','OB','Tee shot out of bounds','lgOb')+'</div>')+lastLine(e.n,e.par)+'</div>';
  const gOn=v=>v==='hit'?e.gir===true:e.gir===false&&e.gmiss===v,g=(v,label,aria,cls='')=>chip(label,"grSet('"+v+"')",gOn(v),cls,aria),gap='<span></span>';
  const greenPad='<div class="lgPad"><div class="lgLab">'+(par3?'Green':'Into the green')+'</div>'+(par3?'':'<div class="lgRow lg2">'+chip(e.app?esc(shortClub(e.app)):'Club',"pick('app')",!!e.app,'','Club into the green'+(e.app?', '+e.app:''))+yardBtn+'</div>')+
@@ -413,7 +422,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .plyBtn.lgChip.lgNs{font-size:12px}.plyBtn.lgChip.lgTall{min-height:52px}
 .plyBtn.lgScore{flex-direction:column;gap:0;min-height:62px;border-radius:14px}.lgScore b{font:600 23px/1.12 var(--serif)}.lgScore small{font:600 11px/1.25 var(--sans)}.plyBtn.lgPutt{min-height:48px;font-size:17px}
 .lgStep{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:8px}.lgStep strong{min-width:34px;text-align:center;font:400 26px var(--serif)}
-.lgPads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lgPad{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}.lgPad .lgLab{margin:0 0 1px}.lgPad .lgChip{background:var(--bg);font-size:13px}.lgPad .plyHint{margin:2px 0 0}
+.lgPads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lgPad{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}.lgPad .lgLab{margin:0 0 1px}.lgPad .lgChip{background:var(--bg);font-size:13px}.lgPad .plyHint{margin:2px 0 0}.lgFw{display:flex;flex-direction:column;gap:1px;padding:2px 2px 0;font:500 12px/1.3 var(--sans);color:var(--muted)}.lgFw b{font:700 13px/1.3 var(--sans);color:var(--ink)}.lgFw.isHit b{color:var(--good)}.lgFw.isMiss b{color:var(--bad)}
 .lgNote{width:100%;min-height:64px;font:400 16px/1.4 var(--sans);background:var(--paper);color:inherit;border:1px solid var(--line);border-radius:12px;padding:9px 11px;resize:none}
 .lgFoot{margin-top:auto;position:sticky;bottom:0;background:var(--bg);padding:8px 0 max(8px,var(--low))}.lgAfter{text-align:center;margin-top:-12px;padding-bottom:calc(10px + var(--low))}.lgSaveRow{display:grid;grid-template-columns:92px 1fr;gap:8px}#plySheet .lgSaveRow .plyBtn.btn{min-height:54px;font-size:17px}.lgAfter .plyHint{margin:0}
 .scTop{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.scThru{font:600 14px/1.3 var(--sans);margin-top:2px}.scBig{flex:none;white-space:nowrap;font:400 44px/.95 var(--serif);letter-spacing:-.04em}
@@ -448,7 +457,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #plySheet .plyBtn.btn.lgDanger{background:var(--bad);border-color:var(--bad);color:var(--bg)}
 /* The iPhone Duo draws its clock and signal over the top right corner, about 100px wide, on both screens (466 by 677 folded,
    960 by 676 open). Nothing to tap may sit there: the first build put Close and Card under it. Keyed to the size, never a name. */
-@media(min-width:420px) and (max-height:720px){.lgTop{padding-right:max(var(--pad),100px,env(safe-area-inset-right,0px))}#plySheet .plySheetHead,#plySheet .scTop{padding-right:78px}}
+@media(min-width:420px) and (max-height:720px){.lgTop{padding-right:max(var(--pad),100px,env(safe-area-inset-right,0px))}#plySheet .plySheetHead,#plySheet .scTop{padding-right:78px}.lgFull .lgPlan{margin-right:78px}}
 /* Folded, the screen is 677 tall. Without the course line and with the score beside the buttons the hole fits it; the made-putt row still scrolls. */
 @media(min-width:420px) and (max-width:679px) and (max-height:720px){.lgTop .lgEye{display:none}.lgTopRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px}.lgTitle{display:contents}.lgTop h2{grid-area:1/1;font-size:27px;white-space:nowrap}.lgTopSide{grid-area:1/2;flex-direction:row;align-items:center;gap:6px}.lgSub{grid-area:2/1/3/3;margin-top:-5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lgProg{margin-top:5px}.lgTop .plyBtn.lgStrip{margin-top:5px}.lgFull .lgTop{padding-top:calc(var(--top) + 9px)}.lgRun{padding:2px 9px}.lgRun b{font-size:19px}}
 @media(max-width:374px){.lgPads{grid-template-columns:1fr}.scM{width:21px;height:21px;font-size:14px}.scCard th:first-child{padding-left:5px}.lgTop h2{font-size:29px}}

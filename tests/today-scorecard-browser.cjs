@@ -42,7 +42,11 @@ const {server,chromium,state,ready}=require('./course-prep-browser.cjs');
   assert.deepEqual(await sheet.locator('.lgMade[aria-pressed="true"]').evaluateAll(a=>a.map(b=>b.getAttribute('aria-label'))),['The last putt was given']);
   await tap('0 putts');assert.equal(await sheet.locator('.lgMade').count(),0);await tap('2 putts');
   assert.equal(await sheet.locator('.lgMade[aria-pressed="true"]').count(),0,'a chip-in clears the made putt');
-  await tap('Holed from 4–6 ft');await tap('Fairway missed left');await tap('Green missed short');await tap('No shot at the green');
+  // The line over Left, Hit and Right says what that row records, then what he tapped with the round's count.
+  assert.deepEqual(await sheet.locator('.lgFw').evaluate(d=>[d.querySelector('b').textContent,d.querySelector('span').textContent]),['Fairway','Tap Hit, or where it missed.']);
+  await tap('Holed from 4–6 ft');await tap('Fairway missed left');
+  assert.deepEqual(await sheet.locator('.lgFw').evaluate(d=>[d.querySelector('b').textContent,d.querySelector('span').textContent]),['Fairway missed left','0 of 1 with this hole']);
+  await tap('Green missed short');await tap('No shot at the green');
   await tap('Driver off the tee');
   await tap('Club into the green');await sheet.locator('.plyRow',{hasText:'7-iron'}).tap();
   await tap('Yards to the hole');await tap('150–175 yards');
@@ -72,7 +76,7 @@ const {server,chromium,state,ready}=require('./course-prep-browser.cjs');
 
   // Hole 3, a par 3: no fairway row and no second club. A birdie cannot carry three putts.
   assert.equal(await sheet.locator('#plySheetName').innerText(),'Hole 3');
-  assert.equal(await sheet.getByRole('button',{name:'Fairway hit',exact:true}).count(),0);
+  assert.equal(await sheet.getByRole('button',{name:'Fairway hit',exact:true}).count(),0);assert.equal(await sheet.locator('.lgFw').count(),0);
   assert.equal(await sheet.getByRole('button',{name:/^Club into the green/}).count(),0);
   await tap('2, Birdie');assert.ok(await sheet.getByRole('button',{name:'3 putts',exact:true}).isDisabled());
   await tap('1 putt');await tap('The last putt was given');await tap('Green hit');

@@ -4,6 +4,15 @@
 
 > Open it when: you need to know why something is the way it is, or you touch Play Links, Today, the widget file or installed updates. New release notes go at the top of this file. Newest first down to v292, then v200, then v154 to v291 in the order they were written. Search first (`grep -n "word" docs/claude/release-log.md`), then read those lines.
 
+## The fairway row says what it is (v337)
+
+- December 27, 2026. Jack circled the empty space under the tee shot chips: "Feels like in this zone we could have hit fairway or missed for tee shot stats", then "I didn't even notice the left right stuff". The Left, Hit, Right, Other and OB chips had recorded the fairway since v330; nothing on the pad said so.
+- `fairwayLine()` in `today/play.js` puts one short block over that row, in the space the taller green pad left empty: "Fairway" and "Tap Hit, or where it missed." before a tap, then what he tapped ("Fairway missed left", "Tee shot out of bounds") and the round's fairway count with this hole in it ("1 of 2 with this hole"). It reads `fw` and `fmiss` only, counts only holes where he tapped, and is not drawn on a par 3. No new field and no new stat.
+- The header strip's Fairways number counts saved holes only, so the pad says "with this hole" to explain why the two can differ by one until Save.
+- It fits: both pads are the same height as before at 390 by 763 and 466 by 677.
+- On the Duo the plan strip's Hole guide link was under the clock and signal when the header is short (hole 1, before the stats strip). The plan strip now keeps 78px clear on the right at those sizes.
+- Not verified: the real phone.
+
 ## Classic chrome clear of the Duo's corner (v336)
 
 - December 27, 2026, from Jack's screenshot of Course Prep with Locate and the hole arrows under his clock and signal; asked by tap, he said fix it.
