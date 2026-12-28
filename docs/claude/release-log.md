@@ -4,6 +4,18 @@
 
 > Open it when: you need to know why something is the way it is, or you touch Play Links, Today, the widget file or installed updates. New release notes go at the top of this file. Newest first down to v292, then v200, then v154 to v291 in the order they were written. Search first (`grep -n "word" docs/claude/release-log.md`), then read those lines.
 
+## Play: Save goes on to the next hole, Undo, and deleting a round finished in Play (v334)
+
+- December 27, 2026, on Jack's taps. Asked what to improve next he picked all four offered: delete a finished round, Save opens the next hole, Undo after Save, and one draft for Play and Classic. The first three are here. The shared draft is not built: see the last bullet.
+- **Save goes on.** `commit()` saves a new hole and opens the next hole's entry. It stops at the map when the next hole already has a score, when the save was an update to a hole already on the card, and at the scorecard after the last hole. Close on the hole screen is how he gets back to the map.
+- **Undo.** The next hole opens with a bar in the pinned footer: the hole just saved, its score, and Undo. The first tap on the new hole clears it (the `playX` wrappers at the bottom of the file). `undo()` removes that one saved hole from the draft and reopens it with every tap as it was, unsaved. There is no Undo after an update or after the last hole.
+- **Deleting a round.** Card, Saved rounds, a round, Delete this round, then a confirm. `deleteSaved()` calls `window.todayDeleteRound(todayId)` in `app.js`, which removes the one card carrying that id from `S.rounds`, takes the grip and wedge round counters back down by the one that saving added, and hands Today a fresh model. Only then does Play drop its own copy. If Classic refuses (another window saved since), nothing is removed and the sheet says so.
+- **What cannot be deleted, on purpose.** `todayDeleteRound` is the only code that removes a finished round, and it can only name a card by `todayId`. A round logged on Classic's live card, an imported card and a feed card have none, so nothing in the app can remove them. Do not widen it without Jack asking.
+- On the folded Duo the header is now a two-row grid (name and buttons, then the par line across) so a wider score pill no longer wraps the par line.
+- Tests: `tests/today-hole-nav-browser.cjs` covers Undo and the delete at 320, 390, 466 by 677 and 960 by 676; `today-scorecard-browser` and `today-back-browser` follow the new Save.
+- **Not built: one draft for Play and Classic.** Classic keeps a single live card in `S.live` (one round at a time, with its own card-check stage, par sources, tees and rating). Play keeps a draft per course and tee in its own storage. Joining them changes how a live round starts, finishes and is discarded on both sides, and a mistake there loses a real round. It needs its own design and Jack's OK on how a round started in one place appears in the other.
+- Not verified: the real phone.
+
 ## Play hole screen: pick a hole, reach Close on the Duo, discard a round (v333)
 
 - December 27, 2026, from Jack's screenshot of the hole screen on his phone: "Need to be able to pick which hole, need to be able to exit and remove any stay in for for when I'm testing or something don't see how to reset".

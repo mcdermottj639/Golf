@@ -56,21 +56,22 @@ const {server,chromium,state,ready}=require('./course-prep-browser.cjs');
   await sheet.getByRole('button',{name:'Back',exact:true}).tap();
   assert.equal(await sheet.locator('.lgNote').inputValue(),'Pulled it. Lay up next time.');
   assert.equal(await sheet.locator('.lgChip[aria-pressed="true"]').count(),9);
-  await tap('Save · Hole 2');await f.locator('#view').getByRole('button',{name:'Log hole 2'}).first().waitFor();
+  await tap('Save · Hole 2');await sheet.locator('#plySheetName',{hasText:'Hole 2'}).waitFor();
   let d=await draft();
   assert.deepEqual({s:d[1].s,putts:d[1].putts,pm:d[1].pm,gimme:d[1].gimme,fw:d[1].fw,fmiss:d[1].fmiss,gir:d[1].gir,gmiss:d[1].gmiss,noshot:d[1].noshot,tee:d[1].tee,app:d[1].app,ay:d[1].ay,note:d[1].note},
     {s:6,putts:2,pm:'s',gimme:undefined,fw:false,fmiss:'L',gir:false,gmiss:'S',noshot:true,tee:'Driver',app:'7-iron',ay:'f',note:'Pulled it. Lay up next time.'});
 
   // Hole 2: the score alone. Putts, fairway and green stay empty.
-  await f.locator('#view').getByRole('button',{name:'Log hole 2'}).first().tap();
+  // Save went straight on to hole 2, with one chance to take hole 1 back.
+  assert.equal(await sheet.locator('.lgUndo span').innerText(),'Hole 1 saved · 6, Bogey');
   assert.match(await sheet.locator('.lgRun').innerText(),/^\+1\s*thru 1$/);
   // The strip counts the saved holes only, the way the card does.
   assert.deepEqual(await sheet.locator('.lgStrip b').allInnerTexts(),['0/1','0/1','2','0/1']);
-  await tap('Save · Hole 3');await f.locator('#view').getByRole('button',{name:'Log hole 3'}).first().waitFor();
+  await tap('Save · Hole 3');await sheet.locator('#plySheetName',{hasText:'Hole 3'}).waitFor();
   d=await draft();assert.equal(d[2].s,4);assert.equal(d[2].putts,null);assert.equal(d[2].fw,null);assert.equal(d[2].gir,null);
 
   // Hole 3, a par 3: no fairway row and no second club. A birdie cannot carry three putts.
-  await f.locator('#view').getByRole('button',{name:'Log hole 3'}).first().tap();
+  assert.equal(await sheet.locator('#plySheetName').innerText(),'Hole 3');
   assert.equal(await sheet.getByRole('button',{name:'Fairway hit',exact:true}).count(),0);
   assert.equal(await sheet.getByRole('button',{name:/^Club into the green/}).count(),0);
   await tap('2, Birdie');assert.ok(await sheet.getByRole('button',{name:'3 putts',exact:true}).isDisabled());
@@ -81,7 +82,7 @@ const {server,chromium,state,ready}=require('./course-prep-browser.cjs');
   await tap('Scorecard');assert.equal(await sheet.locator('#plySheetName').innerText(),'Scorecard');
   await sheet.getByRole('button',{name:'Back',exact:true}).tap();
   assert.deepEqual(await sheet.locator('.lgChip[aria-pressed="true"]').evaluateAll(a=>a.map(b=>b.getAttribute('aria-label'))),['2, Birdie','1 putt','The last putt was given','Green hit']);
-  await tap('Save · Hole 4');await f.locator('#view').getByRole('button',{name:'Log hole 4'}).first().waitFor();
+  await tap('Save · Hole 4');await sheet.locator('#plySheetName',{hasText:'Hole 4'}).waitFor();await tap('Close');
 
   // The card reads like a paper card. Each fact is read from its own cell.
   await f.locator('.plyFirst').getByRole('button',{name:/^Card/}).tap();
