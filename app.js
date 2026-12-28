@@ -174,13 +174,14 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v334';
+const BUILD = 'v335';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v335', d:'2026-12-27', items:['One round now: you log it in Play, and Classic shows that same card. Full scorecard in Classic opens it, with a Continue in Play button.','Classic\'s own live card is still there for a course Play does not have.'] },
   { b:'v334', d:'2026-12-27', items:['Today · Save now goes straight to the next hole. Close takes you back to the map.','After each save an Undo bar shows until your next tap. Undo reopens the hole you just saved with your taps still there.','You can delete a round you finished in Play: Card, Saved rounds, the round, Delete this round. It asks first and comes out of your stats.'] },
   { b:'v333', d:'2026-12-27', items:['Today · On the hole screen, tap the hole name to jump to any hole.','Close and Card no longer hide under the clock and signal on your phone, and the hole fits the folded screen.','New: Discard this round, in the hole list and on the scorecard. It clears the card you are filling in and asks first. Finished rounds are not touched.'] },
   { b:'v332', d:'2026-12-27', items:['Today · Play now asks how long the putt you holed was, or Given, once you tap your putts. Classic has always asked. Rounds finished in Play carry it into your putting stats.','Your fairways, greens, putts and up and down show on the hole screen from the second hole on. Tap them for Live stats: where your misses go, your scoring, the putts you holed by length, and how you stand against last time here.','The scorecard shows up and down, a note when an OB cost you strokes, and how you stand against your last round here.','Hole guide on the hole screen opens the photo or drawing of the hole with your plan. Back returns to the hole with your taps kept.','The tee shot box shows the club you hit last time here and where it finished.'] },
@@ -10635,12 +10636,54 @@ function syncLiveRouting(){
   const routes=source?.routings;wrap.hidden=!routes;nine.closest('div').hidden=!!routes;
   if(routes && select.dataset.course!==source.id){select.innerHTML=routes.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.name)+'</option>').join('');select.dataset.course=source.id;}
 }
+// ----- The round in progress in Play -----
+// Play (Today) is where a round is logged now (Jack, Dec 27 2026: "Play logs, Classic shows it"). Classic shows
+// that same card and never writes to it. The draft stays in Play's own storage with one writer, because two
+// screens editing one card is how a round gets lost. A course Play has no pack for is still logged below.
+function playDrafts(){
+  if(typeof localStorage === 'undefined') return [];
+  let st; try { st = JSON.parse(localStorage.getItem('chq2.playStateV1')); } catch { return []; }
+  const packs = window.CADDIE_PREP_COURSES || [];
+  return Object.entries(st?.drafts || {}).map(([k, d]) => {
+    const [id, teeId] = k.split('@'), pack = packs.find(c => c.id === id);
+    const holes = Object.values(d?.scores || {}).filter(h => Number.isInteger(h.s) && Number.isInteger(h.par)).sort((a, b) => a.n - b.n);
+    if(!pack || !holes.length) return null;
+    return { course: pack.name, short: pack.shortName || pack.name, tees: pack.tees.find(t => t.id === teeId)?.name || '',
+      date: d.date || '', holes, layout: pack.holes };
+  }).filter(Boolean).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+}
+function playRoundCard(){
+  const cell = 'height:30px;padding:0;border-bottom:1px solid rgba(128,128,128,.28);text-align:center;font-size:13px';
+  return playDrafts().map(d => {
+    const by = new Map(d.holes.map(h => [h.n, h])), sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
+    const score = sum(d.holes, h => h.s), diff = score - sum(d.holes, h => h.par);
+    const nines = [];
+    for(let i = 0; i < d.layout.length; i += 9){
+      const part = d.layout.slice(i, i + 9), rows = part.map(h => by.get(h.n)).filter(Boolean);
+      if(!rows.length) continue;
+      // A putt total is all or nothing, as on every other card.
+      const putts = rows.every(h => h.putts != null) ? sum(rows, h => h.putts) : '';
+      const line = (label, fn, total, bold) => `<tr><th scope="row" style="${cell};width:22%;text-align:left;padding-left:6px;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none">${label}</th>${
+        part.map(h => `<td style="${cell}${bold ? ';font-weight:700' : ''}">${fn(h, by.get(h.n))}</td>`).join('')}<td style="${cell};font-weight:700">${total}</td></tr>`;
+      nines.push(`<table class="play-round-card" style="width:100%;table-layout:fixed;border-collapse:collapse;margin-top:10px">
+        <tbody>${line('Hole', h => esc(String(h.sourceRef || h.n)), '', true)}${line('Par', h => h.par, sum(part, h => h.par))}${
+        line('Score', (h, x) => x ? x.s : '', sum(rows, h => h.s), true)}${line('Putts', (h, x) => x?.putts ?? '', putts)}</tbody></table>`);
+    }
+    return `<div class="card play-round">
+    <h2 data-no-fold>Round in progress in Play</h2>
+    <p class="play-round-head"><b>${esc(d.short)}</b>${d.tees ? ' · ' + esc(d.tees) + ' tees' : ''}${d.date ? ' · ' + fmtDate(d.date) : ''}<br>
+      <b class="play-round-score">${score}</b> strokes · ${diff ? (diff > 0 ? '+' : '−') + Math.abs(diff) : 'E'} to par · ${d.holes.length} hole${d.holes.length === 1 ? '' : 's'} played</p>
+    ${nines.join('')}
+    <p class="sm faint" style="margin-top:10px">This is the card you are filling in on Play. To log or change a hole, continue there.</p>
+    <button class="btn" data-action="play-continue" style="margin-top:6px">Continue in Play</button></div>`;
+  }).join('');
+}
 function liveStart(){
   const d = today();
   const soon = S.briefings.filter(b => b.date && b.date >= d)
     .sort((a, b) => (a.date || '').localeCompare(b.date || '')).slice(0, 3);
   const known = coursesWithLayout();
-  return `<section class="live-start-setup">
+  return `${playRoundCard()}<section class="live-start-setup">
   <div class="card live-start-panel">
     <h2 data-no-fold>Start a live round</h2>
     <p class="sm faint">Choose your course, check the card, then play. Saves after every tap.</p>
@@ -11227,6 +11270,8 @@ const ACTIONS = {
 
   // ----- Live round -----
   'live-new': () => render('live'),
+  // Opens Today on Play, where the round in progress is logged.
+  'play-continue': () => { window.todayOpenAt = '#play'; window.openCaddieToday(); },
   'live-pick': el => { const i = $('#lvCourse'); if(i) i.value = el.dataset.course; syncLiveRouting(); showPicks(false); },
   'live-start': () => {
     const typed = $('#lvCourse').value.trim();
@@ -12708,7 +12753,8 @@ window.openCaddieToday=function(how){
  let dark=false;try{dark=!!JSON.parse(localStorage.getItem('chq2.dark'))}catch{}
  panel.style.cssText='margin:0;padding:0;border:0;max-width:none;max-height:none;width:100%;height:100%;background:'+(dark?'#071511':'#f6f6ed')+';overflow:hidden';
  const target=saved?.k?null:new URL(location.href).searchParams.get('today');
- const hash=target==='golfplus'?'#putt':target==='compare'?'#compare':target==='putting'?'#putting':'';
+ // window.todayOpenAt is set by a Classic button that opens Today on one screen (Continue in Play).
+ const hash=window.todayOpenAt||(target==='golfplus'?'#putt':target==='compare'?'#compare':target==='putting'?'#putting':'');window.todayOpenAt='';
  const fill=()=>{
    panel.innerHTML='<iframe src="./today/index.html'+hash+'" title="Caddie HQ Today" style="border:0;display:block;width:100%;height:100%"></iframe>';
    const cover=document.getElementById('opening');

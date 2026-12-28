@@ -354,7 +354,7 @@ views.play=arg=>{
   if(c>=0)draft().plan[hole().n]=choose(c);
   remember();
  }
- return '<section class="pane plyFirst">'+map()+clubInfo()+'<button class="cc-finder plyPrep" data-course="'+esc(course().name)+'" onclick="parent.todayPrep(this.dataset.course)">Round prep · '+esc(course().shortName)+' '+ico('arrow',16)+'</button><p class="cc-note">Your hole-by-hole plan for this course. Opens in Classic; a course with no plan opens the Round prep list.</p>'+'<button class="cc-finder" onclick="parent.todayExit(\'live\')">Full scorecard in Classic '+ico('arrow',16)+'</button><p class="cc-note">Classic keeps its own separate draft.</p>'+'<dialog aria-labelledby="plySheetName" id="plySheet"></dialog></section><section class="pane plySecond">'+planPanel()+'</section>'
+ return '<section class="pane plyFirst">'+map()+clubInfo()+'<button class="cc-finder plyPrep" data-course="'+esc(course().name)+'" onclick="parent.todayPrep(this.dataset.course)">Round prep · '+esc(course().shortName)+' '+ico('arrow',16)+'</button><p class="cc-note">Your hole-by-hole plan for this course. Opens in Classic; a course with no plan opens the Round prep list.</p>'+'<button class="cc-finder" onclick="parent.todayExit(\'live\')">Full scorecard in Classic '+ico('arrow',16)+'</button><p class="cc-note">Classic shows this same round. You log it here.</p>'+'<dialog aria-labelledby="plySheetName" id="plySheet"></dialog></section><section class="pane plySecond">'+planPanel()+'</section>'
 };
 document.head.insertAdjacentHTML('beforeend',`<style>
 .plyFirst,.plySecond,#plySheet{font-variant-numeric:tabular-nums;--path:#ffdd7c;--plyWhite:#fffaf0;min-width:0}

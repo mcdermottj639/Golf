@@ -60,7 +60,7 @@ function launchLinks(getBag) {
   });
   document.body.append(host);host.showModal();
   frame.title='Play Links';frame.linksHost=api;frame.style.visibility='hidden';
-  frame.src='./links-v4/index.html?release=v334';
+  frame.src='./links-v4/index.html?release=v335';
   timer=setTimeout(fail,30000);
   host.append(frame);
   return close;

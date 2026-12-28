@@ -49,6 +49,15 @@ const {server,chromium,state,ready}=require('./course-prep-browser.cjs');
   // Close leaves the hole without saving it.
   await tap('Close');assert.equal(await sheet.evaluate(d=>d.open),false);assert.deepEqual(await scores(),['1']);
 
+  // Classic shows this same round, read only, and Continue in Play comes back to it. Classic starts no card of its own.
+  await f.locator('.plyFirst').getByRole('button',{name:/^Full scorecard in Classic/}).tap();
+  const shown=p.locator('.play-round');await shown.waitFor();
+  assert.match(await shown.locator('.play-round-head').innerText(),/^Shadow Wood South · White \(III\) tees · .*\n\s*6 strokes · \+1 to par · 1 hole played$/);
+  assert.equal(await shown.locator('.play-round-card tr').nth(2).locator('td').first().innerText(),'6');
+  assert.equal(await shown.locator('.play-round-card').evaluate(t=>[...t.querySelectorAll('th,td')].some(c=>c.scrollWidth>c.clientWidth+1)),false,'no clipped cell'+tag);
+  assert.ok(!(await state(p)).live);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Classic does not scroll sideways'+tag);
+  await shown.getByRole('button',{name:'Continue in Play'}).tap();await f.locator('#view[data-route="play"]').waitFor();await logHole(7).waitFor(); // the hole he was last on
+  assert.deepEqual(await scores(),['1']);
   // Throwing the card away asks first. Keep it changes nothing.
   await f.locator('.plyFirst').getByRole('button',{name:/^Card/}).tap();await tap('Discard this round');
   assert.equal(await sheet.locator('#plySheetName').innerText(),'Discard this round?');
