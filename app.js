@@ -12598,7 +12598,8 @@ function linksPlanHole(id, n){
   const keys = Array.isArray(hn.club) ? hn.club : [];
   const ids = keys.map(k => { const row = (S.carries || []).find(c => clubKey(c.club) === k); return row ? clubCanon(row.club) : ''; }).filter(Boolean);
   return {course:b.course, n, yours:!!myCall(hn), clubs:keys.map(k => clubName(k)), ids,
-    play:hn.play || '', playAs:hn.playAs || '', leaves:hn.leaves || '', green:hn.green || '', avoid:hn.avoid || ''};
+    play:hn.play || '', playAs:hn.playAs || '', leaves:hn.leaves || '', green:hn.green || '', avoid:hn.avoid || '',
+    avoidOn:hn.avoidOn === 'tee' || hn.avoidOn === 'green' ? hn.avoidOn : '', avoidDir:DIRS.includes(hn.avoidDir) ? hn.avoidDir : ''};
 }
 function coursePrepCallCourse(id){
   return coursePrepStanding(id)?.course || window.CaddieCoursePrep.findCourse(id)?.name;

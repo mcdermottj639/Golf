@@ -22,17 +22,20 @@ assert.ok(hole1 && hole1.play, 'fixture: the feed plan has a call for Sterling F
       const p = await ctx.newPage(), errors = [], tag = width + 'x' + height;
       p.on('pageerror', e => errors.push(String(e)));
       p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errors.push(m.text()); });
-      await p.goto(origin + '?links'); await ready(p);
       const frame = p.frameLocator('#lk-window iframe');
-      await frame.locator('#linksHome').waitFor();
-      await frame.locator('#lhCourse').click();
-      await frame.locator('#lhSearch').fill('Sterling');
-      await frame.locator('#lhResults button[data-course="sterling-farms"]').click();
-      await frame.locator('#lhHole').selectOption('1');
-      await frame.locator('#lhPlay').click();
-      await frame.locator('#linksHome').waitFor({state: 'hidden'});
-      await frame.locator('#swing').waitFor();
-      const f = p.frames().find(x => /links-v4/.test(x.url()));
+      const tee = async hole => {
+        await p.goto(origin + '?links'); await ready(p);
+        await frame.locator('#linksHome').waitFor();
+        await frame.locator('#lhCourse').click();
+        await frame.locator('#lhSearch').fill('Sterling');
+        await frame.locator('#lhResults button[data-course="sterling-farms"]').click();
+        await frame.locator('#lhHole').selectOption(String(hole));
+        await frame.locator('#lhPlay').click();
+        await frame.locator('#linksHome').waitFor({state: 'hidden'});
+        await frame.locator('#swing').waitFor();
+        return p.frames().find(x => /links-v4/.test(x.url()));
+      };
+      let f = await tee(1);
       const golf0 = await p.evaluate(() => localStorage.getItem('caddiehq_v1') || '');
       const keys0 = await f.evaluate(() => JSON.stringify(Object.keys(localStorage).filter(k => k.startsWith('chqlinks:')).sort().map(k => [k, localStorage.getItem(k)])));
       await frame.locator('#planCard').waitFor({state: 'visible'});
@@ -91,8 +94,57 @@ assert.ok(hole1 && hole1.play, 'fixture: the feed plan has a call for Sterling F
       await p.waitForTimeout(600);
       assert.equal(await f.evaluate(() => JSON.stringify(Object.keys(localStorage).filter(k => k.startsWith('chqlinks:')).sort().map(k => [k, localStorage.getItem(k)]))), keys0, 'no game value written');
       assert.equal(await p.evaluate(() => localStorage.getItem('caddiehq_v1') || ''), golf0, 'golf state unchanged');
+      // Into the green. Pure model first: the reminder needs a green-side warning (or a Green row) and 60 to 250 yd left.
+      const ap = await f.evaluate(() => {
+        const g = LinksElevation.current(), M = LinksPlanCard.model;
+        const at = (yds, plan, s) => { const c = Object.create(g); c.s = {...g.s, strokes: 1, lie: 'fairway', ...s}; c.left = () => yds; return M(c, plan); };
+        const P = {play: 'Fairway first', avoid: '*Short*. The bunker eats anything light', avoidOn: 'green', avoidDir: 'S', clubs: [], ids: []};
+        return {mid: at(150, P), far: at(251, P), near: at(60, P), edge: at(250, P), teeOnly: at(150, {...P, avoidOn: 'tee'}), both: at(150, {...P, avoidOn: ''}),
+          noDir: at(150, {...P, avoidDir: ''}), loose: at(150, {...P, avoidOn: '', avoidDir: ''}), looseBad: at(150, {...P, avoidOn: '', avoidDir: 'X'}), badDir: at(150, {...P, avoidDir: 'X'}), greenRow: at(150, {...P, avoid: '', green: '*Back to front*, two tiers'}),
+          teeGreen: at(150, {...P, avoidOn: 'tee', green: 'Small and flat'}), nothing: at(150, {...P, avoid: ''}), onGreen: at(150, P, {lie: 'green'}), done: at(150, P, {done: true})};
+      });
+      assert.equal(ap.mid.shot, 'green'); assert.equal(ap.mid.miss, 'Short'); assert.equal(ap.mid.avoid, 'Short. The bunker eats anything light'); assert.equal(ap.mid.lead, ''); assert.equal(ap.mid.hand, '', 'no club claim on the approach');
+      assert.equal(ap.far, null, 'not yet a shot at the green'); assert.equal(ap.near, null, 'the short-shot card has the corner inside 60 yd'); assert.ok(ap.edge);
+      assert.equal(ap.teeOnly, null, 'a tee-shot warning is not repeated at the green'); assert.equal(ap.both.miss, 'Short', 'an unscoped warning applies to both shots');
+      assert.equal(ap.noDir.miss, ''); assert.equal(ap.badDir.miss, '', 'only the four miss codes become a word'); assert.ok(ap.noDir.avoid);
+      assert.equal(ap.greenRow.lead, 'Back to front, two tiers'); assert.equal(ap.greenRow.avoid, ''); assert.equal(ap.greenRow.miss, '');
+      assert.equal(ap.teeGreen.lead, 'Small and flat'); assert.equal(ap.teeGreen.avoid, '', 'tee warning left off even when a Green row shows');
+      assert.equal(ap.nothing, null); assert.equal(ap.loose, null, 'an unmarked warning with no side is not repeated at the green'); assert.equal(ap.looseBad, null); assert.equal(ap.onGreen, null); assert.equal(ap.done, null);
+      // Then the real card, on a hole whose feed plan warns about the green.
+      const sterling = plans[plans.length - 1].holes, gh = sterling.find(h => h.avoid && h.avoidOn === 'green' && ['S', 'L', 'R', 'Lg'].includes(h.avoidDir));
+      assert.ok(gh, 'fixture: a Sterling Farms hole with a green-side warning');
+      f = await tee(gh.n);
+      await frame.locator('#planCard').waitFor({state: 'visible'});
+      const g2 = await f.evaluate(() => {
+        const g = LinksElevation.current(), pin = g.hole.pin, t = g.s.ball, d = Math.hypot(t[0] - pin[0], t[1] - pin[1]), k = 150 / d;
+        const before = document.getElementById('planCard').textContent;
+        g.s.ball = [pin[0] + (t[0] - pin[0]) * k, pin[1] + (t[1] - pin[1]) * k]; g.s.strokes = 1; g._setup(); LinksPlanCard.update();
+        const c = document.getElementById('planCard'), r = c.getBoundingClientRect(), row = k2 => c.querySelector('[data-row="' + k2 + '"]')?.textContent || '';
+        const hit = [...document.querySelectorAll('#app button')].filter(b => { const q = b.getBoundingClientRect(); return q.width && q.height && getComputedStyle(b).visibility !== 'hidden' && q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top; }).map(b => b.id || b.textContent.trim());
+        const t0 = performance.now(); for (let n = 0; n < 30; n++) LinksPlanCard.update(); const ms = (performance.now() - t0) / 30;
+        return {before, left: g.left(), lie: g.s.lie, shown: LinksPlanCard.state().shown, flyover: !document.getElementById('flyover').hidden, text: c.textContent, miss: row('miss'), avoid: row('avoid'), hand: row('hand'), label: c.getAttribute('aria-label'), hit, ms,
+          inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, clipX: c.scrollWidth - c.clientWidth, w: r.width, h: r.height,
+          fs: Math.min(...[...c.querySelectorAll('span,div')].map(n => parseFloat(getComputedStyle(n).fontSize))), over: document.documentElement.scrollWidth - innerWidth,
+          plan: LinksHost.plan(g.course.id, (g.hole.seeded || g.hole).n)};
+      });
+      assert.ok(Math.abs(g2.left - 150) < 1 && g2.lie !== 'green', 'fixture: ball 150 yd out, off the green (' + g2.left + ', ' + g2.lie + ')');
+      assert.equal(g2.plan.avoidOn, 'green', 'host hands over which shot the warning is about'); assert.equal(g2.plan.avoidDir, gh.avoidDir);
+      assert.ok(g2.shown, 'approach reminder shown at ' + tag);
+      assert.ok(g2.text.startsWith('YOUR PLAN · HOLE ' + gh.n + 'INTO THE GREEN'), 'approach heading at ' + tag + ': ' + g2.text);
+      assert.equal(g2.miss, 'MISS TO AVOID ' + {S: 'Short', L: 'Left', R: 'Right', Lg: 'Long'}[gh.avoidDir]);
+      assert.ok(g2.avoid.includes(plain(gh.avoid).split(/(?<=[.!?])\s/)[0].slice(0, 40)), 'the plan warning is quoted at ' + tag + ': ' + g2.avoid);
+      assert.equal(g2.hand, '', 'no club line on the approach'); assert.doesNotMatch(g2.text, /\*/);
+      assert.match(g2.label, new RegExp('^Your plan for hole ' + gh.n + ', into the green\\. Miss to avoid: '));
+      assert.ok(g2.inside && g2.clipX <= 0 && g2.fs >= 11 && g2.over <= 0, 'approach card fits at ' + tag + ' ' + JSON.stringify(g2));
+      assert.deepEqual(g2.hit, [], 'approach card covers no button at ' + tag);
+      // Inside 60 yd it steps aside; nothing was stored.
+      await f.evaluate(() => { const g = LinksElevation.current(), pin = g.hole.pin, t = g.s.ball, k = 40 / 150; g.s.ball = [pin[0] + (t[0] - pin[0]) * k, pin[1] + (t[1] - pin[1]) * k]; g._setup(); LinksPlanCard.update(); });
+      assert.equal(await f.evaluate(() => LinksPlanCard.state().shown), false, 'steps aside inside 60 yd at ' + tag);
+      await p.waitForTimeout(300);
+      assert.equal(await p.evaluate(() => localStorage.getItem('caddiehq_v1') || ''), golf0, 'golf state unchanged after the approach');
       assert.deepEqual(errors, [], 'no page errors at ' + tag);
-      out.views.push({view: tag, card: Math.round(lay.w) + 'x' + Math.round(lay.h), updateMs: +lay.ms.toFixed(3), lead: lay.lead, hand: lay.hand}); await ctx.close();
+      out.views.push({view: tag, card: Math.round(lay.w) + 'x' + Math.round(lay.h), updateMs: +lay.ms.toFixed(3), lead: lay.lead, hand: lay.hand,
+        approach: {hole: gh.n, card: Math.round(g2.w) + 'x' + Math.round(g2.h), updateMs: +g2.ms.toFixed(3), miss: g2.miss, avoid: g2.avoid}}); await ctx.close();
     }
     console.log(JSON.stringify(out));
   } finally { await browser.close(); server.close(); }

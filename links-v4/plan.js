@@ -2,6 +2,8 @@
    On the tee of a hole whose course has a standing round prep plan, it shows the
    plan's call for that hole (his own club call first, where he has made one),
    whether the club in hand matches it, what it leaves and what to avoid.
+   On the shot into the green (60 to 250 yd, off the green) it shows the plan's
+   Green row and its warning, where the plan marks the warning as about the green.
    The text comes from Caddie HQ through LinksHost.plan(courseId, hole). The card
    never changes a shot, a club, a score or any stored value. */
 (()=>{
@@ -18,13 +20,31 @@
   if(!cache.has(key)){let p=null;try{p=window.LinksHost?.plan?.(id,n)||null}catch{}cache.set(key,p)}
   return cache.get(key);
  }
+ /* After the tee shot: the plan's reminder for the shot into the green. It shows only what the
+    plan says about the green: its Green row, and its warning when the plan marks that warning as
+    about the green (avoidOn 'green'), or leaves the shot unmarked but gives a miss side (a hazard in
+    play on both shots). An unmarked warning with no side ("the hero drive") is not repeated here:
+    the prose is carried, never read, so the card cannot tell which shot it is about. Outside 250 yd
+    it is not yet a shot at the green; inside 60 yd the short-shot card has the corner. The miss word
+    comes from the plan's own avoidDir code. */
+ const MISS={S:'Short',L:'Left',R:'Right',Lg:'Long'},NEAR=60,FAR=250;
+ function approach(game,plan,n){
+  let yds=NaN;try{yds=game.left()}catch{}
+  if(!(yds>NEAR)||yds>FAR)return null;
+  const green=plain(plan.green),dir=MISS[plan.avoidDir]||'',warn=plan.avoidOn==='green'||(!plan.avoidOn&&dir)?plain(plan.avoid):'';
+  if(!green&&!warn)return null;
+  return {n,shot:'green',label:'GREEN',lead:clip(green,90),was:'',leaves:'',miss:warn&&dir||'',
+   avoid:clip(first(warn),80),match:null,hand:''};
+ }
  /* What the card says for this game state, or null when there is nothing to show:
-    no plan for the hole, the hole is under way or finished, or the ball starts on a green (putting practice). */
+    no plan for the hole, the hole is finished, the ball is on a green, or (after the tee shot) the plan
+    says nothing about the green. */
  function model(game,plan){
-  if(!game||!game.s||game.s.done||game.s.strokes||game.s.lie==='green')return null;
+  if(!game||!game.s||game.s.done||game.s.lie==='green')return null;
   const h=game.hole.seeded||game.hole;
   if(plan===undefined)plan=fetchPlan(game.course.id,h.n);
   if(!plan)return null;
+  if(game.s.strokes)return approach(game,plan,h.n);
   const names=(plan.clubs||[]).map(plain).filter(Boolean),call=plain(plan.play);
   const lead=plan.yours&&names.length?names.join(' or '):call||names.join(' or ');
   if(!lead&&!plain(plan.avoid))return null;
@@ -60,11 +80,12 @@
   if(key!==shown){
    shown=key;
    el.innerHTML='<div style="font-size:11px;font-weight:700;letter-spacing:.4px;color:#ffe9a8">YOUR PLAN · HOLE '+m.n+'</div>'+
-    row(m.label,'lead')+(m.was?row('PLAN','was'):'')+(m.hand?'<div data-row="hand" style="margin-top:3px;font-size:11px;color:'+(m.match?'#9fe3c0':'#ffe9a8')+'"></div>':'')+
+    (m.shot==='green'?'<div style="font-size:11px;font-weight:700;letter-spacing:.3px;color:#9fe3c0;margin-top:2px">INTO THE GREEN</div>':'')+
+    (m.lead?row(m.label,'lead'):'')+(m.miss?row('MISS TO AVOID','miss'):'')+(m.was?row('PLAN','was'):'')+(m.hand?'<div data-row="hand" style="margin-top:3px;font-size:11px;color:'+(m.match?'#9fe3c0':'#ffe9a8')+'"></div>':'')+
     (m.leaves?row('LEAVES','leaves'):'')+(m.avoid?row('AVOID','avoid'):'');
    const put=(r,t)=>{const n=el.querySelector('[data-row="'+r+'"]');if(n)(n.lastElementChild||n).textContent=t};
-   put('lead',m.lead);put('was',m.was);put('hand',m.hand);put('leaves',m.leaves);put('avoid',m.avoid);
-   el.setAttribute('aria-label','Your plan for hole '+m.n+'. '+m.label+': '+m.lead+(m.avoid?'. Avoid: '+m.avoid:''));
+   put('lead',m.lead);put('miss',m.miss||'');put('was',m.was);put('hand',m.hand);put('leaves',m.leaves);put('avoid',m.avoid);
+   el.setAttribute('aria-label',['Your plan for hole '+m.n+(m.shot==='green'?', into the green':''),m.lead?m.label+': '+m.lead:'',m.miss?'Miss to avoid: '+m.miss:'',m.avoid?'Avoid: '+m.avoid:''].filter(Boolean).join('. '));
   }
   if(el.hidden)el.hidden=false;
  }
