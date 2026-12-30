@@ -12689,6 +12689,12 @@ window.todayModel=function(){
  model.hasLive=!!S.live;model.bagCount=activeBagCount();
  return JSON.parse(JSON.stringify(model));
 };
+// Play's Live stats sheet counts the yards tap with Classic's own reader, so the two screens cannot disagree.
+// Read only: it is handed a copy of the holes and returns counts. No carry is passed, so no club is judged here.
+window.todayApproachDist=function(holes){
+ try{const a=approachDist(JSON.parse(JSON.stringify(holes||[])));return {n:a.n,noshot:a.noshot,rows:a.rows.map(e=>({k:e.k,n:e.n,hit:e.hit,girN:e.girN,short:e.short}))}}
+ catch{return null}
+};
 window.todayFinish=function(input){
  const r=JSON.parse(JSON.stringify(input));
  if(!r.todayId||!r.holes?.length||r.holes.length>18||!r.holes.every(h=>Number.isInteger(h.s)&&h.s>0&&Number.isInteger(h.par)))return false;
