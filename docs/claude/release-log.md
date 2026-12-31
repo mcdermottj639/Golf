@@ -4,6 +4,13 @@
 
 > Open it when: you need to know why something is the way it is, or you touch Play Links, Today, the widget file or installed updates. New release notes go at the top of this file. Newest first down to v292, then v200, then v154 to v291 in the order they were written. Search first (`grep -n "word" docs/claude/release-log.md`), then read those lines.
 
+## Play Links cuts bend again (v341)
+
+- December 31, 2026. Jack's HQ note "Cut swings seem off in links" (HQ-4aaad609), then "Doesn't cut". In `gesture()` in `links-v4/engine.js` the bend is the angle of the upward sweep. A pull that drifted toward the finish side was subtracted from it in full, so with a thumb drifting left a clear up-left sweep read as almost no shape while the launch still went left: a straight pull.
+- Now up to a fifth of a full pull of that drift is forgiven, ramping in only while the finger keeps moving out past the bottom of the pull. A vertical (parallel) return is still straight. An opposite takeaway still adds bend. Draws are the exact mirror. Power, start line, contact, spin, putting and flight are unchanged, apart from the existing link between start and shape.
+- Measured, driver, wind off: drift 20 px left, finish 40 px left bends 7.6 yd (was 2.1); drift 40, finish 60 bends 9.2 (was 2.1). `tests/links-gesture.cjs` holds it. Not confirmed: that this is how Jack's own thumb moves.
+- For the lab: `lab/cut-mirror.test.cjs` records the old drift effect in its last check. Update that one line when lab/nightly takes this in.
+
 ## Shadow Wood shot planning (v340)
 
 - December 28, 2026. Play keeps the overhead and adds Plan shots on all 36 holes. Hole, Shot, Target and Green frame the same aerial at different scales. Use pinch, drag, the zoom buttons or Expand map.

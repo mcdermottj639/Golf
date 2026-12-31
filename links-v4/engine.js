@@ -320,7 +320,13 @@
     const takeaway=crossing(points,0,bottom,half)-first.x;
     const returning=crossing(points,bottom,peak,half)-(first.x+impactX)/2;
     const inside=height<0?back.x-first.x:.7*(back.x-first.x)+.3*(takeaway+returning);
-    const dx=finish.x-first.x-inside;
+    // The bend follows the upward sweep. A pull that drifts toward the finish
+    // side used to be subtracted in full, so a clear up-left sweep flew as a
+    // straight pull. Forgive up to a fifth of a full pull of that drift, and
+    // only while the finger keeps moving out. A parallel return stays straight.
+    const sweep=finish.x-first.x-inside,lean=Math.sign(inside);
+    const out=clamp(sweep*lean/(.15*full),0,1);
+    const dx=sweep+lean*out*Math.min(Math.abs(inside),.2*full);
     const pathDeg=Math.atan2(dx,Math.max(.65*full,up))*180/Math.PI;
     const amount=Math.abs(dx)<4?0:clamp((Math.abs(pathDeg)-2.5)/17,0,1);
     const shape=amount?-Math.sign(pathDeg)*3*amount:0;
