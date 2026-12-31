@@ -174,13 +174,14 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v341';
+const BUILD = 'v342';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v342', d:'2026-12-31', items:['Play Links · After a hole, the plan card says how it went: your tee club against the plan, and your miss at the green against the one the plan warned about. It also shows the green warning before that shot. Play → Live stats counts greens hit by distance when you tap the yards. Shadow Wood North and South play on real ground.'] },
   { b:'v341', d:'2026-12-31', items:['Play Links · Cuts cut again. If your thumb drifted left on the way down, an up-left swing flew as a straight pull. It now bends back to the right. Draws get the same fix, and a straight swing is unchanged.'] },
   { b:'v340', d:'2026-12-28', items:['Shadow Wood · Open Plan shots in Play. Pinch or drag to inspect any landing area, compare saved club carries and build your hole one shot at a time. Plans last until reload and stay separate from scores.'] },
   { b:'v339', d:'2026-12-27', items:['Shadow Wood · New April 2025 aerials and illustrated guides for all 36 holes. Tap to measure anywhere, set your ball or zoom to the green. The map uses estimated positions. The tee card shows the published yardage.'] },
@@ -12599,7 +12600,8 @@ function linksPlanHole(id, n){
   const keys = Array.isArray(hn.club) ? hn.club : [];
   const ids = keys.map(k => { const row = (S.carries || []).find(c => clubKey(c.club) === k); return row ? clubCanon(row.club) : ''; }).filter(Boolean);
   return {course:b.course, n, yours:!!myCall(hn), clubs:keys.map(k => clubName(k)), ids,
-    play:hn.play || '', playAs:hn.playAs || '', leaves:hn.leaves || '', green:hn.green || '', avoid:hn.avoid || ''};
+    play:hn.play || '', playAs:hn.playAs || '', leaves:hn.leaves || '', green:hn.green || '', avoid:hn.avoid || '',
+    avoidOn:hn.avoidOn === 'tee' || hn.avoidOn === 'green' ? hn.avoidOn : '', avoidDir:DIRS.includes(hn.avoidDir) ? hn.avoidDir : ''};
 }
 function coursePrepCallCourse(id){
   return coursePrepStanding(id)?.course || window.CaddieCoursePrep.findCourse(id)?.name;
@@ -12688,6 +12690,12 @@ window.todayModel=function(){
  model.puttDist=PUTT_DIST;
  model.hasLive=!!S.live;model.bagCount=activeBagCount();
  return JSON.parse(JSON.stringify(model));
+};
+// Play's Live stats sheet counts the yards tap with Classic's own reader, so the two screens cannot disagree.
+// Read only: it is handed a copy of the holes and returns counts. No carry is passed, so no club is judged here.
+window.todayApproachDist=function(holes){
+ try{const a=approachDist(JSON.parse(JSON.stringify(holes||[])));return {n:a.n,noshot:a.noshot,rows:a.rows.map(e=>({k:e.k,n:e.n,hit:e.hit,girN:e.girN,short:e.short}))}}
+ catch{return null}
 };
 window.todayFinish=function(input){
  const r=JSON.parse(JSON.stringify(input));
