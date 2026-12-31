@@ -4,6 +4,14 @@
 
 > Open it when: you need to know why something is the way it is, or you touch Play Links, Today, the widget file or installed updates. New release notes go at the top of this file. Newest first down to v292, then v200, then v154 to v291 in the order they were written. Search first (`grep -n "word" docs/claude/release-log.md`), then read those lines.
 
+## The Caddie HQ lab, Dec 28 to 31 (v342)
+
+- December 31, 2026, on Jack's "Ship it" for the Caddie HQ lab. Ships `lab/nightly` at 7cbf763 without its own working files, on top of v341. The cut fix is main's v341, not the lab's older reader.
+- `links-v4/plan.js`: on the shot into the green (60 to 250 yd) the plan card shows the plan's Green row and its warning, where the plan marks the warning as about the green or gives a miss side. After the hole it reads HOW IT WENT: the tee club against the plan's club, and the first shot at the green against the warned miss. It never changes a shot, a club, a score or anything stored. `linksPlanHole()` in `app.js` now hands over `avoidOn` and `avoidDir`.
+- `today/play.js`: Live stats has "Into the green · by distance", greens hit as a count of the shots that carry both the yards tap and the green tap, never a rate. Classic's own reader does the counting through `window.todayApproachDist()`.
+- `data/links-elevation/`: USGS ground for Shadow Wood North and South, built on the v338/v339 maps. 28 of 28 courses.
+- For the lab: `lab/cut-mirror.test.cjs` still has one line that records the old drift effect.
+
 ## Play Links cuts bend again (v341)
 
 - December 31, 2026. Jack's HQ note "Cut swings seem off in links" (HQ-4aaad609), then "Doesn't cut". In `gesture()` in `links-v4/engine.js` the bend is the angle of the upward sweep. A pull that drifted toward the finish side was subtracted from it in full, so with a thumb drifting left a clear up-left sweep read as almost no shape while the launch still went left: a straight pull.

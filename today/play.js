@@ -388,6 +388,12 @@ function stats(fromHole){
  const misses=t.fw.n||t.gir.n?'<div class="stCard"><div class="lgLab">Where the misses go</div>'+
   (t.fw.n?'<p class="stSub">Off the tee · '+many(t.fw.n,'hole')+'</p><div class="lgRow lg4">'+cell(f('L'),'Left')+cell(t.fw.hit,'Fairway','hit')+cell(f('R'),'Right')+cell(f('OB'),'OB',f('OB')?'bad dash':'')+'</div>'+(fOther?hint(fOther+' missed with no side tapped.'):''):'')+
   (t.gir.n?'<p class="stSub">Into the green · '+many(t.gir.n,'hole')+'</p><div class="lgRow lg3">'+gapEl+cell(g('Lg'),'Long',lead&&order[0]==='Lg'&&verdict?'bad':'')+gapEl+cell(g('L'),'Left',order[0]==='L'&&verdict?'bad':'')+cell(t.gir.hit,'Hit','hit')+cell(g('R'),'Right',order[0]==='R'&&verdict?'bad':'')+gapEl+cell(g('S'),'Short',order[0]==='S'&&verdict?'bad':'')+gapEl+'</div>'+(extra?hint(extra+'.'):''):'')+'</div>':'';
+ // The yards tap, by range: greens hit as a count of the shots that carry both taps, never a rate. Classic's own reader
+ // does the counting (approachDist in app.js), so this sheet and the Rounds table cannot disagree. No tap, no card.
+ const ad=parent.todayApproachDist?.(rows),yd=k=>(D.appDist||[]).find(x=>x.k===k)?.lab||'';
+ const dist=ad?.rows?.length?'<div class="stCard" id="stDist"><div class="stHead"><span class="lgLab">Into the green · by distance</span><b>'+many(ad.n,'shot')+'</b></div>'+
+  ad.rows.map(x=>'<div class="stGo"><span>'+esc(yd(x.k))+' yd</span><i>'+(x.girN?'<em style="width:'+Math.round(100*x.hit/x.girN)+'%"></em>':'')+'</i><b>'+(x.girN?x.hit+' of '+x.girN:'—')+'</b></div>').join('')+
+  hint('Greens hit, of the shots where you tapped the yards and the green.'+(ad.noshot?' '+ad.noshot+' more had no shot at the green.':''))+'</div>':'';
  // Putting counts only the holes where a putt total was tapped. "Holed from" is a count of putts that went in, never a make rate.
  const pr=rows.filter(x=>x.putts!=null),pt=total(pr,x=>x.putts),one=pr.filter(x=>x.putts===1).length,three=pr.filter(x=>x.putts>=3).length;
  const made=(D.puttDist||[]).map(x=>[x.lab+' ft',pr.filter(h=>h.putts>0&&h.pm===x.k&&!h.gimme).length,'']).concat([['Given',pr.filter(h=>h.putts>0&&h.gimme).length,'given']]).filter(x=>x[1]),top=Math.max(1,...made.map(x=>x[1]));
@@ -399,7 +405,7 @@ function stats(fromHole){
  sheet('Live stats',caption('Thru '+rows.length+' · '+esc(r.course)+' · '+esc(r.tees))+
   (rows.length?verdict+'<div class="scTiles">'+tile('To par',plus(diff(rows)),'stLead')+tile('Fairways',frac(t.fw))+tile('Greens',frac(t.gir))+tile('Up &amp; down',frac(t.ud))+'</div>'+
    '<div class="stCard"><div class="lgLab">Scoring</div><div class="stMix" role="img" aria-label="'+mix.map(([k,v])=>v+' '+k).join(', ')+'">'+mix.filter(x=>x[1]).map(([,v,c])=>'<i style="flex:'+v+';background:'+c+'"></i>').join('')+'</div><div class="stLegend">'+mix.map(([k,v,c])=>'<span><i style="background:'+c+'"></i>'+k+' <b>'+v+'</b></span>').join('')+'</div></div>'+
-   misses+putting+versus:hint('No holes scored yet. Log a hole and your stats build here.'))+
+   misses+dist+putting+versus:hint('No holes scored yet. Log a hole and your stats build here.'))+
   '<div class="scActs scTwo">'+btn('Scorecard','card('+(inHole?'true':'')+')','btn alt')+(inHole?btn('Back to hole '+esc(hole().sourceRef||n),'drawScore()','btn'):btn((draft().scores[n]?'Edit hole ':'Log hole ')+esc(hole().sourceRef||n),'score()','btn'))+'</div>',back,{cls:'scTall'})
 }
 function cardTap(ev){let n=ev.target.closest('[data-n]')?.dataset.n;if(n)edit(+n)}
@@ -528,6 +534,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .stCard{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px}.stSub{font:600 12px/1.3 var(--sans);color:var(--muted);margin:8px 0 6px}.stHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.stHead b{font:600 13px var(--sans)}.stHead .lgLab{margin:0}
 .stMix{display:flex;gap:2px;height:14px;margin:8px 0;border-radius:8px;overflow:hidden}.stLegend{display:flex;flex-wrap:wrap;gap:3px 14px;font:400 12px/1.3 var(--sans);color:var(--muted)}.stLegend span{white-space:nowrap}.stLegend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}.stLegend b{color:var(--ink)}
 .stK{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;font:600 12px/1.2 var(--sans);color:var(--muted)}.stK b{font:600 18px/1.1 var(--serif);color:var(--ink)}.stK.hit{background:var(--wash);color:var(--tint)}.stK.hit b{color:var(--tint)}.stK.bad{background:var(--alert);border-color:var(--bad);color:var(--warn)}.stK.bad b{color:var(--warn)}.stK.dash{border-style:dashed}
+.stGo{display:grid;grid-template-columns:76px minmax(0,1fr) 44px;align-items:center;gap:8px;min-height:24px;font:400 13px var(--sans)}.stGo i{display:block;height:10px;border-radius:6px;background:color-mix(in srgb,var(--muted) 18%,transparent)}.stGo em{display:block;height:10px;border-radius:6px;background:var(--good)}.stGo b{text-align:right;white-space:nowrap}
 .stBar{display:grid;grid-template-columns:58px minmax(0,1fr) 18px;align-items:center;gap:8px;min-height:24px;font:400 13px var(--sans)}.stBar i{display:block}.stBar em{display:block;height:10px;border-radius:6px;background:var(--good)}.stBar.given em{background:var(--muted);opacity:.45}.stBar b{text-align:right}
 .stVs{display:flex;align-items:center;justify-content:space-between;gap:10px}.stVs .lgLab{margin:0}.stVs .stSub{margin:2px 0 0;font-weight:500}.stDiff{flex:none;background:var(--wash);color:var(--tint);border-radius:12px;padding:6px 12px;text-align:center;font:600 11px var(--sans)}.stDiff b{display:block;font:600 20px/1.1 var(--serif)}.stDiff.warn{background:var(--alert);color:var(--warn)}
 .scActs.scThree{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 84px}.scActs.scTwo{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
