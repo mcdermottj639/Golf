@@ -174,13 +174,14 @@ const MENTAL_WHEN = [['open','Opening holes'], ['mid','Middle'], ['close','Closi
 const FOCUS_LAB = ['', 'Gone', 'Patchy', 'In and out', 'Good', 'Locked in'];
 // Bump this WITH `CACHE` in sw.js — they're the same build, and the Data tab shows this
 // one so "is the new version actually on the phone?" is answerable without guessing.
-const BUILD = 'v343';
+const BUILD = 'v344';
 // The app's own changelog. coach-feed.json carries DATA updates and announces itself
 // through them; a change to the app ITSELF has no other route onto the phone and nowhere
 // else to say what it did, so it is written here and merged into Home's What's new block
 // alongside the feed updates. Newest first. Add a block whenever BUILD is bumped — an
 // update he can't see landed is indistinguishable from one that didn't.
 const RELEASES = [
+  { b:'v344', d:'2027-01-01', items:['GOLF+ · Check Stimp and the green speed label for each round. Trends shows how many misses have a direction. Tap unclassified misses to see each leave.'] },
   { b:'v343', d:'2027-01-01', items:['GOLF+ · Tap a miss to see the putts and average distance left. Compare a round, running totals and the whole event. Trends charts your daily, weekly and single-player rounds by date, speed and grip.'] },
   { b:'v342', d:'2026-12-31', items:['Play Links · After a hole, the plan card says how it went: your tee club against the plan, and your miss at the green against the one the plan warned about. It also shows the green warning before that shot. Play → Live stats counts greens hit by distance when you tap the yards. Shadow Wood North and South play on real ground.'] },
   { b:'v341', d:'2026-12-31', items:['Play Links · Cuts cut again. If your thumb drifted left on the way down, an up-left swing flew as a straight pull. It now bends back to the right. Draws get the same fix, and a straight swing is unchanged.'] },

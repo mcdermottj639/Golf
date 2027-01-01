@@ -66,3 +66,27 @@ function check(){
  console.log('PASS History, direction detail, mode isolation, three scopes, trend controls, empty samples and full-card deduplication');
 }
 check();
+function speedChecks(){
+ const app=display(sample),p=app.Putt;
+ const strip=()=>app.screen.match(/class="gpSpeed">(.*?)<\/div><\/div>/)?.[1]||'';
+ assert.match(strip(),/R1.*Stimp<b>Not listed.*Green speed<b>Fast/);
+ assert.match(app.screen,/R3 · .*?Stimp 11 · Fast/);
+ const out={scrollIntoView(){}},btn={getAttribute:()=>false,closest:()=>({querySelector:()=>out,querySelectorAll:()=>[]})};
+ p.misses(btn,0,0);assert.match(out.innerHTML,/Direction unknown · 1 putt/);
+ p.round(2);assert.match(strip(),/R3.*Stimp<b>11.*Green speed<b>Fast/);
+ p.review('running');assert.equal(strip().split('Green speed').length-1,3);
+ p.review('event');assert.equal(strip().split('Green speed').length-1,4);
+ p.mode('daily');assert.match(strip(),/Not listed/);assert.doesNotMatch(strip(),/>11</);
+ p.mode('trends');assert.match(app.screen,/Direction on 4\/5 misses/);
+ p.trendRound(2);assert.match(strip(),/Selected.*Stimp<b>11/);
+ p.openCard(5);assert.match(strip(),/Round.*Not listed.*Fast/);
+ const cases=[{stimp:-1,greenSpeed:'Unknown'},{stimp:null,greenSpeed:'<Fast>'},{stimp:9.5,greenSpeed:null}];
+ for(const [i,value] of cases.entries()){
+  const a=display({rounds:[{...card(1,1,'single'),...value}],events:[]});
+  a.Putt.openCard(0);
+  assert.match(a.screen,[/Stimp<b>Not listed.*Green speed<b>Not listed/,/Stimp not listed · &lt;Fast&gt;/,/Stimp<b>9.5.*Green speed<b>Not listed/][i]);
+  assert(!a.screen.includes('<Fast>'));
+ }
+ console.log('PASS per-round Stimp, labels, absent readings, running scopes and unclassified misses');
+}
+speedChecks();

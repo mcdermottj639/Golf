@@ -4,6 +4,10 @@
 
 > Open it when: you need to know why something is the way it is, or you touch Play Links, Today, the widget file or installed updates. New release notes go at the top of this file. Newest first down to v292, then v200, then v154 to v291 in the order they were written. Search first (`grep -n "word" docs/claude/release-log.md`), then read those lines.
 
+## GOLF+ speed and miss coverage by round (v344)
+
+January 1, 2027. Daily, Weekly, Trends and individual shot reviews separate numeric Stimp from the saved speed label. Weekly totals list each round separately. History coverage is visible in the round list. Misses without direction open their own shot log with distance left.
+
 ## GOLF+ round history and misses (v343)
 
 January 1, 2027. The integrated Today putting view shows per-round, running and event totals. Trends uses full detailed rounds by mode, speed and grip. Direction comes from matched History labels. The leave is the total distance to the cup. Aggregate-only cards remain in Compare. No change to stored data, sync or on-course records.
