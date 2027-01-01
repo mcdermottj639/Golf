@@ -4,6 +4,10 @@
 
 > Open it when: you need to know why something is the way it is, or you touch Play Links, Today, the widget file or installed updates. New release notes go at the top of this file. Newest first down to v292, then v200, then v154 to v291 in the order they were written. Search first (`grep -n "word" docs/claude/release-log.md`), then read those lines.
 
+## GOLF+ round history and misses (v343)
+
+January 1, 2027. The integrated Today putting view shows per-round, running and event totals. Trends uses full detailed rounds by mode, speed and grip. Direction comes from matched History labels. The leave is the total distance to the cup. Aggregate-only cards remain in Compare. No change to stored data, sync or on-course records.
+
 ## The Caddie HQ lab, Dec 28 to 31 (v342)
 
 - December 31, 2026, on Jack's "Ship it" for the Caddie HQ lab. Ships `lab/nightly` at 7cbf763 without its own working files, on top of v341. The cut fix is main's v341, not the lab's older reader.
