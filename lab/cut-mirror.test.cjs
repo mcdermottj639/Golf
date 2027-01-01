@@ -1,7 +1,7 @@
 'use strict';
 // LAB measurement for HQ-4aaad609 (cut swings in Play Links). Changes nothing.
 // 1. A cut and the mirrored draw must read, fly and be filmed as mirror images.
-// 2. Records what a takeaway that drifts right (a right thumb) does to each shape.
+// 2. Holds the v341 fix: a takeaway drifting toward the finish side keeps the bend.
 const assert=require('node:assert/strict');
 global.window=global;
 require('../links-v4/engine.js');require('../links-v4/world.js');require('../links-v4/cinema.js');
@@ -42,9 +42,15 @@ for(const [len,club] of [[.0034,'Dr'],[.0016,'7i'],[.00074,'56°']]){
     }
   }
 }
-// Same sweep, takeaway drifting 20 px right: the cut grows, the draw shrinks.
-const drift={cut:read(20,-40).shape,draw:read(20,40).shape,cut0:read(0,-40).shape,draw0:read(0,40).shape};
-assert.ok(drift.cut>drift.cut0&&Math.abs(drift.draw)<Math.abs(drift.draw0));
+// Same sweep, takeaway drifting 20 px. Since v341 (HQ-4aaad609) a takeaway that drifts toward
+// the finish side is forgiven, so the shape keeps its straight-takeaway bend (before v341 the
+// drift was subtracted: cut 1.61, draw 0.25). Taking it back the opposite way still adds bend.
+const drift={cut:read(20,-40).shape,draw:read(20,40).shape,cut0:read(0,-40).shape,draw0:read(0,40).shape,
+  cutSame:read(-20,-40).shape,drawOpp:read(-20,40).shape};
+assert.ok(drift.cut>drift.cut0,'opposite takeaway adds cut');
+assert.ok(Math.abs(drift.draw-drift.draw0)<1e-9,'a right drift no longer shrinks the draw');
+assert.ok(Math.abs(drift.cutSame-drift.cut0)<1e-9,'a left drift no longer shrinks the cut');
+assert.ok(Math.abs(drift.cut+drift.drawOpp)<1e-9,'drift cases mirror');
 if(process.argv.includes('--print')){
   console.log(out.join('\n'));
   console.log('40 px sweep, straight takeaway: cut '+drift.cut0.toFixed(2)+', draw '+drift.draw0.toFixed(2)+' (3 = full bend)');

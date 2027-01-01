@@ -135,3 +135,10 @@
  .spanned .lhBrowse{width:calc(var(--fold-left) - var(--lh-pad));justify-self:start}
  .spanned .lhTip>div{max-width:calc(var(--fold-left) - var(--lh-pad))}
 }
+/* LAB · "play my plan": the picker marks planned courses and can list only those; the chosen course says so. */
+#linksHome #lhPlans{flex:none;align-self:flex-start;min-height:44px;padding:0 14px;margin-bottom:9px;border:1px solid var(--lh-accent);border-radius:22px;background:none;color:var(--lh-accent);font-size:14px;font-weight:700}
+#linksHome #lhPlans[aria-pressed=true]{background:var(--lh-accent);color:#0d3529}
+#linksHome #lhPlans[hidden]{display:none}
+#lhPlan{grid-column:1/-1;font-size:13px;line-height:1.35;color:var(--lh-green);overflow-wrap:anywhere}
+#lhPlan[hidden]{display:none}
+#lhResults button small em{font-style:normal;font-weight:700;color:var(--lh-accent)}

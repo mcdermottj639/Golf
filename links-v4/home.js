@@ -86,6 +86,14 @@
     const list=courses.filter(c=>Number.isInteger(c.index)&&Array.isArray(c.holes)&&c.holes.length);
     let chosen=list.find(c=>c.index===current)||null;
     const sorted=list.some(c=>Number.isFinite(c.miles));
+    // LAB · "play my plan": how many holes of each course his standing round prep plan describes.
+    // Read-only, through the host; a course with no plan, or no host, counts zero.
+    const planned=new Map();
+    for(const c of list){
+      let k=0;try{k=Number(window.LinksHost?.planned?.(c.id,c.holes.map(h=>h.n)))||0}catch{}
+      if(k>0)planned.set(c,Math.min(k,c.holes.length));
+    }
+    const planText=c=>{const k=planned.get(c);return !k?'':k>=c.holes.length?'Your plan':'Your plan · '+k+' of '+c.holes.length+' holes'};
     const distance=c=>Number.isFinite(c?.miles)?(c.miles<10?c.miles.toFixed(1):Math.round(c.miles))+' mi':'';
     const root=document.createElement('section'), app=document.getElementById('app');
     root.id='linksHome';root.tabIndex=-1;
@@ -102,6 +110,7 @@
           <button id="lhCourse" aria-expanded="false" aria-controls="lhPicker">${icon('course')}<span><small id="lhStatus"></small><b></b></span>${icon('down')}</button>
           <label class="lhHoleWrap"><span>Starting hole</span><select id="lhHole" aria-label="Starting hole"></select>${icon('down')}</label>
           <button id="lhPlay" data-action="play">Play hole ${icon('arrow')}</button>
+          <div id="lhPlan" hidden></div>
           <div id="lhMessage" role="status"></div>
         </div>
         <div class="lhTip"><div><b>Draw for shots &amp; putts <em id="lhVersion"></em></b><span>Pull back for power. Sweep up through the ball.</span></div>
@@ -117,6 +126,7 @@
         <div class="lhPickerTitle"><button id="lhCancel" aria-label="Back to Links">${icon('back')}</button><h2>Choose a course</h2></div>
         <label class="lhSearchBox">${icon('search')}<input id="lhSearch" type="search" aria-label="Search courses" placeholder="Search courses" autocomplete="off" autocorrect="off" spellcheck="false"></label>
         <div id="lhSummary" role="status"></div>
+        <button id="lhPlans" type="button" aria-pressed="false" hidden></button>
         <div id="lhResults"></div>
       </div>
     </div>`;
@@ -137,16 +147,25 @@
       if(!chosen)hole.add(new Option('Pick course',''));
       else chosen.holes.forEach(h=>hole.add(new Option(h.n+' · Par '+h.par,String(h.n))));
       if(chosen && chosen.index===current && chosen.holes.some(h=>h.n===previousHole))hole.value=String(previousHole);
+      const k=chosen?planned.get(chosen):0,plan=el('#lhPlan');
+      plan.hidden=!k;
+      plan.textContent=k?'Your round prep plan covers '+(k>=chosen.holes.length?'all '+k:k+' of '+chosen.holes.length)+' holes. It shows on each tee.':'';
       if(!list.length)message.textContent='No playable courses are available. Try Classic Links.';
     }
+    let onlyPlans=false;
+    const plans=el('#lhPlans');
+    plans.onclick=()=>{onlyPlans=!onlyPlans;filter()};
     const normalize=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
     function filter(){
       const q=normalize(search.value);
-      const options=list.filter(c=>normalize(c.name).includes(q));
+      // "Your plans" narrows the list to courses with a standing plan; the order never changes.
+      const options=list.filter(c=>normalize(c.name).includes(q)&&(!onlyPlans||planned.has(c)));
       el('#lhSummary').textContent=(sorted?'Nearest first · Saved location':'All courses')+' · '+options.length;
+      plans.hidden=!planned.size;plans.setAttribute('aria-pressed',String(onlyPlans));
+      plans.textContent='Your plans · '+planned.size;
       results.replaceChildren();
       if(!options.length){
-        const empty=document.createElement('p');empty.textContent='No courses match. Try a shorter name.';results.append(empty);
+        const empty=document.createElement('p');empty.textContent=onlyPlans?'No planned course matches. Tap Your plans to see every course.':'No courses match. Try a shorter name.';results.append(empty);
       }
       for(const c of options){
         const button=document.createElement('button');
@@ -156,6 +175,11 @@
         button.innerHTML='<span><b></b><small></small></span><strong></strong>'+icon('chevron');
         button.querySelector('b').textContent=c.name;
         button.querySelector('small').textContent=c.holes.length+(c.holes.length===1?' hole':' holes');
+        if(planned.has(c)){
+          button.dataset.plan=String(planned.get(c));
+          const tag=document.createElement('em');tag.textContent=planText(c);
+          button.querySelector('small').append(' · ',tag);
+        }
         button.querySelector('strong').textContent=distance(c);
         button.onclick=()=>{
           if(chosen!==c){chosen=c;sync()}
@@ -172,7 +196,7 @@
       el('.lhPage').inert=show;
       courseButton.setAttribute('aria-expanded',String(show));
       if(show){
-        search.value='';filter();
+        search.value='';onlyPlans=false;filter();
         (matchMedia('(pointer:fine)').matches?search:el('#lhCancel')).focus({preventScroll:true});
       }else{
         courseButton.focus({preventScroll:true});

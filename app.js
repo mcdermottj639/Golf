@@ -2353,7 +2353,7 @@ function render(view, arg, keepScroll){
   if(view === 'courseprep') window.CaddieCoursePrep?.mount(document.getElementById('course-prep'));
   if(view === 'practicelab') window.CaddiePracticeLab?.mount(document.getElementById('practice-lab'), { state:()=>S, save, toast, playingCarry:practicePlayingCarry });
   if(view === 'links') window.CaddieLinks?.mount(document.getElementById('lk-root'), {
-    state:()=>S, clubCanon, toast, build:BUILD, planHole:linksPlanHole, onExit:()=>{
+    state:()=>S, clubCanon, toast, build:BUILD, planHole:linksPlanHole, planCount:linksPlanCount, onExit:()=>{
       // A pending update reloads Home. Avoid starting a competing iframe
       // navigation in the departing document. launchToday restores the view.
       const fromToday=window.history?.state?.from==='today';
@@ -12604,6 +12604,13 @@ function linksPlanHole(id, n){
   return {course:b.course, n, yours:!!myCall(hn), clubs:keys.map(k => clubName(k)), ids,
     play:hn.play || '', playAs:hn.playAs || '', leaves:hn.leaves || '', green:hn.green || '', avoid:hn.avoid || '',
     avoidOn:hn.avoidOn === 'tee' || hn.avoidOn === 'green' ? hn.avoidOn : '', avoidDir:DIRS.includes(hn.avoidDir) ? hn.avoidDir : ''};
+}
+// LAB · Links home "play my plan". How many of the given holes the standing plan describes,
+// counted with the same briefHole() read the tee card uses. One plan lookup a course, so the
+// home screen can ask about every course without a pause. Returns a count only.
+function linksPlanCount(id, ns){
+  const b = coursePrepStanding(id);
+  return b && Array.isArray(ns) ? ns.filter(n => briefHole(b, n)).length : 0;
 }
 function coursePrepCallCourse(id){
   return coursePrepStanding(id)?.course || window.CaddieCoursePrep.findCourse(id)?.name;

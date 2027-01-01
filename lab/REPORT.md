@@ -1,14 +1,15 @@
-ran_at: 2026-12-31T05:27:00-05:00
+ran_at: 2027-01-01T05:23:00-05:00
 
-Caddie HQ lab (Links), Dec 31: Play Links now says how each hole went against your plan
+Caddie HQ lab (Links), Jan 1: Links home now shows which courses have your plan
 
-| Play Links, hole finished | Tonight (was) |
+| Links home | Tonight (was) |
 |---|---|
-| Plan check after the hole | tee club and warned miss at the green (was nothing) |
-| Planned holes that get it | every hole whose plan names a club or a miss side (was 0) |
-| Card update time | 0.01 ms (canvas drawing unchanged) |
+| Courses marked "Your plan" | 8 of 8 planned courses (was 0) |
+| "Your plans" chip in the course list | narrows 28 courses to those 8 (was none) |
+| Time added when Links home opens | about 35 ms (first try 580 ms, dropped) |
 | Page errors, 5 screen sizes | 0 (was 0) |
 
-Kept: after a hole the plan card reads "HOW IT WENT", e.g. "Dr · plan: 5 wood" and "Missed Right · plan warned Long"; 49 checks pass.
+Kept: the course list tags planned courses, a chip shows only those, and the chosen course says how many holes your plan covers; order stays nearest first; 52 checks pass.
 Not in your real app yet. Say 'ship it' for the Caddie HQ lab in a Claude chat to put it live.
-Waiting on Jack: on the cut swing, say which is off: bends too much, finishes right of the target, or looks wrong on screen (HQ-4aaad609, blocked on that). Still open: listen to the Links sounds; pick a strokes-gained baseline; yes or no to a chip-distance tap; attach the chip graphic.
+Your two "prepare this for release" replies (cuts, sounds) are both already live: cuts in v341, sounds in v326. Nothing new to build.
+Waiting on Jack: listen to the Links sounds and the cut on your phone; pick a strokes-gained baseline; yes or no to a chip-distance tap; attach the chip graphic.
