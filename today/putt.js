@@ -15,7 +15,7 @@ const trio=(arr,ink=false)=>'<div class="gpStats'+(ink?' gpInk':'')+'">'+arr.map
 const push=(fn,t)=>'<button class="gpPush" onclick="'+fn+'">'+t+ico('arrow',18)+'</button>';
 const details=(title,body)=>'<details class="gpBook"><summary>'+title+ico('down',18)+'</summary>'+body+'</details>';
 const table=(labels,vals)=>'<table class="gpTable"><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+vals.map(a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
-const log=a=>table(['H · P','Start','Roll','Leave','Miss¹','SG'],a.map(p=>[p.hole+' · '+p.putt,p.start??'—',p.roll??'—',p.made?'0':p.leave??'—',p.miss?esc(p.miss):pace(p),gain(p.sg)]))+foot('¹ History where available. Otherwise, roll minus start is a pace proxy.');
+const log=a=>table(['H · P','Start','Roll','Leave','Miss¹','SG'],a.map(p=>[p.hole+' · '+p.putt,p.start??'—',p.roll??'—',p.made?'0':p.leave??'—',p.made?'In':direction(p)||'—',gain(p.sg)]))+foot('¹ History only. A dash means no verified label. Distances in feet.');
 const V={event:'weekly',lab:false,r:0,h:null,band:4,grip:'all',scope:'all',stage:'all'};
 let E=[],R=[],A=[],holes=[],curve=[],roundInfo=null;
 const chooseH=i=>{V.h=+i;drawHole()};
@@ -25,11 +25,11 @@ const rebuild=()=>{
  E=latestEvents().sort((x,y)=>Date.parse(y.asOf)-Date.parse(x.asOf)).filter((e,i,a)=>a.findIndex(x=>x.kind===e.kind)===i);
  A=R.flatMap((r,i)=>r.putts.map(p=>({...p,grip:r.grip||'untagged',rid:r.id,round:i})));
 };
-const topbar=()=>'<div class="gpTop">'+'<div class="gpTools">'+tag('GOLF+ &nbsp; / &nbsp; Putting')+(document.getElementById('tourBox')?'<button onclick="tourOpen()">Sync &amp; grips</button>':'')+'</div>'+'<h2>'+(section==='compare'?'Compare rounds':section==='speed'?'Green speed':V.lab?'All putts':'Tournaments')+'</h2></div>'+toggle('mode',[...[['daily','Daily'],['weekly','Weekly']].filter(([k])=>E.some(e=>e.kind===k)),['lab','All putts']],section||(V.lab?'lab':V.event))+toggle('mode',[['compare','Compare'],['speed','Green speed']],section);
+const topbar=()=>'<div class="gpTop">'+'<div class="gpTools">'+tag('GOLF+ &nbsp; / &nbsp; Putting')+(document.getElementById('tourBox')?'<button onclick="tourOpen()">Sync &amp; grips</button>':'')+'</div>'+'<h2>'+(section==='trends'?'Trends':section==='compare'?'Compare rounds':section==='speed'?'Green speed':V.lab?'All putts':'Tournaments')+'</h2></div>'+toggle('mode',[...[['daily','Daily'],['weekly','Weekly']].filter(([k])=>E.some(e=>e.kind===k)),['lab','All putts']],section||(V.lab?'lab':V.event))+toggle('mode',[['compare','Compare'],['speed','Green speed'],['trends','Trends']],section);
 window.Putt={
- history(id){Object.assign(V,{archive:id,r:0,h:null});render(true)},
- mode(k){section=['speed','compare'].includes(k)?k:'';if(section){render();return}V.archive='';if(k==='lab')V.lab=true;else Object.assign(V,{event:k,r:0,h:null,lab:false});render()},
- round(i){V.r=+i;V.h=null;render(true);jumpRight()},
+ history(id){reviewScope='round';Object.assign(V,{archive:id,r:0,h:null});render(true)},
+ mode(k){reviewScope='round';section=['speed','compare','trends'].includes(k)?k:'';if(section){render();return}V.archive='';if(k==='lab')V.lab=true;else Object.assign(V,{event:k,r:0,h:null,lab:false});render()},
+ round(i){reviewScope='round';V.r=+i;V.h=null;render(true);jumpRight()},
  hole:chooseH,
  step(d){chooseH((V.h+d+18)%18)},
  extreme(max){const vals=holes.map(withSG);chooseH(vals.indexOf(max?Math.max(...vals):Math.min(...vals)))},
@@ -42,10 +42,20 @@ window.Putt={
 };
 
 const speedRanges=['Up to 10','10–20','20–30','30–45','Over 45'];
+const stimpFor=r=>Number.isFinite(r?.stimp)&&r.stimp>0?r.stimp:null;
+const labelFor=r=>{
+ const label=typeof r?.greenSpeed==='string'?r.greenSpeed.trim():'';
+ return /^unknown$/i.test(label)?'':label;
+};
+const speedText=r=>'Stimp '+(stimpFor(r)??'not listed')+' · '+(labelFor(r)||'No label');
+const speedLine=r=>'<small class="gpSpeedLine">'+esc(speedText(r))+'</small>';
+function speedStrip(cards,caption){
+ return '<div class="gpSpeed">'+cards.map((r,i)=>'<div><strong>'+(caption||'R'+(i+1))+'</strong><span>Stimp<b>'+(stimpFor(r)??'Not listed')+'</b></span><span>Green speed<b>'+esc(labelFor(r)||'Not listed')+'</b></span></div>').join('')+'</div>';
+}
 function speedOf(r){
-  if(Number.isFinite(r.stimp)&&r.stimp>0)return {id:'n:'+r.stimp,name:'Stimp '+r.stimp,kind:'Numeric Stimp'};
-  const label=typeof r.greenSpeed==='string'?r.greenSpeed.trim():'';
-  if(label&&!/^unknown$/i.test(label))return {id:'l:'+label.toLowerCase(),name:label,kind:'Label only'};
+  if(stimpFor(r)!==null)return {id:'n:'+r.stimp,name:'Stimp '+r.stimp,kind:'Numeric Stimp'};
+  const label=labelFor(r);
+  if(label)return {id:'l:'+label.toLowerCase(),name:label,kind:'Label only'};
   return {id:'?',name:'Unknown',kind:'No reading'};
 }
 function bySpeed(current){
@@ -159,12 +169,13 @@ function analysis(){
  })]));
  const split=(label,f)=>metric(label,s=>f(at(s,bin)));
  right+=grid(distanceNames[bin+1],[split('Made',v=>v.n?v.made+' / '+v.n:'—'),split('Make rate',v=>pct(v.made,v.n)),split('Miss leave',v=>v.leave!=null&&v.n>v.made?dec(v.leave/(v.n-v.made))+' ft':'—'),split('3+ putts',v=>pct(v.three,v.n))]);
- const shots=focus.flatMap(x=>x.r?.shots||[]),misses=shots.filter(p=>!p.made&&p.miss),cnt=re=>misses.filter(p=>re.test(p.miss)).length;
- right+=tag('Miss direction · all starts')+foot(misses.length+' of '+shots.filter(p=>!p.made).length+' misses labeled in shot history. Unlabeled misses are excluded.');
- if(misses.length)right+='<div class="gpMap">'+['Long left','Long','Long right','Left','Cup','Right','Short left','Short','Short right'].map(t=>'<div>'+(t==='Cup'?'<span>⛳</span>':'<b>'+misses.filter(p=>p.miss.toLowerCase()===t.toLowerCase()).length+'</b><small>'+t+'</small>')+'</div>').join('')+'</div>'+foot(cnt(/short/i)+' short · '+cnt(/long/i)+' long · '+cnt(/left/i)+' left · '+cnt(/right/i)+' right. Diagonals count on both axes.');
- const card=x=>foot(esc(x.r.name)+' · '+stamp(x.r.playedAt)+' · '+esc(x.r.speed.name)+(x.r.greenSpeedSource?' · '+esc(x.r.greenSpeedSource):''))+log(x.r.shots);
+ for(const [i,mode] of modeKeys.entries()){
+   const group=focus.filter(x=>x.mode===mode&&x.r).map(x=>x.r);
+   if(group.length)right+=missPanel(shotsFor(group),modeNames[i]);
+ }
+ const card=x=>foot(esc(x.r.name)+' · '+stamp(x.r.playedAt)+' · '+esc(speedText(x.r))+(x.r.greenSpeedSource?' · '+esc(x.r.greenSpeedSource):''))+log(x.r.shots);
  if(compare&&pairs.length)right+=tag('Matched rounds · single then tournament')+pairs.map(pair=>details(esc(pair[0].r.course)+' · '+pair.map(x=>x.strokes).join(' → '),pair.map(card).join(''))).join('');
- if(!compare)right+=tag('Round settings')+focus.map(x=>details(esc(x.r.name)+' · '+x.strokes,foot(esc([x.r.mode,x.r.tees,x.r.pins,x.r.greenSpeed].filter(Boolean).join(' · ')))+card(x))).join('');
+ if(!compare)right+=tag('Round settings')+focus.map(x=>details('<span>'+esc(x.r.name)+' · '+x.strokes+speedLine(x.r)+'</span>',foot(esc([x.r.mode,x.r.tees,x.r.pins].filter(Boolean).join(' · ')))+card(x))).join('');
  return [left,right]
 }
 Object.assign(Putt,{
@@ -173,6 +184,159 @@ Object.assign(Putt,{
  distance:k=>{bin=k;render(true)}
 });
 document.head.insertAdjacentHTML('beforeend','<style>.gpSeason{margin:6px 0 20px;padding-bottom:12px;border-bottom:1px solid var(--line)}</style>')
+// Direction comes from a matched History shot. Leave is radial, never an axis component.
+const sectors=['Long left','Long','Long right','Left','','Right','Short left','Short','Short right'];
+function missCoverage(r){
+ const misses=r.putts.filter(p=>p.made===false&&!p.penalty);
+ return misses.length?'Direction on '+misses.filter(direction).length+'/'+misses.length+' misses':'No misses';
+}
+const direction=p=>sectors.find(s=>s&&s.toLowerCase()===String(p.miss||'').trim().toLowerCase())||'';
+function leaveFt(rows){
+ const values=rows.map(p=>p.leave).filter(Number.isFinite);
+ return values.length?(Math.round((add(values)/values.length+1e-9)*100)/100).toFixed(2)+' ft':'—';
+}
+let drillSets=[];
+function missPanel(shots,label){
+ const missed=shots.filter(p=>p.made===false&&!p.penalty),known=missed.filter(direction);
+ const head='<div class="gpBetween">'+tag('Miss direction')+'<strong>'+esc(label)+'</strong></div>';
+ const coverage=foot(known.length+' of '+missed.length+' misses labeled · '+(missed.length-known.length)+' unknown');
+ if(!missed.length)return '<div class="dirPanel">'+head+foot('No misses in this selection.')+'</div>';
+ const block=drillSets.length,groups=[];
+ drillSets.push(groups);
+ function select(title,rows,body){
+  const i=groups.push({title,rows})-1;
+  return '<button type="button" aria-pressed="false" '+(!rows.length?'disabled ':'')+'onclick="Putt.misses(this,'+block+','+i+')">'+body+'</button>';
+ }
+ const missing=missed.filter(p=>!direction(p));
+ const output='<div class="dirList" aria-live="polite"></div></div>';
+ const unknown=()=>missing.length?'<div class="gpUnknown">'+select('Direction unknown',missing,'View '+missing.length+' misses without direction')+'</div>':'';
+ if(!known.length)return '<div class="dirPanel">'+head+foot('No History labels for these '+missed.length+' misses. Average leave '+leaveFt(missed)+'.')+foot('Scorecards show distance left. Direction needs a matching shot in Putt History.')+unknown()+output;
+ const side=key=>known.filter(p=>direction(p).toLowerCase().split(' ').includes(key.toLowerCase()));
+ const axes=['Left','Right','Long','Short'].map(k=>side(k));
+ const bars=axes.map((g,i)=>{
+  const name=['Left','Right','Long','Short'][i],n=g.length+axes[i^1].length;
+  return select(name,g,'<span>'+name+'</span><b>'+g.length+'</b><i><em style="width:'+(n?100*g.length/n:0)+'%"></em></i><span>'+pct(g.length,n)+'</span><b>'+leaveFt(g)+'</b>');
+ }).join('');
+ const map=sectors.map(k=>{
+  if(!k)return '<span class="dirCup" aria-label="Cup">⚑</span>';
+  const g=known.filter(p=>direction(p)===k);
+  return select(k,g,'<small>'+k+'</small><b>'+g.length+'</b><small>'+leaveFt(g)+'</small>');
+ }).join('');
+ return '<div class="dirPanel">'+head+coverage+'<div class="dirGrid">'+map+'</div>'+
+  '<div class="gpBetween dirLegend"><span>Direction · count</span><span>Share · avg. leave</span></div><div class="dirBars">'+bars+'</div>'+
+  foot('Tap a direction for putts. Leave is distance to the cup. Diagonals count once per axis. Shares use known labels on that axis.')+
+  unknown()+output;
+}
+Putt.misses=(button,block,index)=>{
+ const panel=button.closest('.dirPanel'),out=panel.querySelector('.dirList');
+ const open=button.getAttribute('aria-pressed')!=='true';
+ panel.querySelectorAll('[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed',String(open&&b===button)));
+ if(!open){out.replaceChildren();return}
+ const {title,rows}=drillSets[block][index];
+ const byCard=new Map();
+ for(const p of rows){
+  if(!byCard.has(p.rid))byCard.set(p.rid,[]);
+  byCard.get(p.rid).push(p);
+ }
+ out.innerHTML=tag(title+' · '+rows.length+(rows.length===1?' putt':' putts'))+[...byCard].map(([id,a])=>{
+  const r=R.find(r=>r.id===id);
+  return '<h4>'+esc(r?.name)+' · '+stamp(r?.playedAt)+'</h4>'+speedLine(r)+log(a);
+ }).join('');
+ out.scrollIntoView({block:'nearest'});
+};
+const shotsFor=cards=>cards.flatMap(r=>r.putts.filter(p=>!p.penalty).map(p=>({...p,rid:r.id})));
+function roundMetrics(cards){
+ const a=shotsFor(cards),first=a.filter(p=>p.putt===1);
+ const counts=new Map();
+ for(const p of a){const id=p.rid+':'+p.hole;counts.set(id,(counts.get(id)||0)+1)}
+ const three=[...counts.values()].filter(n=>n>=3).length;
+ return {a,first,three,putts:a.length,sg:withSG(a),made:first.filter(p=>p.made).length};
+}
+function totals(cards,caption){
+ const {a,first,three,putts,sg,made}=roundMetrics(cards);
+ const rows=distanceNames.slice(1).map((name,i)=>{
+  const starts=first.filter(p=>[10,20,30,45,Infinity].findIndex(v=>p.start<=v)===i);
+  return [name,rate(starts),pct(starts.filter(p=>p.made).length,starts.length),gain(per(starts)),leaveFt(starts.filter(p=>!p.made))];
+ });
+ return '<section class="gpTotals">'+tag(caption+' · '+first.length+' holes')+
+  trio([[putts,'Putts'],[gain(sg),'Total SG'],[dec(putts/cards.length),'Putts / 18']],true)+
+  trio([[pct(made,first.length),made+' one-putts'],[pct(three,first.length),three+' three-plus'],[avgLeave(first),'First miss leave']])+
+  details('First putts by distance','<div class="gpScroll">'+table(['Start ft','Made','Rate','SG / try','Leave'],rows)+'</div>'+foot('Leave averages missed first putts only.'))+'</section>';
+}
+let reviewScope='round';
+Putt.review=k=>{reviewScope=k;render(true);jumpRight()};
+function roundReview(cards){
+ const multi=cards.length>1,scope=multi?reviewScope:'round';
+ const sample=scope==='round'?[cards[V.r]]:scope==='event'?cards:cards.slice(0,V.r+1);
+ const caption=scope==='round'?'Round '+(V.r+1):scope==='event'?'Event total':'Through R'+(V.r+1);
+ const menu=multi?toggle('review',[['round','R'+(V.r+1)],['running','Thru R'+(V.r+1)],['event','Event']],scope):'';
+ return menu+speedStrip(sample,scope==='round'?'R'+(V.r+1):'')+totals(sample,caption)+missPanel(shotsFor(sample),caption);
+}
+function progression(cards){
+ const rows=cards.map((r,i)=>{
+  const one=roundMetrics([r]),running=roundMetrics(cards.slice(0,i+1));
+  return ['R'+(i+1),one.putts,gain(one.sg),running.putts,gain(running.sg)];
+ });
+ return tag('Round progression')+table(['Round','Putts','SG','Σ putts','Σ SG'],rows)+foot('Σ shows the running total through each round.');
+}
+// Trends are always built from one mode, using only cards with full shot detail.
+const T={kind:'tournament',speed:'all',grip:'all',metric:'sg',id:'',scope:'all',stage:'all',distance:'0'};
+Putt.trendFilter=(key,v)=>{
+ T[key]=v;
+ if(key==='kind'){T.speed='all';T.grip='all'}
+ if(['kind','speed','grip'].includes(key)){T.id='';T.scope='all'}
+ render(true);
+};
+Putt.trendRound=i=>{T.id=R[i].id;T.scope='one';render(true);jumpRight()};
+Putt.trendScope=v=>{T.scope=v;render(true);jumpRight()};
+Putt.openCard=i=>{
+ const r=R[i];
+ if(!r)return;
+ section='';reviewScope='round';Object.assign(V,{lab:true,scope:String(i),stage:'all',band:0,grip:'all'});
+ const e=D.golf.events.find(e=>e.rounds.some(x=>x.id===r.id));
+ if(e)Object.assign(V,{event:e.kind,archive:e.id,lab:false,r:e.rounds.findIndex(x=>x.id===r.id),h:null});
+ render();jumpRight();
+};
+function trendSelect(key,title,options){
+ return '<label><span>'+title+'</span><select aria-label="'+title+'" onchange="Putt.trendFilter(\''+key+'\',this.value)">'+options.map(([v,t])=>'<option value="'+esc(v)+'" '+(String(T[key])===String(v)?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label>';
+}
+function trends(){
+ const links=new Map();
+ for(const e of D.golf.events)e.rounds.forEach((r,i)=>links.set(r.id,{e,i}));
+ const modes=[['tournament','All tournaments'],['daily','Daily'],['weekly','Weekly'],['single','Single player']];
+ const source=R.filter(r=>T.kind==='single'?r.mode==='single':r.mode==='tournament'&&(T.kind==='tournament'||links.get(r.id)?.e.kind===T.kind));
+ const speeds=new Map(source.map(r=>{const s=speedOf(r);return [s.id,s.name+(s.id.startsWith('l:')?' · label':'')]}));
+ const grips=new Map(source.map(r=>[r.grip,labels[r.grip]||'Unknown']));
+ const cards=source.filter(r=>(T.speed==='all'||speedOf(r).id===T.speed)&&(T.grip==='all'||T.grip===r.grip)).sort((a,b)=>Date.parse(a.playedAt)-Date.parse(b.playedAt));
+ const metrics=[['sg','Strokes gained'],['putts','Putts'],['made','One-putt %'],['three','Three-plus %']];
+ const name=modes.find(x=>x[0]===T.kind)[1];
+ let left=topbar()+'<div class="gpFilters">'+trendSelect('kind','Round type',modes)+trendSelect('metric','Chart',metrics)+trendSelect('speed','Green speed',[['all','All speeds'],...speeds])+trendSelect('grip','Grip',[['all','All grips'],...grips])+'</div>';
+ if(!cards.length)return [left+foot('No full cards match. Try another round type, speed or grip.'),''];
+ const selected=cards.find(r=>r.id===T.id)||cards.at(-1),idx=cards.indexOf(selected);
+ const series=cards.map(r=>roundMetrics([r])).map(m=>['made','three'].includes(T.metric)?Math.round(100*m[T.metric]/18):m[T.metric]);
+ const peak=Math.max(1,...series.filter(Number.isFinite).map(Math.abs));
+ const buttons=cards.map((r,i)=>{
+  const v=series[i],link=links.get(r.id),title=(r.course||r.name)+(link?.e.kind==='weekly'?' · R'+(link.i+1):'');
+  const w=Number.isFinite(v)?Math.abs(v)/peak:0;
+  const text=T.metric==='sg'?signed(v):v+(T.metric==='putts'?'':'%');
+  return '<button aria-pressed="'+(i===idx)+'" onclick="Putt.trendRound('+R.indexOf(r)+')"><span>'+esc(title)+'<small>'+stamp(r.playedAt)+'</small>'+speedLine(r)+'<small>'+missCoverage(r)+'</small></span><i class="'+(T.metric==='sg'?'split':'')+'"><em style="width:'+w*(T.metric==='sg'?50:100)+'%;'+(T.metric==='sg'?(v<0?'right':'left')+':50%;':'left:0;')+'background:var('+(T.metric==='sg'&&v<0?'--bad':'--good')+')"></em></i><b>'+text+'</b></button>';
+ });
+ const extra=new Set(D.golf.events.flatMap(e=>e.modeTotals||[]).filter(m=>m.mode==='tournament'&&!R.some(r=>r.id===m.id)).map(m=>m.id)).size;
+ const unlinked=R.filter(r=>r.mode==='tournament'&&!links.has(r.id)).length;
+ left+=push('jumpRight()','View totals and misses')+'<div class="trendList">'+tag('Round history · '+cards.length)+foot('Newest first. Tap a round to see its putts and running totals.')+buttons.reverse().join('')+'</div>';
+ if(T.kind!=='single')left+=foot('Detailed cards only. '+extra+' summary-only cards excluded. '+unlinked+' without an event link appear under All tournaments only.');
+ const sample=T.scope==='one'?[selected]:T.scope==='running'?cards.slice(0,idx+1):cards;
+ const next=shotsFor(sample).filter(p=>(T.stage==='all'||(T.stage==='first'?p.putt===1:p.putt>1))&&bands[+T.distance][1](p.start));
+ const scopeName=T.scope==='one'?'Selected round':T.scope==='running'?'Through selected round':'All matching rounds';
+ const right='<h3>'+esc(name)+'</h3>'+foot('Selected · '+esc(selected.name)+' · '+stamp(selected.playedAt))+speedStrip([selected],'Selected')+
+  toggle('trendScope',[['one','Round'],['running','Through'],['all','All']],T.scope)+
+  totals(sample,scopeName+' · '+sample.length+(sample.length===1?' round':' rounds'))+
+  push('Putt.openCard('+R.indexOf(selected)+')','Open selected scorecard')+
+  '<div class="gpFilters">'+trendSelect('stage','Miss sample',[['all','All putts'],['first','First putts'],['later','Follow-ups']])+trendSelect('distance','Start distance',bands.map(([s],i)=>[i,s]))+'</div>'+
+  missPanel(next,next.length+' putts')+push('Putt.back()','Back to round history');
+ return [left,right];
+}
+
 function archive(e){
  const choices=D.golf.events.filter(x=>x.kind===e.kind).sort((x,y)=>Date.parse(y.asOf)-Date.parse(x.asOf));
  const pick=choices.length>1?'<div class="gpFilters"><label style="grid-column:1/-1"><span>Event</span><select aria-label="Event" onchange="Putt.history(this.value)">'+choices.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===e.id?'selected':'')+'>'+esc(x.course)+' · '+stamp(x.asOf)+'</option>').join('')+'</select></label></div>':'';
@@ -193,7 +357,7 @@ function repeatStart(){
 }
 let lens=0
 window.Putt.pivot=i=>{lens=i;render(true)}
-window.Putt.replay=(r,h)=>{V.r=r;V.h=h;render(true);jumpRight()}
+window.Putt.replay=(r,h)=>{reviewScope='round';V.r=r;V.h=h;render(true);jumpRight()}
 function swings(e,rounds){
  if(!rounds.every(a=>a?.putts?.length))return ''
  const a=[]
@@ -215,17 +379,17 @@ function eventView(){
  V.event=e.kind;
  if(V.r>=rounds.length)V.r=0;
  const byHole=rounds[V.r],ref=e.rounds[V.r];
- const title='<div class="gpTitle">'+esc(e.course)+'</div>';
+ const title='<div class="gpTitle">'+esc(e.course)+'</div>'+(rounds.length===1&&byHole?speedStrip([byHole],'R1'):'');
  const head='<div class="gpHero"><div><strong>'+esc(e.rank||'—')+'</strong><span> / '+(e.entries??'—')+' entries</span></div><div><b>'+fmt(e.score)+'</b><small>to par</small></div></div>';
  const standing=e.finishedRank&&e.finishers?esc(e.finishedRank)+' among '+e.finishers+' finishers':'Finishers unavailable';
  const stats=trio([[gain(e.field),'vs. field'],[gain(e.top10),'vs. top 10'],[complete?gain(withSG(putts)):'—','Event SG']],true);
  const stampLine=foot((e.closed?'Final':'In progress at snapshot')+' · '+stamp(e.asOf||D.golf.asOf));
- const group=tag('Round review')+'<div class="gpRounds">'+rounds.map((a,i)=>'<button aria-pressed="'+(i===V.r)+'" onclick="Putt.round('+i+')"><span>R'+(i+1)+'</span><b>'+signed(a&&withSG(a.putts))+'</b></button>').join('')+'</div>';
+ const group=tag('Round review · SG')+'<div class="gpRounds">'+rounds.map((a,i)=>'<button aria-pressed="'+(i===V.r)+'" onclick="Putt.round('+i+')"><b>R'+(i+1)+' · '+signed(a&&withSG(a.putts))+'</b>'+speedLine(a)+(a?'<small>'+missCoverage(a)+'</small>':'')+'</button>').join('')+'</div>';
  const benchmarks=details('How you compare',foot('Positive margins mean you took fewer putts than the comparison average. SG is the sum of GOLF+ strokes gained, a separate measure.')+table(['Score','To par','vs. field','vs. top 10'],[...e.rounds.map((a,i)=>['R'+(i+1),fmt(a.score),gain(a.field),gain(a.top10)]),['Event',fmt(e.score),gain(e.field),gain(e.top10)]])+foot('The displayed rank includes all entries. Your rank among finishers was '+esc(e.finishedRank||'unavailable')+'.'));
- const left=topbar()+archive(e)+title+head+'<div class="gpMeta">'+(complete?putts.length+' putts &nbsp;·&nbsp; '+18*rounds.length+' holes':'Partial shot history')+'</div>'+stats+foot(standing)+(rounds.length>1?group:'')+stampLine+swings(e,rounds)+benchmarks+push('Putt.explore()','Compare grips by distance');
- if(!byHole||!complete)return [left,'<h3>Round details pending</h3>'+foot('The snapshot has no complete set of putts for this event.')];
+ const left=topbar()+archive(e)+title+head+'<div class="gpMeta">'+(complete?putts.length+' putts &nbsp;·&nbsp; '+18*rounds.length+' holes':'Partial shot history')+'</div>'+stats+foot(standing)+(rounds.length>1?group+(complete?progression(rounds):''):'')+stampLine+swings(e,rounds)+benchmarks+push('Putt.explore()','Compare grips by distance');
+ if(!byHole)return [left,'<h3>Round details pending</h3>'+foot('The snapshot has no complete set of putts for this event.')];
  holes=Array.from({length:18},(_,i)=>byHole.putts.filter(p=>p.hole===i+1));
- if(holes.some(a=>withSG(a)==null))return [left,'<h3>Incomplete SG</h3>'+log(byHole.putts)];
+ if(holes.some(a=>withSG(a)==null))return [left,speedStrip([byHole],'R'+(V.r+1))+'<h3>Incomplete SG</h3>'+log(byHole.putts)];
  curve=holes.map((a,i)=>sg(holes.slice(0,i+1).flat()));
  if(V.h==null)V.h=holes.map(sg).indexOf(Math.min(...holes.map(sg)));
  roundInfo=ref;
@@ -236,13 +400,13 @@ function eventView(){
  const detail='<div id="gpDetail">'+holeView()+'</div>';
  const full=details('All '+byHole.putts.length+' putts',foot('Hole · putt number, distances in feet, pace and strokes gained.')+log(byHole.putts));
  const hist=details('Every hole vs. the field',table(['Hole','Putts','Field','Top 10','SG'],holes.map((a,i)=>[i+1,a.length,benchmark('field',i),benchmark('top10',i),gain(sg(a))]))+foot('Hole averages use rounded putt counts. The event comparisons use the supplied unrounded margins.'));
- return [left,titleR+summary+review+detail+full+hist+foot(esc(labels[byHole.grip]||'Grip not recorded')+' · '+stamp(byHole.playedAt))];
+ return [left,(complete?roundReview(rounds):speedStrip([byHole],'R'+(V.r+1))+totals([byHole],'Round '+(V.r+1))+missPanel(shotsFor([byHole]),'Round '+(V.r+1)))+titleR+summary+review+detail+full+hist+foot(esc(labels[byHole.grip]||'Grip not recorded')+' · '+stamp(byHole.playedAt))];
 }
 function benchmark(k,i){return roundInfo?.[k+'Holes']?.[i]?.toFixed(1)??'—'}
 function cumulative(){return 'H'+(V.h+1)+' &nbsp; '+gain(curve[V.h])}
 function holeView(){
  const i=V.h,a=holes[i];return '<div class="gpStep"><button aria-label="Previous hole" onclick="Putt.step(-1)">'+ico('back')+'</button><h3>Hole '+(i+1)+' &nbsp; '+gain(sg(a))+' SG</h3><button aria-label="Next hole" onclick="Putt.step(1)">'+ico('next')+'</button></div>'+
- '<div class="gpSub">Putts &nbsp;·&nbsp; You '+a.length+' &nbsp; / &nbsp; Field '+benchmark('field',i)+' &nbsp; / &nbsp; Top 10 '+benchmark('top10',i)+'</div>'+log(a)+foot('Distances in feet. Pace compares roll with start. Break can add roll. Left and right are unavailable.')+repeatStart();
+ '<div class="gpSub">Putts &nbsp;·&nbsp; You '+a.length+' &nbsp; / &nbsp; Field '+benchmark('field',i)+' &nbsp; / &nbsp; Top 10 '+benchmark('top10',i)+'</div>'+log(a)+foot('Leave is the distance to the cup after each putt.')+repeatStart();
 }
 function drawHole(){
  const q=id=>document.getElementById('gp'+id);
@@ -296,7 +460,7 @@ function scatter(missed){
 }
 function explorer(){
  const gripPairs=Object.entries(labels).filter(([k])=>A.some(p=>p.grip===k)),stages=[['all','All putts'],['first','First putts'],['next','Follow-ups']];
- const selector='<div class="gpFilters">'+pick('scope','Round',[['all','All '+R.length+' rounds'],...R.map((r,i)=>[i,r.name])])+pick('stage','Stroke',stages)+pick('grip','Grip',[['all','All grips'],...gripPairs.map(([k,t])=>[k,({press:'Press',conventional:'No press',mixed:'Mixed'})[k]])])+pick('band','Start',bands.map(([t],i)=>[i,t]))+'</div>';
+ const selector='<div class="gpFilters">'+pick('scope','Round',[['all','All '+R.length+' rounds'],...R.map((r,i)=>[i,r.name+' · '+stamp(r.playedAt)+' · '+speedText(r)])])+pick('stage','Stroke',stages)+pick('grip','Grip',[['all','All grips'],...gripPairs.map(([k,t])=>[k,({press:'Press',conventional:'No press',mixed:'Mixed'})[k]])])+pick('band','Start',bands.map(([t],i)=>[i,t]))+'</div>';
  const base=A.filter(p=>byStage(p)&&byRound(p)),pool=base.filter(byGrip),a=pool.filter(byBand);
  const slices=bands.map(([,test])=>pool.filter(p=>test(p.start))),scale=Math.max(...slices.slice(1).map(p=>Math.abs(withSG(p)||0)),.01);
  const rows=slices.slice(1).map((p,i)=>{
@@ -304,22 +468,23 @@ function explorer(){
   return '<button class="gpBar" aria-pressed="'+(i+1===V.band)+'" onclick="Putt.band('+(i+1)+')"><span>'+esc(bands[i+1][0].replace(' ft',''))+'</span><span>'+rate(p)+'</span><span class="gpTrack"><i style="left:'+(val<0?50-w:50)+'%;width:'+w+'%;background:var('+(val<0?'--bad':'--good')+')"></i></span><b>'+gain(val)+'</b></button>';
  }).join('');
  const graph='<div class="gpBetween gpReset">'+tag('Distance · '+pool.length+' putts')+'<button onclick="Putt.all()">Reset filters</button></div><div class="gpBar gpHeader"><span>Start · ft</span><span>Made</span><span>Loss &nbsp; Gain</span><span>Total SG</span></div>'+rows;
- const left=topbar()+selector+graph+foot('Select a row to inspect its putts. Bars show total strokes gained for the selected rounds, stroke and grip.')+push('Putt.drill()','Train from 10 to 20 feet');
+ const settings=V.scope==='all'?'':speedStrip([R[+V.scope]],'Round');
+ const left=topbar()+selector+settings+graph+foot('Select a row to inspect its putts. Bars show total strokes gained for the selected rounds, stroke and grip.')+push('Putt.drill()','Train from 10 to 20 feet');
  const title='<div class="gpTop">'+tag('Shot review &nbsp; / &nbsp; '+a.length+' putts')+'<h2>'+esc(bands[V.band][0])+'</h2></div>';
  const context='<p class="gpContext">'+(V.scope==='all'?'All rounds':esc(R[+V.scope].name))+' · '+(labels[V.grip]||'All grips')+' · '+stages.find(([k])=>V.stage===k)[1]+'</p>';
  const metrics=trio([[rate(a),'Made'],[gain(withSG(a)),'Total SG'],[gain(per(a)),'SG / putt']]);
  const miss=a.filter(p=>p.made===false),s=miss.filter(p=>pace(p)==='Short').length,l=miss.filter(p=>pace(p)==='Long').length,level=miss.length-s-l;
- const paceview=miss.length?'<div class="gpPace">'+tag(miss.length+' misses')+'<div class="gpRail"><i style="width:'+s/miss.length*100+'%"></i><i style="width:'+level/miss.length*100+'%"></i><i style="width:'+l/miss.length*100+'%"></i></div><div class="gpBetween"><b>'+s+' short</b>'+(level?'<span>'+level+' other</span>':'')+'<b>'+l+' long</b></div>'+foot('Average leave on misses <b>'+avgLeave(miss)+'</b> · Beyond 3 ft <b>'+miss.filter(p=>p.leave>3).length+'</b>')+'</div>':foot('No misses in this selection.');
+ const paceview=miss.length?'<div class="gpPace">'+tag('Roll vs. start · pace proxy')+'<div class="gpRail"><i style="width:'+s/miss.length*100+'%"></i><i style="width:'+level/miss.length*100+'%"></i><i style="width:'+l/miss.length*100+'%"></i></div><div class="gpBetween"><b>'+s+' rolled less</b>'+(level?'<span>'+level+' other</span>':'')+'<b>'+l+' rolled farther</b></div>'+foot('Average leave on misses <b>'+avgLeave(miss)+'</b> · Beyond 3 ft <b>'+miss.filter(p=>p.leave>3).length+'</b>')+'</div>':foot('No misses in this selection.');
  const groups=gripPairs.map(([k,t])=>[k,base.filter(p=>p.grip===k&&byBand(p))]).filter(([,x])=>x.length);
- const comparison='<div class="gpCompare">'+tag('Grip comparison')+foot('Same distance, rounds and stroke · All grips')+groups.map(([key,g])=>{const m=g.filter(p=>!p.made);return '<div class="gpGroup"><div class="gpBetween"><b>'+labels[key]+'</b><span>'+gain(per(g))+' / putt</span></div><div>'+rate(g)+' in · '+gain(withSG(g))+' SG · '+avgLeave(g)+' avg. leave</div><div>'+m.filter(p=>pace(p)==='Short').length+' short · '+m.filter(p=>pace(p)==='Long').length+' long</div></div>'}).join('')+foot('Mixed includes claw and conventional without a press. Individual grips are unknown in that round. Different courses and sample sizes limit comparisons.')+'</div>';
- const history=R.map((r,i)=>{let subset=a.filter(p=>p.round===i);return subset.length?details(esc(r.name)+' · '+subset.length+' putts',foot(stamp(r.playedAt)+' · '+esc(labels[r.grip]||'Unknown grip'))+log(subset)):''}).join('');
- const notes=foot('Pace compares roll with starting distance. Break can add roll. Left and right were not recorded. H · P means hole and putt number. Distances are in feet.');
- const right=title+context+(a.length?metrics+paceview+(V.band===4?push('Putt.drill()','Start a three-grip test'):'')+scatter(miss)+notes+comparison+tag('Putt log')+history:foot('No putts match this combination.')+push("Putt.all()","Clear filters"))+push('Putt.back()','Back to filters');
+ const comparison='<div class="gpCompare">'+tag('Grip comparison')+foot('Same distance, rounds and stroke · All grips')+groups.map(([key,g])=>{const m=g.filter(p=>!p.made);return '<div class="gpGroup"><div class="gpBetween"><b>'+labels[key]+'</b><span>'+gain(per(g))+' / putt</span></div><div>'+rate(g)+' in · '+gain(withSG(g))+' SG · '+avgLeave(g)+' avg. leave</div><div>'+m.filter(p=>pace(p)==='Short').length+' rolled less · '+m.filter(p=>pace(p)==='Long').length+' rolled farther</div></div>'}).join('')+foot('Mixed includes claw and conventional without a press. Individual grips are unknown in that round. Different courses and sample sizes limit comparisons.')+'</div>';
+ const history=R.map((r,i)=>{let subset=a.filter(p=>p.round===i);return subset.length?details('<span>'+esc(r.name)+' · '+subset.length+' putts'+speedLine(r)+'</span>',foot(stamp(r.playedAt)+' · '+esc(labels[r.grip]||'Unknown grip'))+log(subset)):''}).join('');
+ const notes=foot('Pace compares roll with starting distance. Break can add roll. Direction comes only from matched History shots. H · P means hole and putt number. Distances are in feet.');
+ const right=title+context+settings+(a.length?metrics+modeKeys.map((mode,i)=>{const group=a.filter(p=>R[p.round].mode===mode);return group.length?missPanel(group,modeNames[i]):''}).join('')+paceview+(V.band===4?push('Putt.drill()','Start a three-grip test'):'')+scatter(miss)+notes+comparison+tag('Putt log')+history:foot('No putts match this combination.')+push("Putt.all()","Clear filters"))+push('Putt.back()','Back to filters');
  return [left,right];
 }
 views.putt=arg=>{
  rebuild();
- if(arg?.lab||arg?.event||arg?.round){section='';V.archive=''}
+ if(arg?.lab||arg?.event||arg?.round){reviewScope='round';section='';V.archive=''}
  if(arg?.event)Object.assign(V,{event:arg.event,lab:false,r:0,h:null});
  if(arg?.lab)Object.assign(V,{lab:true,band:4,stage:'all',grip:'all',scope:'all'});
  // One saved round: the event it was played in, or its own putts when it had none.
@@ -330,10 +495,50 @@ views.putt=arg=>{
  }
  if(!E.length)V.lab=true;
  if(!R[+V.scope])V.scope='all';
- return (section?analysis():V.lab?explorer():eventView()).map(content=>'<section class="pane gpPane">'+content+'</section>').join('');
+ drillSets=[];
+ return (section==='trends'?trends():section?analysis():V.lab?explorer():eventView()).map(content=>'<section class="pane gpPane">'+content+'</section>').join('');
 };
 document.head.insertAdjacentHTML('beforeend','<style id="puttStyles"></style>');
 document.getElementById('puttStyles').textContent=[
+`.gpTotals,.dirPanel,.trendList{margin:18px 0}
+.gpTotals .gpStats{margin-top:7px}
+.gpSpeed{background:var(--sub);border-radius:14px;margin:12px 0;overflow-wrap:anywhere}
+.gpSpeed>div{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px;font-size:13px}
+.gpSpeed>div+div{border-top:1px solid var(--line)}
+.gpSpeed span{color:var(--muted);font-size:12px}
+.gpSpeed b{display:block;font-size:15px;color:var(--ink);margin-top:2px}
+.gpPane .gpRounds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.gpPane .gpRounds button{text-align:left;padding:9px;overflow-wrap:anywhere}
+.gpRounds small,.gpPane .gpSpeedLine{display:block;font-size:12px;font-weight:500;line-height:1.3;margin-top:4px;overflow-wrap:anywhere}
+.gpPane .gpSpeedLine{font-weight:700}
+.gpUnknown button{background:var(--sub);padding:7px 10px;border-radius:10px;width:100%;margin-top:6px}
+.dirPanel{border:1px solid var(--line);background:var(--paper);border-radius:18px;padding:13px}
+.dirPanel strong{font-size:13px}
+.dirGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--sub);border-radius:16px;padding:4px}
+.dirGrid button,.dirCup{min-height:76px;display:grid;align-content:center;justify-items:center;gap:1px;border-radius:13px;padding:6px 0;background:var(--paper)}
+.dirGrid button:disabled,.dirBars button:disabled{color:var(--muted);background:transparent;opacity:.82}
+.dirGrid small{font-size:12px;font-weight:500}
+.dirGrid b{font:600 22px/1.1 var(--serif)}
+.dirCup{background:radial-gradient(circle,var(--solid) 0 24px,transparent 25px);color:var(--on);font-size:25px}
+.dirLegend{margin:16px 0 4px;color:var(--muted);font-size:12px}
+.dirBars button,.trendList button{display:grid;grid-template-columns:44px 28px minmax(0,1fr) 40px 61px;gap:4px;width:100%;align-items:center;text-align:right;padding:0 4px;border-bottom:1px solid var(--line);border-radius:6px}
+.gpPane .dirBars button{font-size:13px}
+.dirBars span:first-child,.trendList button span{text-align:left}
+.dirBars i,.trendList i{position:relative;height:7px;background:var(--line);border-radius:6px}
+.dirBars em,.trendList em{position:absolute;height:100%;top:0;left:0;border-radius:5px;background:var(--good)}
+.dirBars button:nth-child(n+3) em{background:var(--accent)}
+.dirList{max-height:320px;overflow:auto;overflow-wrap:anywhere}
+.dirList h4{font-size:13px;margin:14px 0 0}
+.trendList button{grid-template-columns:47% minmax(0,1fr) 54px;gap:8px;padding:10px 7px}
+.trendList small{font-size:12px;display:block;font-weight:400;margin-top:3px}
+.trendList i.split:before{content:"";width:1px;height:15px;position:absolute;left:50%;top:-4px;background:currentColor}
+.trendList i em{left:auto}
+.gpPane .trendList button[aria-pressed=true]{background:var(--sub);box-shadow:inset 3px 0 var(--accent);color:var(--ink)}
+.gpPane .gpTable td{white-space:normal;overflow-wrap:anywhere}.gpPane .gpTable{table-layout:auto}.dirPanel .gpTable{font-size:12px}.gpPane h3,.gpPane h4,.trendList button span{overflow-wrap:anywhere}
+.gpPane .gpTable th{white-space:normal}
+.gpPane .gpBook summary{overflow-wrap:anywhere}
+@media(max-width:355px),(min-width:680px) and (max-width:760px){.dirPanel{padding:8px}.dirGrid small{font-size:11px}.gpPane .gpSwitch button{font-size:13px;padding-inline:2px}.gpPane .gpStats small{font-size:11px}}
+`,
 ".gpDuo,.gpMap{display:grid;grid-template-columns:repeat(2,1fr);text-align:center;border-radius:16px;padding:16px 0;margin-top:13px}.gpDuo div+div{border-left:1px solid #ffffff50}.gpDuo b{display:block;font:600 34px/1.35 var(--serif)}.gpDuo small,.gpMap small{display:block;font-size:12px}.gpMap{grid-template-columns:repeat(3,1fr);background:radial-gradient(circle,var(--bg) 10%,var(--sub) 11%,var(--sub) 33%,var(--line) 34%,var(--sub) 35%);margin-bottom:10px;gap:12px}.gpMap b{font-size:20px}.gpMap span{font-size:25px}.gpScroll{overflow:auto;max-width:100%}.gpScroll button{min-height:42px;padding:4px 8px;border-radius:8px}.gpScroll td{padding:4px 1px}.gpScroll .gpMeter{width:100%;min-width:70px;text-align:right}.gpMeter i{display:block;background:var(--line);position:relative;height:5px;margin-top:4px;border-radius:5px}.gpMeter em{position:absolute;height:100%;border-radius:4px}.gpSwitch+.gpSwitch{margin:5px 0 14px}.gpTools{display:flex;justify-content:space-between;align-items:center}.gpTools button{font-size:13px;color:var(--accent)}.gpScroll .gpTable{margin-top:0}",
 '.gpSame{padding:13px 12px 0;border-radius:14px;margin-block:15px;background:var(--sub)}.gpSame p{margin-top:5px}.gpSame .gpPush{margin-bottom:13px}',
 '.gpPane{color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.38;min-width:0}',

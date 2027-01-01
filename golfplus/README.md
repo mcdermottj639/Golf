@@ -14,6 +14,10 @@ practice, equipment and film history. Only pair browsers and devices you trust.
 
 Daily and Weekly show event history, rounds and per-hole comparisons. All putts filters shots by distance, round and grip. Compare and Green speed use full rounds only. A grip edit in Sync & grips overrides the recorded value on this device only. Disconnect clears only this dashboard.
 
+Round reviews show numeric Stimp beside the recorded speed label. Each round keeps its own settings in running and event totals. Missing directions can be reviewed by leave without assigning a side.
+
+Trends uses full detailed cards in play order. Select a card and choose Round, Through or All for cumulative stats within the current filters. Daily and Weekly require a matching event. Cards without an event remain available under All tournaments. The direction map uses History labels only. A diagonal counts once per axis. Tap a sector or a direction for the contributing putts and radial leave. Run node tests/putting-trends.cjs with CADDIE_CHROMIUM set for synthetic coverage.
+
 ## Data contract
 
 The private feed returns a complete snapshot plus an increasing integer revision.

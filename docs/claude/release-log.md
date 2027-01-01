@@ -4,6 +4,29 @@
 
 > Open it when: you need to know why something is the way it is, or you touch Play Links, Today, the widget file or installed updates. New release notes go at the top of this file. Newest first down to v292, then v200, then v154 to v291 in the order they were written. Search first (`grep -n "word" docs/claude/release-log.md`), then read those lines.
 
+## GOLF+ speed and miss coverage by round (v344)
+
+January 1, 2027. Daily, Weekly, Trends and individual shot reviews separate numeric Stimp from the saved speed label. Weekly totals list each round separately. History coverage is visible in the round list. Misses without direction open their own shot log with distance left.
+
+## GOLF+ round history and misses (v343)
+
+January 1, 2027. The integrated Today putting view shows per-round, running and event totals. Trends uses full detailed rounds by mode, speed and grip. Direction comes from matched History labels. The leave is the total distance to the cup. Aggregate-only cards remain in Compare. No change to stored data, sync or on-course records.
+
+## The Caddie HQ lab, Dec 28 to 31 (v342)
+
+- December 31, 2026, on Jack's "Ship it" for the Caddie HQ lab. Ships `lab/nightly` at 7cbf763 without its own working files, on top of v341. The cut fix is main's v341, not the lab's older reader.
+- `links-v4/plan.js`: on the shot into the green (60 to 250 yd) the plan card shows the plan's Green row and its warning, where the plan marks the warning as about the green or gives a miss side. After the hole it reads HOW IT WENT: the tee club against the plan's club, and the first shot at the green against the warned miss. It never changes a shot, a club, a score or anything stored. `linksPlanHole()` in `app.js` now hands over `avoidOn` and `avoidDir`.
+- `today/play.js`: Live stats has "Into the green · by distance", greens hit as a count of the shots that carry both the yards tap and the green tap, never a rate. Classic's own reader does the counting through `window.todayApproachDist()`.
+- `data/links-elevation/`: USGS ground for Shadow Wood North and South, built on the v338/v339 maps. 28 of 28 courses.
+- For the lab: `lab/cut-mirror.test.cjs` still has one line that records the old drift effect.
+
+## Play Links cuts bend again (v341)
+
+- December 31, 2026. Jack's HQ note "Cut swings seem off in links" (HQ-4aaad609), then "Doesn't cut". In `gesture()` in `links-v4/engine.js` the bend is the angle of the upward sweep. A pull that drifted toward the finish side was subtracted from it in full, so with a thumb drifting left a clear up-left sweep read as almost no shape while the launch still went left: a straight pull.
+- Now up to a fifth of a full pull of that drift is forgiven, ramping in only while the finger keeps moving out past the bottom of the pull. A vertical (parallel) return is still straight. An opposite takeaway still adds bend. Draws are the exact mirror. Power, start line, contact, spin, putting and flight are unchanged, apart from the existing link between start and shape.
+- Measured, driver, wind off: drift 20 px left, finish 40 px left bends 7.6 yd (was 2.1); drift 40, finish 60 bends 9.2 (was 2.1). `tests/links-gesture.cjs` holds it. Not confirmed: that this is how Jack's own thumb moves.
+- For the lab: `lab/cut-mirror.test.cjs` records the old drift effect in its last check. Update that one line when lab/nightly takes this in.
+
 ## Shadow Wood shot planning (v340)
 
 - December 28, 2026. Play keeps the overhead and adds Plan shots on all 36 holes. Hole, Shot, Target and Green frame the same aerial at different scales. Use pinch, drag, the zoom buttons or Expand map.

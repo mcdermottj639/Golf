@@ -64,6 +64,14 @@ for(const sign of [-1,1]){
     assert.ok(spun.spin);assert.equal(Math.sign(spun.spinSide),side);
   }
 }
+// Jack's note, Dec 26: "Cut swings seem off in links". A pull that drifts to
+// the finish side must keep a clear sweep's bend. Vertical returns stay straight.
+for(const sign of [-1,1]){
+  const clean=swing(0,34*sign),drifted=swing(16*sign,34*sign);
+  assert.ok(drifted.shape*sign<0&&Math.abs(drifted.shape)>Math.abs(clean.shape)*.8,'drift keeps the bend');
+  assert.equal(swing(30*sign,30*sign).shape,0,'a parallel return never bends');
+  assert.equal(swing(30*sign,20*sign).shape,0,'a small return toward the ball never bends');
+}
 assert.equal(swing(0,0,1,9).spin,false,'finger jitter');
 assert.equal(swing(0,0,42,20).spin,false,'sideways scrub');
 assert.equal(swing(0,0,2,22).spinSide,0,'straight flick tolerance');
