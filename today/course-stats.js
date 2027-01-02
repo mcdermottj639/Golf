@@ -34,12 +34,29 @@
    }).join('');
    return html;
  }
+ // The yards tap, by range (lab, Jan 2 2027). Counts come from Classic's own reader through the app bridge, so this card,
+ // Play's Live stats and the Rounds table cannot disagree; the hole lists are the same holes that reader counted.
+ // A count of greens hit, never a rate. No tap on these holes, no section.
+ function distance(H){
+   let ad=null;
+   try{ad=parent.todayApproachDist?.(H.map(({r,...h})=>h))}catch{}
+   if(!ad?.rows?.length)return '';
+   const lab=k=>(D.appDist||[]).find(x=>x.k===k)?.lab||k;
+   const result=h=>h.gir==null?'No result':h.gir?'Hit':miss[h.gmiss]||'Miss';
+   return line('By distance',ad.n+' shot'+(ad.n===1?'':'s')+' with a yards tap')+ad.rows.map(x=>{
+     const set=H.filter(h=>h.ay===x.k&&!h.noshot),scored=set.filter(h=>Number.isFinite(h.s)&&Number.isFinite(h.par)),summary=[];
+     if(x.short)summary.push(x.short+' short');
+     if(scored.length)summary.push(fmt(scored.reduce((s,h)=>s+h.s-h.par,0)/scored.length,2)+' vs par per hole');
+     if(x.girN<x.n)summary.push((x.n-x.girN)+' without a result');
+     return row(lab(x.k)+' yd',set,x.hit,x.girN,x.girN?x.hit+' of '+x.girN:'—',summary.join(' · '),result);
+   }).join('')+'<p>Greens hit, of the shots where you tapped the yards and the green.'+(ad.noshot?' '+ad.noshot+' more had no shot at the green.':'')+'</p>';
+ }
  function clubs(H){
    const tee=tab===0,k=tee?'tee':'app',eligible=H.filter(h=>tee||h.app||h.par!==3),tagged=eligible.filter(h=>slug(h[k])).length;
    if(!eligible.length)return '<p>No approach details on these holes.</p>';
    let html='<p>Club logged on '+tagged+' of '+eligible.length+' holes. Tap a row for details.</p>';
    if(tee)return html+group(H.filter(h=>h.par>3),k,'fw','Fairways')+group(H.filter(h=>h.par===3),k,'gir','Par 3 greens');
-   return html+group(eligible,k,'gir','Greens in regulation')+'<p>Par 3 tee shots appear under Tee. Scores cover the whole hole.</p>';
+   return html+group(eligible,k,'gir','Greens in regulation')+'<p>Par 3 tee shots appear under Tee. Scores cover the whole hole.</p>'+distance(H);
  }
  // On-course scorecards store final make bands, not putt attempts or coordinates.
  // Work only with the selected sample and keep the card reference for duplicate dates.

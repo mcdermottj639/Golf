@@ -1,15 +1,15 @@
-ran_at: 2027-01-01T05:23:00-05:00
+ran_at: 2027-01-02T05:08:36-05:00
 
-Caddie HQ lab (Links), Jan 1: Links home now shows which courses have your plan
+Caddie HQ lab (App), Jan 2: Today's Shot breakdown now reads your yards tap
 
-| Links home | Tonight (was) |
+| Today · Shot breakdown · Approach | Tonight (was) |
 |---|---|
-| Courses marked "Your plan" | 8 of 8 planned courses (was 0) |
-| "Your plans" chip in the course list | narrows 28 courses to those 8 (was none) |
-| Time added when Links home opens | about 35 ms (first try 580 ms, dropped) |
+| Screens on Today that count the yards tap | 2 (was 1: Live stats, one round only) |
+| Ranges you can open to see the holes behind them | every range with a shot (was none) |
+| Strokes-gained values | 0 (was 0, waiting on your baseline choice) |
 | Page errors, 5 screen sizes | 0 (was 0) |
 
-Kept: the course list tags planned courses, a chip shows only those, and the chosen course says how many holes your plan covers; order stays nearest first; 52 checks pass.
+Kept: a By distance group under the club rows shows greens hit per range as a count, and each range opens its holes; nothing shows until a round carries the tap.
 Not in your real app yet. Say 'ship it' for the Caddie HQ lab in a Claude chat to put it live.
-Your two "prepare this for release" replies (cuts, sounds) are both already live: cuts in v341, sounds in v326. Nothing new to build.
-Waiting on Jack: listen to the Links sounds and the cut on your phone; pick a strokes-gained baseline; yes or no to a chip-distance tap; attach the chip graphic.
+Out of your control: one older test (Back from a Classic page, tests/today-back-browser) fails on main too in the lab machine; left for the chat that owns it.
+Waiting on Jack: use the Yards chip in Play so the table fills; pick a strokes-gained baseline; yes or no to a chip-distance tap; attach the chip graphic; listen to the Links sounds and the cut on your phone.
